@@ -128,7 +128,7 @@
     }
     if (r.f.length) {
       h += sec("Fondos", r.f.length);
-      r.f.slice(0, 8).forEach(function (x) { var f = x[1]; items.push({ href: "#/fondo/" + encodeURIComponent(f.id) }); h += '<div class="gr" data-i="' + (items.length - 1) + '"><span class="flogo" aria-hidden="true">' + (u.logo ? u.logo(f.g) : "") + '</span><span class="gt"><b>' + esc(f.n) + "</b><small>" + esc(f.g) + " · " + esc(f.id) + (f.c ? " · " + esc(f.c) : "") + "</small></span>" + "</div>"; });
+      r.f.slice(0, 8).forEach(function (x) { var f = x[1]; items.push({ href: "#/fondo/" + encodeURIComponent(f.id) }); h += '<div class="gr" data-i="' + (items.length - 1) + '"><span class="flogo" aria-hidden="true">' + (u.logo ? u.logo(f.g) : "") + '</span><span class="gt"><b>' + esc(f.n) + "</b><small>" + esc(f.g) + " · " + esc(f.id) + (f.c ? " · " + esc(f.c) : "") + "</small></span>" + (f.stars ? '<span class="gst">' + "★".repeat(f.stars) + "</span>" : "") + (f.ret && isNum(f.ret.ytd) && u.ret ? '<span class="gy"><small>Año</small>' + u.ret(f.ret.ytd) + "</span>" : "") + "</div>"; });
       if (r.f.length > 8) h += '<p class="gmore">Y ' + (r.f.length - 8) + " fondos más. Afina la búsqueda para verlos.</p>";
     }
     if (r.s.length) {

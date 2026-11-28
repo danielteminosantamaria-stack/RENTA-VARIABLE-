@@ -117,6 +117,19 @@
       '<span class="tt">' + (small ? "<small>" + esc(small) + "</small>" : "") + "<b>" + esc(title) + '</b></span><span class="cnt">' + esc(count) + '</span><span class="arrow" aria-hidden="true">→</span></a>';
   }
   function homeSection(title, tiles) { return '<h2 class="sec">' + esc(title) + '</h2><div class="tiles">' + tiles.join("") + "</div>"; }
+  function alertsHtml() {
+    var L = [];
+    FUNDS.forEach(function (f) {
+      var best = null;
+      [ESP[0], ESP[1], ESP[2]].forEach(function (p) { var n = esSig(f, p); if (n !== null && Math.abs(n) >= SIG_MIN && (!best || Math.abs(n) > Math.abs(best[0]))) best = [n, p[1]]; });
+      if (best) L.push([best[0], best[1], f]);
+    });
+    if (!L.length) return "";
+    L.sort(function (a, b) { return Math.abs(b[0]) - Math.abs(a[0]); });
+    return '<section class="alrt"><h3>Alertas: movimientos poco comunes <small>' + L.length + (L.length === 1 ? " fondo" : " fondos") + '</small></h3><div class="alrow">' + L.slice(0, 4).map(function (x) {
+      return '<a class="alc" href="#/fondo/' + encodeURIComponent(x[2].id) + '"><b>' + esc(x[2].n) + '</b><span>' + esc(x[1]) + ": " + esSg(x[0]) + ' sigmas</span></a>';
+    }).join("") + '</div><a class="alm" href="#/estado">' + (L.length > 4 ? "Y " + (L.length - 4) + " más en " : "Ver ") + 'Estado de fondos</a></section>';
+  }
   function heroHtml() {
     var gest = {}; FUNDS.forEach(function (f) { gest[f.g] = 1; });
     var rvs = ofType("rv").length, rfs = ofType("rf").length, wk = FUNDS.map(function (f) { return f.ret && f.ret.w1; }).filter(isNum), md = esMed(wk);
@@ -140,7 +153,7 @@
   function viewHome() {
     setTitle("");
     app.innerHTML =
-      heroHtml() + searchHtml() +
+      heroHtml() + searchHtml() + alertsHtml() +
       homeSection("Fondos Selección 50", [
         tile("#/rf", "chart", "", CATS.rf.card, ofType("rf").length + " fondos"),
         tile("#/rv", "trend", "", CATS.rv.card, ofType("rv").length + " fondos")
@@ -558,9 +571,19 @@
     var r = f.ret, html = '<div class="fundpg">', TB = { res: "", ris: "", car: "", dat: "" };
     html += '<div class="topbar"><a href="#/' + f.t + '">← ' + esc(CATS[f.t].title) + '</a></div>';
     var fsg = ESP.map(function (p) { var n = esSig(f, p); return n === null ? "" : '<span class="fsg' + esLvl(n) + (n < 0 ? " neg" : "") + '" title="' + p[1] + ": " + esSg(n) + ' sigmas"><em>' + p[3] + "</em>" + esSg(n) + "</span>"; }).join("");
+    var vd = (function () {
+      var p = [], y = r.ytd, m = r.m1, sh = f.sharpe && f.sharpe[0], v = f.vol && f.vol[0];
+      if (isNum(y)) p.push("En lo que va de año " + (y >= 0 ? "gana " : "pierde ") + nf(Math.abs(y), 1) + "%" + (isNum(m) ? (y >= 0) === (m >= 0) ? ", y el último mes " + (m >= 0 ? "suma " : "cae ") + nf(Math.abs(m), 1) + "%" : ", aunque el último mes " + (m >= 0 ? "suma " : "cae ") + nf(Math.abs(m), 1) + "%" : ""));
+      if (isNum(r.y3)) p.push("a 3 años rinde un " + nf(r.y3, 1) + "% anual");
+      if (isNum(sh)) p.push("su rentabilidad ajustada por riesgo es " + (sh >= 1 ? "alta" : sh >= 0.5 ? "aceptable" : "baja") + " (Sharpe " + nf(sh, 2) + ")" + (isNum(v) ? " con una volatilidad del " + nf(v, 1) + "%" : ""));
+      var w = esSig(f, ESP[1]);
+      var t = p.length ? p[0] + (p.length > 1 ? "; " + p.slice(1).join("; ") : "") + "." : "";
+      if (w !== null && Math.abs(w) >= SIG_MIN) t += " Esta semana se ha movido de forma poco común (" + esSg(w) + " sigmas).";
+      return t;
+    })();
     html += '<header class="fhero"><span class="flogo big">' + logoOrInit(f.g) + '</span><div class="fhm"><h1 class="h1star">' + esc(f.n) + ' <span class="isin">' + esc(f.id) + "</span></h1>" +
       '<p class="fchips"><a class="fchip" href="#/gestora/' + encodeURIComponent(f.g) + '">' + esc(f.g) + '</a><span class="fchip alt">' + esc(f.c) + '</span><span class="fchip ' + f.t + '">' + (f.t === "rf" ? "Renta fija" : "Renta variable") + "</span>" +
-      (f.stars ? '<span class="fchip star">' + "★".repeat(f.stars) + "</span>" : "") + (f.idx ? '<span class="fchip">Indexado</span>' : "") + (f.nd ? '<span class="fchip vl">VL ' + esc(String(f.nd).slice(0, 5)) + "</span>" : "") + "</p>" +
+      (f.stars ? '<span class="fchip star">' + "★".repeat(f.stars) + "</span>" : "") + (f.idx ? '<span class="fchip">Indexado</span>' : "") + (f.nd ? '<span class="fchip vl">VL ' + esc(String(f.nd).slice(0, 5)) + "</span>" : "") + "</p>" + (vd ? '<p class="fverd">' + esc(vd) + "</p>" : "") +
       (fsg ? '<p class="fsgs"><a href="#/estado">Sigmas</a>' + fsg + "</p>" : "") + "</div></header>";
     html += '<div class="row tools2" id="fundtools"></div><div class="kpis">' +
       kpi("Vol. 1 año", pct(f.vol[0], false, 1), true) + kpi("Sharpe 1 año", dec(f.sharpe[0]), true) +
@@ -675,7 +698,9 @@
       });
     });
     var ft = document.getElementById("fundtools");
+    var ICN = { c: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">', Compartir: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>', Correo: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', "Descargar PDF": '<path d="M12 3v12M7 11l5 5 5-5M5 21h14"/>' };
     if (ft) { ft.appendChild(shareBtn(f)); ft.appendChild(mailBtn(function () { return fundMail(f); })); ft.appendChild(deckBtn(function () { deckFund(f); })); }
+    if (ft) Array.prototype.forEach.call(ft.querySelectorAll("button"), function (bt) { var k = bt.textContent.trim(); if (ICN[k] && !bt.querySelector(".bic")) { bt.insertAdjacentHTML("afterbegin", '<span class="bic">' + ICN.c + ICN[k] + "</svg></span>"); bt.classList.add("withic"); if (!bt.querySelector(".bl")) { Array.prototype.forEach.call(bt.childNodes, function (n) { if (n.nodeType === 3 && n.textContent.trim()) { var sp = document.createElement("span"); sp.className = "bl"; sp.textContent = n.textContent; bt.replaceChild(sp, n); } }); } } });
     var apb = document.getElementById("addpfBtn");
     if (apb) apb.addEventListener("click", function () {
       var p = pfById(document.getElementById("addpf").value);
@@ -1036,10 +1061,10 @@
     return b;
   }
   function shareBtn(f) {
-    var b = document.createElement("button"); b.type = "button"; b.className = "btn ghost"; b.textContent = "Compartir";
+    var b = document.createElement("button"); b.type = "button"; b.className = "btn ghost"; b.innerHTML = '<span class="bl">Compartir</span>';
     b.addEventListener("click", function () {
       var url = location.origin + location.pathname + "#/fondo/" + encodeURIComponent(f.id), txt = f.n + " (" + f.g + ")";
-      function copied() { b.textContent = "Enlace copiado"; setTimeout(function () { b.textContent = "Compartir"; }, 2200); }
+      function copied() { var l = b.querySelector(".bl"); if (l) { l.textContent = "Enlace copiado"; setTimeout(function () { l.textContent = "Compartir"; }, 2200); } }
       function fb() {
         var t = document.createElement("textarea"); t.value = url; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select();
         try { document.execCommand("copy"); copied(); } catch (e) { window.prompt("Copia el enlace:", url); } document.body.removeChild(t);
@@ -3650,6 +3675,7 @@
     markNav();
     var h = (location.hash || "#/").replace(/^#/, ""), p = h.split("/").filter(Boolean);
     window.scrollTo(0, 0);
+    app.classList.remove("pgin"); void app.offsetWidth; app.classList.add("pgin");
     gTheme(null);
     if (!p.length) return viewHome();
     if ((p[0] === "rf" || p[0] === "rv") && !p[1]) return viewList(p[0]);
