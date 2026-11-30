@@ -1230,17 +1230,10 @@
         '<p class="dk-nt">La volatilidad y la caída máxima del total son medias ponderadas y no tienen en cuenta las correlaciones entre fondos.</p>', n++)
         .replace('class="dk-s"', 'class="dk-s' + cls + '"'));
     })();
-    var mx = 1;
-    fs.forEach(function (x) { if (isNum(x.f.ret.y1)) mx = Math.max(mx, Math.abs(x.f.ret.y1)); });
-    var bars = fs.map(function (x) {
-      var y1 = x.f.ret.y1, v1 = x.f.vol && x.f.vol[0];
-      return '<div class="dk-br"><span>' + esc(x.f.n) + '</span><div><i style="width:' + (isNum(y1) ? Math.max(2, Math.abs(y1) / mx * 100) : 0) + "%;background:" + (isNum(y1) && y1 < 0 ? "#8a8590" : "#1f7a4d") + '"></i></div><b>' + dkp(y1) + "</b><em>vol. " + dkp(v1) + "</em></div>";
-    }).join("");
-    S.push(dkSlide("Rentabilidad y riesgo", "Medias ponderadas por el peso de cada fondo",
-      '<div class="dk-kpis" style="grid-template-columns:repeat(5,1fr)">' + dkKpi("En el año", dkp(a), a < 0) + dkKpi("Último año", dkp(b), b < 0) + dkKpi("3 años anual", dkp(c3), c3 < 0) + dkKpi("Volatilidad", dkp(v)) + dkKpi("Sharpe", isNum(sh) ? nf(sh, 2) : "n.d.") + "</div>" +
-      '<h4 class="dk-h4">Rentabilidad a un año por fondo</h4><div class="dk-wide' + (fs.length > 15 ? " dk-tight" : "") + '">' + bars + "</div>", n++));
-    for (var i = 0; i < fs.length; i += 6) {
-      S.push(dkSlide("Ideas clave por fondo", "", '<div class="dk-grid">' + fs.slice(i, i + 6).map(function (x) { return dkCard(x.f, nf(x.l.w, 1) + "%"); }).join("") + "</div>", n++));
+    // ideas clave: hasta 9 fondos por página (compacto), para que la presentación tenga pocas páginas
+    for (var i = 0; i < fs.length; i += 9) {
+      var chunk = fs.slice(i, i + 9);
+      S.push(dkSlide("Ideas clave por fondo", "", '<div class="dk-grid' + (chunk.length > 6 ? " dk-g9" : "") + '">' + chunk.map(function (x) { return dkCard(x.f, nf(x.l.w, 1) + "%"); }).join("") + "</div>", n++));
     }
     dkPrint(S.join(""));
   }
