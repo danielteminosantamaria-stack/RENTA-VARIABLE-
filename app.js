@@ -2438,8 +2438,9 @@
   }
   function candidates(k) {
     return FUNDS.filter(function (f) { return !f.idx && bucketOf(f) === k; })
-      .sort(function (a, b) { return rankScore(b) - rankScore(a); }).slice(0, 5);
+      .sort(function (a, b) { return rankScore(b) - rankScore(a); });
   }
+  var CAND_TOP = 5;
   var bld = null;
   function bldReset(profile, keep) {
     var pr = BPROF[profile];
@@ -2571,15 +2572,19 @@
       var box = document.getElementById("c-" + b.k);
       el.classList.toggle("off", !(w > 0));
       if (!(w > 0)) { bld.sel[b.k] = []; box.innerHTML = ""; return; }
-      var cs = candidates(b.k);
-      bld.sel[b.k] = bld.sel[b.k].filter(function (id) { return cs.some(function (f) { return f.id === id; }); });
-      if (!bld.sel[b.k].length && cs.length) bld.sel[b.k] = [cs[0].id];
-      box.innerHTML = cs.length ? '<div class="candh" aria-hidden="true"><span>Fondos propuestos (por puntuación Morningstar)</span><span>Morningstar</span><div><span>Año</span><span>1 año</span><span>3 años</span><span>Vol. 1 a.</span></div></div>' + cs.map(function (f) {
+      var all = candidates(b.k), more = !!(bld.more && bld.more[b.k]);
+      bld.sel[b.k] = bld.sel[b.k].filter(function (id) { return all.some(function (f) { return f.id === id; }); });
+      if (!bld.sel[b.k].length && all.length) bld.sel[b.k] = [all[0].id];
+      // se muestran los mejores por puntuación; con "Ver más" toda la categoría, y siempre los ya elegidos
+      var cs = more ? all : all.filter(function (f, i) { return i < CAND_TOP || bld.sel[b.k].indexOf(f.id) !== -1; });
+      box.innerHTML = cs.length ? '<div class="candh" aria-hidden="true"><span>Fondos propuestos (por puntuación Morningstar). Puedes marcar varios.</span><span>Morningstar</span><div><span>Año</span><span>1 año</span><span>3 años</span><span>Vol. 1 a.</span></div></div>' + cs.map(function (f) {
         var on = bld.sel[b.k].indexOf(f.id) !== -1;
         function stat(l, v) { return "<span><small>" + l + "</small><b>" + v + "</b></span>"; }
         return '<label class="cand' + (on ? " on" : "") + '"><input type="checkbox" data-f="' + esc(f.id) + '" data-b="' + b.k + '"' + (on ? " checked" : "") + '><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ct"><b>' + esc(f.n) + "</b><small>" + esc(f.g) + " · " + esc(f.c) + "</small>" + '</span><span class="cst"' + (f.stars ? ' role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) : ">–") + '</span><span class="cm">' +
           stat("Año", ret(f.ret.ytd, 1)) + stat("1 año", ret(f.ret.y1, 1)) + stat("3 años", ret(f.ret.y3, 1)) + stat("Vol. 1 a.", pct(f.vol[0], false, 1)) + "</span></label>";
-      }).join("") : '<p class="muted">No hay fondos en esta categoría.</p>';
+      }).join("") + (all.length > CAND_TOP ? '<button type="button" class="btn ghost candmore" data-more="' + b.k + '">' + (more ? "Ver solo los mejores" : "Ver los " + all.length + " fondos de la categoría") + "</button>" : "") : '<p class="muted">No hay fondos en esta categoría.</p>';
+      var mb = box.querySelector("[data-more]");
+      if (mb) mb.addEventListener("click", function () { bld.more = bld.more || {}; bld.more[b.k] = !more; drawBucket(b); });
       box.querySelectorAll("[data-f]").forEach(function (c) {
         c.addEventListener("change", function () {
           var id = c.getAttribute("data-f"), list = bld.sel[b.k], i = list.indexOf(id);

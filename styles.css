@@ -2355,3 +2355,4 @@ html.dark { filter: invert(.93) hue-rotate(180deg); background: #fff; }
 html.dark img, html.dark video, html.dark .flogo img, html.dark .hero.vis { filter: invert(1) hue-rotate(180deg); }
 html.dark ::selection { background: #7a1d3a; }
 @media print { html.dark { filter: none; } html.dark img { filter: none; } }
+.candmore { margin: 10px 0 2px; font-size: 13px; padding: 6px 14px; }
