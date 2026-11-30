@@ -2492,7 +2492,7 @@
   var bld = null;
   function bldReset(profile, keep) {
     var pr = BPROF[profile];
-    bld = { profile: profile, name: keep ? bld.name : "", amount: keep ? bld.amount : null, w: {}, sel: {} };
+    bld = { profile: profile, name: keep ? bld.name : "", amount: keep ? bld.amount : null, w: {}, sel: {}, fw: {} };
     BUCKETS.forEach(function (b) { bld.w[b.k] = pr.w[b.k]; bld.sel[b.k] = []; });
   }
   function bldLines() {
@@ -2500,10 +2500,17 @@
     BUCKETS.forEach(function (b) {
       var w = bld.w[b.k] || 0, ids = bld.sel[b.k];
       if (!(w > 0) || !ids.length) return;
-      var each = Math.round(w / ids.length * 10) / 10, used = 0;
+      var fw = bld.fw || {}, fixed = ids.filter(function (id) { return fw[id] > 0; }), free = ids.filter(function (id) { return !(fw[id] > 0); });
+      var fs = fixed.reduce(function (a, id) { return a + fw[id]; }, 0), ws = {};
+      if (!free.length) fixed.forEach(function (id) { ws[id] = fw[id] / fs * w; });
+      else {
+        var k = fs > w ? w / fs : 1, rest = Math.max(0, w - fs * k) / free.length;
+        fixed.forEach(function (id) { ws[id] = fw[id] * k; }); free.forEach(function (id) { ws[id] = rest; });
+      }
+      var used = 0;
       ids.forEach(function (id, i) {
-        var x = i === ids.length - 1 ? Math.round((w - used) * 10) / 10 : each;
-        used += x; lines.push({ id: id, w: x });
+        var x = i === ids.length - 1 ? Math.round((w - used) * 10) / 10 : Math.round(ws[id] * 10) / 10;
+        used += x; if (x > 0) lines.push({ id: id, w: x });
       });
     });
     return lines;
@@ -2624,19 +2631,31 @@
       bld.sel[b.k] = bld.sel[b.k].filter(function (id) { return all.some(function (f) { return f.id === id; }); });
       if (!bld.sel[b.k].length && all.length) bld.sel[b.k] = [all[0].id];
       // se muestran los mejores por puntuación; con "Ver más" toda la categoría, y siempre los ya elegidos
+      var cw = {}; bldLines().forEach(function (l) { cw[l.id] = l.w; });
       var cs = more ? all : all.filter(function (f, i) { return i < CAND_TOP || bld.sel[b.k].indexOf(f.id) !== -1; });
-      box.innerHTML = cs.length ? '<div class="candh" aria-hidden="true"><span>Fondos propuestos (por puntuación Morningstar). Puedes marcar varios.</span><span>Morningstar</span><div><span>Año</span><span>1 año</span><span>3 años</span><span>Vol. 1 a.</span></div></div>' + cs.map(function (f) {
+      box.innerHTML = cs.length ? '<div class="candh" aria-hidden="true"><span>Fondos propuestos (por puntuación Morningstar). Puedes marcar varios.</span><span>Morningstar</span><div><span>Año</span><span>1 año</span><span>3 años</span><span>Vol. 1 a.</span></div><span class="cwh">Peso</span></div>' + cs.map(function (f) {
         var on = bld.sel[b.k].indexOf(f.id) !== -1;
         function stat(l, v) { return "<span><small>" + l + "</small><b>" + v + "</b></span>"; }
         return '<label class="cand' + (on ? " on" : "") + '"><input type="checkbox" data-f="' + esc(f.id) + '" data-b="' + b.k + '"' + (on ? " checked" : "") + '><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ct"><b>' + esc(f.n) + "</b><small>" + esc(f.g) + " · " + esc(f.c) + "</small>" + '</span><span class="cst"' + (f.stars ? ' role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) : ">–") + '</span><span class="cm">' +
-          stat("Año", ret(f.ret.ytd, 1)) + stat("1 año", ret(f.ret.y1, 1)) + stat("3 años", ret(f.ret.y3, 1)) + stat("Vol. 1 a.", pct(f.vol[0], false, 1)) + "</span></label>";
+          stat("Año", ret(f.ret.ytd, 1)) + stat("1 año", ret(f.ret.y1, 1)) + stat("3 años", ret(f.ret.y3, 1)) + stat("Vol. 1 a.", pct(f.vol[0], false, 1)) + "</span>" +
+          '<span class="cw">' + (on ? '<input type="number" class="cwi' + (bld.fw[f.id] > 0 ? " fx" : "") + '" data-fw="' + esc(f.id) + '" min="0" max="100" step="0.5" value="' + (cw[f.id] !== undefined ? Math.round(cw[f.id] * 10) / 10 : "") + '" aria-label="Peso de ' + esc(f.n) + ' en la cartera (%)"><i>%</i>' : "") + "</span></label>";
       }).join("") + (all.length > CAND_TOP ? '<button type="button" class="btn ghost candmore" data-more="' + b.k + '">' + (more ? "Ver solo los mejores" : "Ver los " + all.length + " fondos de la categoría") + "</button>" : "") : '<p class="muted">No hay fondos en esta categoría.</p>';
       var mb = box.querySelector("[data-more]");
       if (mb) mb.addEventListener("click", function () { bld.more = bld.more || {}; bld.more[b.k] = !more; drawBucket(b); });
+      box.querySelectorAll("[data-fw]").forEach(function (inp) {
+        inp.addEventListener("click", function (e) { e.stopPropagation(); });
+        inp.addEventListener("change", function () {
+          var id = inp.getAttribute("data-fw"), v = parseFloat(String(inp.value).replace(",", ".")), ids = bld.sel[b.k], others = 0, nfree = 0;
+          ids.forEach(function (x) { if (x !== id) { if (bld.fw[x] > 0) others += bld.fw[x]; else nfree++; } });
+          if (!isFinite(v) || v <= 0) delete bld.fw[id];
+          else bld.fw[id] = Math.max(0.5, Math.min(v, nfree ? w - others - 0.5 * nfree : w - others));
+          drawBucket(b); drawTotals();
+        });
+      });
       box.querySelectorAll("[data-f]").forEach(function (c) {
         c.addEventListener("change", function () {
           var id = c.getAttribute("data-f"), list = bld.sel[b.k], i = list.indexOf(id);
-          if (c.checked && i === -1) list.push(id); else if (!c.checked && i !== -1) { if (list.length > 1) list.splice(i, 1); else c.checked = true; }
+          if (c.checked && i === -1) list.push(id); else if (!c.checked && i !== -1) { if (list.length > 1) { list.splice(i, 1); delete bld.fw[id]; } else c.checked = true; }
           drawBucket(b); drawTotals();
         });
       });
