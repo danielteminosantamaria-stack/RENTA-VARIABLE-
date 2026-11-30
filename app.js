@@ -1199,6 +1199,37 @@
       if (mt) blk += '<div class="dk-qb"><h4 class="dk-h4">Otras métricas ponderadas</h4><div class="dk-kpis dk-k3">' + mt + "</div></div>";
       if (blk) S.push(dkSlide("Análisis de la cartera", "Composición, categorías, rentabilidad por año y métricas ponderadas", '<div class="dk-q">' + blk + "</div>", n++));
     })();
+    // Tabla de rentabilidad y riesgo por fondo con el total de la cartera (siempre en la presentación)
+    (function () {
+      var MM = [
+        ["Rentabilidad", "Año", function (f) { return f.ret.ytd; }, 1], ["Rentabilidad", "1 año", function (f) { return f.ret.y1; }, 1], ["Rentabilidad", "3 años", function (f) { return f.ret.y3; }, 1], ["Rentabilidad", "5 años", function (f) { return f.ret.y5; }, 1],
+        ["Volatilidad", "1 año", function (f) { return f.vol && f.vol[0]; }], ["Volatilidad", "3 años", function (f) { return f.vol && f.vol[1]; }], ["Volatilidad", "5 años", function (f) { return f.vol && f.vol[2]; }],
+        ["Caída máxima", "3 años", function (f) { return f.dd && f.dd[1]; }], ["Caída máxima", "5 años", function (f) { return f.dd && f.dd[2]; }],
+        ["Sharpe", "1 año", function (f) { return f.sharpe && f.sharpe[0]; }, 0, 1]
+      ];
+      function cell(m, v, tot) {
+        if (!isNum(v)) return '<td class="r">n.d.</td>';
+        var t = m[4] ? nf(v, 2) : m[3] ? (v > 0 ? "+" : "") + nf(v, 2) + "%" : nf(v, 1) + "%";
+        return '<td class="r' + (m[3] ? (v < 0 ? " ng" : " pg") : "") + '">' + (tot ? "<b>" + t + "</b>" : t) + "</td>";
+      }
+      var h1 = "", h2 = "";
+      MM.forEach(function (m, i) {
+        var first = !i || MM[i - 1][0] !== m[0];
+        if (first) h1 += '<th class="r bg" colspan="' + MM.filter(function (z) { return z[0] === m[0]; }).length + '">' + m[0] + "</th>";
+        h2 += '<th class="r' + (first ? " bg" : "") + '">' + m[1] + "</th>";
+      });
+      var ord = fs.slice().sort(function (p, q) { return q.f.t === p.f.t ? q.l.w - p.l.w : (p.f.t === "rf" ? -1 : 1); }), body = "", lastT = "";
+      ord.forEach(function (x) {
+        if (x.f.t !== lastT) { lastT = x.f.t; body += '<tr class="gr"><td colspan="' + (MM.length + 1) + '">' + (lastT === "rf" ? "Renta fija" : "Renta variable") + "</td></tr>"; }
+        body += "<tr><td><b>" + esc(x.f.n) + "</b><small>" + nf(x.l.w, 1) + "% de la cartera</small></td>" + MM.map(function (m, i) { return cell(m, m[2](x.f)).replace("<td", "<td" + (!i || MM[i - 1][0] !== m[0] ? ' data-g="1"' : "")); }).join("") + "</tr>";
+      });
+      var tot = '<tr class="tt"><td><b>Total cartera</b></td>' + MM.map(function (m) { return cell(m, wAvgF(lines, m[2]), true); }).join("") + "</tr>";
+      var cls = fs.length > 12 ? " dk-one-page dk-r3" : fs.length > 8 ? " dk-one-page dk-r2" : fs.length > 4 ? " dk-one-page dk-r1" : "";
+      S.push(dkSlide("Rentabilidad y riesgo por fondo", "Rentabilidades a 3 y 5 años anualizadas. Total: media ponderada por peso",
+        '<table class="dk-t dk-rt"><thead><tr><th rowspan="2">Fondo</th>' + h1 + "</tr><tr>" + h2 + "</tr></thead><tbody>" + body + tot + "</tbody></table>" +
+        '<p class="dk-nt">La volatilidad y la caída máxima del total son medias ponderadas y no tienen en cuenta las correlaciones entre fondos.</p>', n++)
+        .replace('class="dk-s"', 'class="dk-s' + cls + '"'));
+    })();
     var mx = 1;
     fs.forEach(function (x) { if (isNum(x.f.ret.y1)) mx = Math.max(mx, Math.abs(x.f.ret.y1)); });
     var bars = fs.map(function (x) {
