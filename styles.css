@@ -2356,3 +2356,15 @@ html.dark img, html.dark video, html.dark .flogo img, html.dark .hero.vis { filt
 html.dark ::selection { background: #7a1d3a; }
 @media print { html.dark { filter: none; } html.dark img { filter: none; } }
 .candmore { margin: 10px 0 2px; font-size: 13px; padding: 6px 14px; }
+/* PDF de presentación: página de análisis de la cartera */
+#deck .dk-q { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm 14mm; }
+#deck .dk-qb { min-width: 0; }
+#deck .dk-qd { display: flex; align-items: center; gap: 8mm; }
+#deck .dk-dns { width: 46mm; height: 46mm; margin: 0; flex: none; }
+#deck .dk-dns i { inset: 11mm; font-size: 9px; } #deck .dk-dns i b { font-size: 22px; }
+#deck .dk-qd .dk-lgd { flex: 1; padding: 0; }
+#deck .dk-bq { grid-template-columns: 52mm 1fr 14mm; margin-bottom: 6px; }
+#deck .dk-by { grid-template-columns: 16mm 1fr 14mm; }
+#deck .dk-k3 { grid-template-columns: repeat(3, 1fr); margin-bottom: 0; }
+#deck .dk-k3 .dk-kpi b { font-size: 19px; }
+#deck .dk-nt { margin: 4px 0 0; font-size: 9px; color: #8d8589; }

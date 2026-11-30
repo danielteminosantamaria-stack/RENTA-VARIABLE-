@@ -1175,6 +1175,30 @@
       '<div class="dk-lgd"><span><u style="background:#a3173f"></u>Renta fija<b>' + nf(rfp, 0) + '%</b></span><span><u style="background:#2a5ca8"></u>Renta variable<b>' + nf(100 - rfp, 0) + "%</b></span></div></div></div>", n++)
       // con muchos fondos se compactan las filas para que la composición entre en una página
       .replace('class="dk-s"', 'class="dk-s' + (fs.length > 15 ? " dk-one-page dk-c3" : fs.length > 10 ? " dk-one-page dk-c2" : fs.length > 6 ? " dk-one-page dk-c1" : "") + '"'));
+    // Análisis de la cartera: composición, peso por categoría, rentabilidad por año y métricas ponderadas (siempre en la presentación)
+    (function () {
+      var pp = { lines: lines.filter(function (l) { return l.w > 0 && byId(l.id); }) };
+      var labs = ["Acciones", "Bonos", "Efectivo", "Otros"], cols = ["#2a5ca8", "#a3173f", "#bfc3c9", "#f2b705"];
+      var mix = [0, 1, 2, 3].map(function (i) { return wAvg(pp, function (f) { return f.mix && f.mix[i]; }).v; });
+      var blk = "";
+      if (mix.some(isNum)) {
+        var pos = mix.reduce(function (q, v) { return q + (isNum(v) && v > 0 ? v : 0); }, 0) || 1, ac = 0;
+        var gr = mix.map(function (v, i) { if (!(isNum(v) && v > 0)) return null; var a0 = ac; ac += v / pos * 100; return cols[i] + " " + a0.toFixed(2) + "% " + ac.toFixed(2) + "%"; }).filter(Boolean).join(",");
+        blk += '<div class="dk-qb"><h4 class="dk-h4">Composición</h4><div class="dk-qd"><div class="dk-dn dk-dns" style="background:conic-gradient(' + gr + ')"><i><b>' + nf(Math.max(mix[0] || 0, mix[1] || 0), 0) + "%</b>" + (mix[0] >= mix[1] ? "acciones" : "bonos") + '</i></div><div class="dk-lgd">' +
+          mix.map(function (v, i) { return isNum(v) && Math.abs(v) >= 0.05 ? '<span><u style="background:' + cols[i] + '"></u>' + labs[i] + "<b>" + dkp(v) + "</b></span>" : ""; }).join("") + "</div></div></div>";
+      }
+      var cw = {}; pp.lines.forEach(function (l) { var f = byId(l.id); cw[f.c] = (cw[f.c] || 0) + l.w; });
+      var it = Object.keys(cw).map(function (c) { return [c, cw[c]]; }).sort(function (p, q) { return q[1] - p[1]; }).slice(0, 9), im = it.length ? it[0][1] : 1;
+      blk += '<div class="dk-qb"><h4 class="dk-h4">Peso por categoría</h4>' + it.map(function (x) { return '<div class="dk-br dk-bq"><span>' + esc(x[0]) + '</span><div><i style="width:' + (x[1] / im * 100) + '%;background:#2a5ca8"></i></div><b>' + dkp(x[1]) + "</b></div>"; }).join("") + "</div>";
+      var yr = YEARS.map(function (yy) { var a = wAvg(pp, function (f) { return annOf(f, yy); }); return a.cov > 0.999 && isNum(a.v) ? [yearLabel(yy).replace(/ \(.*$/, "*"), a.v] : null; }).filter(Boolean), ym = Math.max.apply(null, yr.map(function (x) { return Math.abs(x[1]); })) || 1;
+      if (yr.length) blk += '<div class="dk-qb"><h4 class="dk-h4">Rentabilidad por año</h4>' + yr.map(function (x) { return '<div class="dk-br dk-bq dk-by"><span>' + esc(x[0]) + '</span><div><i style="width:' + Math.max(2, Math.abs(x[1]) / ym * 100) + "%;background:" + (x[1] < 0 ? "#8a8590" : "#1f7a4d") + '"></i></div><b>' + dkp(x[1]) + "</b></div>"; }).join("") + '<p class="dk-nt">Solo años con dato de todos los fondos. * Año en curso.</p></div>';
+      var mt = [["Rentabilidad 3 años", "y3", true], ["Rentabilidad 5 años", "y5", true], ["Volatilidad 3 años", "vol3"], ["Sharpe 3 años", "sh3"], ["Sortino 1 año", "so1"], ["MAR 1 año", "mar1"]].map(function (x) {
+        var m = metric(x[1]); if (!m) return ""; var a = wAvg(pp, m.v); if (a.v === null) return "";
+        return dkKpi(x[0], x[2] ? (a.v > 0 ? "+" : "") + nf(a.v, 2) + "%" : fmtMetric(m, a.v), x[2] && a.v < 0);
+      }).join("");
+      if (mt) blk += '<div class="dk-qb"><h4 class="dk-h4">Otras métricas ponderadas</h4><div class="dk-kpis dk-k3">' + mt + "</div></div>";
+      if (blk) S.push(dkSlide("Análisis de la cartera", "Composición, categorías, rentabilidad por año y métricas ponderadas", '<div class="dk-q">' + blk + "</div>", n++));
+    })();
     var mx = 1;
     fs.forEach(function (x) { if (isNum(x.f.ret.y1)) mx = Math.max(mx, Math.abs(x.f.ret.y1)); });
     var bars = fs.map(function (x) {
