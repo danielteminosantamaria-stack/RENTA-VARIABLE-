@@ -1,145 +1,161 @@
 window.NOTA = {
  "actual": {
-  "fecha": "27 de noviembre de 2026",
+  "fecha": "30 de noviembre de 2026",
   "titulo": "Briefing diario de mercados",
   "temas": [
    {
-    "t": "BCE: diciembre muy encarrilado y relevo para 2027",
-    "r": "Las actas de la reunión de octubre (depósito sin cambios en el 2,50%) muestran que muchos miembros podrían haber apoyado subir ya, aunque otros señalaron la incertidumbre, el endurecimiento que ya provocan las rentabilidades y la falta de efectos de segunda ronda. Los líderes de la eurozona eligieron a Pablo Hernández de Cos para suceder a Lagarde, con toma de posesión prevista el 8 de febrero de 2027 y nombramiento formal en diciembre; Laurence Boone releva a Schnabel y Markus Brunnermeier a Lane. MUFG espera continuidad y otra subida de 25pb en marzo, y Jefferies lo considera algo más acomodaticio que su rival, Knot. El relevo no altera diciembre; la duda es cuánto hay después. El IPC adelantado de España de hoy (previsto 4,6% frente a 4,9%) sería un primer alivio, pero un solo país no confirma un giro."
+    "t": "España: mayoría de PP y Vox, pendiente de acuerdo",
+    "r": "Con el 99,9% escrutado, el PP logra 132 escaños y Vox 52 (184 sobre una mayoría de 176; 186 con los 2 de UPN) y el PSOE queda en 116. El PP pierde 5 escaños y Vox gana 19, así que el programa dependerá de un acuerdo que aún no existe; las Cortes se constituyen el 23 de diciembre. El bono español llegaba en el 3,838% con una prima de 59pb y el Ibex tras subir un 2,72% semanal. Jefferies ve improbable derogar el impuesto a la banca, RBC considera positivas para las eléctricas las propuestas del PP y Barclays advierte de que las rebajas fiscales pueden frenar la consolidación. Nada cambia legalmente hasta que haya Gobierno."
    },
    {
-    "t": "Francia pasa examen y el crédito euro no está pagando",
-    "r": "S&P revisa hoy Francia; a 29 de octubre la tenía en A+ estable. La OAT a 10 años está en el 4,75% y el diferencial con Alemania en 149,5pb, frente a más de 170pb a finales de octubre, mientras España cerró en el 3,854% con una prima de 60,6pb. Un paso a perspectiva negativa es el escenario intermedio a vigilar. El diferencial high yield euro estaba en 356pb el 24 de noviembre (media desde 2023: 325pb), sin niveles de estrés. Según Amundi, en 2026 el exceso de rentabilidad frente a deuda pública es del −0,1% en grado de inversión y del −0,9% en high yield, así que conviene separar lo que aporta la duración de lo que aporta el crédito."
+    "t": "Francia: S&P mantiene el A+ con perspectiva negativa",
+    "r": "S&P cita presión presupuestaria, crecimiento débil, mayor coste de intereses y polarización política. El déficit está en el 5,4% del PIB en 2026 y S&P apunta a un 5,3% en 2027 sin ajuste adicional, con una deuda cercana al 119%. No es una rebaja, pero deja la puerta abierta a ella. Antes de la decisión la OAT a 10 años estaba cerca del 4,74%, unos 146pb sobre el Bund (cálculo propio con horas distintas). En deuda en euros conviene revisar el peso en Francia frente al índice."
    },
    {
-    "t": "Europa rebota y España llega a las urnas",
-    "r": "El jueves, sin Wall Street, el STOXX 600 subió un 1,8% hasta 636,98, el EuroStoxx 50 un 2,04% y el Ibex un 2,27%, con alivio por la intención de EE.UU. de limitar los nuevos aranceles a lo pactado en los acuerdos (15% con la UE), aunque China rechazó la propuesta. Imperial Brands subió un 13,3% tras confirmar Altria que estudia una posible oferta. Hoy es la última sesión antes de las generales del domingo y, según Bolsamania, las encuestas descuentan un cambio de Gobierno. La prima española apenas se movió, así que la deuda no refleja tensión política. El riesgo del lunes está en la distancia entre lo esperado y el resultado o en una venta con la noticia."
+    "t": "El crédito high yield no confirmó el rebote bursátil",
+    "r": "El diferencial high yield de EE.UU. estaba en 377pb el 26 de noviembre, frente a 376 el día 20 y 320 el día 12, mientras la bolsa rebotaba con fuerza. El investment grade ronda los 99pb. El viernes el Treasury cerró en 4,70% a 2 años, 4,93% a 10 y 5,32% a 30. En Europa, Bund en el 3,28% y Euríbor a 12 meses en el 3,341%. El cupón compensa más que hace un mes, pero la ampliación aconseja mirar calidad y dispersión."
+   },
+   {
+    "t": "Inflación a la baja en España y Francia antes del dato europeo",
+    "r": "El adelantado de noviembre dejó España en el 4,1% (desde 4,9%) y la tasa armonizada francesa en el 3,2% (desde 3,7%). La zona euro se publica el 1 de diciembre con consenso del 3,8% al 3,9% tras el 4,0%. Difícilmente cambia la subida del BCE de diciembre, pero puede mover lo que se descuenta para 2027 y por tanto la duración. En contra, la OPEP+ mantiene sus objetivos y hay nuevos incidentes en Ormuz."
    }
   ],
   "calendario": [
-   "09:00 IPC adelantado de España (noviembre): previsto 4,6%; anterior 4,9%",
-   "Por la mañana: IPC adelantado de Francia y paro en Alemania (consenso sin verificar)",
-   "10:00 Encuesta del BCE sobre expectativas de los consumidores (octubre)",
-   "Sentimiento económico de la zona euro (hora y consenso sin verificar)",
-   "Cumbre extraordinaria de la UE y revisión de S&P sobre Francia (hora no publicada)",
-   "EE.UU.: media sesión, cierre a las 19:00",
-   "Publicado: IPC subyacente de Tokio 2,9%; previsto 3,0%; anterior 2,6% (una sola fuente)",
-   "Domingo 29: elecciones generales en España"
+   "10:00 Alemania, IPC de los primeros estados federados (noviembre)",
+   "Mañana (hora sin verificar): Italia, IPC adelantado de noviembre, sin consenso verificado",
+   "14:00 Alemania, IPC adelantado de noviembre: anterior 2,8%, sin consenso publicado",
+   "Tarde (hora sin verificar): EE.UU., encuesta manufacturera de la Fed de Dallas, sin consenso verificado",
+   "Martes: IPC zona euro 11:00 (previsto 3,8% a 3,9%, anterior 4,0%) e ISM manufacturero 16:00 (previsto 55,0 a 55,2, anterior 55,5)",
+   "Viernes 14:30: empleo de EE.UU. (nóminas previstas +90.000, anterior +165.000; paro 4,1% frente a 4,1%)"
   ],
   "usa": {
-   "sesion": "25/11",
+   "sesion": "27/11",
    "indices": [
     [
      "SPY",
-     "716,70",
-     "-0,29%",
-     "+5,10%"
+     "728,32",
+     "+1,62%",
+     "+6,80%"
     ],
     [
      "QQQ",
-     "633,93",
-     "-0,65%",
-     "+3,19%"
+     "650,99",
+     "+2,69%",
+     "+5,97%"
     ],
     [
      "DIA",
-     "501,27",
-     "+0,31%",
-     "+4,31%"
+     "507,60",
+     "+1,26%",
+     "+5,62%"
     ],
     [
      "MAGS",
-     "65,06",
-     "-1,05%",
-     "-1,36%"
+     "66,53",
+     "+2,24%",
+     "+0,86%"
     ]
    ],
    "sectores": [
     [
-     "Materiales (XLB)",
-     "51,21",
-     "+2,07%",
-     "+12,92%"
-    ],
-    [
-     "Inmobiliario (XLRE)",
-     "43,86",
-     "+0,92%",
-     "+8,70%"
-    ],
-    [
-     "Comunicaciones (XLC)",
-     "105,38",
-     "+0,89%",
-     "-10,48%"
-    ],
-    [
-     "Industriales (XLI)",
-     "162,95",
-     "+0,83%",
-     "+5,05%"
-    ],
-    [
-     "Energía (XLE)",
-     "60,90",
-     "+0,74%",
-     "+36,21%"
-    ],
-    [
-     "Financiero (XLF)",
-     "56,51",
-     "+0,71%",
-     "+3,18%"
-    ],
-    [
-     "Utilities (XLU)",
-     "43,61",
-     "+0,48%",
-     "+2,16%"
-    ],
-    [
-     "Consumo básico (XLP)",
-     "92,30",
-     "+0,46%",
-     "+18,82%"
+     "Tecnología (XLK)",
+     "160,15",
+     "+2,80%",
+     "+11,24%"
     ],
     [
      "Consumo discrecional (XLY)",
-     "117,49",
-     "-0,20%",
-     "-1,61%"
+     "119,97",
+     "+2,11%",
+     "+0,47%"
+    ],
+    [
+     "Comunicaciones (XLC)",
+     "107,48",
+     "+1,99%",
+     "-8,70%"
+    ],
+    [
+     "Materiales (XLB)",
+     "52,15",
+     "+1,84%",
+     "+14,99%"
+    ],
+    [
+     "Industriales (XLI)",
+     "165,56",
+     "+1,60%",
+     "+6,73%"
+    ],
+    [
+     "Energía (XLE)",
+     "61,67",
+     "+1,26%",
+     "+37,93%"
+    ],
+    [
+     "Financiero (XLF)",
+     "57,16",
+     "+1,15%",
+     "+4,36%"
+    ],
+    [
+     "Inmobiliario (XLRE)",
+     "44,14",
+     "+0,64%",
+     "+9,39%"
+    ],
+    [
+     "Consumo básico (XLP)",
+     "92,68",
+     "+0,41%",
+     "+19,31%"
     ],
     [
      "Salud (XLV)",
-     "183,68",
-     "-0,56%",
-     "+18,41%"
+     "184,20",
+     "+0,28%",
+     "+18,75%"
     ],
     [
-     "Tecnología (XLK)",
-     "155,79",
-     "-0,83%",
-     "+8,21%"
+     "Utilities (XLU)",
+     "43,73",
+     "+0,28%",
+     "+2,44%"
     ]
    ],
    "notas": [
-    "El jueves 26 no hubo sesión (Acción de Gracias): los datos son los del miércoles 25.",
-    "8 de 11 sectores subieron con el SPY en negativo por el peso de la tecnología (la nota anterior indicaba nueve; son ocho).",
-    "MAGS quedó rezagado frente al SPY. Tecnología pasa de +18,27% en el año el 13 de noviembre a +8,21%."
+    "Sesión reducida del viernes 27 tras Acción de Gracias.",
+    "Los 11 sectores subieron. Tecnología lideró con los semiconductores y utilities y salud quedaron rezagados.",
+    "MAGS superó al SPY y vuelve a positivo en el año. SanDisk subió un 15,96%, Micron un 7,60% y Vertex cayó un 5,24%."
    ]
   },
   "ibex": [
-   "Cierre del 26 de noviembre en 19.057,90 puntos (+2,27%), recupera los 19.000.",
-   "Solaria (SLR.MC) +7,85% e Indra (IDR.MC) +5%, sin catalizador identificado.",
-   "Santander (SAN.MC) +4,11%, en el rebote de la banca.",
-   "Logista (LOG.MC) +3,74% por la posible oferta de Altria sobre Imperial Brands, su accionista de control.",
-   "Merlin (MRL.MC) +3,37%, sin motivo conocido.",
-   "Iberdrola (IBE.MC): visto bueno de Bruselas a la compra del 80% de Caruna.",
-   "Grifols (GRF.MC): dividendo bruto de 0,15€ el 4 de diciembre.",
-   "Rovi (ROVI.MC) −0,39%, único valor en negativo."
+   "Cierre del viernes 27: 19.386,6 (+1,72%); semana +2,72%; año +12,01%",
+   "ArcelorMittal (MTS.MC) +4,69% y Santander (SAN.MC) +4,43%, ligados por XTB al nombramiento en Brasil de un ministro de Finanzas procedente de la banca",
+   "Acciona Energía (ANE.MC) +4,05%, tras publicarse que Acciona estudia reintegrarla",
+   "Merlin (MRL.MC) +3,88% y Logista (LOG.MC) +3,61%, sin motivo conocido; ningún valor cayó más de un 2%",
+   "Inditex (ITX.MC) publica resultados el miércoles"
   ]
  },
  "historial": [
+  {
+   "fecha": "27 de noviembre de 2026",
+   "temas": [
+    {
+     "t": "BCE: diciembre muy encarrilado y relevo para 2027",
+     "r": "Las actas de la reunión de octubre (depósito sin cambios en el 2,50%) muestran que muchos miembros podrían haber apoyado subir ya, aunque otros señalaron la incertidumbre, el endurecimiento que ya provocan las rentabilidades y la falta de efectos de segunda ronda. Los líderes de la eurozona eligieron a Pablo Hernández de Cos para suceder a Lagarde, con toma de posesión prevista el 8 de febrero de 2027 y nombramiento formal en diciembre; Laurence Boone releva a Schnabel y Markus Brunnermeier a Lane. MUFG espera continuidad y otra subida de 25pb en marzo, y Jefferies lo considera algo más acomodaticio que su rival, Knot. El relevo no altera diciembre; la duda es cuánto hay después. El IPC adelantado de España de hoy (previsto 4,6% frente a 4,9%) sería un primer alivio, pero un solo país no confirma un giro."
+    },
+    {
+     "t": "Francia pasa examen y el crédito euro no está pagando",
+     "r": "S&P revisa hoy Francia; a 29 de octubre la tenía en A+ estable. La OAT a 10 años está en el 4,75% y el diferencial con Alemania en 149,5pb, frente a más de 170pb a finales de octubre, mientras España cerró en el 3,854% con una prima de 60,6pb. Un paso a perspectiva negativa es el escenario intermedio a vigilar. El diferencial high yield euro estaba en 356pb el 24 de noviembre (media desde 2023: 325pb), sin niveles de estrés. Según Amundi, en 2026 el exceso de rentabilidad frente a deuda pública es del −0,1% en grado de inversión y del −0,9% en high yield, así que conviene separar lo que aporta la duración de lo que aporta el crédito."
+    },
+    {
+     "t": "Europa rebota y España llega a las urnas",
+     "r": "El jueves, sin Wall Street, el STOXX 600 subió un 1,8% hasta 636,98, el EuroStoxx 50 un 2,04% y el Ibex un 2,27%, con alivio por la intención de EE.UU. de limitar los nuevos aranceles a lo pactado en los acuerdos (15% con la UE), aunque China rechazó la propuesta. Imperial Brands subió un 13,3% tras confirmar Altria que estudia una posible oferta. Hoy es la última sesión antes de las generales del domingo y, según Bolsamania, las encuestas descuentan un cambio de Gobierno. La prima española apenas se movió, así que la deuda no refleja tensión política. El riesgo del lunes está en la distancia entre lo esperado y el resultado o en una venta con la noticia."
+    }
+   ]
+  },
   {
    "fecha": "26 de noviembre de 2026",
    "temas": [
