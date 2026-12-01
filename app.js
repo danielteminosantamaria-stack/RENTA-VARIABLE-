@@ -168,6 +168,7 @@
         tile("#/amplitud", "trend", "Mercado", "Amplitud de mercado", "NYSE y gráficos"),
         tile("#/estado", "alert", "Seguimiento", "Estado de fondos", "sigmas de día, semana y mes"),
         tile("#/macro", "chart", "Para el cliente", "Macro", "gráficos y PDF"),
+        tile("#/tecnico", "trend", "Cada mes", "Análisis técnico del mes", "S&P 500 y señales"),
         tile("#/nota", "doc", "Cada día", "Nota diaria", "mercados y macro")
       ]) +
       '<h2 class="sec">Movimientos de la semana</h2><div class="movers">' + moversPanel("rf") + moversPanel("rv") + "</div>" +
@@ -3422,6 +3423,14 @@
         }).join("");
       }).join("") + "</tbody></table></div>";
   }
+  function viewTecnico() {
+    setTitle("Análisis técnico del mes");
+    var T = window.TECNICO || {};
+    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Análisis técnico del mes</h1><p class="sub">' + esc(T.titulo || "") + (T.fecha ? " · " + esc(T.fecha) : "") + "</p>" +
+      (T.texto ? '<p class="note" style="margin-top:0">' + esc(T.texto) + "</p>" : "") +
+      (T.imagen ? '<a class="tecimg" href="' + esc(T.imagen) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img src="' + esc(T.imagen) + '" alt="Gráfico del análisis técnico del mes: precio, momentum y z-score de volumen" loading="lazy"></a>' : '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay análisis técnico publicado.</div>') +
+      '<p class="note">Lectura de datos, no constituye asesoramiento personalizado.</p>' + footer("rv");
+  }
   function viewMacro() {
     setTitle("Macro");
     var M = mxData(), h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Macro</h1>' +
@@ -3765,6 +3774,7 @@
     if (p[0] === "estado") return viewEstado();
     if (p[0] === "nota") return viewNota();
     if (p[0] === "macro") return viewMacro();
+    if (p[0] === "tecnico") return viewTecnico();
     if (p[0] === "accion" && p[1]) return viewStock(decodeURIComponent(p[1]));
     if (p[0] === "gestora" && p[1] && window.BUSCA) return window.BUSCA.gestora(app, setTitle, decodeURIComponent(p[1]));
     if (p[0] === "acceso") { location.replace("#/"); return; }
