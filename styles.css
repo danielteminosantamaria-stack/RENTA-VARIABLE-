@@ -2401,3 +2401,10 @@ html.dark ::selection { background: #7a1d3a; }
 @media screen and (max-width: 900px) { .bpage .candh, .bpage .cand { grid-template-columns: 18px 32px minmax(0, 1fr) 80px minmax(0, 250px) 74px; } }
 @media screen and (max-width: 640px) { .bpage .cand { grid-template-columns: 18px minmax(0, 1fr) auto; } .bpage .cw { grid-column: 1 / -1; justify-content: flex-start; } }
 .bpage .cand .cw input.cwi { position: static !important; width: 62px !important; height: 30px !important; margin: 0 !important; padding: 0 6px !important; border-radius: 7px !important; -moz-appearance: textfield; appearance: auto; }
+
+/* ISIN copiable */
+.isin { position: relative; cursor: copy; border-radius: 4px; transition: background-color .15s; }
+.isin:hover { background: rgba(163, 23, 63, .09); }
+.isin::after { content: ""; display: inline-block; width: 12px; height: 12px; margin-left: 4px; vertical-align: -1px; opacity: 0; background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3173f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M5 15V5a2 2 0 0 1 2-2h10'/%3E%3C/svg%3E"); transition: opacity .15s; }
+.isin:hover::after, .isin:focus::after { opacity: 1; }
+.isin.ok::after { content: "Copiado"; width: auto; height: auto; margin-left: 6px; padding: 1px 6px; border-radius: 9px; background: #1f7a4d; color: #fff; font: 600 10.5px/1.5 inherit; opacity: 1; vertical-align: 1px; }

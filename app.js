@@ -3808,6 +3808,42 @@
     if (a && history.state && history.state.prev === a.getAttribute("href")) { e.preventDefault(); history.back(); }
   });
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  // ISIN copiable: al pasar el ratón por cualquier ISIN aparece el icono de copiar; un clic lo copia
+  (function () {
+    var RE = /\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b/g, SKIP = "A,BUTTON,INPUT,TEXTAREA,SCRIPT,STYLE,SELECT,OPTION,TITLE,SVG", busy = false;
+    function wrap(root) {
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), list = [], n;
+      while ((n = w.nextNode())) {
+        if (!/[0-9]/.test(n.nodeValue) || n.nodeValue.search(RE) < 0) continue;
+        var p = n.parentNode, bad = false;
+        while (p && p !== root.parentNode) { if (p.nodeType === 1 && (SKIP.indexOf(p.tagName.toUpperCase()) > -1 || p.classList.contains("isin") || p.id === "deck")) { bad = true; break; } p = p.parentNode; }
+        if (!bad) list.push(n);
+      }
+      list.forEach(function (t) {
+        var txt = t.nodeValue, f = document.createDocumentFragment(), last = 0, m;
+        RE.lastIndex = 0;
+        while ((m = RE.exec(txt))) {
+          if (m.index > last) f.appendChild(document.createTextNode(txt.slice(last, m.index)));
+          var sp = document.createElement("span"); sp.className = "isin"; sp.setAttribute("data-isin", m[0]); sp.setAttribute("title", "Copiar ISIN"); sp.textContent = m[0];
+          f.appendChild(sp); last = m.index + m[0].length;
+        }
+        if (last < txt.length) f.appendChild(document.createTextNode(txt.slice(last)));
+        t.parentNode.replaceChild(f, t);
+      });
+    }
+    function run() { if (busy) return; busy = true; try { wrap(app); } catch (e) {} busy = false; }
+    new MutationObserver(function () { run(); }).observe(app, { childList: true, subtree: true });
+    run();
+    app.addEventListener("click", function (e) {
+      var el = e.target.closest && e.target.closest(".isin");
+      if (!el) return;
+      e.preventDefault(); e.stopPropagation();
+      var v = el.getAttribute("data-isin");
+      function ok() { el.classList.add("ok"); setTimeout(function () { el.classList.remove("ok"); }, 1300); }
+      function fb() { var t = document.createElement("textarea"); t.value = v; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); ok(); } catch (x) {} t.remove(); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, fb); else fb();
+    }, true);
+  })();
   window.addEventListener("hashchange", navigate);
   navigate();
 })();
