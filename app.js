@@ -3426,9 +3426,9 @@
   function viewTecnico() {
     setTitle("Análisis técnico del mes");
     var T = window.TECNICO || {};
-    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Análisis técnico del mes</h1><p class="sub">' + esc(T.titulo || "") + (T.fecha ? " · " + esc(T.fecha) : "") + "</p>" +
+    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Análisis técnico del mes</h1><p class="sub">' + (T.fecha ? esc(T.fecha) : "") + "</p>" +
       (T.texto ? '<p class="note" style="margin-top:0">' + esc(T.texto) + "</p>" : "") +
-      (T.imagen ? '<a class="tecimg" href="' + esc(T.imagen) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img src="' + esc(T.imagen) + '" alt="Gráfico del análisis técnico del mes: precio, momentum y z-score de volumen" loading="lazy"></a>' : '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay análisis técnico publicado.</div>') +
+      ((T.imagenes || []).length ? T.imagenes.map(function (x) { return '<h2 class="sec">' + esc(x.titulo || "") + '</h2><a class="tecimg" href="' + esc(x.src) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img src="' + esc(x.src) + '" alt="Gráfico: ' + esc(x.titulo || "análisis técnico") + '" loading="lazy"></a>'; }).join("") : '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay análisis técnico publicado.</div>') +
       '<p class="note">Lectura de datos, no constituye asesoramiento personalizado.</p>' + footer("rv");
   }
   function viewMacro() {
