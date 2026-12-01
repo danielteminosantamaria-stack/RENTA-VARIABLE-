@@ -3814,7 +3814,7 @@
     if (!el) return;
     e.preventDefault();
     var v = el.getAttribute("data-isin") || el.textContent.trim();
-    function ok() { el.classList.add("ok"); setTimeout(function () { el.classList.remove("ok"); }, 1300); }
+    function ok() {}
     function fb() { var t = document.createElement("textarea"); t.value = v; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); var r = false; try { r = document.execCommand("copy"); } catch (x) {} t.remove(); if (r) ok(); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, fb); else fb();
   });
