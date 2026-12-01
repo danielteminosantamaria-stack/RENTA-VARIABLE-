@@ -3423,6 +3423,14 @@
         }).join("");
       }).join("") + "</tbody></table></div>";
   }
+  function viewMedia() {
+    setTitle("Media");
+    var L = window.MEDIA || [];
+    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Media</h1><p class="sub">Grabaciones y enlaces.</p>' +
+      (L.length ? '<div class="medlist">' + L.map(function (x) {
+        return '<a class="medit" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer"><span class="medic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span class="medt"><b>' + esc(x.titulo) + "</b><small>" + esc(x.tipo || "Enlace") + (x.fecha ? " · " + esc(x.fecha) : "") + '</small></span><span class="medgo">Abrir ↗</span></a>';
+      }).join("") + "</div>" : '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay contenido.</div>') + footer("rv");
+  }
   function viewTecnico() {
     setTitle("Análisis técnico del mes");
     var T = window.TECNICO || {};
@@ -3775,6 +3783,7 @@
     if (p[0] === "nota") return viewNota();
     if (p[0] === "macro") return viewMacro();
     if (p[0] === "tecnico") return viewTecnico();
+    if (p[0] === "media") return viewMedia();
     if (p[0] === "accion" && p[1]) return viewStock(decodeURIComponent(p[1]));
     if (p[0] === "gestora" && p[1] && window.BUSCA) return window.BUSCA.gestora(app, setTitle, decodeURIComponent(p[1]));
     if (p[0] === "acceso") { location.replace("#/"); return; }
