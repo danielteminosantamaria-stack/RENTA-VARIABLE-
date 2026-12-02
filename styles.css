@@ -2453,3 +2453,4 @@ html.dark ::selection { background: #7a1d3a; }
 @media (max-width: 900px) { .hero.vis.hv2 { grid-template-columns: 1fr !important; gap: 26px; } .hero.vis.hv2 h1 { font-size: 40px; } .hv-s b { font-size: 30px; } }
 @media (min-width: 901px) { .hero.vis.hv2 { display: grid !important; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) !important; gap: 48px; align-items: center; padding-top: 58px !important; padding-bottom: 70px !important; } .hv-cta { margin-top: 28px; } }
 @media (max-width: 900px) { .hero.vis.hv2 { display: block !important; } .hv-side { margin-top: 26px; } .hv-s { padding: 16px 18px; } }
+@media (min-width: 901px) { .hero.vis.hv2 { grid-template-columns: minmax(0, 1fr) !important; padding-top: 64px !important; padding-bottom: 76px !important; } }
