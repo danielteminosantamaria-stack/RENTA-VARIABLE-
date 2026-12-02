@@ -3429,6 +3429,7 @@
     E.carteras.forEach(function (c) { c.items.forEach(function (x) { all.push({ c: c.n, i: x.i, v: x.v, pl: x.pl, t: x.t }); }); });
     if (!all.length) { app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>ETFs</h1><div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay ETF anotados.</div>' + footer("rv"); return; }
     function eu(v) { return nf(v, 2) + " €"; }
+    var seen = {}; all = all.filter(function (x) { if (seen[x.i]) return false; seen[x.i] = 1; return true; });
     all.sort(function (a, b) { return a.c < b.c ? -1 : a.c > b.c ? 1 : (b.v == null ? -1 : b.v) - (a.v == null ? -1 : a.v); });
     var MT = window.ETFMET || {};
     function nm(i) { return "<b>" + esc((MT[i] && MT[i].nombre) || "Sin nombre") + "</b>"; }
