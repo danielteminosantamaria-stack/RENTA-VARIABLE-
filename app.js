@@ -1524,6 +1524,7 @@
     try { var v = JSON.parse(localStorage.getItem(PF_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   }
   var PF = loadPf();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* sin soporte */ }
   function savePf() { try { localStorage.setItem(PF_KEY, JSON.stringify(PF)); } catch (e) { /* sin almacenamiento */ } }
   function uid() { return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function pfById(id) { return PF.filter(function (p) { return p.id === id; })[0] || null; }
