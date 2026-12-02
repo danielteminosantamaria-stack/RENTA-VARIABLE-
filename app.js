@@ -143,12 +143,20 @@
   function searchHtml() {
     return '<div class="search big">' + icon() + '<input id="q" type="search" placeholder="Buscar fondo por nombre o ISIN" autocomplete="off" aria-label="Buscar fondo"></div><div class="results" id="res"></div>';
   }
+  function dmy(s) { var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s || ""); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; }
+  // Último lunes para el que hay valores liquidativos: la variación semanal va de lunes a lunes
+  function lastMonday() {
+    var best = null, bs = "";
+    FUNDS.forEach(function (f) { var d = dmy(f.nd); if (d && d.getDay() === 1 && (!best || d > best)) { best = d; bs = f.nd; } });
+    return bs;
+  }
   function moversPanel(t) {
-    var l = ofType(t).filter(function (f) { return isNum(f.ret.w1); }).sort(function (a, b) { return b.ret.w1 - a.ret.w1; });
-    var pick = l.slice(0, 5).concat(l.slice(-5).reverse());
+    var mon = lastMonday();
+    var l = ofType(t).filter(function (f) { return isNum(f.ret.w1) && f.nd === mon; }).sort(function (a, b) { return b.ret.w1 - a.ret.w1; });
+    var pick = l.slice(0, 5).concat(l.slice(5).slice(-5).reverse());
     if (!pick.length) return "";
     var mx = Math.max.apply(null, pick.map(function (f) { return Math.abs(f.ret.w1); })) || 1;
-    return '<section class="mv"><h3>' + esc(CATS[t].top) + '</h3><p class="label">5 mejores y 5 peores de la semana</p>' + pick.map(function (f) {
+    return '<section class="mv"><h3>' + esc(CATS[t].top) + '</h3><p class="label">5 mejores y 5 peores de la semana · VL del lunes ' + esc(mon) + ' · ' + l.length + ' fondos</p>' + pick.map(function (f) {
       var w = Math.max(2, Math.abs(f.ret.w1) / mx * 100).toFixed(0);
       return '<a class="mvrow" href="#/fondo/' + encodeURIComponent(f.id) + '" title="' + esc(f.n + " · " + f.g) + '"><span class="mvn">' + fLogo(f.g) + '<em>' + esc(f.n) + '</em></span><span class="mvbar"><i class="' + (f.ret.w1 < 0 ? "neg" : "pos") + '" style="width:' + w + '%"></i></span>' + ret(f.ret.w1) + "</a>";
     }).join("") + "</section>";
