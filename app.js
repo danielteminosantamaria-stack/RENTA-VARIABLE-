@@ -3430,13 +3430,17 @@
     if (!all.length) { app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>ETFs</h1><div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay ETF anotados.</div>' + footer("rv"); return; }
     function eu(v) { return nf(v, 2) + " €"; }
     all.sort(function (a, b) { return a.c < b.c ? -1 : a.c > b.c ? 1 : (b.v == null ? -1 : b.v) - (a.v == null ? -1 : a.v); });
+    var MT = window.ETFMET || {};
+    function nm(i) { return "<b>" + esc((MT[i] && MT[i].nombre) || "Sin nombre") + "</b>"; }
+    function pc(v, c) { return v == null ? '<td class="num muted">n/d</td>' : '<td class="num' + (c ? (v >= 0 ? " pos" : " neg") : "") + '">' + (c && v >= 0 ? "+" : "") + nf(v, 1) + "%</td>"; }
+    function mt(i) { var q = MT[i]; return q ? pc(q.r1, 1) + pc(q.r3, 1) + pc(q.ri, 1) + pc(q.vol, 0) + pc(q.mdd, 0) : '<td class="num muted" colspan="5">n/d</td>'; }
     var rows = all.map(function (x) {
-      if (x.v == null) return "<tr><td><b>" + esc(x.i) + "</b></td><td>" + esc(x.c) + '</td><td class="num muted" colspan="4">Sin datos</td></tr>';
+      if (x.v == null) return "<tr><td>" + nm(x.i) + "</td><td>" + esc(x.i) + "</td><td>" + esc(x.c) + '</td><td class="num muted" colspan="3">Sin datos</td>' + mt(x.i) + "</tr>";
       var pr = x.pl / (x.v - x.pl) * 100, k = x.pl >= 0 ? "pos" : "neg", sg = x.pl >= 0 ? "+" : "";
-      return "<tr><td><b>" + esc(x.i) + "</b></td><td>" + esc(x.c) + '</td><td class="num">' + eu(x.v) + '</td><td class="num ' + k + '">' + sg + eu(x.pl) + '</td><td class="num ' + k + '">' + sg + nf(pr, 1) + '%</td><td class="num">' + x.t + "</td></tr>";
+      return "<tr><td>" + nm(x.i) + "</td><td>" + esc(x.i) + "</td><td>" + esc(x.c) + '</td><td class="num">' + eu(x.v) + '</td><td class="num ' + k + '">' + sg + eu(x.pl) + '</td><td class="num ' + k + '">' + sg + nf(pr, 1) + '%</td>' + mt(x.i) + "</tr>";
     }).join("");
-    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>ETFs</h1><p class="sub">Posiciones a ' + esc(E.fecha || "") + ".</p>" +
-      '<section class="block"><div class="table-wrap"><table><thead><tr><th>ISIN</th><th>Cuenta</th><th class="num">Valor</th><th class="num">Ganancia</th><th class="num">Rentab.</th><th class="num">Títulos</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>" + footer("rv");
+    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>ETFs</h1><p class="sub">Posiciones a ' + esc(E.fecha || "") + ". Histórico calculado con precios mensuales de IBKR (hasta 5 años, o desde el lanzamiento si es más reciente); la volatilidad y la máxima caída con datos mensuales quedan algo infravaloradas. Rentabilidades anualizadas a 3 años y desde inicio.</p>" +
+      '<section class="block"><div class="table-wrap"><table><thead><tr><th>ETF</th><th>ISIN</th><th>Cuenta</th><th class="num">Valor</th><th class="num">Ganancia</th><th class="num">Rentab. posición</th><th class="num">1 año</th><th class="num">3 años anual.</th><th class="num">Desde inicio anual.</th><th class="num">Volatilidad anual</th><th class="num">Máx. caída</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>" + footer("rv");
   }
   function viewMedia() {
     setTitle("Media");
