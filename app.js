@@ -2339,15 +2339,15 @@
     var items = Object.keys(cw).map(function (c) { return [c, cw[c]]; }).sort(function (a, b) { return b[1] - a[1]; });
     h += '<section class="block"><h3>Peso por categoría</h3>' + bars(items, Math.max.apply(null, items.map(function (x) { return x[1]; })) || 1, false) + "</section>";
     // Por año
-    var yrs = YEARS.map(function (yy) { var a = wAvg(p, function (f) { return annOf(f, yy); }); return a.cov > 0.999 ? [yearLabel(yy), a.v] : null; }).filter(function (x) { return x && isNum(x[1]); });
+    var yrs = YEARS.map(function (yy) { var a = wAvg(p, function (f) { return annOf(f, yy); }); return a.cov > 0 ? [yearLabel(yy), a.v, a.cov] : null; }).filter(function (x) { return x && isNum(x[1]); });
     if (yrs.length) {
       var yW = 560, yH = 250, ymax = Math.max.apply(null, yrs.map(function (x) { return Math.abs(x[1]); })) || 1, yneg = yrs.some(function (x) { return x[1] < 0; }), yb = yneg ? 130 : 190, yph = yneg ? 96 : 150, ycw = (yW - 20) / yrs.length;
       h += '<section class="block"><h3>Rentabilidad por año</h3><svg viewBox="0 0 ' + yW + " " + yH + '" width="100%" role="img" aria-label="Rentabilidad por año de la cartera"><line x1="10" x2="' + (yW - 10) + '" y1="' + yb + '" y2="' + yb + '" stroke="#bbb"/>' + yrs.map(function (y, k) {
         var hh = Math.max(2, Math.abs(y[1]) / ymax * yph), x = 10 + k * ycw + ycw * 0.18, w = ycw * 0.64, up = y[1] >= 0;
         return '<rect x="' + x.toFixed(1) + '" y="' + (up ? yb - hh : yb).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="3" fill="' + (up ? "#1e7a4a" : "#a9a4b0") + '"/>' +
           '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (up ? yb - hh - 6 : yb + hh + 14).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#222">' + nf(y[1], 1) + "%</text>" +
-          '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (yH - 6) + '" text-anchor="middle" font-size="11" fill="#666">' + esc(String(y[0]).replace(/ \(.*$/, "*")) + "</text>";
-      }).join("") + '</svg><p class="note">Solo años en los que todos los fondos tienen dato. * Año en curso.</p></section>';
+          '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (yH - 6) + '" text-anchor="middle" font-size="11" fill="#666">' + esc(String(y[0]).replace(/ \(.*$/, "*")) + (y[2] < 0.999 ? "†" : "") + "</text>";
+      }).join("") + '</svg><p class="note">† Año calculado solo con los fondos que ya existían entonces (pesos reajustados a ese grupo). * Año en curso.</p></section>';
     }
     // Métricas ponderadas
     var mw = [["Rentabilidad 3 años", "y3", true], ["Rentabilidad 5 años", "y5", true], ["Volatilidad 3 años", "vol3"], ["Sharpe 3 años", "sh3"], ["Sortino 1 año", "so1"], ["MAR 1 año", "mar1"]].map(function (x) {
@@ -2968,7 +2968,7 @@
   function portYear(lines, y) {
     var s = 0, c = 0, tw = 0;
     lines.forEach(function (l) { tw += l.w; var f = l.id ? byId(l.id) : null, r = f ? annOf(f, y) : null; if (r !== null) { s += l.w * r; c += l.w; } });
-    return tw && c / tw >= 0.8 ? s / c : null;
+    return tw && c > 0 ? s / c : null;
   }
   function gcStressHtml(L, prop, tot, pr) {
     var PL = prop.lines.map(function (x) { return { id: x.id, w: x.w, bucket: bucketOf(byId(x.id)) }; });
@@ -2978,7 +2978,7 @@
       if (a === null && b === null) return;
       h += "<tr><td>" + esc(yearLabel(y)) + "</td><td>" + (a === null ? "–" : ret(a)) + "</td><td>" + (b === null ? "–" : "<b>" + ret(b) + "</b>") + "</td><td>" + (r === null ? "–" : ret(r)) + "</td></tr>";
     });
-    h += '</tbody></table></div><p class="note">Con las rentabilidades anuales de cada fondo y los pesos actuales o propuestos de hoy (no son rentabilidades reales de la cartera, que habría cambiado de pesos). Solo se muestran los años con datos para al menos el 80% del peso.</p></section>';
+    h += '</tbody></table></div><p class="note">Con las rentabilidades anuales de cada fondo y los pesos actuales o propuestos de hoy (no son rentabilidades reales de la cartera, que habría cambiado de pesos). Cada año se calcula con los fondos que ya existían entonces.</p></section>';
     var k = function (lines, get) { return wAvg({ lines: lines }, get).v; };
     var cmp = [["Rentabilidad del año", function (f) { return f.ret.ytd; }, 1], ["Rentabilidad 1 año", function (f) { return f.ret.y1; }, 1], ["Rentabilidad 3 años", function (f) { return f.ret.y3; }, 1], ["Volatilidad 1 año", function (f) { return f.vol[0]; }, 0], ["Sharpe 1 año", function (f) { return f.sharpe[0]; }, 2], ["Caída máxima (aprox., prudente)", function (f) { return f.dd[4]; }, 0]];
     h += '<section class="block"><h3>Frente a la cartera de referencia del perfil ' + pr.n.toLowerCase() + '</h3><div class="table-wrap"><table><thead><tr><th scope="col"></th><th scope="col">Actual</th><th scope="col">Propuesta</th><th scope="col">Referencia</th></tr></thead><tbody>' +
