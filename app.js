@@ -3353,7 +3353,7 @@
             ESP.map(function (p) { return "<td>" + sg(esSig(f, p)) + "</td>"; }).join("") + "</tr>";
         }).join("") + "</tbody></table></div>";
     });
-    if (E.resumen) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:1.05rem">Resumen del informe semanal (' + esc(E.fecha || "") + ")</h2><p class=\"stxt\">" + esc(E.resumen) + "</p></div>";
+    if (E.resumen) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:1.05rem">Resumen del informe semanal (' + esc(E.fecha || "") + ")</h2><p class=\"stxt\">" + esc(E.resumen) + "</p>" + (E.generado ? "<p class=\"note\" style=\"margin:8px 0 0\">Análisis realizado el " + esc(E.generado) + ". " + esc(E.vl || "") + ".</p>" : "") + "</div>";
     h += '<p class="note">La sigma divide la rentabilidad del periodo entre la volatilidad a 3 años del fondo ajustada a ese periodo. «Frente a su categoría» resta la mediana de los fondos de la misma categoría de esta web (solo si hay 3 o más). Se recalcula con cada actualización de datos.</p>';
     app.innerHTML = h + footer("rv");
     Array.prototype.forEach.call(document.querySelectorAll(".es2t2 tbody tr"), function (tr) { function go() { location.hash = "#/fondo/" + encodeURIComponent(tr.getAttribute("data-id")); } tr.addEventListener("click", go); tr.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); }); });
