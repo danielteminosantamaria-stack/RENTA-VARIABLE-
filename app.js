@@ -1524,49 +1524,7 @@
     try { var v = JSON.parse(localStorage.getItem(PF_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   }
   var PF = loadPf();
-  function savePf() { try { localStorage.setItem(PF_KEY, JSON.stringify(PF)); } catch (e) { /* sin almacenamiento */ } syncPush(); }
-
-  // ---------- sincronizacion entre dispositivos (sin contraseña; sin importes ni datos de cliente) ----------
-  var SYNC_ID = "cf_sync_id", SYNC_API = "https://jsonblob.com/api/jsonBlob", syncTimer = null, syncMsg = "";
-  function syncId() { try { return localStorage.getItem(SYNC_ID) || ""; } catch (e) { return ""; } }
-  function syncSlim() {
-    return PF.map(function (p) {
-      return { id: p.id, name: p.name, lines: p.lines.map(function (l) { var o = { id: l.id, w: l.w }; if (isNum(l.w0)) o.w0 = l.w0; return o; }) };
-    });
-  }
-  function syncPush() {
-    var id = syncId(); if (!id) return;
-    clearTimeout(syncTimer);
-    syncTimer = setTimeout(function () {
-      fetch(SYNC_API + "/" + encodeURIComponent(id), { method: "PUT", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ pf: syncSlim() }) })
-        .then(function (r) { syncMsg = r.ok ? "Sincronizado." : "No se pudo sincronizar."; }).catch(function () { syncMsg = "Sin conexión: se sincronizará más tarde."; });
-    }, 700);
-  }
-  function syncPull(id) {
-    return fetch(SYNC_API + "/" + encodeURIComponent(id), { headers: { Accept: "application/json" } }).then(function (r) { if (!r.ok) throw new Error("x"); return r.json(); }).then(function (d) {
-      var rem = (d && Array.isArray(d.pf)) ? d.pf : [], loc = {};
-      PF.forEach(function (p) { loc[p.id] = p; });
-      var ids = {};
-      var merged = rem.map(function (r) {
-        ids[r.id] = 1; var o = loc[r.id];
-        return { id: r.id, name: r.name, amount: o ? o.amount : null, lines: (r.lines || []).map(function (l) {
-          var ol = o ? o.lines.filter(function (x) { return x.id === l.id; })[0] : null, n = { id: l.id, w: l.w };
-          if (isNum(l.w0)) n.w0 = l.w0; if (ol && isNum(ol.v)) n.v = ol.v; return n; }) };
-      });
-      PF.forEach(function (p) { if (!ids[p.id]) merged.push(p); });
-      PF = merged;
-      try { localStorage.setItem(PF_KEY, JSON.stringify(PF)); } catch (e) { /* sin almacenamiento */ }
-    });
-  }
-  function syncCreate() {
-    return fetch(SYNC_API, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ pf: syncSlim() }) }).then(function (r) {
-      var loc = r.headers.get("Location") || r.headers.get("location") || "", id = loc.split("/").pop();
-      if (!r.ok || !id) throw new Error("x");
-      try { localStorage.setItem(SYNC_ID, id); } catch (e) { /* sin almacenamiento */ }
-      return id;
-    });
-  }
-  if (syncId()) syncPull(syncId()).then(function () { if (/^#\/carteras?/.test(location.hash)) route(); }).catch(function () { /* sin conexion */ });
+  function savePf() { try { localStorage.setItem(PF_KEY, JSON.stringify(PF)); } catch (e) { /* sin almacenamiento */ } }
   function uid() { return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function pfById(id) { return PF.filter(function (p) { return p.id === id; })[0] || null; }
   function sumW(p) { return p.lines.reduce(function (a, l) { return a + (isNum(l.w) ? l.w : 0); }, 0); }
@@ -1798,7 +1756,7 @@
   function viewPortfolios() {
     setTitle("Carteras");
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Carteras</h1>' +
-      '<p class="sub">Crea carteras con fondos de la web y sigue su rentabilidad y riesgo. Se guardan en este navegador. Con la sincronización activa se comparten entre tus dispositivos (solo nombre, fondos y pesos, sin importes).</p>';
+      '<p class="sub">Crea carteras con fondos de la web y sigue su rentabilidad y riesgo. Las carteras se guardan solo en este navegador, no se envían a ningún sitio. Usa Exportar para guardar una copia.</p>';
     h += '<div class="pf-grid">' + (PF.length ? PF.map(function (p) {
       var a = wAvg(p, function (f) { return f.ret.ytd; });
       return '<a class="pfcard" href="#/cartera/' + encodeURIComponent(p.id) + '"><b>' + esc(p.name) + "</b><small>" + p.lines.length +
@@ -1813,23 +1771,7 @@
       '<label class="btn ghost" for="pfxls">Importar Excel</label><input id="pfxls" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>' +
             '<label class="btn ghost" for="pfimp">Importar (JSON)</label><input id="pfimp" type="file" accept="application/json,.json" hidden>' +
       '<label class="btn ghost" for="pfpdf">Importar PDF de Morningstar</label><input id="pfpdf" type="file" accept="application/pdf,.pdf" hidden></div><p class="note" id="pfmsg"></p>';
-    var sid = syncId();
-    h += '<section class="box" style="margin-top:18px" id="syncbox"><p class="label">Sincronización entre dispositivos</p>' + (sid ?
-      '<p class="note">Activa. Para ver tus carteras en otro dispositivo, pulsa Vincular allí y pega este código:</p><p><input class="inp" id="syncc" readonly value="' + esc(sid) + '" style="width:100%;max-width:420px"></p><div class="row"><button class="btn ghost" id="syncoff" type="button">Desactivar en este dispositivo</button></div>' :
-      '<p class="note">Guarda nombre, fondos y pesos de cada cartera (no los importes) para abrirlas desde cualquier dispositivo. Sin contraseña: quien tenga el código puede verlas.</p><div class="row"><button class="btn" id="syncon" type="button">Activar sincronización</button><input class="inp" id="synci" placeholder="Código para vincular" aria-label="Código de sincronización"><button class="btn ghost" id="synclk" type="button">Vincular</button></div>') +
-      '<p class="note" id="syncm"></p></section>';
     app.innerHTML = h + footer("rv");
-    (function () {
-      var m = document.getElementById("syncm");
-      function done() { route(); }
-      var on = document.getElementById("syncon"), lk = document.getElementById("synclk"), off = document.getElementById("syncoff");
-      if (on) on.addEventListener("click", function () { m.textContent = "Activando…"; syncCreate().then(done).catch(function () { m.textContent = "No se pudo activar la sincronización. Comprueba la conexión."; }); });
-      if (lk) lk.addEventListener("click", function () {
-        var v = document.getElementById("synci").value.trim(); if (!v) return; m.textContent = "Vinculando…";
-        syncPull(v).then(function () { try { localStorage.setItem(SYNC_ID, v); } catch (e) { /* sin almacenamiento */ } done(); }).catch(function () { m.textContent = "Código no válido o sin conexión."; });
-      });
-      if (off) off.addEventListener("click", function () { try { localStorage.removeItem(SYNC_ID); } catch (e) { /* sin almacenamiento */ } done(); });
-    })();
 
     document.getElementById("newpf").addEventListener("submit", function (e) {
       e.preventDefault();
