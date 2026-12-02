@@ -1757,7 +1757,7 @@
   function viewPortfolios() {
     setTitle("Carteras");
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Carteras</h1>' +
-      '<p class="sub">Crea carteras con fondos de la web y sigue su rentabilidad y riesgo. Las carteras se guardan solo en este navegador, no se envían a ningún sitio. Usa Exportar para guardar una copia.</p>';
+      '<p class="sub">Crea carteras con fondos de la web y sigue su rentabilidad y riesgo. Las carteras se guardan solo en este navegador, no se envían a ningún sitio. Usa Exportar carteras para guardar una copia.</p>';
     h += '<div class="pf-grid">' + (PF.length ? PF.map(function (p) {
       var a = wAvg(p, function (f) { return f.ret.ytd; });
       return '<a class="pfcard" href="#/cartera/' + encodeURIComponent(p.id) + '"><b>' + esc(p.name) + "</b><small>" + p.lines.length +
@@ -1769,7 +1769,7 @@
       '<input class="inp amt" id="npa" type="number" min="0" step="1000" placeholder="Importe (€), opcional" aria-label="Importe en euros">' +
       '<button class="btn" type="submit">Crear cartera</button></div></form>';
     h += '<div class="row tools2">' +
-      '<label class="btn ghost" for="pfxls">Importar Excel</label><input id="pfxls" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>' +
+      (PF.length ? '<button class="btn" id="pfexp" type="button">Exportar carteras</button>' : "") + '<label class="btn ghost" for="pfxls">Importar Excel</label><input id="pfxls" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>' +
             '<label class="btn ghost" for="pfimp">Importar (JSON)</label><input id="pfimp" type="file" accept="application/json,.json" hidden>' +
       '<label class="btn ghost" for="pfpdf">Importar PDF de Morningstar</label><input id="pfpdf" type="file" accept="application/pdf,.pdf" hidden></div><p class="note" id="pfmsg"></p>';
     app.innerHTML = h + footer("rv");
@@ -1792,7 +1792,7 @@
     });
     var pfe = document.getElementById("pfexp");
     if (pfe) pfe.addEventListener("click", function () {
-      download("carteras-cuaderno-de-fondos.json", JSON.stringify({ version: 1, carteras: PF }, null, 1), "application/json");
+      download("carteras-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify({ version: 1, carteras: PF }, null, 1), "application/json");
     });
     document.getElementById("pfpdf").addEventListener("change", function (e) {
       var file = e.target.files && e.target.files[0], msg = document.getElementById("pfmsg");
