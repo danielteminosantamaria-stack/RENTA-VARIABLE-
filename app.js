@@ -85,21 +85,38 @@
   function setTitle(t) { document.title = t ? t + " · Gestión de carteras" : "Gestión de carteras"; }
 
   // ---------- inicio ----------
+  // Foto semanal fija: se calcula con el valor liquidativo del último viernes y no cambia hasta el siguiente
+  function dmy(s) { var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s || ""); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; }
+  function monOf(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.getTime(); }
+  function wkSnap() {
+    var W = (window.WEEKLY && window.WEEKLY.f) || {}, bw = 0, bs = "", bd = null;
+    Object.keys(W).forEach(function (k) { var d = dmy(W[k].d); if (d && monOf(d) > bw) bw = monOf(d); });
+    Object.keys(W).forEach(function (k) { var d = dmy(W[k].d); if (d && monOf(d) === bw && (!bd || d > bd)) { bd = d; bs = W[k].d; } });
+    return { f: W, d: bs, w: bw };
+  }
+  function wkRows(t, key) {
+    var S = wkSnap();
+    return ofType(t).filter(function (f) { var s = S.f[f.id], d = s && dmy(s.d); return d && monOf(d) === S.w && isNum(s[key]); })
+      .map(function (f) { return { f: f, v: S.f[f.id][key] }; });
+  }
+  function wkNote() {
+    var S = wkSnap();
+    return '<p class="note wknote">Estos datos se calculan con el valor liquidativo del último viernes (' + esc(S.d) + ') y se quedan fijos toda la semana. Cuando un fondo aún no ha publicado el valor de ese viernes, se usa el último que tenga de esa semana, y se actualiza al cerrarse la semana. Cada viernes se renueva la foto para la semana siguiente.</p>';
+  }
   function topFive(t) {
-    return ofType(t).filter(function (f) { return isNum(f.ret.ytd); })
-      .sort(function (a, b) { return b.ret.ytd - a.ret.ytd; }).slice(0, 5);
+    return wkRows(t, "ytd").sort(function (a, b) { return b.v - a.v; }).slice(0, 5);
   }
   function topList(t) {
-    return '<div><p class="label">Top 5 en el año · ' + esc(CATS[t].top) + '</p><div class="list">' +
-      topFive(t).map(function (f) {
-        return '<a href="#/fondo/' + encodeURIComponent(f.id) + '"><span class="tln">' + fLogo(f.g) + '<em>' + esc(f.n) + '</em></span>' + ret(f.ret.ytd) + "</a>";
+    return '<div><p class="label">Top 5 en el año · ' + esc(CATS[t].top) + ' · cierre del viernes ' + esc(wkSnap().d) + '</p><div class="list">' +
+      topFive(t).map(function (x) {
+        var f = x.f;
+        return '<a href="#/fondo/' + encodeURIComponent(f.id) + '"><span class="tln">' + fLogo(f.g) + '<em>' + esc(f.n) + '</em></span>' + ret(x.v) + "</a>";
       }).join("") + "</div></div>";
   }
   function weekList(t, best) {
-    var l = ofType(t).filter(function (f) { return isNum(f.ret.w1); })
-      .sort(function (a, b) { return best ? b.ret.w1 - a.ret.w1 : a.ret.w1 - b.ret.w1; }).slice(0, 5);
+    var l = wkRows(t, "w1").sort(function (a, b) { return best ? b.v - a.v : a.v - b.v; }).slice(0, 5);
     return "<div><p class=\"label\">" + (best ? "5 mejores" : "5 peores") + " de la semana · " + esc(CATS[t].top) + '</p><div class="list">' +
-      l.map(function (f) { return '<a href="#/fondo/' + encodeURIComponent(f.id) + '"><span>' + esc(f.n) + "</span>" + ret(f.ret.w1) + "</a>"; }).join("") + "</div></div>";
+      l.map(function (x) { return '<a href="#/fondo/' + encodeURIComponent(x.f.id) + '"><span>' + esc(x.f.n) + "</span>" + ret(x.v) + "</a>"; }).join("") + "</div></div>";
   }
   var ICONS = {
     chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>', trend: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
@@ -143,22 +160,14 @@
   function searchHtml() {
     return '<div class="search big">' + icon() + '<input id="q" type="search" placeholder="Buscar fondo por nombre o ISIN" autocomplete="off" aria-label="Buscar fondo"></div><div class="results" id="res"></div>';
   }
-  function dmy(s) { var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s || ""); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; }
-  // Último lunes para el que hay valores liquidativos: la variación semanal va de lunes a lunes
-  function lastMonday() {
-    var best = null, bs = "";
-    FUNDS.forEach(function (f) { var d = dmy(f.nd); if (d && d.getDay() === 1 && (!best || d > best)) { best = d; bs = f.nd; } });
-    return bs;
-  }
   function moversPanel(t) {
-    var mon = lastMonday();
-    var l = ofType(t).filter(function (f) { return isNum(f.ret.w1) && f.nd === mon; }).sort(function (a, b) { return b.ret.w1 - a.ret.w1; });
+    var l = wkRows(t, "w1").sort(function (a, b) { return b.v - a.v; });
     var pick = l.slice(0, 5).concat(l.slice(5).slice(-5).reverse());
     if (!pick.length) return "";
-    var mx = Math.max.apply(null, pick.map(function (f) { return Math.abs(f.ret.w1); })) || 1;
-    return '<section class="mv"><h3>' + esc(CATS[t].top) + '</h3><p class="label">5 mejores y 5 peores de la semana · VL del lunes ' + esc(mon) + ' · ' + l.length + ' fondos</p>' + pick.map(function (f) {
-      var w = Math.max(2, Math.abs(f.ret.w1) / mx * 100).toFixed(0);
-      return '<a class="mvrow" href="#/fondo/' + encodeURIComponent(f.id) + '" title="' + esc(f.n + " · " + f.g) + '"><span class="mvn">' + fLogo(f.g) + '<em>' + esc(f.n) + '</em></span><span class="mvbar"><i class="' + (f.ret.w1 < 0 ? "neg" : "pos") + '" style="width:' + w + '%"></i></span>' + ret(f.ret.w1) + "</a>";
+    var mx = Math.max.apply(null, pick.map(function (x) { return Math.abs(x.v); })) || 1;
+    return '<section class="mv"><h3>' + esc(CATS[t].top) + '</h3><p class="label">5 mejores y 5 peores de la semana · cierre del viernes ' + esc(wkSnap().d) + ' · ' + l.length + ' fondos</p>' + pick.map(function (x) {
+      var f = x.f, w = Math.max(2, Math.abs(x.v) / mx * 100).toFixed(0);
+      return '<a class="mvrow" href="#/fondo/' + encodeURIComponent(f.id) + '" title="' + esc(f.n + " · " + f.g) + '"><span class="mvn">' + fLogo(f.g) + '<em>' + esc(f.n) + '</em></span><span class="mvbar"><i class="' + (x.v < 0 ? "neg" : "pos") + '" style="width:' + w + '%"></i></span>' + ret(x.v) + "</a>";
     }).join("") + "</section>";
   }
   function viewHome() {
@@ -184,7 +193,7 @@
         tile("#/nota", "doc", "Cada día", "Nota diaria", "mercados y macro")
       ]) +
       '<h2 class="sec">Movimientos de la semana</h2><div class="movers">' + moversPanel("rf") + moversPanel("rv") + "</div>" +
-      '<div class="tops">' + topList("rf") + topList("rv") + "</div>" +
+      '<div class="tops">' + topList("rf") + topList("rv") + "</div>" + wkNote() +
       footer("rf");
     var q = document.getElementById("q"), res = document.getElementById("res");
     q.addEventListener("input", function () {
