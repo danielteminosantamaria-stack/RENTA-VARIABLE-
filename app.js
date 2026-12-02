@@ -3423,29 +3423,20 @@
         }).join("");
       }).join("") + "</tbody></table></div>";
   }
-  var etfCarSel = 0;
   function viewEtfCar() {
     setTitle("ETFs");
-    var E = window.ETFCAR || { carteras: [] };
-    if (!E.carteras.length) { app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>ETFs</h1><div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay ETF anotados.</div>' + footer("rv"); return; }
-    var C = E.carteras[etfCarSel] || E.carteras[0], its = C.items.slice(), ok = its.filter(function (x) { return x.v != null; });
-    var tv = ok.reduce(function (a, x) { return a + x.v; }, 0), pl = ok.reduce(function (a, x) { return a + x.pl; }, 0), tot = C.total || tv;
-    function eu(v, d) { return nf(v, d == null ? 2 : d) + " €"; }
-    function sg(v, f) { return (v >= 0 ? "+" : "") + f; }
-    its.sort(function (a, b) { return (b.v == null ? -1 : b.v) - (a.v == null ? -1 : a.v); });
-    var mx = Math.max.apply(null, ok.map(function (x) { return x.v; }));
-    var rows = its.map(function (x) {
-      if (x.v == null) return "<tr><td><b>" + esc(x.i) + '</b></td><td class="num muted" colspan="5">Faltan los datos de esta posición</td></tr>';
-      var pr = x.pl / (x.v - x.pl) * 100;
-      return "<tr><td><b>" + esc(x.i) + '</b></td><td class="num">' + eu(x.v) + '</td><td class="num">' + nf(x.v / tot * 100, 1) + '%</td><td class="num ' + (x.pl >= 0 ? "pos" : "neg") + '">' + sg(x.pl, eu(x.pl)) + '</td><td class="num ' + (x.pl >= 0 ? "pos" : "neg") + '">' + sg(pr, nf(pr, 1) + "%") + '</td><td class="num">' + x.t + "</td></tr>";
+    var E = window.ETFCAR || { carteras: [] }, all = [];
+    E.carteras.forEach(function (c) { c.items.forEach(function (x) { all.push({ c: c.n, i: x.i, v: x.v, pl: x.pl, t: x.t }); }); });
+    if (!all.length) { app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>ETFs</h1><div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay ETF anotados.</div>' + footer("rv"); return; }
+    function eu(v) { return nf(v, 2) + " €"; }
+    all.sort(function (a, b) { return a.c < b.c ? -1 : a.c > b.c ? 1 : (b.v == null ? -1 : b.v) - (a.v == null ? -1 : a.v); });
+    var rows = all.map(function (x) {
+      if (x.v == null) return "<tr><td><b>" + esc(x.i) + "</b></td><td>" + esc(x.c) + '</td><td class="num muted" colspan="4">Sin datos</td></tr>';
+      var pr = x.pl / (x.v - x.pl) * 100, k = x.pl >= 0 ? "pos" : "neg", sg = x.pl >= 0 ? "+" : "";
+      return "<tr><td><b>" + esc(x.i) + "</b></td><td>" + esc(x.c) + '</td><td class="num">' + eu(x.v) + '</td><td class="num ' + k + '">' + sg + eu(x.pl) + '</td><td class="num ' + k + '">' + sg + nf(pr, 1) + '%</td><td class="num">' + x.t + "</td></tr>";
     }).join("");
-    var bars = ok.slice().sort(function (a, b) { return b.v - a.v; }).map(function (x) { return bar(x.i, x.v, mx, "", nf(x.v / tot * 100, 1) + "%"); }).join("");
-    var tabs = '<div class="row tools2" style="margin:12px 0">' + E.carteras.map(function (c, i) { return '<button type="button" class="btn ' + (i === etfCarSel ? "" : "ghost ") + '" data-et="' + i + '">' + esc(c.n) + "</button>"; }).join("") + "</div>";
-    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>ETFs</h1><p class="sub">Posiciones a ' + esc(E.fecha || "") + ".</p>" + tabs +
-      '<div class="kpis">' + kpi(C.total ? "Valor total" : "Valor de las posiciones con datos", eu(tot)) + kpi("Posiciones", C.posiciones) + kpi("Ganancia de las " + ok.length + " con datos", sg(pl, eu(pl))) + kpi(C.total ? "Valor sin detallar" : "Valor total", C.total ? eu(C.total - tv) : "sin copiar") + "</div>" +
-      '<section class="block"><h3>Detalle por posición</h3><div class="table-wrap"><table><thead><tr><th>ISIN</th><th class="num">Valor</th><th class="num">Peso</th><th class="num">Ganancia</th><th class="num">Rentab.</th><th class="num">Títulos</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>" +
-      '<section class="block"><h3>Reparto por posición</h3>' + bars + '</section><p class="note">Hay cifras de ' + ok.length + " de las " + C.posiciones + " posiciones. La rentabilidad es la ganancia sobre el coste implícito (valor menos ganancia).</p>" + footer("rv");
-    Array.prototype.forEach.call(app.querySelectorAll("[data-et]"), function (b) { b.addEventListener("click", function () { etfCarSel = +b.getAttribute("data-et"); viewEtfCar(); }); });
+    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>ETFs</h1><p class="sub">Posiciones a ' + esc(E.fecha || "") + ".</p>" +
+      '<section class="block"><div class="table-wrap"><table><thead><tr><th>ISIN</th><th>Cuenta</th><th class="num">Valor</th><th class="num">Ganancia</th><th class="num">Rentab.</th><th class="num">Títulos</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>" + footer("rv");
   }
   function viewMedia() {
     setTitle("Media");
