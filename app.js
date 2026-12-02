@@ -74,7 +74,7 @@
   }
   function footer(t) {
     var date = (t && META[t]) || META.rf || META.rv || "";
-    return (window.NEWSLETTER && window.NEWSLETTER.mini ? window.NEWSLETTER.mini() : "") + '<footer class="foot"><span>Datos Morningstar a ' + esc(date) + '</span>' +
+    return (window.NEWSLETTER && window.NEWSLETTER.mini ? window.NEWSLETTER.mini() : "") + '<footer class="foot"><span><b>Gestión de carteras</b> · Datos Morningstar a ' + esc(date) + '</span>' +
       '<span>Información orientativa. Las rentabilidades pasadas no garantizan resultados futuros.</span></footer>';
   }
   function matches(f, q) {
