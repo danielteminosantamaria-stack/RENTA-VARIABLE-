@@ -224,8 +224,22 @@ def main():
         "annDate": ann_date,
     }
     payload = {"meta": meta, "funds": funds_rf + funds_rv}
+    # Foto semanal fija (ultimo valor liquidativo de cada semana), guardada en el propio data.js
+    import datetime, os
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import build_weekly as BW
+    state = {"f": {}, "p": {}}
+    try:
+        for line in open(out, encoding="utf-8"):
+            if line.startswith("window.WEEKLY="):
+                st = json.loads(line[len("window.WEEKLY="):].strip().rstrip(";"))
+                state = {"f": st.get("f", {}), "p": st.get("p", {})}
+    except OSError:
+        pass
+    BW.update(state, payload, datetime.date.today())
     with open(out, "w", encoding="utf-8") as fh:
         fh.write("window.DATA=" + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n")
+        fh.write("window.WEEKLY=" + json.dumps(state, ensure_ascii=False, separators=(",", ":")) + ";\n")
     print(f"RF: {len(funds_rf)} fondos, RV: {len(funds_rv)} fondos -> {out}")
 
 
