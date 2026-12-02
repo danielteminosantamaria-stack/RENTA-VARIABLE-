@@ -137,8 +137,8 @@
     var gest = {}; FUNDS.forEach(function (f) { gest[f.g] = 1; });
     var rvs = ofType("rv").length, rfs = ofType("rf").length, wk = FUNDS.map(function (f) { return f.ret && f.ret.w1; }).filter(isNum), md = esMed(wk);
     var stat = function (n, l, c) { return '<div class="hv-s"><b' + (c ? ' class="' + c + '"' : "") + ">" + esc(String(n)) + "</b><span>" + esc(l) + "</span></div>"; };
-    return '<header class="hero vis hv2"><svg class="deco" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 190 C60 170 90 150 140 160 S230 120 290 110 380 130 430 80 530 40 600 20" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3"/><path d="M0 210 C70 195 110 185 170 180 S260 150 320 145 420 150 470 110 560 80 600 60" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/></svg><div class="hv-main"><h1>Gestión de carteras</h1><p class="lead">Rentabilidad, riesgo y ratios de los fondos en seguimiento, con datos de Morningstar.</p>' +
-      '</div>'  + "</header>";
+    return '<header class="hero vis hv2"><svg class="deco" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 190 C60 170 90 150 140 160 S230 120 290 110 380 130 430 80 530 40 600 20" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3"/><path d="M0 210 C70 195 110 185 170 180 S260 150 320 145 420 150 470 110 560 80 600 60" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/></svg><div class="hv-main"><p class="eyebrow">Fondos · ETF · Carteras</p><h1>Gestión de <em>carteras</em></h1><p class="lead">Rentabilidad, riesgo y ratios de los fondos y ETF en seguimiento, con datos de Morningstar.</p><div class="hv-cta"><a class="hv-b p" href="#/rv">Renta variable</a><a class="hv-b" href="#/rf">Renta fija</a><a class="hv-b" href="#/etf">ETF</a></div>' +
+      '</div><div class="hv-side">' + stat(rvs, "Fondos renta variable") + stat(rfs, "Fondos renta fija") + stat(ETFF.length, "ETF") + stat(isNum(md) ? pct(md, true, 2) : "–", "Mediana semanal", isNum(md) ? (md < 0 ? "neg" : "pos") : "") + "</div></header>";
   }
   function searchHtml() {
     return '<div class="search big">' + icon() + '<input id="q" type="search" placeholder="Buscar fondo por nombre o ISIN" autocomplete="off" aria-label="Buscar fondo"></div><div class="results" id="res"></div>';
@@ -159,7 +159,8 @@
       heroHtml() + searchHtml() + alertsHtml() +
       homeSection("Fondos Selección 50", [
         tile("#/rf", "chart", "", CATS.rf.card, ofType("rf").length + " fondos"),
-        tile("#/rv", "trend", "", CATS.rv.card, ofType("rv").length + " fondos")
+        tile("#/rv", "trend", "", CATS.rv.card, ofType("rv").length + " fondos"),
+        tile("#/etf", "pie", "", "ETF", ETFF.length + " ETF")
       ]) +
       homeSection("Carteras", [
         tile("#/construir", "pie", "Herramienta", "Construir cartera", "con el cliente"),

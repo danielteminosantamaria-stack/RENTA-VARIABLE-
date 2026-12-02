@@ -2417,3 +2417,39 @@ html.dark ::selection { background: #7a1d3a; }
 .medt { flex: 1; min-width: 0; } .medt b { display: block; font-size: 15px; } .medt small { color: var(--muted); font-size: 12.5px; }
 .medgo { color: #2a5ca8; font-weight: 600; font-size: 13px; }
 @media (min-width: 761px) and (max-width: 1240px) { .site nav a { padding-left: 8px; padding-right: 8px; font-size: 13px; } }
+
+/* ===== Diseño v2: logo y portada ===== */
+.site .logo { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 10px; border-radius: 10px; outline: none; }
+.site .logo:focus { outline: none; }
+.site .logo:focus-visible { outline: 2px solid #c9a24a; outline-offset: 4px; }
+.site .logo .lmark { width: 32px; height: 32px; flex: none; filter: drop-shadow(0 3px 6px rgba(133, 26, 46, .35)); transition: transform .25s; }
+.site .logo:hover .lmark { transform: rotate(-6deg) scale(1.06); }
+.site .logo b { font-size: 19px; letter-spacing: .03em; }
+.site .sbar { border-bottom: 0 !important; box-shadow: 0 1px 0 #e9e3e5, 0 6px 18px -12px rgba(60, 10, 25, .35) !important; }
+.hero.vis.hv2 { background:
+  radial-gradient(700px 380px at 88% -20%, rgba(201, 162, 74, .28), transparent 62%),
+  radial-gradient(800px 520px at 0% 120%, rgba(163, 23, 63, .55), transparent 60%),
+  repeating-linear-gradient(90deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 64px),
+  linear-gradient(135deg, #3a0c1a 0%, #5b1226 55%, #230711 100%) !important;
+  border-bottom: 3px solid #c9a24a; }
+.hero.vis.hv2::before, .hero.vis.hv2::after { display: none !important; }
+.hero.vis.hv2 .deco { opacity: .5; }
+.hero.vis.hv2 .deco path:first-child { stroke: #e7c878 !important; stroke-opacity: .7; }
+.hero.vis.hv2 .eyebrow { display: inline-block; margin: 0 0 16px; padding: 6px 14px; border-radius: 99px; font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; color: #f1dca4 !important; background: rgba(201, 162, 74, .12) !important; border: 1px solid rgba(231, 200, 120, .45) !important; }
+.hero.vis.hv2 h1 { font-size: 60px; font-weight: 800; letter-spacing: -.03em; text-shadow: none; }
+.hero.vis.hv2 h1 em { font-style: normal; background: linear-gradient(90deg, #f6e3ad, #c9a24a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero.vis.hv2 .lead { font-size: 18px; color: rgba(255, 255, 255, .82); max-width: 520px; }
+.hv-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.hv-b { padding: 11px 20px; border-radius: 99px; font-weight: 700; font-size: 14px; color: #fff; text-decoration: none; border: 1px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .06); transition: background .2s, transform .2s; }
+.hv-b:hover { background: rgba(255, 255, 255, .16); transform: translateY(-1px); }
+.hv-b.p { background: linear-gradient(135deg, #f1dca4, #c9a24a); color: #3a0c1a; border-color: transparent; }
+.hv-b.p:hover { background: linear-gradient(135deg, #f6e3ad, #d4ae55); }
+.hv-side { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; position: relative; }
+.hv-s { padding: 20px 22px; border-radius: 16px; background: linear-gradient(160deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .04)); border: 1px solid rgba(255, 255, 255, .2); backdrop-filter: blur(6px); box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .5); }
+.hv-s b { display: block; font-size: 38px; line-height: 1; font-weight: 800; letter-spacing: -.02em; color: #fff; }
+.hv-s b.pos { color: #8fe0b2; } .hv-s b.neg { color: #ffb3bd; }
+.hv-s span { display: block; margin-top: 8px; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255, 255, 255, .72); font-weight: 600; }
+.search.big input { box-shadow: 0 18px 40px -14px rgba(58, 12, 26, .55), 0 0 0 1px rgba(201, 162, 74, .35) !important; }
+@media (max-width: 900px) { .hero.vis.hv2 { grid-template-columns: 1fr !important; gap: 26px; } .hero.vis.hv2 h1 { font-size: 40px; } .hv-s b { font-size: 30px; } }
+@media (min-width: 901px) { .hero.vis.hv2 { display: grid !important; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) !important; gap: 48px; align-items: center; padding-top: 58px !important; padding-bottom: 70px !important; } .hv-cta { margin-top: 28px; } }
+@media (max-width: 900px) { .hero.vis.hv2 { display: block !important; } .hv-side { margin-top: 26px; } .hv-s { padding: 16px 18px; } }
