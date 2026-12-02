@@ -3628,29 +3628,8 @@
     setTitle("Amplitud");
     var head = '<div class="topbar"><a href="#/">← Inicio</a></div><header class="phero"><h1>Amplitud de mercado</h1><p class="sub">Cuántos valores del NYSE acompañan la subida o la caída del índice. Si pocos valores sostienen el mercado, el movimiento es frágil.</p></header>';
     if (AMP.data) return ampRender(head);
-    var saved = ""; try { saved = sessionStorage.getItem("cf_amp") || ""; } catch (e) { /* sin almacenamiento */ }
-    function open(pw, bad) {
-      return ampDecrypt(pw).then(function (d) { AMP.data = d; try { sessionStorage.setItem("cf_amp", pw); } catch (e) { /* sin almacenamiento */ } ampRender(head); }).catch(function () { if (bad) bad(); });
-    }
-    function form(err) {
-      app.innerHTML = head + '<form class="lockbox" id="ampf"><label class="muted" for="amppw">Contraseña</label><input id="amppw" type="password" autocomplete="current-password" autofocus>' +
-        '<button type="submit" class="btn primary">Desbloquear</button><p class="lockerr" id="amperr"' + (err ? "" : " hidden") + '>Contraseña incorrecta</p></form>' + footer("rv");
-      document.getElementById("ampf").addEventListener("submit", function (e) {
-        e.preventDefault();
-        open(document.getElementById("amppw").value, function () { document.getElementById("amperr").hidden = false; });
-      });
-    }
-    var lazy = document.querySelector('script[data-lazy="amp"]');
-    if (!window.AMPLITUD_ENC && lazy && !AMP.tried) {
-      app.innerHTML = head + '<div class="empty box">Cargando datos…</div>' + footer("rv");
-      var sc = document.createElement("script");
-      sc.src = lazy.getAttribute("src");
-      sc.onload = sc.onerror = function () { AMP.tried = !!window.AMPLITUD_ENC; if (/^#\/amplitud/.test(location.hash)) { if (window.AMPLITUD_ENC) viewAmplitud(); else app.innerHTML = head + '<div class="empty box">No se han podido cargar los datos. Recarga la página.</div>' + footer("rv"); } sc.remove(); };
-      document.body.appendChild(sc);
-      return;
-    }
-    if (!window.AMPLITUD_ENC) { app.innerHTML = head + '<div class="empty box">No hay datos de amplitud publicados todavía.</div>' + footer("rv"); return; }
-    if (saved) open(saved, function () { form(false); }); else form(false);
+    if (window.AMPLITUD_DATA) { AMP.data = window.AMPLITUD_DATA; return ampRender(head); }
+    app.innerHTML = head + '<div class="empty box">No hay datos de amplitud publicados todavía.</div>' + footer("rv");
   }
   function ampRender(head) {
     var D = AMP.data, all = D.rows, n = Math.min(AMP.range, all.length), sl = all.slice(all.length - n);

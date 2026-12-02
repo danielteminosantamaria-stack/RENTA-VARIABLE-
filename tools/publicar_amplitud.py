@@ -1,17 +1,13 @@
 #!/usr/bin/env python3
-"""Cifra los datos de amplitud del NYSE y escribe amplitud.js.
+"""Escribe amplitud.js con los datos de amplitud del NYSE (sin contraseña).
 
-Uso:  AMP_PW=contraseña python3 tools/publicar_amplitud.py valores.json
+Uso:  python3 tools/publicar_amplitud.py valores.json
 
 valores.json es la respuesta de Google Sheets (get_values) de NYSE!A2:O421:
 una lista de filas con las columnas A a O de la pestaña NYSE (la más reciente primero),
-o bien un objeto con la clave "values". No se guarda ninguna contraseña en el repositorio.
+o bien un objeto con la clave "values".
 """
-import base64, json, os, sys
-
-from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+import json, sys
 
 
 def num(x):
@@ -39,12 +35,6 @@ rows.reverse()
 if len(rows) < 100:
     sys.exit("Muy pocas filas válidas: no se escribe nada")
 data = {"actualizado": rows[-1][0], "cols": ["f", "nyse", "nmax", "nmin", "ad", "wma", "adn", "rasi", "mcos", "sum", "p50", "p200"], "rows": rows}
-pw = os.environ["AMP_PW"].encode()
-salt, iv = os.urandom(16), os.urandom(12)
-key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=150000).derive(pw)
-ct = AESGCM(key).encrypt(iv, json.dumps(data, separators=(",", ":")).encode(), None)
-b = lambda x: base64.b64encode(x).decode()
 open("amplitud.js", "w", encoding="utf-8").write(
-    "/* Datos de amplitud cifrados (AES-GCM). Solo se leen con la contraseña. */\nwindow.AMPLITUD_ENC = "
-    + json.dumps({"s": b(salt), "i": b(iv), "c": b(ct), "it": 150000}) + ";\n")
+    "/* Datos de amplitud del NYSE (abiertos). */\nwindow.AMPLITUD_DATA = " + json.dumps(data, separators=(",", ":")) + ";\n")
 print("amplitud.js escrito con", len(rows), "sesiones, hasta", rows[-1][0])
