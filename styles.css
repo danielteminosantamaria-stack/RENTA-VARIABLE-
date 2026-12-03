@@ -2713,3 +2713,21 @@ main .nsec .nsr{padding-top:7px!important;padding-bottom:7px!important}
 main .btn,main button.btn,.pfact button,.pfhead+* .btn{border:1px solid #c9c5cd!important;border-radius:6px!important;background:#fff!important;color:#1c1c26!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important}
 main .btn:hover,.pfact button:hover{border-color:#1c1c26!important;background:#f5f4f6!important}
 main .btn.primary,main .btn.pri,main button.btn.primary{background:#a3173f!important;border-color:#a3173f!important;color:#fff!important}
+
+/* Análisis de cartera (Construir y Xray) limpio y ordenado */
+.bpage .grid2,.pfpg .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px!important;align-items:stretch;margin-top:16px}
+@media(max-width:860px){.bpage .grid2,.pfpg .grid2{grid-template-columns:1fr}}
+.bpage .block,.pfpg .block{padding:16px 20px 18px!important}
+.bpage .block h3,.pfpg .block h3{font-size:12.5px!important;font-weight:700!important;letter-spacing:.16em!important;text-transform:uppercase!important;color:#1c1c26!important;border-bottom:1px solid #e6e3e8;padding-bottom:10px;margin:0 0 14px!important}
+.bpage .apc,.pfpg .apc{border:1px solid #dcdfe3!important;border-top:2px solid var(--c)!important;border-left:1px solid #dcdfe3!important;border-radius:6px!important;box-shadow:none!important;padding:14px 18px!important}
+.apc b{font-size:13.5px}
+.bpage .mcards>*,.pfpg .mcards>*,.bpage .mcard,.pfpg .mcard{border:1px solid #dcdfe3!important;border-radius:6px!important;background:#fafafb!important;box-shadow:none!important;padding:12px 14px!important}
+.mcards{gap:10px!important}
+.bpage .bar .track,.pfpg .bar .track{height:8px!important;border-radius:4px!important;background:#eeecef!important}
+.bpage .bar .fill,.pfpg .bar .fill{background:#3b4a63!important;border-radius:4px!important}
+.bpage .bar .fill.pos,.pfpg .bar .fill.pos{background:#1f7a4d!important}
+.bpage .bar,.pfpg .bar{font-size:13px;align-items:center}
+.bpage .bars,.pfpg .bars{gap:10px!important}
+.bpage .donutw,.pfpg .donutw{align-items:center;gap:24px}
+.bpage .legend,.pfpg .legend{font-size:13px}
+.bpage .note,.pfpg .note{font-size:12.5px;color:#6b6772}
