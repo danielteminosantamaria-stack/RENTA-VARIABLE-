@@ -2542,3 +2542,8 @@ h2.sec small{letter-spacing:.04em;text-transform:none;font-weight:600;font-size:
 .mvbar i.pos{background:#1f7a4d!important}
 .tops .list{border:1px solid #dcdfe3!important;border-radius:6px!important;box-shadow:none!important}
 .tops .list a:hover{background:#f5f4f6!important}
+
+/* Sigma de las alertas más discreta */
+.alc .alsg{font-size:15px!important;font-weight:700!important;gap:5px!important;letter-spacing:0!important}
+.alc .alsg small{font-size:10px!important}
+.alc{gap:4px!important;padding:11px 14px!important}
