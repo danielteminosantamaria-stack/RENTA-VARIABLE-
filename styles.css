@@ -2737,3 +2737,38 @@ main .btn.primary,main .btn.pri,main button.btn.primary{background:#a3173f!impor
 .bfr td.fund .bfn{min-width:230px}
 .bfr td.fund,.bfr th:first-child{min-width:270px}
 .bfr td.fund .bfn{min-width:0}
+
+/* Tabla fusionada de Construir cartera: mismo estilo sobrio que la portada */
+.bpage table.bfr{border-collapse:separate;border-spacing:0;font-size:13px}
+.bpage table.bfr thead th{background:#fff!important;font-size:10.5px!important;font-weight:700;letter-spacing:.12em!important;text-transform:uppercase!important;color:#6b6772!important;border-bottom:1px solid #dcdfe3!important;border-left:0!important;padding:8px 10px!important}
+.bpage table.bfr thead tr:first-child th{color:#1c1c26!important;border-bottom:2px solid #1c1c26!important;font-size:11px!important;letter-spacing:.16em!important}
+.bpage table.bfr thead tr:first-child th:first-child{border-bottom-color:#1c1c26!important}
+.bpage table.bfr thead th.bfh{text-align:left!important;border-left:1px solid #dcdfe3!important}
+.bpage table.bfr th.bfs,.bpage table.bfr td.bfs{border-left:1px solid #eeecef!important}
+.bpage table.bfr td{padding:8px 10px!important;border-bottom:1px solid #eeecef!important;background:#fff;vertical-align:middle}
+.bpage table.bfr tbody tr:hover td{background:#fafafb}
+.bpage table.bfr tr.bfg td{background:#f5f6f8!important;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#1c1c26;padding:7px 10px!important;border-bottom:1px solid #dcdfe3!important}
+.bpage table.bfr tr.bfg td.bfw b{font-size:12.5px;letter-spacing:0}
+.bpage table.bfr tr.bfg.g-rf td:first-child{box-shadow:inset 3px 0 0 #3b4a63}
+.bpage table.bfr tr.bfg.g-alt td:first-child{box-shadow:inset 3px 0 0 #9a949e}
+.bpage table.bfr tr.bfg.g-rv td:first-child{box-shadow:inset 3px 0 0 #a3173f}
+.bpage table.bfr td.fund b{font-size:13px;font-weight:600;line-height:1.3}
+.bpage table.bfr td.fund small{font-size:11px;color:#8a8590}
+.bpage table.bfr .flogo{width:24px;height:24px;flex:none}
+.bpage table.bfr td.bfw b{font-size:12.5px;font-weight:600}
+.bpage table.bfr td.bfw i{height:3px;background:#eeecef;margin-top:4px}
+.bpage table.bfr td.bfw u{background:#3b4a63}
+.bpage table.bfr tr.bfg td.bfw u{background:#1c1c26}
+.bpage table.bfr td.mst{color:#3b4a63;font-size:11px;letter-spacing:1px}
+.bpage table.bfr td.mst .muted{color:#d5d2d8}
+.bpage table.bfr tfoot td{background:#f5f6f8!important;border-top:2px solid #1c1c26!important;border-bottom:0!important;font-size:13px;padding:10px!important}
+.bpage table.bfr tfoot td:first-child{font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.bpage table.bfr small.bfp{font-size:10px;color:#8a8590;font-weight:400}
+.bpage table.bfr td.fund,.bpage table.bfr th:first-child{min-width:240px}
+.bpage #bcomp .note{font-size:12.5px;color:#6b6772}
+.bpage table.bfr td.fund,.bpage table.bfr th:first-child{min-width:300px!important}
+.bpage table.bfr td.fund .ftxt{min-width:0;flex:1}
+.bpage table.bfr td{padding:7px 8px!important}
+.bpage table.bfr thead th{padding:8px 8px!important}
+.bpage table.bfr td.bfw{width:96px;min-width:96px!important;max-width:110px}
+.bpage table.bfr thead tr+tr th:first-child{min-width:0!important}
