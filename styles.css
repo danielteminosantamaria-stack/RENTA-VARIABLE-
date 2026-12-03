@@ -2825,8 +2825,6 @@ main .btn.primary,main .btn.pri,main button.btn.primary{background:#a3173f!impor
 .bpage .cand.on .ct b{font-weight:700}
 .bpage .candh{background:#fff!important;border-bottom:1px solid #1c1c26!important;font-size:11px!important;letter-spacing:.1em;text-transform:uppercase;color:#6b6772!important}
 .bpage .cands{border:0!important;background:none!important}
-.bpage .cand .cst,.bpage table.bfr td.mst{color:#1c1c26!important}
-.bpage .cand .cst .muted,.bpage table.bfr td.mst .muted{color:#d5d2d8!important}
 .bpage .rng{filter:grayscale(1)}
 .bpage .bst,.bpage .bst.in,.bpage .bst.out{background:none!important;border:0!important;color:#6b6772!important}
 .bpage table.bfr thead th,.bpage table.bfr thead tr:first-child th,.bpage table.bfr thead tr:first-child th:first-child{background:#fff!important;color:#6b6772!important;text-transform:uppercase!important;font-size:10.5px!important;letter-spacing:.12em!important;font-weight:700!important}
@@ -2865,15 +2863,6 @@ main table tbody td,#app table tbody td,#app table tbody tr:nth-child(even) td{b
 #app table thead th{border-bottom:1px solid #1c1c26!important}
 #app .mcards>*,#app .mcard,#app .apc,#app .kpi,#app .box,#app .doc{background:#fff!important}
 details.how{background:none!important}
-.hero.vis,.hero{background:#a3173f!important;background-image:none!important;filter:none!important}
-.hero.vis .deco{display:none!important}
-.hero.vis::before,.hero.vis::after{display:none!important}
-.search,.hero .search,.hero form{filter:none!important}
-td.mst,.cst,.cmpx .cst,.cmpc .cst,.fundpg .mst{color:#1c1c26!important}
-td.mst .muted,.cst .muted{color:#d5d2d8!important}
-#app *{filter:none}
-html.dark #app img{filter:none}
-#app header.hero,#app header.hero.vis,#app header.hero.vis.hv2{background:#a3173f!important;background-image:none!important}
-#app header.hero .deco,#app header.hero.vis .deco{display:none!important}
 #app input,#app .search input,#app .search.big input,#app select,#app button,#app .btn{box-shadow:none!important}
+#app .search.big input{border:1px solid #dcdfe3!important;background:#fff!important}
 #app .search.big input{border:1px solid #dcdfe3!important;background:#fff!important}
