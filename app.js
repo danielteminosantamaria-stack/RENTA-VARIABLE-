@@ -2549,17 +2549,6 @@
       return { n: g === "Otros" ? "Alternativos y mixtos" : g, c: g === "Renta fija" ? "g-rf" : g === "Otros" ? "g-alt" : "g-rv", rows: rows, w: rows.reduce(function (a, x) { return a + x.l.w; }, 0) };
     }).filter(function (g) { return g.rows.length; });
     function name(x, extra) { return '<td class="fund"><div class="bfn"><span class="flogo" aria-hidden="true">' + logoOrInit(x.f.g) + '</span><span class="ftxt"><b><a href="#/fondo/' + encodeURIComponent(x.f.id) + '">' + esc(x.f.n) + "</a></b><small>" + extra + "</small></span></div></td>"; }
-    // 1. pesos e importes
-    var cols = amt ? 5 : 3;
-    var t1 = groups.map(function (g) {
-      return '<tr class="bfg ' + g.c + '"><td>' + g.n + "</td>" + wcell(g.w) + (amt ? '<td class="num"><b>' + money0(amt * g.w / 100) + "</b></td><td></td>" : "") + "<td></td></tr>" +
-        g.rows.map(function (x) {
-          var de = amt * x.l.w / 100, u = amt ? chUnits({ f: x.f, de: de }) : null;
-          return '<tr class="' + g.c + '">' + name(x, esc(bname(x.k)) + " · " + esc(x.f.g) + " · " + esc(x.f.id)) + wcell(x.l.w) +
-            (amt ? '<td class="num">' + money0(de) + '</td><td class="num">' + (u ? nf(u, 2) : "–") + "</td>" : "") +
-            '<td class="mst">' + (x.f.stars ? stars(x.f.stars) : '<span class="muted">–</span>') + "</td></tr>";
-        }).join("");
-    }).join("");
     // 2. rentabilidad y riesgo
     var M = [
       { g: "Rentabilidad", l: "Año", v: function (f) { return f.ret.ytd; }, r: 1 }, { g: "Rentabilidad", l: "1 año", v: function (f) { return f.ret.y1; }, r: 1 },
@@ -2576,23 +2565,26 @@
       h2 += '<th scope="col"' + (first ? ' class="bfs"' : "") + ">" + m.l + "</th>";
     });
     function cells(fn) { return M.map(function (m, i) { return "<td" + (!i || M[i - 1].g !== m.g ? ' class="bfs"' : "") + ">" + fn(m) + "</td>"; }).join(""); }
+    function extraCells(x) {
+      var de = amt * x.l.w / 100, u = amt ? chUnits({ f: x.f, de: de }) : null;
+      return wcell(x.l.w) + (amt ? '<td class="num">' + money0(de) + '</td><td class="num">' + (u ? nf(u, 2) : "–") + "</td>" : "") +
+        '<td class="mst">' + (x.f.stars ? stars(x.f.stars) : '<span class="muted">–</span>') + "</td>";
+    }
     var t2 = groups.map(function (g) {
-      return '<tr class="bfg ' + g.c + '"><td>' + g.n + '</td><td colspan="' + M.length + '"></td></tr>' +
-        g.rows.map(function (x) { return "<tr>" + name(x, nf(x.l.w, 1) + "% de la cartera") + cells(function (m) { return val(m, m.v(x.f)); }) + "</tr>"; }).join("");
+      return '<tr class="bfg ' + g.c + '"><td>' + g.n + "</td>" + wcell(g.w) + (amt ? '<td class="num"><b>' + money0(amt * g.w / 100) + "</b></td><td></td>" : "") + '<td></td><td colspan="' + M.length + '"></td></tr>' +
+        g.rows.map(function (x) { return '<tr class="' + g.c + '">' + name(x, esc(bname(x.k)) + " · " + esc(x.f.g)) + extraCells(x) + cells(function (m) { return val(m, m.v(x.f)); }) + "</tr>"; }).join("");
     }).join("");
     var tot = cells(function (m) {
       var a = wAvg(q, m.v), part = a.v !== null && a.cov < 0.999;
       if (part) partial = true;
       return val(m, a.v) + (part ? '<small class="bfp">' + nf(a.cov * 100, 0) + "% del peso</small>" : "");
     });
-    return '<section class="block" style="margin-top:22px" id="bcomp"><h3>Composición final de la cartera</h3><p class="note" style="margin-top:0">' + lines.length + (lines.length === 1 ? " fondo" : " fondos") + (amt ? " · " + money0(amt) : "") + " · Perfil " + esc(BPROF[bld.profile].n.toLowerCase()) +
-      (Math.abs(tw - 100) < 0.05 ? "" : ' · <b class="neg">Sin terminar: los pesos suman ' + nf(tw, 1) + "%</b>") + '</p><div class="table-wrap"><table class="bft"><thead><tr><th scope="col">Fondo</th><th scope="col">Peso</th>' +
-      (amt ? '<th scope="col">Importe</th><th scope="col">Particip. aprox.</th>' : "") + '<th scope="col">Morningstar</th></tr></thead><tbody>' + t1 +
-      '</tbody><tfoot><tr><td><b>Total cartera</b></td><td class="num"><b>' + nf(tw, 1) + "%</b></td>" + (amt ? '<td class="num"><b>' + money0(amt * tw / 100) + "</b></td><td></td>" : "") + "<td></td></tr></tfoot></table></div>" +
-      '<p class="note">' + (amt ? "Participaciones estimadas con el último valor liquidativo publicado en la web (no se calculan si está en otra divisa)." : "Indica el importe arriba para ver los euros y las participaciones de cada fondo.") + "</p>" +
-      '<h4 class="bft-t">Rentabilidad y riesgo</h4><div class="table-wrap"><table class="bft bfr"><thead><tr><th scope="col" rowspan="2">Fondo</th>' + h1 + "</tr><tr>" + h2 + "</tr></thead><tbody>" + t2 +
-      "</tbody><tfoot><tr><td><b>Total cartera</b></td>" + tot + "</tr></tfoot></table></div>" +
-      '<p class="note">Rentabilidades a 3 y 5 años anualizadas. La fila total es la media ponderada por peso' + (partial ? " (cuando falta el dato de algún fondo, solo con la parte indicada)" : "") + ". La volatilidad y la caída máxima totales no tienen en cuenta las correlaciones, así que no son las de la cartera en conjunto. Rentabilidad pasada, no garantiza resultados futuros.</p></section>";
+    var nx = amt ? 4 : 2;
+    return '<section class="block" style="margin-top:22px" id="bcomp"><h3>Composición, rentabilidad y riesgo</h3><p class="note" style="margin-top:0">' + lines.length + (lines.length === 1 ? " fondo" : " fondos") + (amt ? " · " + money0(amt) : "") + " · Perfil " + esc(BPROF[bld.profile].n.toLowerCase()) +
+      (Math.abs(tw - 100) < 0.05 ? "" : ' · <b class="neg">Sin terminar: los pesos suman ' + nf(tw, 1) + "%</b>") + '</p><div class="table-wrap"><table class="bft bfr"><thead><tr><th scope="col" rowspan="2">Fondo</th><th scope="colgroup" class="bfh" colspan="' + nx + '">Cartera</th>' + h1 + '</tr><tr><th scope="col">Peso</th>' +
+      (amt ? '<th scope="col">Importe</th><th scope="col">Particip. aprox.</th>' : "") + '<th scope="col">Morningstar</th>' + h2 + "</tr></thead><tbody>" + t2 +
+      '</tbody><tfoot><tr><td><b>Total cartera</b></td><td class="num"><b>' + nf(tw, 1) + "%</b></td>" + (amt ? '<td class="num"><b>' + money0(amt * tw / 100) + "</b></td><td></td>" : "") + "<td></td>" + tot + "</tr></tfoot></table></div>" +
+      '<p class="note">' + (amt ? "Participaciones estimadas con el último valor liquidativo publicado en la web (no se calculan si está en otra divisa). " : "Indica el importe arriba para ver los euros y las participaciones de cada fondo. ") + 'Rentabilidades a 3 y 5 años anualizadas. La fila total es la media ponderada por peso' + (partial ? " (cuando falta el dato de algún fondo, solo con la parte indicada)" : "") + ". La volatilidad y la caída máxima totales no tienen en cuenta las correlaciones, así que no son las de la cartera en conjunto. Rentabilidad pasada, no garantiza resultados futuros.</p></section>";
   }
   function bandStyle(r) {
     return "background:linear-gradient(to right,#ececef 0," + r[0] + "%,#bdbdc6 " + r[0] + "%," + r[1] + "%,#ececef " + r[1] + "%,#ececef 100%)";

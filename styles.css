@@ -2731,3 +2731,9 @@ main .btn.primary,main .btn.pri,main button.btn.primary{background:#a3173f!impor
 .bpage .donutw,.pfpg .donutw{align-items:center;gap:24px}
 .bpage .legend,.pfpg .legend{font-size:13px}
 .bpage .note,.pfpg .note{font-size:12.5px;color:#6b6772}
+.bfr td.bfw{min-width:92px}
+.bfr thead th.bfh{text-align:center}
+.bfr td.mst{white-space:nowrap}
+.bfr td.fund .bfn{min-width:230px}
+.bfr td.fund,.bfr th:first-child{min-width:270px}
+.bfr td.fund .bfn{min-width:0}
