@@ -3514,6 +3514,7 @@
   };
   var SECC = { XLB: "#b07d2b", XLRE: "#6d5bd0", XLC: "#1d8fb8", XLI: "#5b6b7b", XLE: "#e07b1a", XLF: "#2a5ca8", XLU: "#c99a00", XLP: "#1f7a4d", XLY: "#8a5cc7", XLV: "#14a38b", XLK: "#0b4fb3" };
   function secIcon(n) { var m = /\(([A-Z]+)\)/.exec(n || ""), p = m && SECI[m[1]]; return p ? '<span class="nsi" style="--c:' + (SECC[m[1]] || "#5b6b7b") + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg></span>" : ""; }
+  var secRows = null, secMx = 1;
   function viewNota() {
     setTitle("Nota diaria");
     var N = window.NOTA || {}, a = N.actual;
@@ -3535,10 +3536,14 @@
       if (!bars) return '<h3 class="es-cat">' + esc(title) + '</h3><div class="ntiles">' + rows.map(function (r) {
         var n = pn(r[2]); return '<div class="ntile ' + (n < 0 ? "dn" : "up") + '"><span>' + esc(r[0]) + "</span><b>" + esc(r[1]) + "</b><em>" + pcs(r[2]) + ' <small>día</small></em><small class="yy">' + pcs(r[3]) + " en el año</small></div>";
       }).join("") + "</div>";
-      return '<h3 class="es-cat">' + esc(title) + '</h3><div class="nsec"><div class="nsh"><span></span><span></span><b>Día</b><em>Año</em></div>' + rows.map(function (r) {
+      secRows = rows; secMx = mx;
+      return '<h3 class="es-cat">' + esc(title) + '</h3><div class="nsec"><div class="nsh"><span></span><span></span><b class="nss" data-k="2" role="button" tabindex="0" title="Ordenar por día">Día<i></i></b><em class="nss" data-k="3" role="button" tabindex="0" title="Ordenar por año">Año<i></i></em></div><div class="nsrows">' + secRowsHtml(rows, mx) + "</div></div>";
+    }
+    function secRowsHtml(rows, mx) {
+      return rows.map(function (r) {
         var n = pn(r[2]) || 0, w = Math.abs(n) / mx * 50;
-        return '<div class="nsr"><span class="nsn">' + secIcon(r[0]) + "<span>" + esc(r[0].replace(/ \([A-Z]+\)$/, "")) + ' <small>' + esc((/\(([A-Z]+)\)/.exec(r[0]) || [])[1] || "") + "</small></span></span>"+'<span class="nsb"><i class="' + (n < 0 ? "dn" : "up") + '" style="' + (n < 0 ? "right:50%" : "left:50%") + ";width:" + w.toFixed(1) + '%"></i></span><b>' + pcs(r[2]) + '</b><em>' + pcs(r[3]) + "</em></div>";
-      }).join("") + "</div>";
+        return '<div class="nsr"><span class="nsn">' + secIcon(r[0]) + "<span>" + esc(r[0].replace(/ \([A-Z]+\)$/, "")) + ' <small>' + esc((/\(([A-Z]+)\)/.exec(r[0]) || [])[1] || "") + "</small></span></span>" + '<span class="nsb"><i class="' + (n < 0 ? "dn" : "up") + '" style="' + (n < 0 ? "right:50%" : "left:50%") + ";width:" + w.toFixed(1) + '%"></i></span><b>' + pcs(r[2]) + '</b><em>' + pcs(r[3]) + "</em></div>";
+      }).join("");
     }
     var u = a.usa || {};
     if (u.sesion) h += '<p class="sub" style="margin-top:18px">Sesión americana del ' + esc(u.sesion) + " (vía ETF).</p>";
@@ -3552,6 +3557,22 @@
       }).join("");
     }
     app.innerHTML = h + footer("rv");
+    (function () {
+      var box = app.querySelector(".nsec"); if (!box || !secRows) return;
+      var key = 2, dir = -1, rowsEl = box.querySelector(".nsrows");
+      function num(t) { var n = parseFloat(String(t).replace("%", "").replace("+", "").replace(",", ".")); return isNaN(n) ? -Infinity : n; }
+      function sortBy(k) {
+        if (k === key) dir = -dir; else { key = k; dir = -1; }
+        var rs = secRows.slice().sort(function (x, y) { return dir * (num(x[k]) - num(y[k])); });
+        rowsEl.innerHTML = secRowsHtml(rs, secMx);
+        [].forEach.call(box.querySelectorAll(".nss"), function (el) { el.setAttribute("aria-sort", +el.getAttribute("data-k") === key ? (dir < 0 ? "descending" : "ascending") : "none"); });
+      }
+      [].forEach.call(box.querySelectorAll(".nss"), function (el) {
+        el.addEventListener("click", function () { sortBy(+el.getAttribute("data-k")); });
+        el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sortBy(+el.getAttribute("data-k")); } });
+      });
+      box.querySelector('.nss[data-k="2"]').setAttribute("aria-sort", "descending");
+    })();
   }
 
   // ---------- router ----------
