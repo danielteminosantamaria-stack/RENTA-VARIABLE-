@@ -2497,3 +2497,11 @@ button.kpil::after { content: "Ver fondos →"; display: block; margin-top: 4px;
 .alc .alp { font-size: 12px; font-weight: 500; color: var(--muted); }
 @media (max-width: 900px) { .alrow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .alrow { grid-template-columns: 1fr; } .alh .alm { margin-left: 0; } }
+
+/* Estado de fondos: columnas ordenables */
+.es2t2 th.srt{padding:0}
+.es2t2 .sbtn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;padding:10px 8px;cursor:pointer;font:inherit;color:inherit;white-space:nowrap}
+.es2t2 .sbtn:hover,.es2t2 .sbtn:focus-visible{color:#1c1c26}
+.es2t2 .sbtn i{font-style:normal;font-size:.7em;opacity:.45}
+.es2t2 th.srt.on .sbtn{color:#1c1c26;font-weight:700}
+.es2t2 th.srt.on .sbtn i{opacity:1}

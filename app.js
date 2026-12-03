@@ -3325,7 +3325,7 @@
   function esPc(n) { return n === null || n === undefined ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "") + nf(Math.abs(n), 1) + "%"; }
   function esLvl(n) { return n === null ? "" : Math.abs(n) >= SIG_MIN ? " l2" : Math.abs(n) >= 1.5 ? " l1" : ""; }
   function esLast() { var m = ""; FUNDS.forEach(function (f) { var d = String(f.nd || "").split("/").reverse().join(""); if (d > m) m = d; }); return m ? m.slice(6) + "/" + m.slice(4, 6) + "/" + m.slice(0, 4) : ""; }
-  var ESS2 = { p: "w1", o: "dn", t: "rv", f: "" };
+  var ESS2 = { p: "w1", o: "dn", t: "rv", f: "", c: "", d: -1 };
   function esDist(rows) {
     var v = rows.filter(function (x) { return x.s !== null; }).map(function (x) { return x.s; });
     if (!v.length) return "";
@@ -3359,16 +3359,29 @@
     h += '<div class="kpis es2kp">' + kpi("Mediana de los fondos (" + P[1].toLowerCase() + ")", ret(med)) + kpiF("dn", "Caídas poco comunes", dn + " de " + tot) + kpiF("up", "Subidas poco comunes", up + " de " + tot) + kpi("Fondos analizados", String(tot)) + "</div>" +
       (ESS2.f ? '<p class="note es2flt">Mostrando solo los fondos con ' + (ESS2.f === "dn" ? "caídas" : "subidas") + ' poco comunes. <a href="#" id="esflt0">Ver todos</a></p>' : "");
     h += '<p class="note">' + esc(ctx) + ' Sigma: movimiento del periodo frente a la volatilidad habitual del fondo (a 3 años). Menos de 1,5 es normal, de 1,5 a ' + nf(SIG_MIN, 1) + ' es notable y ' + nf(SIG_MIN, 1) + " o más es poco común.</p>";
+    function sth(k, l) {
+      var on = ESS2.c === k;
+      return '<th scope="col" class="srt' + (on ? " on" : "") + '" aria-sort="' + (on ? (ESS2.d === -1 ? "descending" : "ascending") : "none") + '"><button type="button" class="sbtn" data-sc="' + k + '" title="Ordenar por esta columna">' + esc(l) + '<i>' + (on ? (ESS2.d === -1 ? "▼" : "▲") : "↕") + "</i></button></th>";
+    }
     function sg(n) { return n === null ? '<span class="muted">–</span>' : '<span class="num ' + (n < 0 ? "neg" : n > 0 ? "pos" : "") + (Math.abs(n) >= SIG_MIN ? " sgx" : "") + '">' + esSg(n) + "</span>"; }
     [["rv", "Renta variable"], ["rf", "Renta fija"]].filter(function (g) { return ESS2.t === "all" || ESS2.t === g[0]; }).forEach(function (g) {
       var items = rows.filter(function (x) { return x.f.t === g[0] && (!ESS2.f || (x.s !== null && (ESS2.f === "dn" ? x.s <= -SIG_MIN : x.s >= SIG_MIN))); });
+      function cval(x) {
+        if (ESS2.c === "s") return x.s; if (ESS2.c === "r") return x.r; if (ESS2.c === "rel") return x.rel;
+        var q = null; ESP.forEach(function (p) { if (p[0] === ESS2.c) q = p; }); return q ? esSig(x.f, q) : null;
+      }
       items.sort(function (a, b) {
+        if (ESS2.c) {
+          var u = cval(a), v = cval(b);
+          if (u === null && v === null) return 0; if (u === null) return 1; if (v === null) return -1;
+          return -ESS2.d * (v - u);
+        }
         if (ESS2.o === "n") return a.f.n.localeCompare(b.f.n, "es");
         var k = ESS2.o === "rel" ? "rel" : "s", x = a[k], y = b[k];
         if (x === null && y === null) return 0; if (x === null) return 1; if (y === null) return -1;
         return ESS2.o === "up" ? y - x : ESS2.o === "rel" ? Math.abs(y) - Math.abs(x) : x - y;
       });
-      h += '<h2 class="sec">' + g[1] + ' <small class="muted">' + items.length + ' fondos</small></h2><div class="table-wrap"><table class="es2t2"><thead><tr><th scope="col">Fondo</th><th scope="col">Sigma ' + esc(P[1].toLowerCase()) + '</th><th scope="col">' + esc(P[1]) + '</th><th scope="col">Frente a su categoría</th><th scope="col">Día</th><th scope="col">Semana</th><th scope="col">Mes</th><th scope="col">3 meses</th></tr></thead><tbody>' +
+      h += '<h2 class="sec">' + g[1] + ' <small class="muted">' + items.length + ' fondos</small></h2><div class="table-wrap"><table class="es2t2"><thead><tr><th scope="col">Fondo</th>' + sth("s", "Sigma " + P[1].toLowerCase()) + sth("r", P[1]) + sth("rel", "Frente a su categoría") + ESP.map(function (p) { return sth(p[0], p[1]); }).join("") + '</tr></thead><tbody>' +
         items.map(function (x) {
           var f = x.f;
           return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><div class="fw"><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ftxt"><b>' + esc(f.n) + "</b><small>" + esc(f.g) + (f.c ? " · " + esc(f.c) : "") + vlTag(f) + "</small></span></div></td>" +
@@ -3386,7 +3399,10 @@
     });
     var f0 = document.getElementById("esflt0"); if (f0) f0.addEventListener("click", function (e) { e.preventDefault(); ESS2.f = ""; viewEstado(); });
     document.getElementById("estipo").addEventListener("change", function (e) { ESS2.t = e.target.value; viewEstado(); });
-    document.getElementById("esord").addEventListener("change", function (e) { ESS2.o = e.target.value; viewEstado(); });
+    document.getElementById("esord").addEventListener("change", function (e) { ESS2.o = e.target.value; ESS2.c = ""; viewEstado(); });
+    Array.prototype.forEach.call(document.querySelectorAll(".sbtn"), function (b) {
+      b.addEventListener("click", function (e) { e.stopPropagation(); var k = b.getAttribute("data-sc"); if (ESS2.c === k) ESS2.d = -ESS2.d; else { ESS2.c = k; ESS2.d = -1; } viewEstado(); });
+    });
     Array.prototype.forEach.call(document.querySelectorAll(".es2p"), function (b) { b.addEventListener("click", function () { ESS2.p = b.getAttribute("data-p"); viewEstado(); }); });
   }
 
