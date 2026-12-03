@@ -2665,3 +2665,15 @@ main .mxtop .mxtile{border-top:1px solid #dcdfe3!important}
 .tiles .tile .cnt{grid-area:cnt;font-size:12.5px;color:#6b6772;text-align:left!important;max-width:none!important;line-height:1.35}
 .tiles .tile .arrow{grid-area:arrow;align-self:start;font-size:15px}
 .tiles .tile:nth-child(n):hover{border-color:#1c1c26!important;border-top-color:#a3173f!important}
+
+/* Todas las filas de la portada con el mismo tamaño */
+.mvrow,.tops .list a{display:flex;align-items:center;min-height:0!important;height:36px;padding:0 10px!important;font-size:13px!important}
+.mvrow{display:grid!important;grid-template-columns:minmax(0,1fr) 28% auto;gap:12px}
+.tops .list a{justify-content:space-between;gap:12px}
+.mvrow .flogo,.tops .list .flogo{width:22px!important;height:22px!important;flex:0 0 22px;font-size:8px!important}
+.mvrow em,.tops .list em,.mvn em,.tln em{font-style:normal;font-size:13px!important;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mvn,.tln{display:flex;align-items:center;gap:9px;min-width:0}
+.mvrow b,.mvrow .num,.tops .list .num,.mvrow span:last-child,.tops .list a>span:last-child{font-size:13px!important}
+.tops .list a{border-bottom:1px solid #eeecef}
+.tops .list a:last-child{border-bottom:0}
+.tops .label{margin:0 0 8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6b6772}
