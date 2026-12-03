@@ -95,19 +95,16 @@
     return { f: W, d: bs, w: bw };
   }
   function wkRows(t, key) {
-    var S = wkSnap();
-    return ofType(t).filter(function (f) { var s = S.f[f.id], d = s && dmy(s.d); return d && monOf(d) === S.w && isNum(s[key]); })
-      .map(function (f) { return { f: f, v: S.f[f.id][key] }; });
+    return ofType(t).filter(function (f) { return f.ret && isNum(f.ret[key]); }).map(function (f) { return { f: f, v: f.ret[key] }; });
   }
   function wkNote() {
-    var S = wkSnap();
-    return '<p class="note wknote">Estos datos se calculan con el valor liquidativo del último viernes (' + esc(S.d) + ') y se quedan fijos toda la semana. Cuando un fondo aún no ha publicado el valor de ese viernes, se usa el último que tenga de esa semana, y se actualiza al cerrarse la semana. Cada viernes se renueva la foto para la semana siguiente.</p>';
+    return '<details class="how wknote"><summary>Cómo se calculan estos datos</summary><p>Estos datos se actualizan cada día con el último valor liquidativo disponible de cada fondo (hoy, VL a ' + esc(esLast()) + '). La rentabilidad de la semana cubre los 7 días naturales hasta ese valor liquidativo y la del año es la acumulada desde el 1 de enero. Si un fondo aún no ha publicado el valor del día, se usa el último que tenga.</p></details>';
   }
   function topFive(t) {
     return wkRows(t, "ytd").sort(function (a, b) { return b.v - a.v; }).slice(0, 5);
   }
   function topList(t) {
-    return '<div><p class="label">Top 5 en el año · ' + esc(CATS[t].top) + ' · cierre del viernes ' + esc(wkSnap().d) + '</p><div class="list">' +
+    return '<div><p class="label">Top 5 en el año · ' + esc(CATS[t].top) + ' · VL a ' + esc(esLast()) + '</p><div class="list">' +
       topFive(t).map(function (x) {
         var f = x.f;
         return '<a href="#/fondo/' + encodeURIComponent(f.id) + '"><span class="tln">' + fLogo(f.g) + '<em>' + esc(f.n) + '</em></span>' + ret(x.v) + "</a>";
@@ -167,7 +164,7 @@
     var pick = l.slice(0, 5).concat(l.slice(5).slice(-5).reverse());
     if (!pick.length) return "";
     var mx = Math.max.apply(null, pick.map(function (x) { return Math.abs(x.v); })) || 1;
-    return '<section class="mv"><h3>' + esc(CATS[t].top) + '</h3><p class="label">5 mejores y 5 peores de la semana · cierre del viernes ' + esc(wkSnap().d) + ' · ' + l.length + ' fondos</p>' + pick.map(function (x) {
+    return '<section class="mv"><h3>' + esc(CATS[t].top) + '</h3><p class="label">5 mejores y 5 peores de la semana · VL a ' + esc(esLast()) + ' · ' + l.length + ' fondos</p>' + pick.map(function (x) {
       var f = x.f, w = Math.max(2, Math.abs(x.v) / mx * 100).toFixed(0);
       return '<a class="mvrow" href="#/fondo/' + encodeURIComponent(f.id) + '" title="' + esc(f.n + " · " + f.g) + '"><span class="mvn">' + fLogo(f.g) + '<em>' + esc(f.n) + '</em></span><span class="mvbar"><i class="' + (x.v < 0 ? "neg" : "pos") + '" style="width:' + w + '%"></i></span>' + ret(x.v) + "</a>";
     }).join("") + "</section>";
@@ -181,17 +178,15 @@
         tile("#/rv", "trend", "", CATS.rv.card, ofType("rv").length + " fondos"),
         tile("#/etf", "pie", "", "ETF", ETFF.length + " ETF")
       ]) +
-      homeSection("Carteras", [
-        tile("#/construir", "pie", "Herramienta", "Construir cartera", "con el cliente"),
-        tile("#/comparar", "swap", "Herramienta", "Comparador de fondos", "hasta " + CMP_MAX + " fondos"),
-        tile("#/carteras", "brief", "Herramienta", "Xray", PF.length + (PF.length === 1 ? " cartera" : " carteras"))
-      ]) +
-      homeSection("Mercado y seguimiento", [
-        tile("#/acciones", "bolt", "Explorar", "Stocks", stocks().length + (stocks().length === 1 ? " ficha" : " fichas")),
-        tile("#/amplitud", "trend", "Mercado", "Amplitud de mercado", "NYSE y gráficos"),
+      homeSection("Herramientas y mercado", [
+        tile("#/construir", "pie", "Carteras", "Construir cartera", "con el cliente"),
+        tile("#/comparar", "swap", "Carteras", "Comparador de fondos", "hasta " + CMP_MAX + " fondos"),
+        tile("#/carteras", "brief", "Carteras", "Xray", PF.length + (PF.length === 1 ? " cartera" : " carteras")),
         tile("#/estado", "alert", "Seguimiento", "Estado de fondos", "sigmas de día, semana y mes"),
-        tile("#/macro", "chart", "Para el cliente", "Macro", "gráficos y PDF"),
-        tile("#/tecnico", "trend", "Cada mes", "Análisis técnico del mes", "S&P 500 y señales"),
+        tile("#/amplitud", "trend", "Mercado", "Amplitud de mercado", "NYSE y gráficos"),
+        tile("#/acciones", "bolt", "Mercado", "Stocks", stocks().length + (stocks().length === 1 ? " ficha" : " fichas")),
+        tile("#/macro", "chart", "Mercado", "Macro", "gráficos y PDF"),
+        tile("#/tecnico", "trend", "Mercado", "Análisis técnico del mes", "S&P 500 y señales"),
         tile("#/nota", "doc", "Cada día", "Nota diaria", "mercados y macro")
       ]) +
       '<h2 class="sec">Movimientos de la semana</h2><div class="movers">' + moversPanel("rf") + moversPanel("rv") + "</div>" +
@@ -3344,7 +3339,7 @@
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Estado de fondos</h1>' +
       '<div class="sub es2sub"><p>Cuánto se ha movido cada fondo frente a lo normal en él. Una sigma es su volatilidad habitual (a 3 años) ajustada al periodo; con ' + nf(SIG_MIN, 1) + " sigmas o más el movimiento es poco común.</p><p>Datos con VL a " + esc(esLast()) + "." + (E.generado ? " Análisis realizado el " + esc(E.generado) + ". " + esc(E.vl || "") + "." : "") + "</p></div>";
     if (E.resumen) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:1.05rem">Resumen del informe semanal (' + esc(E.fecha || "") + ")</h2><p class=\"stxt\">" + esc(E.resumen) + "</p>" + "</div>";
-    h += '<p class="note" style="margin-bottom:16px">La sigma divide la rentabilidad del periodo entre la volatilidad a 3 años del fondo ajustada a ese periodo. «Frente a su categoría» resta la mediana de los fondos de la misma categoría de esta web (solo si hay 3 o más). Se recalcula con cada actualización de datos.</p>';
+    h += '<details class="how"><summary>Cómo se calcula</summary><p>La sigma divide la rentabilidad del periodo entre la volatilidad a 3 años del fondo ajustada a ese periodo. Menos de 1,5 es normal, de 1,5 a ' + nf(SIG_MIN, 1) + ' es notable y ' + nf(SIG_MIN, 1) + ' o más es poco común. «Frente a su categoría» resta la mediana de los fondos de la misma categoría de esta web (solo si hay 3 o más). Se recalcula con cada actualización de datos.</p></details>';
     var rows = shown.map(function (f) { return { f: f, s: esSig(f, P), r: f.ret[P[0]], rel: esRel(f, P) }; });
     var tot = 0, dn = 0, up = 0;
     rows.forEach(function (x) { if (x.s === null) return; tot++; if (x.s <= -SIG_MIN) dn++; else if (x.s >= SIG_MIN) up++; });
@@ -3358,7 +3353,7 @@
     function kpiF(k, l, v) { return '<button type="button" class="kpi kpil' + (ESS2.f === k ? " on" : "") + '" data-flt="' + k + '" aria-pressed="' + (ESS2.f === k ? "true" : "false") + '" title="Ver esos fondos"><small>' + l + "</small><span>" + v + "</span></button>"; }
     h += '<div class="kpis es2kp">' + kpi("Mediana de los fondos (" + P[1].toLowerCase() + ")", ret(med)) + kpiF("dn", "Caídas poco comunes", dn + " de " + tot) + kpiF("up", "Subidas poco comunes", up + " de " + tot) + kpi("Fondos analizados", String(tot)) + "</div>" +
       (ESS2.f ? '<p class="note es2flt">Mostrando solo los fondos con ' + (ESS2.f === "dn" ? "caídas" : "subidas") + ' poco comunes. <a href="#" id="esflt0">Ver todos</a></p>' : "");
-    h += '<p class="note">' + esc(ctx) + ' Sigma: movimiento del periodo frente a la volatilidad habitual del fondo (a 3 años). Menos de 1,5 es normal, de 1,5 a ' + nf(SIG_MIN, 1) + ' es notable y ' + nf(SIG_MIN, 1) + " o más es poco común.</p>";
+    h += '<p class="note">' + esc(ctx) + '</p>';
     function sth(k, l) {
       var on = ESS2.c === k;
       return '<th scope="col" class="srt' + (on ? " on" : "") + '" aria-sort="' + (on ? (ESS2.d === -1 ? "descending" : "ascending") : "none") + '"><button type="button" class="sbtn" data-sc="' + k + '" title="Ordenar por esta columna">' + esc(l) + '<i>' + (on ? (ESS2.d === -1 ? "▼" : "▲") : "↕") + "</i></button></th>";
@@ -3807,6 +3802,8 @@
     if (!e.target.closest) return;
     var site = document.querySelector("header.site");
     if (!site) return;
+    if (!e.target.closest("nav details")) site.querySelectorAll("nav details[open]").forEach(function (d) { if (!site.classList.contains("mopen")) d.removeAttribute("open"); });
+    else if (!site.classList.contains("mopen")) { var cur = e.target.closest("nav details"); site.querySelectorAll("nav details[open]").forEach(function (d) { if (d !== cur) d.removeAttribute("open"); }); }
     if (e.target.closest("#mbtn")) setMenu(!site.classList.contains("mopen"));
     else if (site.classList.contains("mopen") && (e.target.closest(".site nav a") || !e.target.closest("header.site"))) setMenu(false);
   });

@@ -2562,11 +2562,87 @@ h2.sec small{letter-spacing:.04em;text-transform:none;font-weight:600;font-size:
 .site .more summary{font-size:12.5px;font-weight:600;color:#1c1c26}
 .gbtn,.tbtn{border-radius:6px!important;border-color:#dcdfe3!important;box-shadow:none!important}
 .gbtn:hover,.tbtn:hover{border-color:#1c1c26!important;background:#fff}
-html.dark .site .logo b{color:#f1eff4!important;-webkit-text-fill-color:#f1eff4}
-html.dark .site nav a,html.dark .site .more summary{color:#e7e4ea}
 
 /* Título de portada más discreto */
 .hero.vis.hv2 h1{font-size:34px!important;font-weight:700!important;letter-spacing:-.01em!important;line-height:1.1!important}
 .hero.vis.hv2 .lead{font-size:14.5px!important;margin-top:8px!important;max-width:480px!important}
 .hero.vis{padding-top:40px!important;padding-bottom:40px!important}
 @media(max-width:900px){.hero.vis.hv2 h1{font-size:26px!important}}
+
+/* ===== Simplificación: menú, portada y textos plegados ===== */
+.site nav summary{font-size:12.5px!important;font-weight:600;letter-spacing:.02em;color:#1c1c26;padding:22px 12px 19px;border-bottom:2px solid transparent;margin-bottom:-2px}
+.site nav summary:hover,.site nav .more[open] summary{color:#1c1c26!important;border-bottom-color:#1c1c26!important}
+.site nav details.on summary,.site nav a.on{color:#1c1c26!important;border-bottom-color:#a3173f!important}
+.site nav .more .menu{left:0!important;right:auto!important;min-width:180px;border:1px solid #dcdfe3!important;border-top:1px solid #dcdfe3!important;border-radius:6px;box-shadow:0 8px 20px -10px rgba(20,20,30,.25)!important;margin-top:1px;overflow:hidden}
+.site nav .menu a{padding:10px 14px!important;font-size:12.5px;border-bottom:1px solid #eeecef!important;color:#1c1c26}
+.site nav .menu a:hover,.site nav .menu a.on{background:#f5f4f6!important;color:#1c1c26!important}
+@media(max-width:760px){
+  .site nav summary{display:block!important;pointer-events:none;font-size:10.5px!important;letter-spacing:.14em;text-transform:uppercase;color:#6b6772;padding:12px 4px 4px!important;border:0!important;grid-column:1/-1}
+  .site nav summary::after{content:""}
+  .site nav .more{grid-column:1/-1}
+  .site nav .more .menu{position:static!important;border:0!important;box-shadow:none!important;display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+}
+.tiles{gap:10px!important}
+.tiles .tile:nth-child(n){padding:12px 14px!important;gap:12px}
+.tiles .tile:nth-child(n) .ico{width:36px!important;height:36px!important}
+.tiles .tile .ico svg{width:19px!important;height:19px!important}
+.tile b{font-size:15px!important}
+h2.sec{margin:30px 0 12px!important}
+details.how{margin:8px 0 14px;font-size:12.5px;color:#53535f}
+details.how summary{cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#1c1c26;list-style:none;padding:4px 0}
+details.how summary::-webkit-details-marker{display:none}
+details.how summary::before{content:"+";display:inline-grid;place-items:center;width:16px;height:16px;border:1px solid #c9c5cd;border-radius:3px;font-size:12px;line-height:1}
+details.how[open] summary::before{content:"−"}
+details.how p{margin:6px 0 0;max-width:760px;line-height:1.55;font-size:12.5px;color:#53535f}
+
+/* ===== Estética común (6), tablas ligeras (7) y jerarquía de tamaños (8) ===== */
+body{font-size:14px}
+h1{font-size:28px!important;font-weight:700!important;letter-spacing:-.01em}
+.sub,.phero .sub,.sub p{font-size:13.5px}
+.note,.label,.muted,small{font-size:12.5px}
+.num,td,.kpi span,.mvrow,.alsg{font-variant-numeric:tabular-nums}
+/* tarjetas, cajas y paneles */
+.box,.block,.cat-card,.pfcard,.mxcard,.ntema,.amp-lec,.amp-card,.kpis>*,.folder,.es2sum,.fcard,.card{border-radius:6px!important;border:1px solid #dcdfe3!important;box-shadow:none!important;background:#fff}
+.ntema{border-left:1px solid #dcdfe3!important}
+.ntema h2{font-size:15px;font-weight:700}
+.ntema .stxt{font-size:13.5px;line-height:1.6}
+.ntema .nn,.ntema>span:first-child{border-radius:6px!important}
+.kpis>*{padding:12px 16px!important}
+.kpis>* small{font-size:11px!important;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:#6b6772}
+.kpis>* b,.kpi span{font-size:20px}
+/* botones, desplegables, filtros */
+.btn,button.btn,.cbtn,.catchip,.chip,.inp,select.inp,.gbtn,.tbtn,.seg button,.segbtn{border-radius:6px!important}
+.chip,.catchip{font-size:12.5px;padding:6px 12px}
+.btn{text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:600}
+.btn.ghost,.btn.sec{background:#fff;color:#1c1c26;border:1px solid #c9c5cd}
+.btn.ghost:hover{background:#f5f4f6;border-color:#1c1c26}
+.inp,select.inp,select,.search input{border:1px solid #dcdfe3!important;box-shadow:none!important;font-size:13.5px}
+.inp:focus,select:focus{border-color:#1c1c26!important;outline:0}
+/* tablas */
+.table-wrap{border:1px solid #dcdfe3!important;border-radius:6px!important;box-shadow:none!important;background:#fff}
+table{border-collapse:collapse}
+thead th{background:#f7f6f8!important;color:#53535f!important;font-size:11px!important;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:9px 12px!important;border-bottom:1px solid #dcdfe3!important;white-space:nowrap}
+tbody td{padding:9px 12px!important;border-bottom:1px solid #eeecef!important;border-left:0!important;border-right:0!important;font-size:13px}
+tbody tr:last-child td{border-bottom:0!important}
+tbody tr:nth-child(even){background:transparent!important}
+tbody tr:hover{background:#f7f6f8!important}
+td.num,th.num,td:not(.fund):not(:first-child){text-align:right}
+th:not(:first-child){text-align:right}
+td.fund b{font-size:13.5px}
+td.fund small{font-size:11.5px}
+.flogo{width:30px!important;height:30px!important}
+html,body{overflow-x:clip!important;overflow-y:visible!important}
+.block{padding:16px 20px 14px!important}
+.block h3{font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#1c1c26;border-bottom:1px solid #e6e3e8;padding-bottom:10px;margin-bottom:12px}
+.fhero{border-radius:6px!important;border:1px solid #dcdfe3!important;box-shadow:none!important}
+.fhero h1{font-size:24px!important}
+.mxtile,.mxcard,.block.mxcard,.amp-big,.amp-lr,.ncal,.ntile,.nsec,form.newpf,.tecimg,a.doc,.skel i{border-radius:6px!important}
+.mxtile,.mxcard,.ncal,.ntile,.nsec,form.newpf{border:1px solid #dcdfe3!important;box-shadow:none!important;border-top-width:1px!important}
+.search input,input[type=search],input.inp,.search.big input{border-radius:6px!important}
+.block h3,section.block>h3{font-size:12.5px!important;font-weight:700!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:#1c1c26!important}
+.block h3+p,.block h3~.stxt{font-size:13.5px}
+main .mxtop .mxtile,main .mxtile,main section.block.mxcard,main .mxcard{border-radius:6px!important;box-shadow:none!important;border:1px solid #dcdfe3!important}
+main section.block.mxcard{border-top:2px solid #1c1c26!important}
+main .mxtop .mxtile{border-top:1px solid #dcdfe3!important}
+.ncal h2,.nsec h2{font-size:12.5px!important;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#1c1c26}
+
