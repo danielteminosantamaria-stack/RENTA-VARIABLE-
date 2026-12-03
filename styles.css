@@ -2528,3 +2528,17 @@ h2.sec small{letter-spacing:.04em;text-transform:none;font-weight:600;font-size:
 .alc{border-radius:6px!important;border:1px solid #dcdfe3!important;border-left:1px solid #dcdfe3!important;box-shadow:none!important;transform:none!important}
 .alc.up,.alc.dn{border-left:1px solid #dcdfe3!important}
 .alc:hover{transform:none!important;box-shadow:none!important;border-color:#1c1c26!important}
+
+/* Movimientos de la semana y Top 5 con el estilo sobrio */
+.mv{border:1px solid #dcdfe3!important;border-radius:6px!important;box-shadow:none!important;background:#fff;padding:18px 20px 12px!important}
+.mv::before,.mv::after{display:none!important}
+.mv h3{font-size:12.5px!important;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#1c1c26;font-family:var(--heading)}
+.mv .label{margin:4px 0 12px!important;padding-bottom:10px;border-bottom:1px solid #e6e3e8;font-size:11px;letter-spacing:.06em}
+.mvrow{border-radius:4px!important}
+.mvrow:hover{background:#f5f4f6!important}
+.mvrow:hover .mvn{color:#1c1c26!important}
+.mvbar,.mvbar i{border-radius:2px!important}
+.mvbar{height:6px!important}
+.mvbar i.pos{background:#1f7a4d!important}
+.tops .list{border:1px solid #dcdfe3!important;border-radius:6px!important;box-shadow:none!important}
+.tops .list a:hover{background:#f5f4f6!important}
