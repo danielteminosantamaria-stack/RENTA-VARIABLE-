@@ -583,6 +583,12 @@
     var m = /^([A-Z]{3})\s*([\d,]+(?:\.\d+)?)$/.exec(String(s || "").trim());
     return m ? nf(parseFloat(m[2].replace(/,/g, "")), 2) + " " + m[1] : esc(s);
   }
+  // gestora solo si no aparece ya en el nombre del fondo
+  function gshow(f) {
+    var nz = function (t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); };
+    var n = " " + nz(f.n) + " ", g = nz(f.g), w = g.split(" ")[0];
+    return !g || n.indexOf(" " + g + " ") !== -1 || (w.length > 1 && n.indexOf(" " + w + " ") !== -1) ? "" : esc(f.g);
+  }
   function stars(n) { return n ? "★".repeat(n) + '<span class="muted">' + "★".repeat(5 - n) + "</span>" : null; }
 
   function viewFund(id) {
@@ -2572,7 +2578,7 @@
     }
     var t2 = groups.map(function (g) {
       return '<tr class="bfg ' + g.c + '"><td>' + g.n + "</td>" + wcell(g.w) + (amt ? '<td class="num"><b>' + money0(amt * g.w / 100) + "</b></td><td></td>" : "") + '<td></td><td colspan="' + M.length + '"></td></tr>' +
-        g.rows.map(function (x) { return '<tr class="' + g.c + '">' + name(x, esc(bname(x.k)) + " · " + esc(x.f.g)) + extraCells(x) + cells(function (m) { return val(m, m.v(x.f)); }) + "</tr>"; }).join("");
+        g.rows.map(function (x) { return '<tr class="' + g.c + '">' + name(x, esc(bname(x.k)) + (gshow(x.f) ? " · " + gshow(x.f) : "")) + extraCells(x) + cells(function (m) { return val(m, m.v(x.f)); }) + "</tr>"; }).join("");
     }).join("");
     var tot = cells(function (m) {
       var a = wAvg(q, m.v), part = a.v !== null && a.cov < 0.999;
@@ -2650,7 +2656,7 @@
       box.innerHTML = cs.length ? '<div class="candh" aria-hidden="true"><span>Fondos propuestos</span><span>Morningstar</span><div><span>Año</span><span>3 años</span><span>Vol. 3a</span><span>Sharpe 3a</span><span>Alpha 3a</span><span>Caída 3a</span></div><span class="cwh">Peso</span></div>' + cs.map(function (f) {
         var on = bld.sel[b.k].indexOf(f.id) !== -1;
         function stat(l, v) { return "<span><small>" + l + "</small><b>" + v + "</b></span>"; }
-        return '<label class="cand' + (on ? " on" : "") + '"><input type="checkbox" data-f="' + esc(f.id) + '" data-b="' + b.k + '"' + (on ? " checked" : "") + '><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ct"><b>' + esc(f.n) + "</b><small>" + esc(f.g) + " · " + esc(f.c) + "</small>" + '</span><span class="cst"' + (f.stars ? ' role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) : ">–") + '</span><span class="cm">' +
+        return '<label class="cand' + (on ? " on" : "") + '"><input type="checkbox" data-f="' + esc(f.id) + '" data-b="' + b.k + '"' + (on ? " checked" : "") + '><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ct"><b>' + esc(f.n) + "</b><small>" + (gshow(f) ? gshow(f) + " · " : "") + esc(f.c) + "</small>" + '</span><span class="cst"' + (f.stars ? ' role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) : ">–") + '</span><span class="cm">' +
           stat("Año", ret(f.ret.ytd, 1)) + stat("3 años", ret(f.ret.y3, 1)) + stat("Vol. 3 a.", f.vol && isNum(f.vol[1]) ? pct(f.vol[1], false, 1) : "–") + stat("Sharpe 3 a.", f.sharpe && isNum(f.sharpe[1]) ? dec(f.sharpe[1]) : "–") + stat("Alpha 3 a.", isNum(f.alpha) ? dec(f.alpha) : "–") + stat("Caída 3 a.", f.dd && isNum(f.dd[1]) ? pct(f.dd[1], false, 1) : "–") + "</span>" +
           '<span class="cw">' + (on ? '<input type="number" class="cwi' + (bld.fw[f.id] > 0 ? " fx" : "") + '" data-fw="' + esc(f.id) + '" min="0" max="100" step="0.5" value="' + (cw[f.id] !== undefined ? Math.round(cw[f.id] * 10) / 10 : "") + '" aria-label="Peso de ' + esc(f.n) + ' en la cartera (%)"><i>%</i>' : "") + "</span></label>";
       }).join("") + (all.length > CAND_TOP ? '<button type="button" class="btn ghost candmore" data-more="' + b.k + '">' + (more ? "Ver solo los mejores" : "Ver los " + all.length + " fondos de la categoría") + "</button>" : "") : '<p class="muted">No hay fondos en esta categoría.</p>';
