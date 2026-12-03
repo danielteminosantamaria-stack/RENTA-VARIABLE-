@@ -2813,3 +2813,31 @@ main .btn.primary,main .btn.pri,main button.btn.primary{background:#a3173f!impor
 .bpage .bband .okt{color:#1f7a4d}
 .bpage .bk{border-top:2px solid var(--gc)!important;border-radius:6px!important}
 @media(max-width:560px){.bpage .bband .btls{grid-template-columns:1fr}}
+
+/* Construir cartera: limpio, sin sombreados y con un solo color de acento */
+.bpage .bk{border:1px solid #dcdfe3!important;border-top:1px solid #dcdfe3!important;box-shadow:none!important}
+.bpage .bband .btl{border-top:1px solid #dcdfe3!important;background:#fff!important}
+.bpage .bband .stack{height:4px!important}
+.bpage .bband .stack i{background:#1c1c26!important}
+.bpage .bband .stack i.g-alt{background:#9a949e!important}
+.bpage .bband .stack i.g-rv{background:#d5d2d8!important}
+.bpage .cand,.bpage .cand.on,.bpage .cand:hover{background:#fff!important;box-shadow:none!important}
+.bpage .cand.on .ct b{font-weight:700}
+.bpage .candh{background:#fff!important;border-bottom:1px solid #1c1c26!important;font-size:11px!important;letter-spacing:.1em;text-transform:uppercase;color:#6b6772!important}
+.bpage .cands{border:0!important;background:none!important}
+.bpage .cand .cst,.bpage table.bfr td.mst{color:#1c1c26!important}
+.bpage .cand .cst .muted,.bpage table.bfr td.mst .muted{color:#d5d2d8!important}
+.bpage .rng{filter:grayscale(1)}
+.bpage .bst,.bpage .bst.in,.bpage .bst.out{background:none!important;border:0!important;color:#6b6772!important}
+.bpage table.bfr thead th,.bpage table.bfr thead tr:first-child th,.bpage table.bfr thead tr:first-child th:first-child{background:#fff!important;color:#6b6772!important;text-transform:uppercase!important;font-size:10.5px!important;letter-spacing:.12em!important;font-weight:700!important}
+.bpage table.bfr thead tr:first-child th{color:#1c1c26!important;border-bottom:1px solid #1c1c26!important}
+.bpage table.bfr thead th.bfh,.bpage table.bfr th.bfs,.bpage table.bfr td.bfs{border-left:0!important}
+.bpage #bcomp .table-wrap{box-shadow:none!important;border-radius:6px!important}
+.bpage table.bfr tr.bfg td{background:#fff!important;box-shadow:none!important;color:#1c1c26!important;border-bottom:1px solid #dcdfe3!important;border-top:1px solid #dcdfe3!important}
+.bpage table.bfr tr.bfg td:first-child{box-shadow:none!important;color:#1c1c26!important}
+.bpage table.bfr tbody tr:hover td{background:#fff!important}
+.bpage table.bfr td.bfw u,.bpage table.bfr tr.bfg td.bfw u{background:#1c1c26!important}
+.bpage table.bfr tfoot td{background:#fff!important;border-top:1px solid #1c1c26!important;color:#1c1c26!important}
+.bpage table.bfr tfoot td:first-child{color:#1c1c26!important}
+.bpage table.bfr tr.bfg.g-rf td,.bpage table.bfr tr.bfg.g-alt td,.bpage table.bfr tr.bfg.g-rv td,.bpage table.bfr tr.bfg.g-rf td:first-child,.bpage table.bfr tr.bfg.g-alt td:first-child,.bpage table.bfr tr.bfg.g-rv td:first-child{background:#fff!important;box-shadow:none!important;color:#1c1c26!important}
+.bpage table.bfr tbody tr td:first-child,.bpage table.bfr tfoot tr td:first-child{background:#fff!important}
