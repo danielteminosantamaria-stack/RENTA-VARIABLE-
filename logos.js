@@ -33,5 +33,15 @@ window.LOGODOM = {
  "Allianz GI": "allianzgi.com",
  "La Financière de l'Echiquier": "lfde.com",
  "Edmond de Rothschild": "edmond-de-rothschild.com",
+ "Global X": "globalxetfs.eu",
+ "HANetf": "hanetf.com",
+ "Invesco": "invesco.com",
+ "KraneShares": "kraneshares.com",
+ "L&G": "lgimetf.com",
+ "State Street SPDR": "ssga.com",
+ "VanEck": "vaneck.com",
+ "WisdomTree": "wisdomtree.eu",
+ "Xtrackers": "dws.com",
+ "iShares": "ishares.com",
  "Goehring & Rozencwajg": "gorozen.com"
 };

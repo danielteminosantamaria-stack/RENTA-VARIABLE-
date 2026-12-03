@@ -2926,3 +2926,6 @@ details.mkall>summary{font-size:13px}
 @media(max-width:560px){.mk{grid-template-columns:1fr}.mkb{grid-template-columns:1fr 44px;row-gap:4px}.mkb span{grid-column:1/-1}.mkb i{grid-column:1}}
 .mkc li b,.mkc li .mxd{white-space:nowrap}
 .mkc li{grid-template-columns:minmax(0,1fr) auto auto}
+.chart-card .dot .dini{fill:#a3173f!important;font-size:7.5px!important;font-weight:700;letter-spacing:0}
+.chart-card .dot .dbg{fill:#fff!important}
+.chart-card .dot .dini{stroke:none!important;fill-opacity:1}
