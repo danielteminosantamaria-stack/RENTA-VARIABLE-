@@ -2646,3 +2646,12 @@ main section.block.mxcard{border-top:2px solid #1c1c26!important}
 main .mxtop .mxtile{border-top:1px solid #dcdfe3!important}
 .ncal h2,.nsec h2{font-size:12.5px!important;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#1c1c26}
 
+
+/* Sigmas poco comunes con el formato de las alertas */
+.es2t2 .sgb{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid #dcdfe3;border-radius:6px;font-weight:700;background:#fff}
+.es2t2 .sgb .sga{font-style:normal;font-size:.7em}
+.es2t2 .sgb.up{color:#1f7a4d;border-color:#b9dcc9;background:#f2faf5}
+.es2t2 .sgb.dn{color:#5b6270;border-color:#d3d6dc;background:#f4f5f7}
+.es2t2 td.fund b{font-weight:600}
+.es2t2 .sgb,.es2t2 .sgx.sgb{text-decoration:none!important;border-bottom:1px solid transparent!important;box-shadow:none!important}
+.es2t2 .sgb.up{border-color:#b9dcc9!important}.es2t2 .sgb.dn{border-color:#d3d6dc!important}

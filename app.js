@@ -3358,7 +3358,11 @@
       var on = ESS2.c === k;
       return '<th scope="col" class="srt' + (on ? " on" : "") + '" aria-sort="' + (on ? (ESS2.d === -1 ? "descending" : "ascending") : "none") + '"><button type="button" class="sbtn" data-sc="' + k + '" title="Ordenar por esta columna">' + esc(l) + '<i>' + (on ? (ESS2.d === -1 ? "▼" : "▲") : "↕") + "</i></button></th>";
     }
-    function sg(n) { return n === null ? '<span class="muted">–</span>' : '<span class="num ' + (n < 0 ? "neg" : n > 0 ? "pos" : "") + (Math.abs(n) >= SIG_MIN ? " sgx" : "") + '">' + esSg(n) + "</span>"; }
+    function sg(n) {
+      if (n === null) return '<span class="muted">–</span>';
+      var big = Math.abs(n) >= SIG_MIN;
+      return '<span class="num ' + (n < 0 ? "neg" : n > 0 ? "pos" : "") + (big ? " sgx sgb " + (n < 0 ? "dn" : "up") : "") + '">' + (big ? '<i class="sga">' + (n < 0 ? "▼" : "▲") + "</i>" : "") + esSg(n) + "</span>";
+    }
     [["rv", "Renta variable"], ["rf", "Renta fija"]].filter(function (g) { return ESS2.t === "all" || ESS2.t === g[0]; }).forEach(function (g) {
       var items = rows.filter(function (x) { return x.f.t === g[0] && (!ESS2.f || (x.s !== null && (ESS2.f === "dn" ? x.s <= -SIG_MIN : x.s >= SIG_MIN))); });
       function cval(x) {
