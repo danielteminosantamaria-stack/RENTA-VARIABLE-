@@ -2584,7 +2584,7 @@
       (Math.abs(tw - 100) < 0.05 ? "" : ' · <b class="neg">Sin terminar: los pesos suman ' + nf(tw, 1) + "%</b>") + '</p><div class="table-wrap"><table class="bft bfr"><thead><tr><th scope="col" rowspan="2">Fondo</th><th scope="colgroup" class="bfh" colspan="' + nx + '">Cartera</th>' + h1 + '</tr><tr><th scope="col">Peso</th>' +
       (amt ? '<th scope="col">Importe</th><th scope="col">Particip. aprox.</th>' : "") + '<th scope="col">Morningstar</th>' + h2 + "</tr></thead><tbody>" + t2 +
       '</tbody><tfoot><tr><td><b>Total cartera</b></td><td class="num"><b>' + nf(tw, 1) + "%</b></td>" + (amt ? '<td class="num"><b>' + money0(amt * tw / 100) + "</b></td><td></td>" : "") + "<td></td>" + tot + "</tr></tfoot></table></div>" +
-      '<p class="note">' + (amt ? "Participaciones estimadas con el último valor liquidativo publicado en la web (no se calculan si está en otra divisa). " : "Indica el importe arriba para ver los euros y las participaciones de cada fondo. ") + 'Rentabilidades a 3 y 5 años anualizadas. La fila total es la media ponderada por peso' + (partial ? " (cuando falta el dato de algún fondo, solo con la parte indicada)" : "") + ". La volatilidad y la caída máxima totales no tienen en cuenta las correlaciones, así que no son las de la cartera en conjunto. Rentabilidad pasada, no garantiza resultados futuros.</p></section>";
+      "</section>";
   }
   function bandStyle(r) {
     return "background:linear-gradient(to right,#ececef 0," + r[0] + "%,#bdbdc6 " + r[0] + "%," + r[1] + "%,#ececef " + r[1] + "%,#ececef 100%)";
