@@ -3341,6 +3341,8 @@
     var E = window.ESTADO || {}, P = esPer(ESS2.p), shown = FUNDS.filter(function (f) { return ESS2.t === "all" || f.t === ESS2.t; });
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Estado de fondos</h1>' +
       '<p class="sub">Cuánto se ha movido cada fondo frente a lo normal en él. Una sigma es su volatilidad habitual (a 3 años) ajustada al periodo; con ' + nf(SIG_MIN, 1) + " sigmas o más el movimiento es poco común. Datos con VL a " + esc(esLast()) + "." + (E.generado ? " Análisis realizado el " + esc(E.generado) + ". " + esc(E.vl || "") + "." : "") + "</p>";
+    if (E.resumen) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:1.05rem">Resumen del informe semanal (' + esc(E.fecha || "") + ")</h2><p class=\"stxt\">" + esc(E.resumen) + "</p>" + "</div>";
+    h += '<p class="note" style="margin-bottom:16px">La sigma divide la rentabilidad del periodo entre la volatilidad a 3 años del fondo ajustada a ese periodo. «Frente a su categoría» resta la mediana de los fondos de la misma categoría de esta web (solo si hay 3 o más). Se recalcula con cada actualización de datos.</p>';
     var rows = shown.map(function (f) { return { f: f, s: esSig(f, P), r: f.ret[P[0]], rel: esRel(f, P) }; });
     var tot = 0, dn = 0, up = 0;
     rows.forEach(function (x) { if (x.s === null) return; tot++; if (x.s <= -SIG_MIN) dn++; else if (x.s >= SIG_MIN) up++; });
@@ -3370,8 +3372,6 @@
             ESP.map(function (p) { return "<td>" + sg(esSig(f, p)) + "</td>"; }).join("") + "</tr>";
         }).join("") + "</tbody></table></div>";
     });
-    if (E.resumen) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:1.05rem">Resumen del informe semanal (' + esc(E.fecha || "") + ")</h2><p class=\"stxt\">" + esc(E.resumen) + "</p>" + "</div>";
-    h += '<p class="note">La sigma divide la rentabilidad del periodo entre la volatilidad a 3 años del fondo ajustada a ese periodo. «Frente a su categoría» resta la mediana de los fondos de la misma categoría de esta web (solo si hay 3 o más). Se recalcula con cada actualización de datos.</p>';
     app.innerHTML = h + footer("rv");
     Array.prototype.forEach.call(document.querySelectorAll(".es2t2 tbody tr"), function (tr) { function go() { location.hash = "#/fondo/" + encodeURIComponent(tr.getAttribute("data-id")); } tr.addEventListener("click", go); tr.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); }); });
     document.getElementById("estipo").addEventListener("change", function (e) { ESS2.t = e.target.value; viewEstado(); });
