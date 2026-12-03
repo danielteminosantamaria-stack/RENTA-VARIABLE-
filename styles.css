@@ -2798,3 +2798,18 @@ main .btn.primary,main .btn.pri,main button.btn.primary{background:#a3173f!impor
 .bpage table.bfr tfoot td:first-child{font-size:12px;letter-spacing:.08em;color:var(--brand)}
 .bpage table.bfr small.bfp{font-size:10.5px;color:var(--muted);font-weight:500}
 .bpage table.bfr td.fund,.bpage table.bfr th:first-child{min-width:300px!important}
+
+/* Resumen Renta fija / Alternativos / Renta variable con el formato de las fichas de la portada */
+.bpage .bband{background:none!important;border:0!important;padding:0!important;margin:16px 0 22px}
+.bpage .bband .btls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.bpage .bband .btl{background:#fff!important;border:1px solid #dcdfe3!important;border-top:2px solid var(--gc)!important;border-left:1px solid #dcdfe3!important;border-radius:6px!important;padding:12px 16px 12px!important;display:grid;grid-template-columns:1fr auto;align-items:baseline;row-gap:2px}
+.bpage .bband .btl+.btl{border-left:1px solid #dcdfe3!important}
+.bpage .bband .btl small{grid-column:1/-1;font-size:11px!important;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6b6772}
+.bpage .bband .btl small::before{display:none}
+.bpage .bband .btl b{font-size:26px!important;font-weight:700;color:#1c1c26!important;line-height:1.15}
+.bpage .bband .btl span{font-size:13px;color:#6b6772;font-weight:500;text-align:right}
+.bpage .bband .stack{height:6px!important;border-radius:3px!important}
+.bpage .bband .okt,.bpage .bband .badt{font-size:12.5px;font-weight:500;margin:10px 0 0}
+.bpage .bband .okt{color:#1f7a4d}
+.bpage .bk{border-top:2px solid var(--gc)!important;border-radius:6px!important}
+@media(max-width:560px){.bpage .bband .btls{grid-template-columns:1fr}}
