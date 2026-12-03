@@ -129,7 +129,7 @@
     doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/>'
   };
   function tile(href, ic, small, title, count) {
-    var TC = { chart: "#a3173f", trend: "#2a5ca8", pie: "#8a5cc7", swap: "#1d8fb8", brief: "#14a38b", bolt: "#e07b1a", alert: "#c99a00", doc: "#5b6b7b" };
+    var TC = { chart: "#a3173f", trend: "#3b4a63", pie: "#3b4a63", swap: "#9a949e", brief: "#3b4a63", bolt: "#b7791f", alert: "#b7791f", doc: "#5b6b7b" };
     return '<a class="tile" style="--c:' + (TC[ic] || "#a3173f") + '" href="' + href + '"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="rgba(255,255,255,.3)" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[ic] + '</svg></span>' +
       '<span class="tt">' + (small ? "<small>" + esc(small) + "</small>" : "") + "<b>" + esc(title) + '</b></span><span class="cnt">' + esc(count) + '</span><span class="arrow" aria-hidden="true">→</span></a>';
   }
@@ -939,7 +939,7 @@
     return { subject: "Propuesta de cartera: " + (name || ""), body: mailClean(L.join("\n")) + MAIL_PIE, chart: function () { return mcPf(name, amount, fs.filter(function (x) { return x.l.w > 0; }), tw, rfW); } };
   }
   /* ---- Gráficos para los correos ---- */
-  var MC = { br: "#a3173f", bl: "#2a5ca8", ink: "#1c1c26", mut: "#717171", trk: "#ece8ea", pos: "#1f7a4d", neg: "#8a8590", line: "#e3dfe1" };
+  var MC = { br: "#a3173f", bl: "#3b4a63", ink: "#1c1c26", mut: "#717171", trk: "#ece8ea", pos: "#1f7a4d", neg: "#8a8590", line: "#e3dfe1" };
   function mcCanvas(h) { var c = document.createElement("canvas"); c.width = 1200; c.height = h; var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 1200, h); return [c, g]; }
   function mcRR(g, x, y, w, h, r) { r = Math.min(r, h / 2, w / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function mcTitle(g, t, sub) {
@@ -1194,18 +1194,18 @@
     var rfp = tw ? rfW / tw * 100 : 0, mxw = 1;
     fs.forEach(function (x) { mxw = Math.max(mxw, x.l.w); });
     var rows = fs.slice().sort(function (p, q) { return q.f.t === p.f.t ? q.l.w - p.l.w : (p.f.t === "rf" ? -1 : 1); }).map(function (x) {
-      return "<tr><td><b>" + esc(x.f.n) + "</b><small>ISIN " + esc(x.f.id) + " · " + esc(x.f.g) + " · " + esc(x.f.c) + '</small></td><td class="w"><div class="dk-pb"><i style="width:' + (x.l.w / mxw * 100) + '%;background:' + (x.f.t === "rf" ? "#a3173f" : "#2a5ca8") + '"></i></div><b>' + nf(x.l.w, 1) + "%</b></td>" + (amount > 0 ? '<td class="r">' + nf(amount * x.l.w / 100, 0) + " €</td>" : "") + '<td class="r">' + dkv(x.f.ret.y1) + "</td></tr>";
+      return "<tr><td><b>" + esc(x.f.n) + "</b><small>ISIN " + esc(x.f.id) + " · " + esc(x.f.g) + " · " + esc(x.f.c) + '</small></td><td class="w"><div class="dk-pb"><i style="width:' + (x.l.w / mxw * 100) + '%;background:' + (x.f.t === "rf" ? "#a3173f" : "#3b4a63") + '"></i></div><b>' + nf(x.l.w, 1) + "%</b></td>" + (amount > 0 ? '<td class="r">' + nf(amount * x.l.w / 100, 0) + " €</td>" : "") + '<td class="r">' + dkv(x.f.ret.y1) + "</td></tr>";
     }).join("");
     S.push(dkSlide("Composición de la cartera", fs.length + " fondos de gestión activa",
       '<div class="dk-two dk-comp"><div class="dk-l"><table class="dk-t"><thead><tr><th>Fondo</th><th>Peso</th>' + (amount > 0 ? '<th class="r">Importe</th>' : "") + '<th class="r">1 año</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<div class="dk-r"><div class="dk-dn" style="background:conic-gradient(#a3173f 0 ' + rfp + "%,#2a5ca8 " + rfp + '% 100%)"><i><b>' + nf(fs.length, 0) + "</b>fondos</i></div>" +
-      '<div class="dk-lgd"><span><u style="background:#a3173f"></u>Renta fija<b>' + nf(rfp, 0) + '%</b></span><span><u style="background:#2a5ca8"></u>Renta variable<b>' + nf(100 - rfp, 0) + "%</b></span></div></div></div>", n++)
+      '<div class="dk-r"><div class="dk-dn" style="background:conic-gradient(#a3173f 0 ' + rfp + "%,#3b4a63 " + rfp + '% 100%)"><i><b>' + nf(fs.length, 0) + "</b>fondos</i></div>" +
+      '<div class="dk-lgd"><span><u style="background:#a3173f"></u>Renta fija<b>' + nf(rfp, 0) + '%</b></span><span><u style="background:#3b4a63"></u>Renta variable<b>' + nf(100 - rfp, 0) + "%</b></span></div></div></div>", n++)
       // con muchos fondos se compactan las filas para que la composición entre en una página
       .replace('class="dk-s"', 'class="dk-s' + (fs.length > 15 ? " dk-one-page dk-c3" : fs.length > 10 ? " dk-one-page dk-c2" : fs.length > 6 ? " dk-one-page dk-c1" : "") + '"'));
     // Análisis de la cartera: composición, peso por categoría, rentabilidad por año y métricas ponderadas (siempre en la presentación)
     (function () {
       var pp = { lines: lines.filter(function (l) { return l.w > 0 && byId(l.id); }) };
-      var labs = ["Acciones", "Bonos", "Efectivo", "Otros"], cols = ["#2a5ca8", "#a3173f", "#bfc3c9", "#f2b705"];
+      var labs = ["Acciones", "Bonos", "Efectivo", "Otros"], cols = ["#3b4a63", "#a3173f", "#bfc3c9", "#b7791f"];
       var mix = [0, 1, 2, 3].map(function (i) { return wAvg(pp, function (f) { return f.mix && f.mix[i]; }).v; });
       var blk = "";
       if (mix.some(isNum)) {
@@ -1216,7 +1216,7 @@
       }
       var cw = {}; pp.lines.forEach(function (l) { var f = byId(l.id); cw[f.c] = (cw[f.c] || 0) + l.w; });
       var it = Object.keys(cw).map(function (c) { return [c, cw[c]]; }).sort(function (p, q) { return q[1] - p[1]; }).slice(0, 9), im = it.length ? it[0][1] : 1;
-      blk += '<div class="dk-qb"><h4 class="dk-h4">Peso por categoría</h4>' + it.map(function (x) { return '<div class="dk-br dk-bq"><span>' + esc(x[0]) + '</span><div><i style="width:' + (x[1] / im * 100) + '%;background:#2a5ca8"></i></div><b>' + dkp(x[1]) + "</b></div>"; }).join("") + "</div>";
+      blk += '<div class="dk-qb"><h4 class="dk-h4">Peso por categoría</h4>' + it.map(function (x) { return '<div class="dk-br dk-bq"><span>' + esc(x[0]) + '</span><div><i style="width:' + (x[1] / im * 100) + '%;background:#3b4a63"></i></div><b>' + dkp(x[1]) + "</b></div>"; }).join("") + "</div>";
       var yr = YEARS.map(function (yy) { var a = wAvg(pp, function (f) { return annOf(f, yy); }); return a.cov > 0.999 && isNum(a.v) ? [yearLabel(yy).replace(/ \(.*$/, "*"), a.v] : null; }).filter(Boolean), ym = Math.max.apply(null, yr.map(function (x) { return Math.abs(x[1]); })) || 1;
       if (yr.length) blk += '<div class="dk-qb"><h4 class="dk-h4">Rentabilidad por año</h4>' + yr.map(function (x) { return '<div class="dk-br dk-bq dk-by"><span>' + esc(x[0]) + '</span><div><i style="width:' + Math.max(2, Math.abs(x[1]) / ym * 100) + "%;background:" + (x[1] < 0 ? "#8a8590" : "#1f7a4d") + '"></i></div><b>' + dkp(x[1]) + "</b></div>"; }).join("") + '<p class="dk-nt">Solo años con dato de todos los fondos. * Año en curso.</p></div>';
       var mt = [["Rentabilidad 3 años", "y3", true], ["Rentabilidad 5 años", "y5", true], ["Volatilidad 3 años", "vol3"], ["Sharpe 3 años", "sh3"], ["Sortino 1 año", "so1"], ["MAR 1 año", "mar1"]].map(function (x) {
@@ -2600,8 +2600,8 @@
     setTitle("Construir cartera");
     if (!bld) bldReset("moderado", false);
     var GC = { "Renta fija": "g-rf", "Otros": "g-alt", "Renta variable": "g-rv" }, GN = { "Renta fija": "Renta fija", "Otros": "Alternativos y mixtos", "Renta variable": "Renta variable" };
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Construir cartera</h1>' +
-      '<p class="sub">Elige el perfil, ajusta el porcentaje de cada categoría dentro de su horquilla y selecciona los fondos propuestos. La zona sombreada de cada barra es la horquilla recomendada para el perfil.</p>' +
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><header class="phero"><h1>Construir cartera</h1>' +
+      '<p class="sub">Elige el perfil, ajusta el porcentaje de cada categoría dentro de su horquilla y selecciona los fondos propuestos. La zona sombreada de cada barra es la horquilla recomendada para el perfil.</p></header>' +
       '<div class="bhead"><label class="fld"><span class="muted">Nombre de la cartera</span><input class="inp" id="bname" maxlength="80" placeholder="Por ejemplo, Cartera cliente" value="' + esc(bld.name) + '"></label>' +
       '<label class="fld"><span class="muted">Importe (€)</span><input class="inp amt" id="bamt" type="number" min="0" step="1000" placeholder="Opcional" value="' + (bld.amount || "") + '"></label>' +
       '<div class="fld"><span class="muted">Perfil</span><div class="seg" role="group" aria-label="Perfil">' + Object.keys(BPROF).map(function (k) {
@@ -3242,7 +3242,7 @@
     var ms = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"], last = "", xl = "";
     q.h.forEach(function (p, i) { var m = p[0].slice(0, 7); if (m !== last) { last = m; if (i && i < v.length - 2) xl += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#777">' + ms[+p[0].slice(5, 7) - 1] + "</text>"; } });
     var svg = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Cotización de un año">' + grid +
-      '<path d="' + area + '" fill="#2a5ca8" opacity=".10"/><path d="' + line + '" fill="none" stroke="#2a5ca8" stroke-width="2"/>' + xl +
+      '<path d="' + area + '" fill="#3b4a63" opacity=".10"/><path d="' + line + '" fill="none" stroke="#3b4a63" stroke-width="2"/>' + xl +
       '<circle cx="' + X(v.length - 1).toFixed(1) + '" cy="' + Y(v[v.length - 1]).toFixed(1) + '" r="3.5" fill="#111"/></svg>';
     var d = q.d, cls = d > 0 ? "pos" : d < 0 ? "neg" : "";
     return '<section class="block" style="margin-top:22px"><h3>Cotización</h3><div class="kpis kp6">' +
@@ -3404,7 +3404,7 @@
   }
 
   /* ---- Macro ---- */
-  var MX = { br: "#a3173f", bl: "#2a5ca8", ink: "#1c1c26", mut: "#717171", trk: "#ece8ea", up: "#a3173f", dn: "#2a5ca8" };
+  var MX = { br: "#a3173f", bl: "#3b4a63", ink: "#1c1c26", mut: "#717171", trk: "#ece8ea", up: "#a3173f", dn: "#3b4a63" };
   var MXG = [["inf", "Inflación"], ["tip", "Tipos de interés"], ["bon", "Bonos"], ["act", "Actividad"]];
   function mxData() { return window.MACRO || { vars: [], lecturas: {}, expect: [] }; }
   function mxV(id) { var a = mxData().vars || []; for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
@@ -3536,7 +3536,7 @@
     XLV: '<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/><path d="M12 9v5M9.5 11.5h5"/>',
     XLK: '<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>'
   };
-  var SECC = { XLB: "#b07d2b", XLRE: "#6d5bd0", XLC: "#1d8fb8", XLI: "#5b6b7b", XLE: "#e07b1a", XLF: "#2a5ca8", XLU: "#c99a00", XLP: "#1f7a4d", XLY: "#8a5cc7", XLV: "#14a38b", XLK: "#0b4fb3" };
+  var SECC = { XLB: "#b7791f", XLRE: "#6d5bd0", XLC: "#9a949e", XLI: "#5b6b7b", XLE: "#b7791f", XLF: "#3b4a63", XLU: "#b7791f", XLP: "#1f7a4d", XLY: "#3b4a63", XLV: "#3b4a63", XLK: "#0b4fb3" };
   function secIcon(n) { var m = /\(([A-Z]+)\)/.exec(n || ""), p = m && SECI[m[1]]; return p ? '<span class="nsi" style="--c:' + (SECC[m[1]] || "#5b6b7b") + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg></span>" : ""; }
   var secRows = null, secMx = 1;
   function viewNota() {
@@ -3717,9 +3717,9 @@
     function spark(k, cl) { var v = col(k).filter(function (x) { return x !== null && x !== undefined; }).slice(-60); if (v.length < 2) return ""; var mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), r = (mx - mn) || 1, pts = v.map(function (y, i) { return (i / (v.length - 1) * 100).toFixed(1) + "," + (26 - (y - mn) / r * 24).toFixed(1); }); return '<svg class="kspk" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,28 ' + pts.join(" ") + ' 100,28" fill="' + cl + '" opacity=".12"/><polyline points="' + pts.join(" ") + '" fill="none" stroke="' + cl + '" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'; }
     function kq(l, v, sub, k, cl, tone) { return '<div class="kpi kq' + (tone ? " t-" + tone : "") + '" style="--kc:' + cl + '"><small>' + esc(l) + "</small><span>" + v + "</span>" + spark(k, cl) + '<em class="ksub">' + sub + "</em></div>"; }
     var sg = function (x) { return x >= 0 ? "ok" : "mal"; };
-    var kp8 = kq("NYSE", nf(px, 0), "a " + nf(caida, 1) + "% de su máximo de 12 meses", "nyse", "#1c1c26", caida > 8 ? "mal" : "ok") + kq("% sobre media 200", p200 === null ? "–" : nf(p200, 1) + "%", "Participación de largo plazo", "p200", "#2a5ca8", p200 === null ? "" : p200 >= 50 ? "ok" : "mal") +
-      kq("% sobre media 50", p50 === null ? "–" : nf(p50, 1) + "%", "Participación de corto plazo", "p50", "#1d8fb8", "") + kq("Línea AD", nf(ad, 0), "Avances menos descensos acumulados", "ad", "#2a5ca8", ad >= wma ? "ok" : "mal") +
-      kq("RASI", nf(rs, 0), "AD ajustada por tamaño del mercado", "rasi", "#8a5cc7", sg(rs)) + kq("McClellan", nf(mc, 0), "Impulso de corto plazo", "mcos", "#14a38b", sg(mc)) + kq("Summation", nf(sm, 0), "McClellan acumulado (largo plazo)", "sum", "#b07d2b", sg(sm)) + kq("Máx. / mín. 52 sem.", nf(nx, 0) + " / " + nf(nn, 0), "Nuevos máximos y mínimos", "nmax", "#1f7a4d", nx >= nn ? "ok" : "mal");
+    var kp8 = kq("NYSE", nf(px, 0), "a " + nf(caida, 1) + "% de su máximo de 12 meses", "nyse", "#1c1c26", caida > 8 ? "mal" : "ok") + kq("% sobre media 200", p200 === null ? "–" : nf(p200, 1) + "%", "Participación de largo plazo", "p200", "#3b4a63", p200 === null ? "" : p200 >= 50 ? "ok" : "mal") +
+      kq("% sobre media 50", p50 === null ? "–" : nf(p50, 1) + "%", "Participación de corto plazo", "p50", "#9a949e", "") + kq("Línea AD", nf(ad, 0), "Avances menos descensos acumulados", "ad", "#3b4a63", ad >= wma ? "ok" : "mal") +
+      kq("RASI", nf(rs, 0), "AD ajustada por tamaño del mercado", "rasi", "#3b4a63", sg(rs)) + kq("McClellan", nf(mc, 0), "Impulso de corto plazo", "mcos", "#3b4a63", sg(mc)) + kq("Summation", nf(sm, 0), "McClellan acumulado (largo plazo)", "sum", "#b7791f", sg(sm)) + kq("Máx. / mín. 52 sem.", nf(nx, 0) + " / " + nf(nn, 0), "Nuevos máximos y mínimos", "nmax", "#1f7a4d", nx >= nn ? "ok" : "mal");
     var seg = ""; for (var si = 0; si < tot; si++) seg += '<i class="' + (si < pos ? "on" : "") + '"></i>';
     var veredicto = pos >= 5 ? ["Mercado sólido", "ok"] : pos >= 3 ? ["Mercado mixto", "av"] : pos >= 1 ? ["Mercado débil", "mal"] : ["Mercado muy débil", "mal"];
     var lectura = '<section class="block amp-lec"><div class="amp-score"><div class="amp-big"><b>' + pos + '</b><span>/ ' + tot + '</span></div><div class="amp-sm"><strong class="v-' + veredicto[1] + '">' + veredicto[0] + '</strong><div class="amp-seg">' + seg + '</div><small>señales positivas de amplitud</small></div></div><div class="amp-lg">' + lecs.join("") + '</div></section>';
@@ -3729,11 +3729,11 @@
     function vp(l, v, tone) { return '<span class="amp-vp ' + (tone || "") + '"><small>' + l + "</small><b>" + v + "</b></span>"; }
     function card(t, svg, leg, ex, vals) { Object.keys(EXP).forEach(function (k) { if (!ex && t.indexOf(k) === 0) ex = EXP[k]; }); return '<section class="block amp-card"><h3>' + t + '</h3>' + (vals ? '<div class="amp-vals">' + vals + "</div>" : "") + (ex ? '<p class="amp-ex">' + ex + '</p>' : "") + '<div class="amp-wrap">' + svg + '<div class="amp-tip"></div></div><div class="legend">' + leg + "</div></section>"; }
     function lg(items) { return items.map(function (i) { return '<span><i style="background:' + i[0] + '"></i>' + i[1] + "</span>"; }).join(""); }
-    var col1 = "#1c1c26", col2 = "#2a5ca8", col3 = "#1f7a4d", col4 = "#b07d2b", colr = "#b3283d";
+    var col1 = "#1c1c26", col2 = "#3b4a63", col3 = "#1f7a4d", col4 = "#b7791f", colr = "#b3283d";
     var charts = [
       card("NYSE y media de 200 sesiones", lineChart(dates, [{ v: col("nyse"), c: col1 }, { v: s200, c: col4, dash: true }]), lg([[col1, "NYSE"], [col4, "Media 200"]]), "", vp("NYSE", nf(px, 0)) + vp("Desde máx. 12 meses", "-" + nf(caida, 1) + "%", caida > 8 ? "mal" : "ok")),
       card("Línea avance/descenso y su media de 150", lineChart(dates, [{ v: col("ad"), c: col2 }, { v: col("wma"), c: col4, dash: true }]), lg([[col2, "Línea AD"], [col4, "WMA150"]]), "", vp("Línea AD", nf(ad, 0), ad >= wma ? "ok" : "mal") + vp("Media 150", nf(wma, 0))),
-      card("Valores sobre su media de 50 y de 200 sesiones (%)", lineChart(dates, [{ v: col("p50"), c: col3 }, { v: col("p200"), c: col1 }], { min: 0, max: 100, lines: [{ y: 20, c: "#1f7a4d", t: "20 sobrevendido" }, { y: 50, c: "#717171", t: "50" }, { y: 80, c: "#b07d2b", t: "80 sobrecomprado" }] }), lg([[col3, "% sobre media 50"], [col1, "% sobre media 200"]]), "", vp("Sobre media 50", p50 === null ? "–" : nf(p50, 1) + "%") + vp("Sobre media 200", p200 === null ? "–" : nf(p200, 1) + "%", p200 !== null && p200 < 50 ? "mal" : "ok")),
+      card("Valores sobre su media de 50 y de 200 sesiones (%)", lineChart(dates, [{ v: col("p50"), c: col3 }, { v: col("p200"), c: col1 }], { min: 0, max: 100, lines: [{ y: 20, c: "#1f7a4d", t: "20 sobrevendido" }, { y: 50, c: "#717171", t: "50" }, { y: 80, c: "#b7791f", t: "80 sobrecomprado" }] }), lg([[col3, "% sobre media 50"], [col1, "% sobre media 200"]]), "", vp("Sobre media 50", p50 === null ? "–" : nf(p50, 1) + "%") + vp("Sobre media 200", p200 === null ? "–" : nf(p200, 1) + "%", p200 !== null && p200 < 50 ? "mal" : "ok")),
       card("RASI y Summation Index", lineChart(dates, [{ v: col("rasi"), c: col1 }, { v: col("sum"), c: col2 }], { lines: [{ y: 0, c: "#717171" }] }), lg([[col1, "RASI"], [col2, "Summation"]]), "", vp("RASI", nf(rs, 0), sg(rs)) + vp("Summation", nf(sm, 0), sg(sm))),
       card("Oscilador McClellan", lineChart(dates, [{ v: col("mcos"), c: col3 }], { lines: [{ y: 0, c: "#717171" }] }), lg([[col3, "McClellan"]]), "", vp("McClellan", nf(mc, 0), sg(mc))),
       card("Nuevos máximos y mínimos de 52 semanas", lineChart(dates, [{ v: col("nmax"), c: col3 }, { v: col("nmin"), c: colr }]), lg([[col3, "Nuevos máximos"], [colr, "Nuevos mínimos"]]), "", vp("Máximos", nf(nx, 0), "ok") + vp("Mínimos", nf(nn, 0), nn > nx ? "mal" : ""))
