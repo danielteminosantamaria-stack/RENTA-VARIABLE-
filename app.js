@@ -3490,14 +3490,30 @@
   function viewMacro() {
     setTitle("Macro");
     var M = mxData(), h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Macro</h1>' +
-      '<p class="sub">El entorno económico en cuatro gráficas: inflación, tipos de interés, bonos y actividad. Datos a ' + esc(M.fecha || "") + ".</p>";
+      '<p class="sub">Cómo está el entorno económico, en un vistazo. Datos más recientes a ' + esc(dlong(M.fecha) || M.fecha || "") + ".</p>";
     if (!(M.vars || []).length) { app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay datos macro publicados.</div>' + footer("rv"); return; }
-    h += '<div class="row tools2" id="mxtools"></div><div class="mxtop">' + mxTiles(["ipc_ez", "ipc_us", "bce", "fed", "bund", "pmi_ez"]) + '</div><div class="mxgrid">';
-    MXG.forEach(function (g) {
-      h += '<section class="block mxcard mx-' + g[0] + '"><h3>' + g[1] + '</h3><p class="mxread">' + esc((M.lecturas || {})[g[0]] || "") + "</p>" + mxChartFor(g[0]) + "</section>";
-    });
-    h += '</div><h2 class="sec">Todas las variables</h2>' + mxTable() +
-      '<p class="note">Fuentes: ' + esc(M.fuentes || "") + ". Información orientativa, no constituye asesoramiento personalizado. Más contexto cada día en la <a href=\"#/nota\">Nota diaria</a>.</p>";
+    function dl(x) { var d = mxDelta(x); return d ? '<i class="mxd s' + d.s + '">' + mxArrow(d) + " " + esc(d.t) + "</i>" : ""; }
+    function line(id) {
+      var x = mxV(id); if (!x) return "";
+      return '<li><span>' + esc(x.short || x.n.replace(/ \(.*\)$/, "")) + "</span><b>" + esc(mxNum(x, x.v)) + "</b>" + dl(x) + "</li>";
+    }
+    var KEY = [["inf", "Inflación", "ipc_ez", "IPC zona euro", ["ipc_es", "ipc_us"]], ["tip", "Tipos de interés", "bce", "Tipo del BCE", ["fed", "eur12"]],
+      ["bon", "Bonos a 10 años", "bund", "Bono alemán", ["ust10", "pr_es"]], ["act", "Actividad", "pmi_ez", "PMI zona euro", ["paro_us"]]];
+    h += '<div class="row tools2" id="mxtools"></div><div class="mk">' + KEY.map(function (k) {
+      var x = mxV(k[2]); if (!x) return "";
+      return '<section class="mkc"><h3>' + k[1] + '</h3><div class="mkh"><small>' + k[3] + "</small><b>" + esc(mxNum(x, x.v)) + "</b>" + dl(x) + '<small class="mkd">' + esc(x.d) + "</small></div>" +
+        '<p>' + esc((M.lecturas || {})[k[0]] || "") + '</p><ul>' + k[4].map(line).join("") + "</ul></section>";
+    }).join("") + "</div>";
+    var ag = M.agenda || [], ex = M.expect || [];
+    if (ag.length || ex.length) {
+      h += '<h2 class="sec">Lo que viene</h2><div class="mka">' + ag.map(function (a) {
+        return '<div class="mkv"><b>' + esc(a.f) + "</b><span><strong>" + esc(a.t) + "</strong><small>" + esc(a.s) + "</small></span></div>";
+      }).join("") + "</div>" + (ex.length ? '<div class="mkp"><h4>Probabilidad de subida de tipos que descuenta el mercado</h4>' + ex.map(function (z) {
+        return '<div class="mkb"><span>' + esc(z.n) + '</span><i><u style="width:' + z.v + '%"></u></i><b>' + z.v + "%</b></div>";
+      }).join("") + "</div>" : "");
+    }
+    h += '<details class="how mkall"><summary>Ver todas las variables</summary>' + mxTable() +
+      '<p class="note">Fuentes: ' + esc(M.fuentes || "") + ". Información orientativa, no constituye asesoramiento personalizado. Más contexto cada día en la <a href=\"#/nota\">Nota diaria</a>.</p></details>";
     app.innerHTML = h + footer("rv");
     var t = document.getElementById("mxtools");
     t.appendChild(deckBtn(function () { deckMacro(); }));
