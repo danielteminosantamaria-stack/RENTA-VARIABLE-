@@ -146,15 +146,17 @@
     });
     if (!L.length) return "";
     L.sort(function (a, b) { return Math.abs(b[0]) - Math.abs(a[0]); });
-    return '<section class="alrt"><h3>Alertas: movimientos poco comunes <small>' + L.length + (L.length === 1 ? " fondo" : " fondos") + '</small></h3><div class="alrow">' + L.slice(0, 4).map(function (x) {
-      return '<a class="alc" href="#/fondo/' + encodeURIComponent(x[2].id) + '"><b>' + esc(x[2].n) + '</b><span>' + esc(x[1]) + ": " + esSg(x[0]) + ' sigmas</span></a>';
-    }).join("") + '</div><a class="alm" href="#/estado">' + (L.length > 4 ? "Y " + (L.length - 4) + " más en " : "Ver ") + 'Estado de fondos</a></section>';
+    var bell = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/></svg>';
+    return '<section class="alrt"><div class="alh"><span class="alb">' + bell + '</span><h3>Alertas: movimientos poco comunes</h3><span class="alpill">' + L.length + (L.length === 1 ? " fondo" : " fondos") + '</span><a class="alm" href="#/estado">' + (L.length > 4 ? "Ver los " + L.length + " en " : "Ver ") + 'Estado de fondos →</a></div><div class="alrow">' + L.slice(0, 4).map(function (x) {
+      var up = x[0] > 0;
+      return '<a class="alc ' + (up ? "up" : "dn") + '" href="#/fondo/' + encodeURIComponent(x[2].id) + '"><span class="alsg">' + (up ? "▲" : "▼") + " " + esSg(x[0]) + '<small>sigmas</small></span><b>' + esc(x[2].n) + '</b><span class="alp">' + esc(x[1]) + " · " + esc(x[2].g) + '</span></a>';
+    }).join("") + '</div></section>';
   }
   function heroHtml() {
     var gest = {}; FUNDS.forEach(function (f) { gest[f.g] = 1; });
     var rvs = ofType("rv").length, rfs = ofType("rf").length, wk = FUNDS.map(function (f) { return f.ret && f.ret.w1; }).filter(isNum), md = esMed(wk);
     var stat = function (n, l, c) { return '<div class="hv-s"><b' + (c ? ' class="' + c + '"' : "") + ">" + esc(String(n)) + "</b><span>" + esc(l) + "</span></div>"; };
-    return '<header class="hero vis hv2"><svg class="deco" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 190 C60 170 90 150 140 160 S230 120 290 110 380 130 430 80 530 40 600 20" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3"/><path d="M0 210 C70 195 110 185 170 180 S260 150 320 145 420 150 470 110 560 80 600 60" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/></svg><div class="hv-main"><p class="eyebrow">Fondos · ETF · Carteras</p><h1>Gestión de <em>carteras</em></h1><p class="lead">Rentabilidad, riesgo y ratios de los fondos y ETF en seguimiento, con datos de Morningstar.</p>' +
+    return '<header class="hero vis hv2"><svg class="deco" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 190 C60 170 90 150 140 160 S230 120 290 110 380 130 430 80 530 40 600 20" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3"/><path d="M0 210 C70 195 110 185 170 180 S260 150 320 145 420 150 470 110 560 80 600 60" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/></svg><div class="hv-main"><h1>Gestión de <em>carteras</em></h1><p class="lead">Rentabilidad, riesgo y ratios de los fondos y ETF en seguimiento, con datos de Morningstar.</p>' +
       '</div>' + "</header>";
   }
   function searchHtml() {
