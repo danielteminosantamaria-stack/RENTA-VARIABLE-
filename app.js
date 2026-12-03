@@ -3323,7 +3323,7 @@
   function esPc(n) { return n === null || n === undefined ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "") + nf(Math.abs(n), 1) + "%"; }
   function esLvl(n) { return n === null ? "" : Math.abs(n) >= SIG_MIN ? " l2" : Math.abs(n) >= 1.5 ? " l1" : ""; }
   function esLast() { var m = ""; FUNDS.forEach(function (f) { var d = String(f.nd || "").split("/").reverse().join(""); if (d > m) m = d; }); return m ? m.slice(6) + "/" + m.slice(4, 6) + "/" + m.slice(0, 4) : ""; }
-  var ESS2 = { p: "w1", o: "dn", t: "rv" };
+  var ESS2 = { p: "w1", o: "dn", t: "rv", f: "" };
   function esDist(rows) {
     var v = rows.filter(function (x) { return x.s !== null; }).map(function (x) { return x.s; });
     if (!v.length) return "";
@@ -3353,11 +3353,13 @@
     h += '<div class="chips cats es2chips">' + ESP.map(function (p) { return '<button type="button" class="chip es2p" aria-pressed="' + (p[0] === ESS2.p ? "true" : "false") + '" data-p="' + p[0] + '">' + p[1] + "</button>"; }).join("") +
       '</div><div class="row es2sel"><label for="estipo">Tipo</label><select id="estipo" class="inp">' + [["rv", "Renta variable"], ["rf", "Renta fija"], ["all", "Todos"]].map(function (o) { return '<option value="' + o[0] + '"' + (ESS2.t === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
       '<label for="esord">Ordenar</label><select id="esord" class="inp">' + [["dn", "Mayores caídas"], ["up", "Mayores subidas"], ["rel", "Más lejos de su categoría"], ["n", "Nombre"]].map(function (o) { return '<option value="' + o[0] + '"' + (ESS2.o === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>";
-    h += '<div class="kpis es2kp">' + kpi("Mediana de los fondos (" + P[1].toLowerCase() + ")", ret(med)) + kpi("Caídas poco comunes", dn + " de " + tot) + kpi("Subidas poco comunes", up + " de " + tot) + kpi("Fondos analizados", String(tot)) + "</div>";
+    function kpiF(k, l, v) { return '<button type="button" class="kpi kpil' + (ESS2.f === k ? " on" : "") + '" data-flt="' + k + '" aria-pressed="' + (ESS2.f === k ? "true" : "false") + '" title="Ver esos fondos"><small>' + l + "</small><span>" + v + "</span></button>"; }
+    h += '<div class="kpis es2kp">' + kpi("Mediana de los fondos (" + P[1].toLowerCase() + ")", ret(med)) + kpiF("dn", "Caídas poco comunes", dn + " de " + tot) + kpiF("up", "Subidas poco comunes", up + " de " + tot) + kpi("Fondos analizados", String(tot)) + "</div>" +
+      (ESS2.f ? '<p class="note es2flt">Mostrando solo los fondos con ' + (ESS2.f === "dn" ? "caídas" : "subidas") + ' poco comunes. <a href="#" id="esflt0">Ver todos</a></p>' : "");
     h += '<p class="note">' + esc(ctx) + ' Sigma: movimiento del periodo frente a la volatilidad habitual del fondo (a 3 años). Menos de 1,5 es normal, de 1,5 a ' + nf(SIG_MIN, 1) + ' es notable y ' + nf(SIG_MIN, 1) + " o más es poco común.</p>";
     function sg(n) { return n === null ? '<span class="muted">–</span>' : '<span class="num ' + (n < 0 ? "neg" : n > 0 ? "pos" : "") + (Math.abs(n) >= SIG_MIN ? " sgx" : "") + '">' + esSg(n) + "</span>"; }
     [["rv", "Renta variable"], ["rf", "Renta fija"]].filter(function (g) { return ESS2.t === "all" || ESS2.t === g[0]; }).forEach(function (g) {
-      var items = rows.filter(function (x) { return x.f.t === g[0]; });
+      var items = rows.filter(function (x) { return x.f.t === g[0] && (!ESS2.f || (x.s !== null && (ESS2.f === "dn" ? x.s <= -SIG_MIN : x.s >= SIG_MIN))); });
       items.sort(function (a, b) {
         if (ESS2.o === "n") return a.f.n.localeCompare(b.f.n, "es");
         var k = ESS2.o === "rel" ? "rel" : "s", x = a[k], y = b[k];
@@ -3374,6 +3376,13 @@
     });
     app.innerHTML = h + footer("rv");
     Array.prototype.forEach.call(document.querySelectorAll(".es2t2 tbody tr"), function (tr) { function go() { location.hash = "#/fondo/" + encodeURIComponent(tr.getAttribute("data-id")); } tr.addEventListener("click", go); tr.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll(".kpil"), function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-flt"); ESS2.f = ESS2.f === k ? "" : k; viewEstado();
+        var t = document.querySelector(".es2t2"); if (ESS2.f && t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+    var f0 = document.getElementById("esflt0"); if (f0) f0.addEventListener("click", function (e) { e.preventDefault(); ESS2.f = ""; viewEstado(); });
     document.getElementById("estipo").addEventListener("change", function (e) { ESS2.t = e.target.value; viewEstado(); });
     document.getElementById("esord").addEventListener("change", function (e) { ESS2.o = e.target.value; viewEstado(); });
     Array.prototype.forEach.call(document.querySelectorAll(".es2p"), function (b) { b.addEventListener("click", function () { ESS2.p = b.getAttribute("data-p"); viewEstado(); }); });

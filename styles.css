@@ -2467,3 +2467,10 @@ html.dark ::selection { background: #7a1d3a; }
 .es2sub p { margin: 0; }
 @media (max-width: 760px) { .es2sub { grid-template-columns: 1fr; } }
 .es2sub { grid-template-columns: 1fr; gap: 6px; }
+
+/* Indicadores de Estado de fondos pulsables */
+button.kpil { font: inherit; text-align: left; cursor: pointer; width: 100%; }
+button.kpil:hover { border-color: var(--brand); box-shadow: var(--shadow-hi); }
+button.kpil.on { border-color: var(--brand); background: var(--brand-soft, #fbf3f5); }
+button.kpil::after { content: "Ver fondos →"; display: block; margin-top: 4px; font-size: 11.5px; color: var(--brand); }
+.es2flt a { font-weight: 600; }
