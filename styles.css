@@ -2505,3 +2505,16 @@ button.kpil::after { content: "Ver fondos →"; display: block; margin-top: 4px;
 .es2t2 .sbtn i{font-style:normal;font-size:.7em;opacity:.45}
 .es2t2 th.srt.on .sbtn{color:#1c1c26;font-weight:700}
 .es2t2 th.srt.on .sbtn i{opacity:1}
+
+/* Portada sobria: una sola paleta, tarjetas planas, títulos editoriales */
+.tiles .tile:nth-child(n){--c:#a3173f!important;border:1px solid #dcdfe3!important;border-radius:6px!important;box-shadow:none!important;background:#fff}
+.tiles .tile:nth-child(n)::before,.tiles .tile:nth-child(n)::after{display:none!important}
+.tiles .tile:nth-child(n) .ico{background:#a3173f!important;color:#fff!important;border-radius:6px!important;box-shadow:none!important;transform:none!important;filter:none!important}
+.tiles .tile:nth-child(n):hover{transform:none!important;box-shadow:none!important;border-color:#1c1c26!important}
+.tiles .tile:nth-child(n):hover .ico{background:#a3173f!important;transform:none!important;filter:none!important}
+.tiles .tile:nth-child(n) .arrow{color:#9a949e!important;transform:none!important;transition:color .15s}
+.tiles .tile:nth-child(n):hover .arrow{color:#1c1c26!important;transform:none!important}
+h2.sec,.homesec h2{font-size:12.5px!important;font-weight:700;letter-spacing:.16em!important;text-transform:uppercase!important;color:#1c1c26!important;margin:38px 0 14px!important;gap:14px}
+h2.sec::before,.homesec h2::before,.sech::before{display:none!important}
+h2.sec::after{background:#d9d6dc!important;height:1px}
+h2.sec small{letter-spacing:.04em;text-transform:none;font-weight:600;font-size:12px}
