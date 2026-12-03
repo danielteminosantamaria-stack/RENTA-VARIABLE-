@@ -3888,6 +3888,30 @@
     function fb() { var t = document.createElement("textarea"); t.value = v; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); var r = false; try { r = document.execCommand("copy"); } catch (x) {} t.remove(); if (r) ok(); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, fb); else fb();
   });
+  // notas largas plegadas en todas las páginas: misma presentación limpia que "Cómo se calcula"
+  (function () {
+    var busy = false, pend = false;
+    function fold() {
+      pend = false; busy = true;
+      var ps = app.querySelectorAll("p.note");
+      for (var i = 0; i < ps.length; i++) {
+        var p = ps[i], t = (p.textContent || "").trim();
+        if (t.length < 90 || p.id || p.closest("details, .foot, footer, .nsr, .box, svg") || p.querySelector(".etfkey, input, button")) continue;
+        var d = document.createElement("details"), sm = document.createElement("summary");
+        d.className = "how";
+        sm.textContent = /calcul|ponderad|media|anualizad|correlaci|escenario|valoraci|supuesto|Pearson|participaciones/i.test(t) ? "Cómo se calcula" : "Notas";
+        d.appendChild(sm);
+        p.parentNode.insertBefore(d, p);
+        p.style.margin = "";
+        d.appendChild(p);
+      }
+      busy = false;
+    }
+    new MutationObserver(function () {
+      if (busy || pend) return;
+      pend = true; requestAnimationFrame(fold);
+    }).observe(app, { childList: true, subtree: true });
+  })();
   window.addEventListener("hashchange", navigate);
   navigate();
 })();

@@ -2850,3 +2850,30 @@ main .btn.primary,main .btn.pri,main button.btn.primary{background:#a3173f!impor
 @media screen and (max-width:640px){.bpage .cand{grid-template-columns:18px minmax(0,1fr) auto!important}.bpage .cand .cw{justify-content:flex-start}}
 .bpage .candh>div span{white-space:nowrap;letter-spacing:.04em!important;font-size:10px!important}
 .bpage .candh>span:first-child{white-space:nowrap}
+details.how>p.note{margin:6px 0 0!important;padding:0}
+details.how .note a{color:#a3173f}
+
+/* Sin sombreados en toda la web: ni sombras ni fondos grises */
+*,*::before,*::after{box-shadow:none!important;text-shadow:none!important}
+.alpill,.seg,.tag,.es-chip,.catchip{background:#fff!important;border:1px solid #dcdfe3!important;color:#1c1c26!important}
+.seg button[aria-pressed="true"],.seg .on{background:#a3173f!important;color:#fff!important}
+.chip{background:#fff!important}
+.chip[aria-pressed="true"]{background:#a3173f!important;color:#fff!important}
+main table thead th,#app table thead th{background:#fff!important}
+main table tbody td,#app table tbody td,#app table tbody tr:nth-child(even) td{background:#fff!important}
+#app table tbody tr:hover td{background:#fff!important}
+#app table thead th{border-bottom:1px solid #1c1c26!important}
+#app .mcards>*,#app .mcard,#app .apc,#app .kpi,#app .box,#app .doc{background:#fff!important}
+details.how{background:none!important}
+.hero.vis,.hero{background:#a3173f!important;background-image:none!important;filter:none!important}
+.hero.vis .deco{display:none!important}
+.hero.vis::before,.hero.vis::after{display:none!important}
+.search,.hero .search,.hero form{filter:none!important}
+td.mst,.cst,.cmpx .cst,.cmpc .cst,.fundpg .mst{color:#1c1c26!important}
+td.mst .muted,.cst .muted{color:#d5d2d8!important}
+#app *{filter:none}
+html.dark #app img{filter:none}
+#app header.hero,#app header.hero.vis,#app header.hero.vis.hv2{background:#a3173f!important;background-image:none!important}
+#app header.hero .deco,#app header.hero.vis .deco{display:none!important}
+#app input,#app .search input,#app .search.big input,#app select,#app button,#app .btn{box-shadow:none!important}
+#app .search.big input{border:1px solid #dcdfe3!important;background:#fff!important}
