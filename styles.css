@@ -2547,3 +2547,20 @@ h2.sec small{letter-spacing:.04em;text-transform:none;font-weight:600;font-size:
 .alc .alsg{font-size:15px!important;font-weight:700!important;gap:5px!important;letter-spacing:0!important}
 .alc .alsg small{font-size:10px!important}
 .alc{gap:4px!important;padding:11px 14px!important}
+
+/* Cabecera con el estilo sobrio */
+.site{box-shadow:none!important}
+.site .sbar{box-shadow:none!important;border-bottom:1px solid #dcdfe3!important}
+.site .logo{border-radius:6px;gap:11px!important}
+.site .logo .lmark{filter:none!important;transform:none!important}
+.site .logo:hover .lmark{transform:none!important}
+.site .logo .lmark rect{fill:#a3173f;rx:6px}
+.site .logo .lmark circle{fill:#fff}
+.site .logo b{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#1c1c26!important;-webkit-text-fill-color:#1c1c26;font-size:14px!important;font-weight:800;letter-spacing:.14em!important}
+.site nav a{font-size:12.5px!important;font-weight:600;letter-spacing:.02em;color:#1c1c26;border-bottom-width:2px!important}
+.site nav a:hover{color:#1c1c26!important;border-bottom-color:#1c1c26!important}
+.site .more summary{font-size:12.5px;font-weight:600;color:#1c1c26}
+.gbtn,.tbtn{border-radius:6px!important;border-color:#dcdfe3!important;box-shadow:none!important}
+.gbtn:hover,.tbtn:hover{border-color:#1c1c26!important;background:#fff}
+html.dark .site .logo b{color:#f1eff4!important;-webkit-text-fill-color:#f1eff4}
+html.dark .site nav a,html.dark .site .more summary{color:#e7e4ea}
