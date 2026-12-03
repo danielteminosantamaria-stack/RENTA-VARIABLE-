@@ -2841,3 +2841,12 @@ main .btn.primary,main .btn.pri,main button.btn.primary{background:#a3173f!impor
 .bpage table.bfr tfoot td:first-child{color:#1c1c26!important}
 .bpage table.bfr tr.bfg.g-rf td,.bpage table.bfr tr.bfg.g-alt td,.bpage table.bfr tr.bfg.g-rv td,.bpage table.bfr tr.bfg.g-rf td:first-child,.bpage table.bfr tr.bfg.g-alt td:first-child,.bpage table.bfr tr.bfg.g-rv td:first-child{background:#fff!important;box-shadow:none!important;color:#1c1c26!important}
 .bpage table.bfr tbody tr td:first-child,.bpage table.bfr tfoot tr td:first-child{background:#fff!important}
+
+/* Fondos propuestos: seis métricas a 3 años */
+.bpage .candh>div,.bpage .cand .cm{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.bpage .candh,.bpage .cand{grid-template-columns:18px 32px minmax(0,1fr) 96px minmax(0,440px) 84px!important}
+@media screen and (max-width:1100px){.bpage .candh,.bpage .cand{grid-template-columns:18px 32px minmax(0,1fr) 80px minmax(0,340px) 74px!important}.bpage .cand .cm b{font-size:12.5px}}
+@media screen and (max-width:900px){.bpage .candh,.bpage .cand{grid-template-columns:18px 32px minmax(0,1fr) 80px!important}.bpage .candh>div{display:none!important}.bpage .cand .cm{grid-column:1/-1;grid-template-columns:repeat(3,1fr)!important;row-gap:6px;text-align:left!important}.bpage .cand .cm small{display:block!important;font-size:10.5px;color:#8a8590}.bpage .cw{grid-column:1/-1}}
+@media screen and (max-width:640px){.bpage .cand{grid-template-columns:18px minmax(0,1fr) auto!important}.bpage .cand .cw{justify-content:flex-start}}
+.bpage .candh>div span{white-space:nowrap;letter-spacing:.04em!important;font-size:10px!important}
+.bpage .candh>span:first-child{white-space:nowrap}
