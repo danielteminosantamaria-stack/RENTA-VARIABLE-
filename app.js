@@ -2647,7 +2647,7 @@
       // se muestran los mejores por puntuación; con "Ver más" toda la categoría, y siempre los ya elegidos
       var cw = {}; bldLines().forEach(function (l) { cw[l.id] = l.w; });
       var cs = more ? all : all.filter(function (f, i) { return i < CAND_TOP || bld.sel[b.k].indexOf(f.id) !== -1; });
-      box.innerHTML = cs.length ? '<div class="candh" aria-hidden="true"><span>Fondos propuestos, por puntuación Morningstar</span><span>Morningstar</span><div><span>Año</span><span>3 años</span><span>Vol. 3a</span><span>Sharpe 3a</span><span>Alpha 3a</span><span>Caída 3a</span></div><span class="cwh">Peso</span></div>' + cs.map(function (f) {
+      box.innerHTML = cs.length ? '<div class="candh" aria-hidden="true"><span>Fondos propuestos</span><span>Morningstar</span><div><span>Año</span><span>3 años</span><span>Vol. 3a</span><span>Sharpe 3a</span><span>Alpha 3a</span><span>Caída 3a</span></div><span class="cwh">Peso</span></div>' + cs.map(function (f) {
         var on = bld.sel[b.k].indexOf(f.id) !== -1;
         function stat(l, v) { return "<span><small>" + l + "</small><b>" + v + "</b></span>"; }
         return '<label class="cand' + (on ? " on" : "") + '"><input type="checkbox" data-f="' + esc(f.id) + '" data-b="' + b.k + '"' + (on ? " checked" : "") + '><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ct"><b>' + esc(f.n) + "</b><small>" + esc(f.g) + " · " + esc(f.c) + "</small>" + '</span><span class="cst"' + (f.stars ? ' role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) : ">–") + '</span><span class="cm">' +
