@@ -2462,3 +2462,7 @@ html.dark ::selection { background: #7a1d3a; }
 .nss[aria-sort="descending"] i { opacity: .9; }
 .nss[aria-sort="ascending"] i { opacity: .9; border-top: 0; border-bottom: 5px solid currentColor; }
 .nss[aria-sort="descending"], .nss[aria-sort="ascending"] { color: var(--text); }
+
+.es2sub { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 40px; max-width: none; }
+.es2sub p { margin: 0; }
+@media (max-width: 760px) { .es2sub { grid-template-columns: 1fr; } }
