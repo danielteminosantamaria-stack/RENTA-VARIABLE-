@@ -2518,3 +2518,13 @@ h2.sec,.homesec h2{font-size:12.5px!important;font-weight:700;letter-spacing:.16
 h2.sec::before,.homesec h2::before,.sech::before{display:none!important}
 h2.sec::after{background:#d9d6dc!important;height:1px}
 h2.sec small{letter-spacing:.04em;text-transform:none;font-weight:600;font-size:12px}
+
+/* Alertas con el mismo estilo sobrio de la portada */
+.alrt{border:1px solid #dcdfe3!important;border-radius:6px!important;box-shadow:none!important;background:#fff}
+.alh h3{font-size:12.5px!important;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#1c1c26}
+.alb{width:34px!important;height:34px!important;border-radius:6px!important;background:#a3173f!important;color:#fff!important}
+.alpill{background:#f1eff4!important;color:#1c1c26!important;border-radius:4px!important}
+.alh .alm{color:#1c1c26;font-weight:600}
+.alc{border-radius:6px!important;border:1px solid #dcdfe3!important;border-left:1px solid #dcdfe3!important;box-shadow:none!important;transform:none!important}
+.alc.up,.alc.dn{border-left:1px solid #dcdfe3!important}
+.alc:hover{transform:none!important;box-shadow:none!important;border-color:#1c1c26!important}
