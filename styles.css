@@ -2677,3 +2677,39 @@ main .mxtop .mxtile{border-top:1px solid #dcdfe3!important}
 .tops .list a{border-bottom:1px solid #eeecef}
 .tops .list a:last-child{border-bottom:0}
 .tops .label{margin:0 0 8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6b6772}
+
+/* Comparador, Xray, Construir y Nota diaria con el estilo sobrio */
+h3.es-cat{font-size:12.5px!important;font-weight:700!important;letter-spacing:.16em!important;text-transform:uppercase!important;color:#1c1c26!important;margin:30px 0 12px!important;display:flex;align-items:center;gap:14px}
+h3.es-cat::after{content:"";flex:1;height:1px;background:#d9d6dc}
+.nsi{background:#a3173f!important;color:#fff!important;border-radius:6px!important;box-shadow:none!important;width:28px!important;height:28px!important}
+.nsi svg{width:16px!important;height:16px!important}
+.nsec,.ntiles .ntile{box-shadow:none!important}
+.ntile{border-top:1px solid #dcdfe3!important}
+.ntile b{font-size:19px!important}
+/* Construir: encabezados de grupo planos y una sola paleta */
+.bpage .bgh{background:transparent!important;border-radius:0!important;padding:0 0 10px!important;border-bottom:1px solid #1c1c26;color:#1c1c26;margin:34px 0 14px!important}
+.bpage .bgh h2{font-size:12.5px!important;font-weight:700!important;letter-spacing:.16em!important;text-transform:uppercase!important;color:#1c1c26!important}
+.bpage .bgh b{font-size:14px!important;color:#1c1c26}
+.bpage .bband .g-alt,.bpage .g-alt{--gc:#9a949e!important}
+.bpage .bband .g-rv,.bpage .g-rv{--gc:#3b4a63!important}
+.bpage .bband .g-rf,.bpage .g-rf{--gc:#a3173f!important}
+.bpage .bband .btl.g-rv b,.bpage .bband .btl.g-alt b{color:#1c1c26}
+.bpage .bcat,.bpage .bk{border-radius:6px!important;box-shadow:none!important;border:1px solid #dcdfe3!important}
+.bpage .bcat h3,.bpage .bk h3{font-size:15px;font-weight:700}
+.bpage .bhead,.bpage .bband{border-radius:6px!important;box-shadow:none!important}
+.bpage .bhead{border-top:2px solid #a3173f!important}
+main .nsec .nsr .nsn .nsi{background:#a3173f!important;color:#fff!important;border-radius:6px!important;box-shadow:none!important;width:28px!important;height:28px!important;--c:#a3173f!important}
+main .nsec .nsr .nsn .nsi svg{width:16px!important;height:16px!important}
+main .nsec .nsr{padding-top:7px!important;padding-bottom:7px!important}
+
+/* Comparador y Xray sobrios */
+.cmpc{background:#fff!important;border:1px solid #dcdfe3!important;border-top:2px solid #a3173f!important;border-radius:6px!important;box-shadow:none!important}
+.cmpc-x{border-radius:4px!important}
+.cmpf,.cmpg-h,.cmpgs,.cmpkey,.cmph{border-radius:6px!important;box-shadow:none!important}
+.cmph{background:#fff!important}
+.cmpcards{gap:10px!important}
+.pfhead .inp.big{font-size:22px!important;font-weight:700;border-radius:6px!important;border:1px solid #dcdfe3!important;padding:8px 14px!important}
+.pftabs button{font-size:13px!important;font-weight:600;letter-spacing:.02em}
+main .btn,main button.btn,.pfact button,.pfhead+* .btn{border:1px solid #c9c5cd!important;border-radius:6px!important;background:#fff!important;color:#1c1c26!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important}
+main .btn:hover,.pfact button:hover{border-color:#1c1c26!important;background:#f5f4f6!important}
+main .btn.primary,main .btn.pri,main button.btn.primary{background:#a3173f!important;border-color:#a3173f!important;color:#fff!important}
