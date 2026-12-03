@@ -174,9 +174,9 @@
     app.innerHTML =
       heroHtml() + searchHtml() + alertsHtml() +
       homeSection("Fondos Selección 50", [
-        tile("#/rf", "chart", "", CATS.rf.card, ofType("rf").length + " fondos"),
-        tile("#/rv", "trend", "", CATS.rv.card, ofType("rv").length + " fondos"),
-        tile("#/etf", "pie", "", "ETF", ETFF.length + " ETF")
+        tile("#/rf", "chart", "Fondos", CATS.rf.card, ofType("rf").length + " fondos"),
+        tile("#/rv", "trend", "Fondos", CATS.rv.card, ofType("rv").length + " fondos"),
+        tile("#/etf", "pie", "Fondos", "ETF", ETFF.length + " ETF")
       ]) +
       homeSection("Herramientas y mercado", [
         tile("#/construir", "pie", "Carteras", "Construir cartera", "con el cliente"),
