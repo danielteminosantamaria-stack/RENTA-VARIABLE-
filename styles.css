@@ -2960,3 +2960,6 @@ details.mkall>summary{font-size:13px}
 #app .vgrid .vmapw{max-width:none;border:0;padding:0}
 #app .vp1{margin:0;font-size:14.5px;line-height:1.6;max-width:none}
 #app .vtit{font-size:1.05rem}
+/* Selectores y filtros: tamaño y peso uniformes */
+#app .catsel{font-size:12.5px!important;font-weight:400!important}
+#app .catsel select,#app select{font-size:13px!important;font-weight:400!important;padding:8px 12px!important}
