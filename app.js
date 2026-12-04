@@ -3632,7 +3632,7 @@
     function fk(f) { return f ? kp("Futuro VIX " + esc(f.n || ""), n2(f.v), (isNum(f.d5) ? "5 sesiones " + sg(f.d5, 1) : "") + (isNum(f.d10) ? " · 10 sesiones " + sg(f.d10, 1) : ""), isNum(f.d5) ? (f.d5 < 0 ? "ok" : "mal") : "") : ""; }
     var pos = V.regimen === "positiva";
     h += '<div class="kpis kp8">' +
-      kp("S&P 500", n2(V.spot), sg(V.chg) + "% en la sesión previa", V.chg < 0 ? "mal" : "ok") +
+      kp("S&P 500", n2(V.spot), sg(V.chg) + "% frente al cierre" + (isNum(V.cierre) ? " (" + n2(V.cierre) + ")" : ""), V.chg < 0 ? "mal" : "ok") +
       kp("VIX", n2(V.vix), V.vixchg != null ? sg(V.vixchg) + "% frente al cierre previo" : "", V.vixchg > 0 ? "mal" : "ok") +
       fk(fv[0]) + fk(fv[1]) +
       kp("Movimiento implícito", isNum(mv.pts) ? "±" + n0(mv.pts) : "n.d.", isNum(mv.lo) ? "Rango " + n0(mv.lo) + " a " + n0(mv.hi) : "") +
