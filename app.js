@@ -3663,7 +3663,6 @@
     if (V.sintesis) txt += '<section class="block"><h3>En síntesis</h3><p class="vp1">' + esc(V.sintesis) + "</p></section>";
     if (V.conclusion) txt += '<section class="block" style="margin-top:22px"><h3>Conclusión</h3><p class="vp1">' + esc(V.conclusion) + "</p></section>";
     if (mapa || txt) h += '<div class="grid2 vgrid">' + mapa + "<div>" + txt + "</div></div>";
-    if ((V.lecturas || []).length) h += '<section class="block amp-lec" style="margin-top:26px"><h3>Lecturas clave</h3><div class="amp-lg">' + V.lecturas.map(function (r) { return '<div class="amp-lr r-n"><span class="amp-ic">•</span><div><b>' + esc(r.k) + "</b><p>" + esc(r.t) + "</p></div></div>"; }).join("") + "</div></section>";
     if (V.ref) h += '<details class="how"><summary>Referencia externa</summary><p class="note">' + esc(V.ref) + "</p></details>";
     h += '<p class="note">' + esc(V.notas || "Niveles de gamma y G-Flip calculados con interés abierto y gamma del mercado de opciones bajo la hipótesis estándar (mercado largo en calls y corto en puts). Son estimaciones propias y pueden diferir de las de otros proveedores.") + " Documento informativo y educativo, no constituye asesoramiento ni recomendación. Los derivados conllevan riesgo elevado.</p>";
     app.innerHTML = h + footer("rv").replace(/<span>Datos Morningstar a [^<]*<\/span>/, "<span>Datos de mercado a " + esc(V.fecha || "") + "</span>");
