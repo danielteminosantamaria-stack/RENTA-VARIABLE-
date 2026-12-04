@@ -3677,10 +3677,48 @@
         '<p class="vcap">Distancia en puntos respecto al SPX. Por debajo del G-Flip los movimientos tienden a amplificarse (gamma negativa); por encima, a amortiguarse (gamma positiva).</p>';
       mapa = '<section class="block"><h3>Mapa de niveles</h3><div class="vmapw">' + svg + "</svg></div>" + lg + "</section>";
     }
+    // gráfico de velas con zonas (oscuro, estilo plataforma de trading)
+    var graf = "", HS = V.hist;
+    if (HS && HS.c && HS.c.length > 20 && L.length) {
+      var n = HS.c.length, W = 980, HH = 460, PL = 52, PR = 790, PT = 14, PB = 28, slots = n + 4, bw = (PR - PL) / slots;
+      var lo = Math.min.apply(null, HS.l), hi = Math.max.apply(null, HS.h);
+      L.forEach(function (x) { lo = Math.min(lo, x.v); hi = Math.max(hi, x.v); }); hi = Math.max(hi, V.spot); lo = Math.min(lo, V.spot);
+      if (isNum(mv.lo)) { lo = Math.min(lo, mv.lo); hi = Math.max(hi, mv.hi); }
+      var pd2 = (hi - lo) * 0.05; lo -= pd2; hi += pd2;
+      var YY = function (v) { return PT + (hi - v) / (hi - lo) * (HH - PT - PB); }, XX = function (i) { return PL + (i + 0.5) * bw; };
+      var g = '<svg class="vch" viewBox="0 0 ' + W + " " + HH + '" role="img" aria-label="Gráfico diario del S&amp;P 500 con las zonas de resistencia y soporte"><rect x="0" y="0" width="' + W + '" height="' + HH + '" rx="8" fill="#14161d"/>';
+      var step = (hi - lo) > 1200 ? 200 : 100;
+      for (var t = Math.ceil(lo / step) * step; t < hi; t += step) g += '<line x1="' + PL + '" x2="' + PR + '" y1="' + YY(t).toFixed(1) + '" y2="' + YY(t).toFixed(1) + '" stroke="#262a35" stroke-width="1"/><text x="' + (PL - 6) + '" y="' + (YY(t) + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#7d8494">' + nf(t, 0) + "</text>";
+      var rs = L.filter(function (x) { return x.t === "res"; }).map(function (x) { return x.v; }), ss = L.filter(function (x) { return x.t === "sop"; }).map(function (x) { return x.v; });
+      function zone(a, b, c, lab) { if (!a.length) return ""; var z1 = Math.max.apply(null, a), z2 = Math.min.apply(null, a); if (a.length < 2) { z1 += 8; z2 -= 8; } return '<rect x="' + PL + '" y="' + YY(z1).toFixed(1) + '" width="' + (PR - PL) + '" height="' + (YY(z2) - YY(z1)).toFixed(1) + '" fill="' + c + '" opacity=".16"/>'; }
+      g += zone(rs, 0, "#e5484d") + zone(ss, 0, "#26a269");
+      var mths = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"], lastM = "";
+      HS.d.forEach(function (d, i) { var m = d.slice(5, 7); if (m !== lastM) { lastM = m; g += '<line x1="' + XX(i).toFixed(1) + '" x2="' + XX(i).toFixed(1) + '" y1="' + PT + '" y2="' + (HH - PB) + '" stroke="#1d212b"/><text x="' + XX(i).toFixed(1) + '" y="' + (HH - 9) + '" font-size="10.5" fill="#7d8494">' + mths[+m - 1] + "</text>"; } });
+      for (var i = 0; i < n; i++) {
+        var up = HS.c[i] >= HS.o[i], cl = up ? "#26a269" : "#e5484d", x = XX(i), yb1 = YY(Math.max(HS.o[i], HS.c[i])), yb2 = YY(Math.min(HS.o[i], HS.c[i]));
+        g += '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + YY(HS.h[i]).toFixed(1) + '" y2="' + YY(HS.l[i]).toFixed(1) + '" stroke="' + cl + '" stroke-width="1"/><rect x="' + (x - bw * 0.32).toFixed(1) + '" y="' + yb1.toFixed(1) + '" width="' + (bw * 0.64).toFixed(1) + '" height="' + Math.max(1, yb2 - yb1).toFixed(1) + '" fill="' + cl + '"/>';
+      }
+      var ema = [], k = 2 / 21; HS.c.forEach(function (c, i) { ema.push(i ? c * k + ema[i - 1] * (1 - k) : c); });
+      for (var j = 1; j < n; j++) g += '<line x1="' + XX(j - 1).toFixed(1) + '" y1="' + YY(ema[j - 1]).toFixed(1) + '" x2="' + XX(j).toFixed(1) + '" y2="' + YY(ema[j]).toFixed(1) + '" stroke="' + (ema[j] >= ema[j - 1] ? "#35e06b" : "#ff3b5c") + '" stroke-width="2.6" stroke-linecap="round"/>';
+      var pc = { res: "#e5484d", sop: "#26a269", flip: "#d4a017" }, items = L.map(function (x) { return { n: x.n, v: x.v, c: pc[x.t] || "#9aa3b5", t: x.t }; });
+      items.push({ n: "SPX", v: V.spot, c: "#f2c230", t: "spot" });
+      items.sort(function (a, b) { return b.v - a.v; });
+      var usd = [];
+      items.forEach(function (x) {
+        var y = YY(x.v), ty = y; usd.forEach(function (u) { if (Math.abs(ty - u) < 19) ty = u + 19; }); usd.push(ty);
+        var sp = x.t === "spot";
+        g += '<line x1="' + PL + '" x2="' + PR + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + x.c + '" stroke-width="' + (sp ? 1.2 : x.t === "flip" ? 1.8 : 1.3) + '" stroke-dasharray="' + (sp ? "2 3" : x.t === "flip" ? "0" : "6 4") + '"/>' +
+          '<line x1="' + PR + '" x2="' + (PR + 8) + '" y1="' + y.toFixed(1) + '" y2="' + ty.toFixed(1) + '" stroke="' + x.c + '"/>' +
+          '<rect x="' + (PR + 8) + '" y="' + (ty - 9).toFixed(1) + '" width="176" height="18" rx="3" fill="' + x.c + '"/><text x="' + (PR + 14) + '" y="' + (ty + 4).toFixed(1) + '" font-size="11" font-weight="700" fill="' + (sp || x.t === "flip" ? "#14161d" : "#fff") + '">' + esc(x.n) + "  " + nf(x.v, 0) + "</text>";
+      });
+      if (isNum(mv.lo)) g += '<rect x="' + (PR - 12) + '" y="' + YY(mv.hi).toFixed(1) + '" width="12" height="' + (YY(mv.lo) - YY(mv.hi)).toFixed(1) + '" fill="#f2c230" opacity=".4"/>';
+      g += '<circle cx="' + XX(n + 1).toFixed(1) + '" cy="' + YY(V.spot).toFixed(1) + '" r="4.5" fill="#f2c230" stroke="#14161d" stroke-width="1.5"/></svg>';
+      graf = '<section class="block" style="margin-top:26px"><h3>Gráfico con zonas</h3><div class="vchw">' + g + '</div><div class="vleg"><span><i style="background:#e5484d"></i>Zona de resistencia</span><span><i style="background:#26a269"></i>Zona de soporte</span><span><i style="background:#d4a017"></i>G-Flip</span><span><i style="background:#f2c230"></i>SPX y rango implícito de hoy</span></div><p class="vcap">Velas diarias del S&amp;P 500 de los últimos seis meses. La línea gruesa es la media de 20 sesiones (verde si sube, roja si baja). Las bandas sombreadas marcan las zonas entre los dos primeros niveles de cada lado.</p></section>';
+    }
     var txt = "";
     if (V.sintesis) txt += '<section class="block"><h3>En síntesis</h3><p class="vp1">' + esc(V.sintesis) + "</p></section>";
     if (V.conclusion) txt += '<section class="block" style="margin-top:22px"><h3>Conclusión</h3><p class="vp1">' + esc(V.conclusion) + "</p></section>";
-    if (mapa || txt) h += '<div class="grid2 vgrid">' + mapa + "<div>" + txt + "</div></div>";
+    if (mapa || txt) h += '<div class="grid2 vgrid">' + mapa + "<div>" + txt + "</div></div>"; h += graf;
     if (V.ref) h += '<details class="how"><summary>Referencia externa</summary><p class="note">' + esc(V.ref) + "</p></details>";
     h += '<p class="note">' + esc(V.notas || "Niveles de gamma y G-Flip calculados con interés abierto y gamma del mercado de opciones bajo la hipótesis estándar (mercado largo en calls y corto en puts). Son estimaciones propias y pueden diferir de las de otros proveedores.") + " Documento informativo y educativo, no constituye asesoramiento ni recomendación. Los derivados conllevan riesgo elevado.</p>";
     app.innerHTML = h + footer("rv").replace(/<span>Datos Morningstar a [^<]*<\/span>/, "<span>Datos de mercado a " + esc(V.fecha || "") + "</span>");

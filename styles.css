@@ -2966,3 +2966,5 @@ details.mkall>summary{font-size:13px}
 #app .vleg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 4px 4px;font-size:12.5px;color:#53535f}
 #app .vleg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
 #app .vcap{margin:6px 4px 0;font-size:12.5px;line-height:1.5;color:#6b6b78}
+#app .vchw{overflow-x:auto}
+#app .vch{width:100%;min-width:640px;height:auto;display:block}
