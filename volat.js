@@ -1,0 +1,1 @@
+window.VOLAT = null;

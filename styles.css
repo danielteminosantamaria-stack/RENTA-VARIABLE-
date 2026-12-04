@@ -2931,3 +2931,21 @@ details.mkall>summary{font-size:13px}
 .chart-card .dot .dini{stroke:none!important;fill-opacity:1}
 #app .mxsub{margin:-4px 0 12px}
 #app h2.sec#macro{margin-top:34px}
+
+/* Volatilidad SPX */
+#app .vtit{font-size:1.15rem;font-weight:600;line-height:1.4;margin:18px 0 6px;color:#1c1c26}
+#app .vcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin:16px 0 6px}
+#app .vc{border:1px solid #dcdfe3;border-radius:10px;background:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+#app .vc small{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:#9a949e}
+#app .vc b{font-size:1.45rem;font-weight:700;color:#1c1c26}
+#app .vc em{font-style:normal;font-size:12.5px;color:#3b4a63}
+#app .vc em .up{color:#1f7a4d}
+#app .vtxt{max-width:78ch}
+#app .vmapw{border:1px solid #dcdfe3;border-radius:10px;background:#fff;padding:8px;max-width:720px}
+#app .vmap{width:100%;height:auto;display:block}
+#app .vtab{border:1px solid #dcdfe3;border-radius:10px;background:#fff}
+#app .vr{display:grid;grid-template-columns:170px 1fr;gap:14px;padding:11px 16px;border-top:1px solid #dcdfe3}
+#app .vr:first-child{border-top:0}
+#app .vr b{color:#a3173f;font-size:13.5px}
+#app .vr span{font-size:14px;line-height:1.45}
+@media(max-width:640px){#app .vr{grid-template-columns:1fr;gap:3px}}

@@ -186,6 +186,7 @@
         tile("#/amplitud", "trend", "Mercado", "Amplitud de mercado", "NYSE y gráficos"),
         tile("#/acciones", "bolt", "Mercado", "Stocks", stocks().length + (stocks().length === 1 ? " ficha" : " fichas")),
         tile("#/tecnico", "trend", "Mercado", "Análisis técnico del mes", "S&P 500 y señales"),
+        tile("#/volatilidad", "bolt", "Mercado", "Volatilidad SPX", "informe diario"),
         tile("#/nota", "doc", "Cada día", "Nota diaria y macro", "mercados, macro y PDF")
       ]) +
       '<h2 class="sec">Movimientos de la semana</h2><div class="movers">' + moversPanel("rf") + moversPanel("rv") + "</div>" +
@@ -3617,6 +3618,54 @@
     })();
   }
 
+  // ---------- Volatilidad SPX (informe diario) ----------
+  function viewVolat() {
+    setTitle("Volatilidad SPX");
+    var V = window.VOLAT || null, h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Volatilidad SPX</h1>';
+    if (!V || !isNum(V.spot)) { app.innerHTML = h + '<p class="sub">Informe diario de volatilidad del S&amp;P 500.</p><div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay informe publicado. Aparecerá tras la próxima ejecución diaria (días laborables, a primera hora).</div>' + footer("rv"); return; }
+    function n0(v) { return isNum(v) ? nf(v, 0) : "n.d."; }
+    function n2(v) { return isNum(v) ? nf(v, 2) : "n.d."; }
+    function sg(v, d) { return isNum(v) ? (v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v), d == null ? 2 : d) : "n.d."; }
+    h += '<p class="sub">' + esc(V.fecha || "") + (V.hora ? " · " + esc(V.hora) : "") + ". Estimaciones propias con datos de mercado, orientativas y no una recomendación.</p>";
+    if (V.titular) h += '<p class="vtit">' + esc(V.titular) + "</p>";
+    var fv = V.fvix || [], f1 = fv[0];
+    function card(l, v, s, c) { return '<div class="vc"><small>' + esc(l) + '</small><b' + (c ? ' class="' + c + '"' : "") + ">" + v + "</b>" + (s ? "<em>" + s + "</em>" : "") + "</div>"; }
+    h += '<div class="vcards">' +
+      card("S&P 500", n2(V.spot), '<span class="' + (V.chg < 0 ? "dn" : "up") + '">' + sg(V.chg) + "%</span>") +
+      card("VIX", n2(V.vix), V.vixchg != null ? '<span class="' + (V.vixchg < 0 ? "up" : "dn") + '">' + sg(V.vixchg) + "%</span>" : "") +
+      card("Futuro VIX", f1 ? n2(f1.v) : "n.d.", f1 ? esc(f1.n || "") + (isNum(f1.d5) ? " · 5 sesiones " + sg(f1.d5, 1) : "") : "") +
+      card("Movimiento implícito", V.mov && isNum(V.mov.pts) ? "±" + n0(V.mov.pts) : "n.d.", V.mov && isNum(V.mov.lo) ? n0(V.mov.lo) + " a " + n0(V.mov.hi) : "") +
+      card("G-Flip", isNum(V.gflip) ? n0(V.gflip) : "n.d.", V.regimen ? "gamma " + esc(V.regimen) : "") +
+      card("Call Wall", isNum(V.callwall) ? n0(V.callwall) : "n.d.", "resistencia") +
+      card("Put Wall", isNum(V.putwall) ? n0(V.putwall) : "n.d.", "soporte") + "</div>";
+    if (V.sintesis) h += '<h2 class="sec">En síntesis</h2><p class="stxt vtxt">' + esc(V.sintesis) + "</p>";
+    // mapa de niveles
+    var L = (V.niveles || []).filter(function (x) { return isNum(x.v); });
+    if (L.length) {
+      var all = L.map(function (x) { return x.v; }).concat([V.spot]); if (V.mov && isNum(V.mov.lo)) all.push(V.mov.lo, V.mov.hi);
+      var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), pad = (mx - mn) * 0.08 || 10; mn -= pad; mx += pad;
+      var H = 380, Y = function (v) { return 14 + (mx - v) / (mx - mn) * (H - 28); };
+      var col = { res: "#a3173f", sop: "#3b4a63", flip: "#b7791f" };
+      var svg = '<svg class="vmap" viewBox="0 0 640 ' + H + '" role="img" aria-label="Mapa de niveles del S&amp;P 500">';
+      if (V.mov && isNum(V.mov.lo)) svg += '<rect x="150" y="' + Y(V.mov.hi).toFixed(1) + '" width="360" height="' + (Y(V.mov.lo) - Y(V.mov.hi)).toFixed(1) + '" fill="#3b4a63" opacity=".09"/><text x="506" y="' + (Y(V.mov.hi) + 13).toFixed(1) + '" text-anchor="end" font-size="11" fill="#5b6b7b">rango implícito del día</text>';
+      var used = [];
+      L.concat([{ n: "SPX", v: V.spot, t: "spot" }]).sort(function (a, b) { return b.v - a.v; }).forEach(function (x) {
+        var y = Y(x.v), ty = y; used.forEach(function (u) { if (Math.abs(ty - u) < 14) ty = u + 14; }); used.push(ty);
+        var spot = x.t === "spot", c = spot ? "#1c1c26" : (col[x.t] || "#5b6b7b");
+        svg += '<line x1="150" x2="510" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + c + '" stroke-width="' + (spot ? 2.4 : 1.4) + '"' + (spot ? "" : ' stroke-dasharray="5 4"') + "/>" +
+          '<text x="140" y="' + (ty + 4).toFixed(1) + '" text-anchor="end" font-size="12" font-weight="' + (spot ? 700 : 600) + '" fill="' + c + '">' + esc(x.n) + "</text>" +
+          '<text x="520" y="' + (ty + 4).toFixed(1) + '" font-size="12.5" font-weight="700" fill="' + c + '">' + n0(x.v) + "</text>";
+      });
+      h += '<h2 class="sec">Mapa de niveles</h2><div class="vmapw">' + svg + "</svg></div>";
+    }
+    if ((V.lecturas || []).length) h += '<h2 class="sec">Lecturas clave</h2><div class="vtab">' + V.lecturas.map(function (r) { return '<div class="vr"><b>' + esc(r.k) + "</b><span>" + esc(r.t) + "</span></div>"; }).join("") + "</div>";
+    if (V.conclusion) h += '<h2 class="sec">Conclusión</h2><p class="stxt vtxt">' + esc(V.conclusion) + "</p>";
+    if (V.ref) h += '<details class="how"><summary>Referencia externa</summary><p class="note">' + esc(V.ref) + "</p></details>";
+    h += '<p class="note">' + esc(V.notas || "Niveles de gamma y G-Flip calculados con interés abierto y gamma del mercado de opciones bajo la hipótesis estándar (mercado largo en calls y corto en puts). Son estimaciones propias y pueden diferir de las de otros proveedores.") + " Documento informativo y educativo, no constituye asesoramiento ni recomendación. Los derivados conllevan riesgo elevado.</p>";
+    if (V.pdf) h += '<div class="row tools2"><a class="btn" href="' + esc(V.pdf) + '" target="_blank" rel="noopener">Descargar PDF</a></div>';
+    app.innerHTML = h + footer("rv").replace(/<span>Datos Morningstar a [^<]*<\/span>/, "<span>Datos de mercado a " + esc(V.fecha || "") + "</span>");
+  }
+
   // ---------- router ----------
   // Cabecera tipo banner en todas las páginas interiores
   var decorating = false;
@@ -3847,6 +3896,7 @@
     if (p[0] === "carteras") return viewPortfolios();
     if (p[0] === "acciones") return viewStocks();
     if (p[0] === "agenda") { location.hash = "#/nota"; return; }
+    if (p[0] === "volatilidad") return viewVolat();
     if (p[0] === "estado") return viewEstado();
     if (p[0] === "nota") return viewNota();
     if (p[0] === "macro") { window.__goMacro = true; return viewNota(); }
