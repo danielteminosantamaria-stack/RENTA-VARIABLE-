@@ -7,7 +7,7 @@ window.MACRO = {
  "lecturas": {
   "inf": "La inflación baja en Europa (3,7% en la zona euro) pero sigue por encima del objetivo del 2%. En EE.UU. aún se mueve en torno al 3,7%.",
   "tip": "Los bancos centrales siguen subiendo tipos: el mercado da por casi segura una subida de 25 pb de la Fed el 9 de diciembre y del BCE el 17.",
-  "bon": "Las rentabilidades de los bonos a 10 años siguen altas: EE.UU. ronda el 5,1% y el Bund el 3,28%. La prima de riesgo de España, en torno a 59 pb.",
+  "bon": "Las rentabilidades de los bonos a 10 años siguen altas: EE.UU. ronda el 5,1% y el Bund el 3,24%. La prima de riesgo de España, en torno a 57 pb.",
   "act": "La actividad se mantiene: el PMI de la zona euro cerró noviembre en 51,9 (más de 50 es expansión) y el paro en EE.UU. fue del 4,1% en octubre."
  },
  "vars": [
@@ -150,10 +150,10 @@ window.MACRO = {
    "g": "bon",
    "n": "Bono alemán a 10 años",
    "u": "%",
-   "v": 3.28,
-   "d": "27 nov 2026",
-   "p": 3.25,
-   "pd": "26 nov 2026",
+   "v": 3.24,
+   "d": "4 dic 2026, intradía",
+   "p": 3.28,
+   "pd": "27 nov 2026",
    "dec": 2,
    "short": "Bund 10 años",
    "ser": [
@@ -164,6 +164,10 @@ window.MACRO = {
     [
      "27 nov",
      3.28
+    ],
+    [
+     "4 dic",
+     3.24
     ]
    ]
   },
@@ -172,10 +176,12 @@ window.MACRO = {
    "g": "bon",
    "n": "Bono español a 10 años",
    "u": "%",
-   "v": 3.838,
-   "d": "27 nov 2026",
+   "v": 3.81,
+   "d": "4 dic 2026, intradía",
    "dec": 2,
-   "short": "España 10 años"
+   "short": "España 10 años",
+   "p": 3.838,
+   "pd": "27 nov 2026"
   },
   {
    "id": "ust10",
@@ -219,10 +225,10 @@ window.MACRO = {
    "g": "bon",
    "n": "Prima de riesgo España frente a Alemania",
    "u": "pb",
-   "v": 59.1,
-   "d": "27 nov 2026",
-   "p": 60.6,
-   "pd": "26 nov 2026",
+   "v": 57,
+   "d": "4 dic 2026, intradía",
+   "p": 59.1,
+   "pd": "27 nov 2026",
    "dec": 0,
    "short": "Prima de riesgo España"
   },
