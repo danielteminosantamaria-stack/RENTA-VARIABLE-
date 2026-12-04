@@ -2955,3 +2955,8 @@ details.mkall>summary{font-size:13px}
 #app td.fund .flogo,#app td.fund .pfl{width:26px!important;height:26px!important;flex:0 0 26px}
 #app .table-wrap td.fund{padding-top:9px!important;padding-bottom:9px!important}
 #app #pftable .pfrow td{padding-top:10px!important;padding-bottom:10px!important}
+/* informe de volatilidad: mismo formato que amplitud */
+#app .vgrid{margin-top:26px;align-items:start}
+#app .vgrid .vmapw{max-width:none;border:0;padding:0}
+#app .vp1{margin:0;font-size:14.5px;line-height:1.6;max-width:none}
+#app .vtit{font-size:1.05rem}

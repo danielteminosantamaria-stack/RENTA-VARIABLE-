@@ -3621,48 +3621,51 @@
   // ---------- Informe de volatilidad (SPX, diario) ----------
   function viewVolat() {
     setTitle("Informe de volatilidad");
-    var V = window.VOLAT || null, h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Informe de volatilidad</h1>';
-    if (!V || !isNum(V.spot)) { app.innerHTML = h + '<p class="sub">Informe diario de volatilidad del S&amp;P 500.</p><div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay informe publicado. Aparecerá tras la próxima ejecución diaria (días laborables, a primera hora).</div>' + footer("rv"); return; }
+    var V = window.VOLAT || null, top = '<div class="topbar"><a href="#/">← Inicio</a></div>';
+    if (!V || !isNum(V.spot)) { app.innerHTML = top + '<header class="phero"><h1>Informe de volatilidad</h1><p class="sub">Informe diario de volatilidad del S&amp;P 500.</p></header><div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay informe publicado. Aparecerá tras la próxima ejecución diaria (días laborables, a primera hora).</div>' + footer("rv"); return; }
     function n0(v) { return isNum(v) ? nf(v, 0) : "n.d."; }
     function n2(v) { return isNum(v) ? nf(v, 2) : "n.d."; }
     function sg(v, d) { return isNum(v) ? (v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v), d == null ? 2 : d) : "n.d."; }
-    h += '<p class="sub">' + esc(V.fecha || "") + (V.hora ? " · " + esc(V.hora) : "") + ". Estimaciones propias con datos de mercado, orientativas y no una recomendación.</p>";
-    if (V.titular) h += '<p class="vtit">' + esc(V.titular) + "</p>";
-    var fv = V.fvix || [], f1 = fv[0];
-    function card(l, v, s, c) { return '<div class="vc"><small>' + esc(l) + '</small><b' + (c ? ' class="' + c + '"' : "") + ">" + v + "</b>" + (s ? "<em>" + s + "</em>" : "") + "</div>"; }
-    h += '<div class="vcards">' +
-      card("S&P 500", n2(V.spot), '<span class="' + (V.chg < 0 ? "dn" : "up") + '">' + sg(V.chg) + "%</span>") +
-      card("VIX", n2(V.vix), V.vixchg != null ? '<span class="' + (V.vixchg < 0 ? "up" : "dn") + '">' + sg(V.vixchg) + "%</span>" : "") +
-      card("Futuro VIX", f1 ? n2(f1.v) : "n.d.", f1 ? esc(f1.n || "") + (isNum(f1.d5) ? " · 5 sesiones " + sg(f1.d5, 1) : "") : "") +
-      card("Movimiento implícito", V.mov && isNum(V.mov.pts) ? "±" + n0(V.mov.pts) : "n.d.", V.mov && isNum(V.mov.lo) ? n0(V.mov.lo) + " a " + n0(V.mov.hi) : "") +
-      card("G-Flip", isNum(V.gflip) ? n0(V.gflip) : "n.d.", V.regimen ? "gamma " + esc(V.regimen) : "") +
-      card("Call Wall", isNum(V.callwall) ? n0(V.callwall) : "n.d.", "resistencia") +
-      card("Put Wall", isNum(V.putwall) ? n0(V.putwall) : "n.d.", "soporte") + "</div>";
-    if (V.sintesis) h += '<h2 class="sec">En síntesis</h2><p class="stxt vtxt">' + esc(V.sintesis) + "</p>";
+    var h = top + '<header class="phero"><h1>Informe de volatilidad</h1><p class="sub">Volatilidad implícita, gamma y niveles clave del S&amp;P 500. ' + esc(V.fecha || "") + (V.hora ? " · " + esc(V.hora) : "") + ".</p></header>";
+    var fv = V.fvix || [], mv = V.mov || {};
+    function kp(l, v, sub, tone) { return '<div class="kpi kq' + (tone ? " t-" + tone : "") + '"><small>' + esc(l) + "</small><span>" + v + "</span>" + (sub ? '<em class="ksub">' + sub + "</em>" : "") + "</div>"; }
+    function fk(f) { return f ? kp("Futuro VIX " + esc(f.n || ""), n2(f.v), (isNum(f.d5) ? "5 sesiones " + sg(f.d5, 1) : "") + (isNum(f.d10) ? " · 10 sesiones " + sg(f.d10, 1) : ""), isNum(f.d5) ? (f.d5 < 0 ? "ok" : "mal") : "") : ""; }
+    var pos = V.regimen === "positiva";
+    h += '<div class="kpis kp8">' +
+      kp("S&P 500", n2(V.spot), sg(V.chg) + "% en la sesión previa", V.chg < 0 ? "mal" : "ok") +
+      kp("VIX", n2(V.vix), V.vixchg != null ? sg(V.vixchg) + "% frente al cierre previo" : "", V.vixchg > 0 ? "mal" : "ok") +
+      fk(fv[0]) + fk(fv[1]) +
+      kp("Movimiento implícito", isNum(mv.pts) ? "±" + n0(mv.pts) : "n.d.", isNum(mv.lo) ? "Rango " + n0(mv.lo) + " a " + n0(mv.hi) : "") +
+      kp("G-Flip", n0(V.gflip), V.regimen ? "Gamma " + esc(V.regimen) + (pos ? " (SPX por encima)" : " (SPX por debajo)") : "", V.regimen ? (pos ? "ok" : "mal") : "") +
+      kp("Call Wall", n0(V.callwall), "Primera resistencia") +
+      kp("Put Wall", n0(V.putwall), "Primer soporte") + "</div>";
+    if (V.titular) h += '<section class="block amp-lec" style="margin-top:14px"><p class="vtit" style="margin:0">' + esc(V.titular) + "</p></section>";
     // mapa de niveles
-    var L = (V.niveles || []).filter(function (x) { return isNum(x.v); });
+    var mapa = "", L = (V.niveles || []).filter(function (x) { return isNum(x.v); });
     if (L.length) {
-      var all = L.map(function (x) { return x.v; }).concat([V.spot]); if (V.mov && isNum(V.mov.lo)) all.push(V.mov.lo, V.mov.hi);
+      var all = L.map(function (x) { return x.v; }).concat([V.spot]); if (isNum(mv.lo)) all.push(mv.lo, mv.hi);
       var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), pad = (mx - mn) * 0.08 || 10; mn -= pad; mx += pad;
-      var H = 380, Y = function (v) { return 14 + (mx - v) / (mx - mn) * (H - 28); };
+      var H = 400, Y = function (v) { return 14 + (mx - v) / (mx - mn) * (H - 28); };
       var col = { res: "#a3173f", sop: "#3b4a63", flip: "#b7791f" };
-      var svg = '<svg class="vmap" viewBox="0 0 640 ' + H + '" role="img" aria-label="Mapa de niveles del S&amp;P 500">';
-      if (V.mov && isNum(V.mov.lo)) svg += '<rect x="150" y="' + Y(V.mov.hi).toFixed(1) + '" width="360" height="' + (Y(V.mov.lo) - Y(V.mov.hi)).toFixed(1) + '" fill="#3b4a63" opacity=".09"/><text x="506" y="' + (Y(V.mov.hi) + 13).toFixed(1) + '" text-anchor="end" font-size="11" fill="#5b6b7b">rango implícito del día</text>';
+      var svg = '<svg class="vmap" viewBox="0 0 520 ' + H + '" role="img" aria-label="Mapa de niveles del S&amp;P 500">';
+      if (isNum(mv.lo)) svg += '<rect x="130" y="' + Y(mv.hi).toFixed(1) + '" width="270" height="' + (Y(mv.lo) - Y(mv.hi)).toFixed(1) + '" fill="#3b4a63" opacity=".09"/><text x="396" y="' + (Y(mv.hi) + 13).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#5b6b7b">rango implícito del día</text>';
       var used = [];
       L.concat([{ n: "SPX", v: V.spot, t: "spot" }]).sort(function (a, b) { return b.v - a.v; }).forEach(function (x) {
         var y = Y(x.v), ty = y; used.forEach(function (u) { if (Math.abs(ty - u) < 14) ty = u + 14; }); used.push(ty);
         var spot = x.t === "spot", c = spot ? "#1c1c26" : (col[x.t] || "#5b6b7b");
-        svg += '<line x1="150" x2="510" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + c + '" stroke-width="' + (spot ? 2.4 : 1.4) + '"' + (spot ? "" : ' stroke-dasharray="5 4"') + "/>" +
-          '<text x="140" y="' + (ty + 4).toFixed(1) + '" text-anchor="end" font-size="12" font-weight="' + (spot ? 700 : 600) + '" fill="' + c + '">' + esc(x.n) + "</text>" +
-          '<text x="520" y="' + (ty + 4).toFixed(1) + '" font-size="12.5" font-weight="700" fill="' + c + '">' + n0(x.v) + "</text>";
+        svg += '<line x1="130" x2="400" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + c + '" stroke-width="' + (spot ? 2.4 : 1.4) + '"' + (spot ? "" : ' stroke-dasharray="5 4"') + "/>" +
+          '<text x="122" y="' + (ty + 4).toFixed(1) + '" text-anchor="end" font-size="12" font-weight="' + (spot ? 700 : 600) + '" fill="' + c + '">' + esc(x.n) + "</text>" +
+          '<text x="410" y="' + (ty + 4).toFixed(1) + '" font-size="12.5" font-weight="700" fill="' + c + '">' + (spot ? n2(x.v) : n0(x.v)) + "</text>";
       });
-      h += '<h2 class="sec">Mapa de niveles</h2><div class="vmapw">' + svg + "</svg></div>";
+      mapa = '<section class="block"><h3>Mapa de niveles</h3><div class="vmapw">' + svg + "</svg></div></section>";
     }
-    if ((V.lecturas || []).length) h += '<h2 class="sec">Lecturas clave</h2><div class="vtab">' + V.lecturas.map(function (r) { return '<div class="vr"><b>' + esc(r.k) + "</b><span>" + esc(r.t) + "</span></div>"; }).join("") + "</div>";
-    if (V.conclusion) h += '<h2 class="sec">Conclusión</h2><p class="stxt vtxt">' + esc(V.conclusion) + "</p>";
+    var txt = "";
+    if (V.sintesis) txt += '<section class="block"><h3>En síntesis</h3><p class="vp1">' + esc(V.sintesis) + "</p></section>";
+    if (V.conclusion) txt += '<section class="block" style="margin-top:22px"><h3>Conclusión</h3><p class="vp1">' + esc(V.conclusion) + "</p></section>";
+    if (mapa || txt) h += '<div class="grid2 vgrid">' + mapa + "<div>" + txt + "</div></div>";
+    if ((V.lecturas || []).length) h += '<section class="block amp-lec" style="margin-top:26px"><h3>Lecturas clave</h3><div class="amp-lg">' + V.lecturas.map(function (r) { return '<div class="amp-lr r-n"><span class="amp-ic">•</span><div><b>' + esc(r.k) + "</b><p>" + esc(r.t) + "</p></div></div>"; }).join("") + "</div></section>";
     if (V.ref) h += '<details class="how"><summary>Referencia externa</summary><p class="note">' + esc(V.ref) + "</p></details>";
     h += '<p class="note">' + esc(V.notas || "Niveles de gamma y G-Flip calculados con interés abierto y gamma del mercado de opciones bajo la hipótesis estándar (mercado largo en calls y corto en puts). Son estimaciones propias y pueden diferir de las de otros proveedores.") + " Documento informativo y educativo, no constituye asesoramiento ni recomendación. Los derivados conllevan riesgo elevado.</p>";
-    if (V.pdf) h += '<div class="row tools2"><a class="btn" href="' + esc(V.pdf) + '" target="_blank" rel="noopener">Descargar PDF</a></div>';
     app.innerHTML = h + footer("rv").replace(/<span>Datos Morningstar a [^<]*<\/span>/, "<span>Datos de mercado a " + esc(V.fecha || "") + "</span>");
   }
 
