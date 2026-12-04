@@ -149,6 +149,37 @@
       return '<a class="alc ' + (up ? "up" : "dn") + '" href="#/fondo/' + encodeURIComponent(x[2].id) + '"><span class="alsg">' + (up ? "▲" : "▼") + " " + esSg(x[0]) + '<small>sigmas</small></span><b>' + esc(x[2].n) + '</b><span class="alp">' + esc(x[1]) + " · " + esc(x[2].g) + '</span></a>';
     }).join("") + '</div></section>';
   }
+  function hoyHtml() {
+    var cards = [];
+    function card(href, lab, head, sub) { return '<a class="vc hoyc" href="' + href + '"><small>' + esc(lab) + "</small><b>" + esc(head) + "</b><em>" + esc(sub) + "</em></a>"; }
+    var N = window.NOTA && window.NOTA.actual;
+    if (N && (N.temas || []).length) {
+      var tt = N.temas.map(function (x) { return x.t; });
+      cards.push(card("#/nota", "Nota diaria · " + (N.fecha || ""), tt[0], tt.slice(1, 3).join(" · ")));
+    }
+    var V = window.VOLAT;
+    if (V && isNum(V.spot)) {
+      var sg = isNum(V.chg) ? " (" + (V.chg > 0 ? "+" : V.chg < 0 ? "−" : "") + nf(Math.abs(V.chg), 2) + "%)" : "";
+      var bits = [];
+      if (isNum(V.vix)) bits.push("VIX " + nf(V.vix, 1));
+      if (V.regimen) bits.push("gamma " + V.regimen);
+      if (isNum(V.gflip)) bits.push("G-Flip " + nf(V.gflip, 0));
+      cards.push(card("#/volatilidad", "Volatilidad SPX · " + (V.fecha || ""), "SPX " + nf(V.spot, 0) + sg, bits.join(" · ")));
+    }
+    var M = mxData(), mv = (M.vars || []).map(function (x) { var d = mxDelta(x); return d && d.s ? { x: x, d: d } : null; }).filter(Boolean);
+    if ((M.vars || []).length) {
+      var head = mv.length ? mv.slice(0, 2).map(function (m) { return (m.x.short || m.x.n.replace(/ \(.*\)$/, "")) + " " + mxNum(m.x, m.x.v) + " " + mxArrow(m.d); }).join(" · ") : "Sin cambios en las variables";
+      var ag = (M.agenda || [])[0];
+      cards.push(card("#/macro", "Macro · " + (M.fecha || ""), head, ag ? "Próxima cita: " + ag.f + ", " + ag.t : ""));
+    }
+    var E = window.ESTADO && window.ESTADO.fondos;
+    if (E) {
+      var al = 0, op = 0, ch = [];
+      FUNDS.forEach(function (f) { var e = E[f.id]; if (!e) return; if (e.e === "ALERTA") al++; else if (e.e === "OPORTUNIDAD") op++; if (e.c && e.c !== "SALE") ch.push(f.n); });
+      cards.push(card("#/estado", "Estado de fondos · " + (window.ESTADO.fecha || ""), al + (al === 1 ? " alerta" : " alertas") + " · " + op + (op === 1 ? " oportunidad" : " oportunidades"), ch.length ? ch.length + (ch.length === 1 ? " cambia" : " cambian") + " de estado: " + ch.slice(0, 2).join(", ") + (ch.length > 2 ? "…" : "") : "Sin cambios de estado esta semana"));
+    }
+    return cards.length ? '<h2 class="sec">Hoy en un vistazo</h2><div class="vcards hoy">' + cards.join("") + "</div>" : "";
+  }
   function heroHtml() {
     var gest = {}; FUNDS.forEach(function (f) { gest[f.g] = 1; });
     var rvs = ofType("rv").length, rfs = ofType("rf").length, wk = FUNDS.map(function (f) { return f.ret && f.ret.w1; }).filter(isNum), md = esMed(wk);
@@ -172,7 +203,7 @@
   function viewHome() {
     setTitle("");
     app.innerHTML =
-      heroHtml() + searchHtml() + alertsHtml() +
+      heroHtml() + searchHtml() + hoyHtml() + alertsHtml() +
       homeSection("Fondos Selección 50", [
         tile("#/rf", "chart", "Fondos", CATS.rf.card, ofType("rf").length + " fondos"),
         tile("#/rv", "trend", "Fondos", CATS.rv.card, ofType("rv").length + " fondos"),
