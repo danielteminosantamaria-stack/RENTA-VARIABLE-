@@ -2949,3 +2949,9 @@ details.mkall>summary{font-size:13px}
 #app .vr b{color:#a3173f;font-size:13.5px}
 #app .vr span{font-size:14px;line-height:1.45}
 @media(max-width:640px){#app .vr{grid-template-columns:1fr;gap:3px}}
+/* Listados de fondos: nombre más pequeño y menos negrita, uniforme con el resto */
+#app td.fund b,#app td.fund b a,#app #pftable .pfn b{font-size:13px!important;font-weight:500!important;line-height:1.3!important;letter-spacing:0!important}
+#app td.fund small,#app #pftable .pfn small{font-size:11.5px!important;font-weight:400!important}
+#app td.fund .flogo,#app td.fund .pfl{width:26px!important;height:26px!important;flex:0 0 26px}
+#app .table-wrap td.fund{padding-top:9px!important;padding-bottom:9px!important}
+#app #pftable .pfrow td{padding-top:10px!important;padding-bottom:10px!important}
