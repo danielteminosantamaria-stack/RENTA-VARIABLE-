@@ -186,7 +186,7 @@
         tile("#/amplitud", "trend", "Mercado", "Amplitud de mercado", "NYSE y gráficos"),
         tile("#/acciones", "bolt", "Mercado", "Stocks", stocks().length + (stocks().length === 1 ? " ficha" : " fichas")),
         tile("#/tecnico", "trend", "Mercado", "Análisis técnico del mes", "S&P 500 y señales"),
-        tile("#/volatilidad", "bolt", "Mercado", "Volatilidad SPX", "informe diario"),
+        tile("#/volatilidad", "bolt", "Mercado", "Informe de volatilidad", "SPX, cada día"),
         tile("#/nota", "doc", "Cada día", "Nota diaria y macro", "mercados, macro y PDF")
       ]) +
       '<h2 class="sec">Movimientos de la semana</h2><div class="movers">' + moversPanel("rf") + moversPanel("rv") + "</div>" +
@@ -3618,10 +3618,10 @@
     })();
   }
 
-  // ---------- Volatilidad SPX (informe diario) ----------
+  // ---------- Informe de volatilidad (SPX, diario) ----------
   function viewVolat() {
-    setTitle("Volatilidad SPX");
-    var V = window.VOLAT || null, h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Volatilidad SPX</h1>';
+    setTitle("Informe de volatilidad");
+    var V = window.VOLAT || null, h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Informe de volatilidad</h1>';
     if (!V || !isNum(V.spot)) { app.innerHTML = h + '<p class="sub">Informe diario de volatilidad del S&amp;P 500.</p><div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay informe publicado. Aparecerá tras la próxima ejecución diaria (días laborables, a primera hora).</div>' + footer("rv"); return; }
     function n0(v) { return isNum(v) ? nf(v, 0) : "n.d."; }
     function n2(v) { return isNum(v) ? nf(v, 2) : "n.d."; }
