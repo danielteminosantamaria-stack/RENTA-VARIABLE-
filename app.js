@@ -204,7 +204,7 @@
   function viewHome() {
     setTitle("");
     app.innerHTML =
-      heroHtml() + searchHtml() + hoyHtml() + alertsHtml() +
+      heroHtml() + searchHtml() + alertsHtml() +
       homeSection("Fondos Selección 50", [
         tile("#/rf", "chart", "Fondos", CATS.rf.card, ofType("rf").length + " fondos"),
         tile("#/rv", "trend", "Fondos", CATS.rv.card, ofType("rv").length + " fondos"),
