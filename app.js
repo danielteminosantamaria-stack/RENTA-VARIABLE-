@@ -185,9 +185,8 @@
         tile("#/estado", "alert", "Seguimiento", "Estado de fondos", "sigmas de día, semana y mes"),
         tile("#/amplitud", "trend", "Mercado", "Amplitud de mercado", "NYSE y gráficos"),
         tile("#/acciones", "bolt", "Mercado", "Stocks", stocks().length + (stocks().length === 1 ? " ficha" : " fichas")),
-        tile("#/macro", "chart", "Mercado", "Macro", "gráficos y PDF"),
         tile("#/tecnico", "trend", "Mercado", "Análisis técnico del mes", "S&P 500 y señales"),
-        tile("#/nota", "doc", "Cada día", "Nota diaria", "mercados y macro")
+        tile("#/nota", "doc", "Cada día", "Nota diaria y macro", "mercados, macro y PDF")
       ]) +
       '<h2 class="sec">Movimientos de la semana</h2><div class="movers">' + moversPanel("rf") + moversPanel("rv") + "</div>" +
       '<div class="tops">' + topList("rf") + topList("rv") + "</div>" + wkNote() +
@@ -3487,11 +3486,10 @@
       ((T.imagenes || []).length ? T.imagenes.map(function (x) { return '<h2 class="sec">' + esc(x.titulo || "") + '</h2><a class="tecimg" href="' + esc(x.src) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img src="' + esc(x.src) + '" alt="Gráfico: ' + esc(x.titulo || "análisis técnico") + '" loading="lazy"></a>'; }).join("") : '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay análisis técnico publicado.</div>') +
       '<p class="note">Lectura de datos, no constituye asesoramiento personalizado.</p>' + footer("rv");
   }
-  function viewMacro() {
-    setTitle("Macro");
-    var M = mxData(), h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Macro</h1>' +
-      '<p class="sub">Cómo está el entorno económico, en un vistazo. Datos más recientes a ' + esc(dlong(M.fecha) || M.fecha || "") + ".</p>";
-    if (!(M.vars || []).length) { app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay datos macro publicados.</div>' + footer("rv"); return; }
+  function macroBlock() {
+    var M = mxData(), h = '<h2 class="sec" id="macro">Macro</h2>' +
+      '<p class="sub mxsub">Cómo está el entorno económico, en un vistazo. Datos más recientes a ' + esc(dlong(M.fecha) || M.fecha || "") + ".</p>";
+    if (!(M.vars || []).length) return h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay datos macro publicados.</div>';
     function dl(x) { var d = mxDelta(x); return d ? '<i class="mxd s' + d.s + '">' + mxArrow(d) + " " + esc(d.t) + "</i>" : ""; }
     function line(id) {
       var x = mxV(id); if (!x) return "";
@@ -3506,16 +3504,17 @@
     }).join("") + "</div>";
     var ag = M.agenda || [], ex = M.expect || [];
     if (ag.length || ex.length) {
-      h += '<h2 class="sec">Lo que viene</h2><div class="mka">' + ag.map(function (a) {
+      h += '<h3 class="es-cat">Lo que viene</h3><div class="mka">' + ag.map(function (a) {
         return '<div class="mkv"><b>' + esc(a.f) + "</b><span><strong>" + esc(a.t) + "</strong><small>" + esc(a.s) + "</small></span></div>";
       }).join("") + "</div>" + (ex.length ? '<div class="mkp"><h4>Probabilidad de subida de tipos que descuenta el mercado</h4>' + ex.map(function (z) {
         return '<div class="mkb"><span>' + esc(z.n) + '</span><i><u style="width:' + z.v + '%"></u></i><b>' + z.v + "%</b></div>";
       }).join("") + "</div>" : "");
     }
-    h += '<details class="how mkall"><summary>Ver todas las variables</summary>' + mxTable() +
-      '<p class="note">Fuentes: ' + esc(M.fuentes || "") + ". Información orientativa, no constituye asesoramiento personalizado. Más contexto cada día en la <a href=\"#/nota\">Nota diaria</a>.</p></details>";
-    app.innerHTML = h + footer("rv");
-    var t = document.getElementById("mxtools");
+    return h + '<details class="how mkall"><summary>Ver todas las variables</summary>' + mxTable() +
+      '<p class="note">Fuentes: ' + esc(M.fuentes || "") + ". Información orientativa, no constituye asesoramiento personalizado.</p></details>";
+  }
+  function macroBind() {
+    var t = document.getElementById("mxtools"); if (!t) return;
     t.appendChild(deckBtn(function () { deckMacro(); }));
     t.appendChild(mailBtn(function () { return macroMail(); }));
   }
@@ -3556,10 +3555,10 @@
   function secIcon(n) { var m = /\(([A-Z]+)\)/.exec(n || ""), p = m && SECI[m[1]]; return p ? '<span class="nsi" style="--c:' + (SECC[m[1]] || "#5b6b7b") + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg></span>" : ""; }
   var secRows = null, secMx = 1;
   function viewNota() {
-    setTitle("Nota diaria");
+    setTitle("Nota diaria y macro");
     var N = window.NOTA || {}, a = N.actual;
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Nota diaria</h1>';
-    if (!a) { app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay nota publicada. Aparecerá tras la próxima ejecución diaria.</div>' + footer("rv"); return; }
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Nota diaria y macro</h1>';
+    if (!a) { app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay nota publicada. Aparecerá tras la próxima ejecución diaria.</div>' + macroBlock() + footer("rv"); macroBind(); return; }
     h += '<p class="sub">' + esc(a.titulo || "") + (a.fecha ? " (" + esc(a.fecha) + ")" : "") + ". Material de análisis, no una recomendación.</p>";
     h += '<div class="ntemas">';
     (a.temas || []).forEach(function (t, i) { h += '<article class="ntema"><span class="nnum">' + (i + 1) + '</span><div><h2>' + esc(t.t) + '</h2><p class="stxt">' + esc(t.r) + "</p></div></article>"; });
@@ -3595,7 +3594,9 @@
           (d.temas || []).map(function (t) { return '<p class="stxt" style="margin:8px 0 0"><b>' + esc(t.t) + ".</b> " + esc(t.r) + "</p>"; }).join("") + "</details>";
       }).join("");
     }
-    app.innerHTML = h + footer("rv");
+    app.innerHTML = h + macroBlock() + footer("rv");
+    macroBind();
+    if (/macro/.test(location.hash) || window.__goMacro) { window.__goMacro = false; var mm = document.getElementById("macro"); if (mm) mm.scrollIntoView(); }
     (function () {
       var box = app.querySelector(".nsec"); if (!box || !secRows) return;
       var key = 2, dir = -1, rowsEl = box.querySelector(".nsrows");
@@ -3846,7 +3847,7 @@
     if (p[0] === "agenda") { location.hash = "#/nota"; return; }
     if (p[0] === "estado") return viewEstado();
     if (p[0] === "nota") return viewNota();
-    if (p[0] === "macro") return viewMacro();
+    if (p[0] === "macro") { window.__goMacro = true; return viewNota(); }
     if (p[0] === "tecnico") return viewTecnico();
     if (p[0] === "media") return viewMedia();
     if (p[0] === "etfs") { location.replace("#/etf"); return; }
