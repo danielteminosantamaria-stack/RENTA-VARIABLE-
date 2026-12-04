@@ -5,7 +5,7 @@ import csv, json, re, sys
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 import build_data as B
 
-GEST = [(r"^Amundi", "Amundi"), (r"^L&G", "L&G"), (r"^Global X", "Global X"), (r"^Invesco", "Invesco"),
+GEST = [(r"^Amundi", "Amundi"), (r"^L&G", "L&G"), (r"^(Mirae Asset )?Global X", "Global X"), (r"^Invesco", "Invesco"),
         (r"^iShares", "iShares"), (r"^KraneShares", "KraneShares"), (r"^VanEck", "VanEck"),
         (r"^WisdomTree", "WisdomTree"), (r"^Xtrackers", "Xtrackers"), (r"^State Street", "State Street SPDR")]
 
@@ -16,6 +16,7 @@ def gest(n):
     return n.split()[0]
 
 def clean(n):
+    n = re.sub(r"^Mirae Asset ", "", n)
     n = re.sub(r"^Amundi Index Solutions - ", "", n)
     n = re.sub(r"^iShares VII PLC - ", "", n)
     n = n.replace("State Street SPDR®", "State Street SPDR")
