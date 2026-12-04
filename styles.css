@@ -2963,3 +2963,6 @@ details.mkall>summary{font-size:13px}
 /* Selectores y filtros: tamaño y peso uniformes */
 #app .catsel{font-size:12.5px!important;font-weight:400!important}
 #app .catsel select,#app select{font-size:13px!important;font-weight:400!important;padding:8px 12px!important}
+#app .vleg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 4px 4px;font-size:12.5px;color:#53535f}
+#app .vleg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+#app .vcap{margin:6px 4px 0;font-size:12.5px;line-height:1.5;color:#6b6b78}

@@ -3626,7 +3626,7 @@
     function n0(v) { return isNum(v) ? nf(v, 0) : "n.d."; }
     function n2(v) { return isNum(v) ? nf(v, 2) : "n.d."; }
     function sg(v, d) { return isNum(v) ? (v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v), d == null ? 2 : d) : "n.d."; }
-    var h = top + '<header class="phero"><h1>Informe de volatilidad</h1><p class="sub">Volatilidad implícita, gamma y niveles clave del S&amp;P 500. ' + esc(V.fecha || "") + (V.hora ? " · " + esc(V.hora) : "") + ".</p></header>";
+    var h = top + '<header class="phero"><h1>Informe de volatilidad</h1><p class="sub">Volatilidad implícita, gamma y niveles clave del S&amp;P 500. ' + esc(V.fecha || "") + (V.hora ? " · " + esc(V.hora) : "") + (/\.$/.test(V.hora || "") ? "" : ".") + "</p></header>";
     var fv = V.fvix || [], mv = V.mov || {};
     function kp(l, v, sub, tone) { return '<div class="kpi kq' + (tone ? " t-" + tone : "") + '"><small>' + esc(l) + "</small><span>" + v + "</span>" + (sub ? '<em class="ksub">' + sub + "</em>" : "") + "</div>"; }
     function fk(f) { return f ? kp("Futuro VIX " + esc(f.n || ""), n2(f.v), (isNum(f.d5) ? "5 sesiones " + sg(f.d5, 1) : "") + (isNum(f.d10) ? " · 10 sesiones " + sg(f.d10, 1) : ""), isNum(f.d5) ? (f.d5 < 0 ? "ok" : "mal") : "") : ""; }
@@ -3640,24 +3640,42 @@
       kp("Call Wall", n0(V.callwall), "Primera resistencia") +
       kp("Put Wall", n0(V.putwall), "Primer soporte") + "</div>";
     if (V.titular) h += '<section class="block amp-lec" style="margin-top:14px"><p class="vtit" style="margin:0">' + esc(V.titular) + "</p></section>";
-    // mapa de niveles
+    // mapa de niveles (visual: zonas de gamma, pastillas, distancias al SPX)
     var mapa = "", L = (V.niveles || []).filter(function (x) { return isNum(x.v); });
     if (L.length) {
       var all = L.map(function (x) { return x.v; }).concat([V.spot]); if (isNum(mv.lo)) all.push(mv.lo, mv.hi);
-      var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), pad = (mx - mn) * 0.08 || 10; mn -= pad; mx += pad;
-      var H = 400, Y = function (v) { return 14 + (mx - v) / (mx - mn) * (H - 28); };
-      var col = { res: "#a3173f", sop: "#3b4a63", flip: "#b7791f" };
-      var svg = '<svg class="vmap" viewBox="0 0 520 ' + H + '" role="img" aria-label="Mapa de niveles del S&amp;P 500">';
-      if (isNum(mv.lo)) svg += '<rect x="130" y="' + Y(mv.hi).toFixed(1) + '" width="270" height="' + (Y(mv.lo) - Y(mv.hi)).toFixed(1) + '" fill="#3b4a63" opacity=".09"/><text x="396" y="' + (Y(mv.hi) + 13).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#5b6b7b">rango implícito del día</text>';
+      var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), pad = (mx - mn) * 0.1 || 10; mn -= pad; mx += pad;
+      var H = 420, Y = function (v) { return 16 + (mx - v) / (mx - mn) * (H - 32); };
+      var pal = { res: ["#fbe9ee", "#a3173f"], sop: ["#e6ebf2", "#3b4a63"], flip: ["#fbf1dc", "#8a5a0a"] };
+      var X1 = 150, X2 = 400, svg = '<svg class="vmap" viewBox="0 0 540 ' + H + '" role="img" aria-label="Mapa de niveles del S&amp;P 500">';
+      if (isNum(V.gflip)) {
+        var yg = Y(V.gflip);
+        svg += '<rect x="' + X1 + '" y="0" width="' + (X2 - X1) + '" height="' + yg.toFixed(1) + '" fill="#1f7a4d" opacity=".08"/>' +
+          '<rect x="' + X1 + '" y="' + yg.toFixed(1) + '" width="' + (X2 - X1) + '" height="' + (H - yg).toFixed(1) + '" fill="#c2570f" opacity=".09"/>' +
+          '<text x="' + (X1 + 8) + '" y="14" font-size="9.5" letter-spacing="1.2" font-weight="700" fill="#1f7a4d">GAMMA POSITIVA</text>' +
+          '<text x="' + (X1 + 8) + '" y="' + (H - 8) + '" font-size="9.5" letter-spacing="1.2" font-weight="700" fill="#c2570f">GAMMA NEGATIVA</text>';
+      }
+      if (isNum(mv.lo)) {
+        var yh = Y(mv.hi), yl = Y(mv.lo);
+        svg += '<rect x="' + (X1 + 70) + '" y="' + yh.toFixed(1) + '" width="110" height="' + (yl - yh).toFixed(1) + '" rx="6" fill="#3b4a63" opacity=".16"/>' +
+          '<text x="' + (X1 + 125) + '" y="' + (yl - 7).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2f3b52">rango implícito del día</text>';
+      }
       var used = [];
       L.concat([{ n: "SPX", v: V.spot, t: "spot" }]).sort(function (a, b) { return b.v - a.v; }).forEach(function (x) {
-        var y = Y(x.v), ty = y; used.forEach(function (u) { if (Math.abs(ty - u) < 14) ty = u + 14; }); used.push(ty);
-        var spot = x.t === "spot", c = spot ? "#1c1c26" : (col[x.t] || "#5b6b7b");
-        svg += '<line x1="130" x2="400" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + c + '" stroke-width="' + (spot ? 2.4 : 1.4) + '"' + (spot ? "" : ' stroke-dasharray="5 4"') + "/>" +
-          '<text x="122" y="' + (ty + 4).toFixed(1) + '" text-anchor="end" font-size="12" font-weight="' + (spot ? 700 : 600) + '" fill="' + c + '">' + esc(x.n) + "</text>" +
-          '<text x="410" y="' + (ty + 4).toFixed(1) + '" font-size="12.5" font-weight="700" fill="' + c + '">' + (spot ? n2(x.v) : n0(x.v)) + "</text>";
+        var y = Y(x.v), ty = y; used.forEach(function (u) { if (Math.abs(ty - u) < 22) ty = u + 22; }); used.push(ty);
+        var spot = x.t === "spot", p = pal[x.t] || pal.sop, c = spot ? "#1c1c26" : p[1], d = x.v - V.spot;
+        svg += '<line x1="' + X1 + '" x2="' + X2 + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + c + '" stroke-width="' + (spot ? 2.6 : 1.5) + '"' + (spot ? "" : ' stroke-dasharray="5 4"') + "/>";
+        if (spot) svg += '<circle cx="' + (X1 + 125) + '" cy="' + y.toFixed(1) + '" r="6" fill="#1c1c26" stroke="#fff" stroke-width="2"/>';
+        var lab = spot ? "SPX" : (x.t === "res" ? "▲ " : x.t === "sop" ? "▼ " : "◆ ") + esc(x.n);
+        svg += '<line x1="' + (X1 - 6) + '" x2="' + X1 + '" y1="' + ty.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + c + '" stroke-width="1"/>' +
+          '<rect x="8" y="' + (ty - 10).toFixed(1) + '" width="132" height="20" rx="10" fill="' + (spot ? "#1c1c26" : p[0]) + '"/>' +
+          '<text x="74" y="' + (ty + 4).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + (spot ? "#fff" : c) + '">' + lab + "</text>" +
+          '<text x="' + (X2 + 12) + '" y="' + (ty + 4.5).toFixed(1) + '" font-size="13" font-weight="800" fill="' + c + '">' + (spot ? n0(x.v) : n0(x.v)) + "</text>" +
+          (spot ? "" : '<text x="' + (X2 + 62) + '" y="' + (ty + 4.5).toFixed(1) + '" font-size="11" fill="#6b6b78">' + (d > 0 ? "+" : "−") + nf(Math.abs(d), 0) + " pts</text>");
       });
-      mapa = '<section class="block"><h3>Mapa de niveles</h3><div class="vmapw">' + svg + "</svg></div></section>";
+      var lg = '<div class="vleg"><span><i style="background:#a3173f"></i>Resistencias</span><span><i style="background:#3b4a63"></i>Soportes</span><span><i style="background:#b7791f"></i>Flip de gamma</span><span><i style="background:#3b4a63;opacity:.4"></i>Rango implícito</span></div>' +
+        '<p class="vcap">Distancia en puntos respecto al SPX. Por debajo del G-Flip los movimientos tienden a amplificarse (gamma negativa); por encima, a amortiguarse (gamma positiva).</p>';
+      mapa = '<section class="block"><h3>Mapa de niveles</h3><div class="vmapw">' + svg + "</svg></div>" + lg + "</section>";
     }
     var txt = "";
     if (V.sintesis) txt += '<section class="block"><h3>En síntesis</h3><p class="vp1">' + esc(V.sintesis) + "</p></section>";
