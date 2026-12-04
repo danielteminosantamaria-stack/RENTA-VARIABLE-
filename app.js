@@ -151,11 +151,11 @@
   }
   function hoyHtml() {
     var cards = [];
-    function card(href, lab, head, sub) { return '<a class="vc hoyc" href="' + href + '"><small>' + esc(lab) + "</small><b>" + esc(head) + "</b><em>" + esc(sub) + "</em></a>"; }
+    function card(href, lab, head, sub, fe) { return '<a class="alc" href="' + href + '"><span class="alsg"><small>' + esc(lab) + "</small></span><b>" + esc(head) + '</b><span class="alp">' + esc((fe ? fe + (sub ? " · " : "") : "") + sub) + "</span></a>"; }
     var N = window.NOTA && window.NOTA.actual;
     if (N && (N.temas || []).length) {
       var tt = N.temas.map(function (x) { return x.t; });
-      cards.push(card("#/nota", "Nota diaria · " + (N.fecha || ""), tt[0], tt.slice(1, 3).join(" · ")));
+      cards.push(card("#/nota", "Nota diaria", tt[0], tt.slice(1, 3).join(" · "), N.fecha));
     }
     var V = window.VOLAT;
     if (V && isNum(V.spot)) {
@@ -164,21 +164,22 @@
       if (isNum(V.vix)) bits.push("VIX " + nf(V.vix, 1));
       if (V.regimen) bits.push("gamma " + V.regimen);
       if (isNum(V.gflip)) bits.push("G-Flip " + nf(V.gflip, 0));
-      cards.push(card("#/volatilidad", "Volatilidad SPX · " + (V.fecha || ""), "SPX " + nf(V.spot, 0) + sg, bits.join(" · ")));
+      cards.push(card("#/volatilidad", "Volatilidad SPX", "SPX " + nf(V.spot, 0) + sg, bits.join(" · "), V.fecha));
     }
     var M = mxData(), mv = (M.vars || []).map(function (x) { var d = mxDelta(x); return d && d.s ? { x: x, d: d } : null; }).filter(Boolean);
     if ((M.vars || []).length) {
       var head = mv.length ? mv.slice(0, 2).map(function (m) { return (m.x.short || m.x.n.replace(/ \(.*\)$/, "")) + " " + mxNum(m.x, m.x.v) + " " + mxArrow(m.d); }).join(" · ") : "Sin cambios en las variables";
       var ag = (M.agenda || [])[0];
-      cards.push(card("#/macro", "Macro · " + (M.fecha || ""), head, ag ? "Próxima cita: " + ag.f + ", " + ag.t : ""));
+      cards.push(card("#/macro", "Macro", head, ag ? "Próxima cita: " + ag.f + ", " + ag.t : "", M.fecha));
     }
     var E = window.ESTADO && window.ESTADO.fondos;
     if (E) {
       var al = 0, op = 0, ch = [];
       FUNDS.forEach(function (f) { var e = E[f.id]; if (!e) return; if (e.e === "ALERTA") al++; else if (e.e === "OPORTUNIDAD") op++; if (e.c && e.c !== "SALE") ch.push(f.n); });
-      cards.push(card("#/estado", "Estado de fondos · " + (window.ESTADO.fecha || ""), al + (al === 1 ? " alerta" : " alertas") + " · " + op + (op === 1 ? " oportunidad" : " oportunidades"), ch.length ? ch.length + (ch.length === 1 ? " cambia" : " cambian") + " de estado: " + ch.slice(0, 2).join(", ") + (ch.length > 2 ? "…" : "") : "Sin cambios de estado esta semana"));
+      cards.push(card("#/estado", "Estado de fondos", al + (al === 1 ? " alerta" : " alertas") + " · " + op + (op === 1 ? " oportunidad" : " oportunidades"), ch.length ? ch.length + (ch.length === 1 ? " cambia" : " cambian") + " de estado: " + ch.slice(0, 2).join(", ") + (ch.length > 2 ? "…" : "") : "Sin cambios de estado esta semana", window.ESTADO.fecha));
     }
-    return cards.length ? '<h2 class="sec">Hoy en un vistazo</h2><div class="vcards hoy">' + cards.join("") + "</div>" : "";
+    var eye = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    return cards.length ? '<section class="alrt hoy"><div class="alh"><span class="alb">' + eye + '</span><h3>Hoy en un vistazo</h3><span class="alpill">' + cards.length + " bloques</span>" + '<a class="alm" href="#/nota">Ver Nota diaria y macro →</a></div><div class="alrow">' + cards.join("") + "</div></section>" : "";
   }
   function heroHtml() {
     var gest = {}; FUNDS.forEach(function (f) { gest[f.g] = 1; });
