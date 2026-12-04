@@ -2,13 +2,13 @@
    Cada variable: g grupo, n nombre, u unidad (% | pb | idx), v valor, d periodo del dato, p valor anterior, pd periodo anterior,
    ser = serie [[etiqueta, valor], ...] (se amplía cada día; con 3 o más puntos se dibuja la línea). */
 window.MACRO = {
- "fecha": "03/12/2026",
+ "fecha": "04/12/2026",
  "fuentes": "Eurostat, INE, BCE, Reserva Federal y LSEG, recogidos en la Nota diaria",
  "lecturas": {
   "inf": "La inflación baja en Europa (3,7% en la zona euro) pero sigue por encima del objetivo del 2%. En EE.UU. aún se mueve en torno al 3,7%.",
   "tip": "Los bancos centrales siguen subiendo tipos: el mercado da por casi segura una subida de 25 pb de la Fed el 9 de diciembre y del BCE el 17.",
-  "bon": "Las rentabilidades de los bonos a 10 años suben: EE.UU. supera el 5% y el Bund está en el 3,28%. La prima de riesgo de España sigue contenida, en torno a 59 pb.",
-  "act": "La actividad aguanta: el PMI de la zona euro está en máximos de más de tres años y el paro en EE.UU. es del 4,1%."
+  "bon": "Las rentabilidades de los bonos a 10 años siguen altas: EE.UU. ronda el 5,1% y el Bund el 3,28%. La prima de riesgo de España, en torno a 59 pb.",
+  "act": "La actividad se mantiene: el PMI de la zona euro cerró noviembre en 51,9 (más de 50 es expansión) y el paro en EE.UU. fue del 4,1% en octubre."
  },
  "vars": [
   {
@@ -182,10 +182,10 @@ window.MACRO = {
    "g": "bon",
    "n": "Bono EE.UU. a 10 años",
    "u": "%",
-   "v": 5.07,
-   "d": "2 dic 2026",
-   "p": 4.93,
-   "pd": "27 nov 2026",
+   "v": 5.097,
+   "d": "3 dic 2026, intradía",
+   "p": 5.07,
+   "pd": "2 dic 2026, intradía",
    "dec": 2,
    "short": "EE.UU. 10 años",
    "ser": [
@@ -196,6 +196,10 @@ window.MACRO = {
     [
      "2 dic",
      5.07
+    ],
+    [
+     "3 dic",
+     5.097
     ]
    ]
   },
@@ -227,9 +231,11 @@ window.MACRO = {
    "g": "act",
    "n": "PMI compuesto zona euro",
    "u": "idx",
-   "v": 53.1,
-   "d": "sep 2026",
-   "dec": 1
+   "v": 51.9,
+   "d": "nov 2026",
+   "dec": 1,
+   "p": 51.7,
+   "pd": "oct 2026"
   },
   {
    "id": "paro_us",
