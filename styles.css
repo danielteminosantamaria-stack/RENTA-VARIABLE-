@@ -2995,3 +2995,5 @@ details.mkall>summary{font-size:13px}
 @media(max-width:700px){#app .cia2{grid-template-columns:1fr}#app .ciat .ciam td{padding-left:12px!important}}
 #app .ciat .wbar{display:block!important;width:64px!important;margin:0!important}
 #app .ciat td.pfw{white-space:nowrap}
+#app .ciat td.pfw{display:table-cell!important;text-align:right;min-width:96px}
+#app .ciat td.pfw .wbar{margin-left:auto!important}
