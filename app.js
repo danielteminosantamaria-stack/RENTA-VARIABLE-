@@ -2377,6 +2377,10 @@
     var missing = p.lines.filter(function (l) { var f = byId(l.id); return !isNum(f.ret.y1) || !isNum(f.vol[0]); }).map(function (l) { return byId(l.id).n; });
     if (missing.length) ck.push(["warn", "Faltan datos de 1 año en: " + missing.join(", ") + ". Las medias usan solo los fondos con dato."]);
 
+    return h + analysisBlocks(p);
+  }
+  function analysisBlocks(p) {
+    var h = "";
     h += '<div class="grid2">';
     // Composición
     var labels = ["Acciones", "Bonos", "Efectivo", "Otros"], colors = ["#3b4a63", "#a3173f", "#d5d2d8", "#9a949e"];
@@ -3369,41 +3373,68 @@
     var C = window.CARTERASIA;
     setTitle("Carteras IA");
     if (!C || !(C.perfiles || []).length) { app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Carteras IA</h1><div class="empty box">Todavía no hay carteras publicadas.</div>' + footer("rv"); return; }
+    var CRIT = { sharpe: "Sharpe a 3 años", dd: "Caída máxima a 3 años", vol: "Volatilidad a 3 años", alpha: "Alfa a 3 años", mar: "Rentabilidad frente a caída (MAR)", stars: "Estrellas Morningstar", y3: "Rentabilidad a 3 años", cost: "Coste" };
+    function pfOf(x) { return { lines: x.fondos.map(function (z) { return { id: z.id, w: z.w }; }), amount: null }; }
+    function stats(x) {
+      var q = pfOf(x), av = function (fn) { return wAvg(q, fn).v; }, rv = 0, us = 0, gs = {};
+      x.fondos.forEach(function (z) { var f = byId(z.id); if (!f) return; if (f.t === "rv") rv += z.w; if (f.t === "rv" && f.reg && /Estados Unidos/.test(String(f.reg[0])) && pnum(f.reg[1]) >= 60) us += z.w; gs[f.g] = 1; });
+      return { y3: av(function (f) { return f.ret.y3; }), ytd: av(function (f) { return f.ret.ytd; }), vol: av(function (f) { return f.vol && f.vol[1]; }), sh: av(function (f) { return f.sharpe && f.sharpe[1]; }), dd: av(function (f) { return f.dd && f.dd[1]; }), cost: av(function (f) { return pnum(f.cost); }), stars: av(function (f) { return f.stars; }), rv: rv, us: us, ng: Object.keys(gs).length, top: Math.max.apply(null, x.fondos.map(function (z) { return z.w; })) };
+    }
     var cur = C.perfiles.filter(function (x) { return x.id === sel; })[0] || C.perfiles[0];
-    var lines = cur.fondos.map(function (x) { return { id: x.id, w: x.w }; }), p = { lines: lines, amount: null };
-    var ok = cur.fondos.every(function (x) { return byId(x.id); });
-    function avg(fn) { return wAvg(p, fn).v; }
-    var rvw = 0; cur.fondos.forEach(function (x) { var f = byId(x.id); if (f && f.t === "rv") rvw += x.w; });
-    var costw = avg(function (f) { return pnum(f.cost); }), starw = avg(function (f) { return f.stars; });
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Carteras IA</h1>' +
-      '<p class="sub">Una cartera modelo por perfil con 10 fondos, sin fondos indexados. Las propone la IA a partir de los datos cuantitativos de los fondos, la Nota diaria, la Macro, la volatilidad, la amplitud y el análisis técnico, y se revisan cada mes con fundamento.</p>' +
-      '<p class="note">Última revisión: ' + esc(C.fecha) + '. Próxima revisión prevista: ' + esc(C.proxima) + '.</p>' +
-      '<nav class="pftabs" role="tablist">' + C.perfiles.map(function (x) { return '<button type="button" role="tab" data-pf="' + x.id + '" class="' + (x === cur ? "on" : "") + '" aria-selected="' + (x === cur) + '">' + esc(x.nombre) + "</button>"; }).join("") + "</nav>";
-    h += '<div class="box ciabox"><h2 class="ciah">' + esc(cur.nombre) + '</h2><p>' + esc(cur.obj) + '</p><p class="muted">Horizonte: ' + esc(cur.hor) + ". Reparto: " + esc(cur.pesos) + ". " + cur.fondos.length + " fondos.</p></div>";
-    h += '<div class="kpis" style="margin-top:14px">' + kpi("Rentabilidad del año", ret(avg(function (f) { return f.ret.ytd; })), true) + kpi("3 años anualizado", ret(avg(function (f) { return f.ret.y3; }), 1), true) +
-      kpi("Volatilidad 3 años", pct(avg(function (f) { return f.vol && f.vol[1]; }), false, 1)) + kpi("Sharpe 3 años", dec(avg(function (f) { return f.sharpe && f.sharpe[1]; }))) + "</div>" +
-      '<div class="kpis" style="margin-top:10px">' + kpi("Caída máxima 3 años", pct(avg(function (f) { return f.dd && f.dd[1]; }), false, 1)) + kpi("Coste medio", costw === null ? "–" : nf(costw, 2) + "%") +
-      kpi("Estrellas medias", starw === null ? "–" : nf(starw, 1)) + kpi("Renta fija y variable", nf(100 - rvw, 0) + "% y " + nf(rvw, 0) + "%") + "</div>";
+    var p = pfOf(cur), st = stats(cur);
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><div class="ciahero"><div><h1>Carteras IA</h1><p class="sub">Tres carteras modelo, una por perfil, con 10 fondos de gestión activa cada una y sin fondos indexados. Las elabora la IA a partir de los datos cuantitativos de los fondos, el contexto de mercado y el análisis técnico, y se revisan cada mes con fundamento.</p></div><div class="ciadate"><small>Última revisión</small><b>' + esc(C.fecha) + '</b><small>Próxima revisión</small><b>' + esc(C.proxima) + "</b></div></div>";
+    h += '<div class="ciacards" role="tablist">' + C.perfiles.map(function (x) {
+      var s = stats(x), on = x === cur;
+      return '<a class="ciacard' + (on ? " on" : "") + '" role="tab" aria-selected="' + on + '" href="#/carteras-ia/' + x.id + '"><small>Perfil</small><b>' + esc(x.nombre) + '</b><span class="ciasplit" aria-hidden="true"><i style="width:' + (100 - s.rv) + '%"></i></span><em>' + nf(100 - s.rv, 0) + "% renta fija · " + nf(s.rv, 0) + '% renta variable</em><dl><div><dt>3 años anualizado</dt><dd>' + ret(s.y3, 1) + "</dd></div><div><dt>Volatilidad</dt><dd>" + pct(s.vol, false, 1) + "</dd></div><div><dt>Sharpe</dt><dd>" + dec(s.sh) + "</dd></div><div><dt>Caída máxima</dt><dd>" + pct(s.dd, false, 1) + "</dd></div></dl></a>";
+    }).join("") + "</div>";
+    h += '<div class="box ciabox"><div class="ciatop"><div><h2 class="ciah">Cartera ' + esc(cur.nombre.toLowerCase()) + '</h2><p>' + esc(cur.obj) + '</p><p class="muted">Horizonte: ' + esc(cur.hor.charAt(0).toLowerCase() + cur.hor.slice(1)) + ". Reparto: " + esc(cur.pesos) + ". " + cur.fondos.length + ' fondos.</p></div><div class="row ciabtns"><span id="ciapdf"></span></div></div></div>';
+    h += '<div class="kpis" style="margin-top:14px">' + kpi("Rentabilidad del año", ret(st.ytd), true) + kpi("3 años anualizado", ret(st.y3, 1), true) + kpi("Volatilidad 3 años", pct(st.vol, false, 1)) + kpi("Sharpe 3 años", dec(st.sh)) + "</div>" +
+      '<div class="kpis" style="margin-top:10px">' + kpi("Caída máxima 3 años", pct(st.dd, false, 1)) + kpi("Coste medio", st.cost === null ? "–" : nf(st.cost, 2) + "%") + kpi("Estrellas medias", st.stars === null ? "–" : nf(st.stars, 1)) + kpi("Mayor posición", nf(st.top, 0) + "%") + "</div>";
     h += '<p class="note">Medias ponderadas por peso con datos de Morningstar. La volatilidad no tiene en cuenta las correlaciones entre fondos, así que la de la cartera real será algo menor. Rentabilidad pasada, no garantiza resultados futuros.</p>';
-    h += '<h2 class="sec">Por qué esta cartera</h2><div class="box"><p>' + esc(cur.tesis) + '</p></div>';
+    h += '<h2 class="sec">Por qué esta cartera</h2><div class="box"><p class="ciatesis">' + esc(cur.tesis) + "</p></div>";
     h += '<h2 class="sec">Fondos y motivos</h2><div id="pftable" class="ciat"><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th><th scope="col">Peso</th><th scope="col">Año</th><th scope="col">3 años</th><th scope="col">Vol. 3a</th><th scope="col">Sharpe 3a</th><th scope="col">Caída 3a</th></tr></thead><tbody>' +
       cur.fondos.map(function (x) {
         var f = byId(x.id); if (!f) return "";
         return '<tr class="pfrow ciar" style="--c:' + (f.t === "rf" ? "#a3173f" : "#3b4a63") + '"><td class="fund"><div class="pfn"><span class="pfl">' + logoOrInit(f.g) + '</span><div class="pft"><a href="#/fondo/' + encodeURIComponent(f.id) + '"><b>' + esc(f.n) + "</b></a><small>" + esc(f.g) + " · " + esc(f.c) + "</small></div></div></td>" +
-          '<td class="pfw"><b class="ciaw">' + nf(x.w, 0) + '%</b><span class="wbar"><i style="width:' + Math.min(100, x.w * 4) + '%"></i></span></td><td>' + ret(f.ret.ytd) + "</td><td>" + ret(f.ret.y3, 1) + '</td><td class="num">' + (f.vol && isNum(f.vol[1]) ? pct(f.vol[1], false, 1) : "–") + '</td><td class="num">' + (f.sharpe && isNum(f.sharpe[1]) ? dec(f.sharpe[1]) : "–") + '</td><td class="num">' + (f.dd && isNum(f.dd[1]) ? pct(f.dd[1], false, 1) : "–") + "</td></tr>" +
-          '<tr class="ciam"><td colspan="7"><b>' + esc(x.rol) + ".</b> " + esc(x.motivo) + '<span class="ciav">A vigilar: ' + esc(x.vigilar) + "</span></td></tr>";
+          '<td class="pfw"><b class="ciaw">' + nf(x.w, 0) + '%</b><span class="wbar"><i style="width:' + Math.min(100, x.w * 5) + '%"></i></span></td><td>' + ret(f.ret.ytd) + "</td><td>" + ret(f.ret.y3, 1) + '</td><td class="num">' + (f.vol && isNum(f.vol[1]) ? pct(f.vol[1], false, 1) : "–") + '</td><td class="num">' + (f.sharpe && isNum(f.sharpe[1]) ? dec(f.sharpe[1]) : "–") + '</td><td class="num">' + (f.dd && isNum(f.dd[1]) ? pct(f.dd[1], false, 1) : "–") + "</td></tr>" +
+          '<tr class="ciam"><td colspan="7"><b>' + esc(x.rol) + (isNum(x.score) ? '<span class="ciasc" title="Puntuación del motor de selección, de 0 a 100, dentro de su grupo">' + x.score + " / 100</span>" : "") + "</b> " + esc(x.motivo) + '<span class="ciav">A vigilar: ' + esc(x.vigilar) + "</span></td></tr>";
       }).join("") + "</tbody></table></div></div>";
+    h += '<h2 class="sec">Análisis de la cartera</h2>' + analysisBlocks(p);
+    h += '<h2 class="sec">Concentración y diversificación</h2><div class="kpis">' + kpi("Gestoras distintas", String(st.ng)) + kpi("Peso en fondos con más del 60% en EE.UU.", nf(st.us, 0) + "%") + kpi("Fondos de renta fija", cur.fondos.filter(function (z) { var f = byId(z.id); return f && f.t === "rf"; }).length + "") + kpi("Fondos de renta variable", cur.fondos.filter(function (z) { var f = byId(z.id); return f && f.t === "rv"; }).length + "") + "</div>";
     h += '<div class="grid2 cia2"><div class="box"><h3>Riesgos principales</h3><ul>' + cur.riesgos.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + '</ul></div><div class="box"><h3>Qué haría cambiar la cartera</h3><ul>' + cur.cambiar.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul></div></div>";
+    if (C.proceso) {
+      var P0 = C.proceso, steps = [[P0.universo, "Fondos analizados"], [P0.sin_indexados, "Sin fondos indexados"], [P0.con_3_anos_de_historia, "Con 3 años de historial"], [P0.con_3_o_mas_estrellas, "Con 3 o más estrellas"], [cur.fondos.length, "Fondos elegidos para esta cartera"]];
+      h += '<h2 class="sec">Cómo se han elegido</h2><div class="box ciaproc"><div class="ciafun">' + steps.map(function (z) {
+        return '<div class="ciastep"><span class="cian">' + z[0] + '</span><span class="cial">' + esc(z[1]) + '</span><span class="ciabar"><i style="width:' + Math.max(4, Math.round(z[0] / steps[0][0] * 100)) + '%"></i></span></div>';
+      }).join("") + "</div>" +
+        '<p class="muted">Cada fondo se puntúa de 0 a 100 dentro de su grupo (renta fija o renta variable) y se eligen los mejores con límites de diversificación: como máximo un fondo de tecnología, penalización a repetir categoría, gestora o exceso de EE.UU., y un tope de peso por fondo. Quedan fuera los fondos indexados.</p>';
+      if (cur.criterios) {
+        h += '<h3 class="ciah3">Qué pesa más en este perfil</h3><div class="ciacrit">' + Object.keys(cur.criterios).sort(function (a, b) { return cur.criterios[b] - cur.criterios[a]; }).map(function (k) {
+          return '<div><span>' + esc(CRIT[k] || k) + '</span><span class="ciabar"><i style="width:' + Math.round(cur.criterios[k] * 100 / 0.25 * 100 / 100) + '%"></i></span><b>' + nf(cur.criterios[k] * 100, 0) + "%</b></div>";
+        }).join("") + "</div>";
+      }
+      if (cur.fuera) {
+        var lst = function (a) { return (a || []).slice(0, 3).map(function (z) { return esc(z.n) + " (" + z.score + ")"; }).join(", "); };
+        h += '<h3 class="ciah3">Candidatos que se quedaron fuera</h3><p class="muted">Renta fija: ' + lst(cur.fuera.rf) + ".<br>Renta variable: " + lst(cur.fuera.rv) + ".</p>";
+      }
+      h += "</div>";
+    }
     h += '<h2 class="sec">Contexto de la revisión</h2><div class="box"><p>' + esc(C.lectura) + '</p><p class="muted">Fuentes usadas: ' + esc(C.base) + "</p></div>";
     h += '<h2 class="sec">Historial de revisiones</h2><div class="box">' + (C.revisiones || []).map(function (r) {
       return '<div class="ciarev"><b>' + esc(r.fecha) + " · " + esc(r.titulo) + "</b><p>" + esc(r.resumen) + "</p>" + ((r.cambios || []).length ? "<ul>" + r.cambios.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : "") + "</div>";
     }).join("") + "</div>";
-    h += '<div class="row tools2"><button class="btn" type="button" id="ciaxray">Guardar en Xray</button><a class="btn ghost" href="#/carteras">Ir a Xray</a></div><p class="note" id="ciamsg"></p><p class="note">' + esc(C.aviso || "") + "</p>";
+    h += '<div class="row tools2"><span id="ciapdf2"></span><button class="btn ghost" type="button" id="ciaxray">Guardar en Xray</button></div><p class="note" id="ciamsg"></p><p class="note">' + esc(C.aviso || "") + "</p>";
     app.innerHTML = '<div class="fundpg pfpg">' + h + "</div>" + footer("rv");
-    app.querySelectorAll("[data-pf]").forEach(function (b) { b.addEventListener("click", function () { location.hash = "#/carteras-ia/" + b.getAttribute("data-pf"); }); });
+    var title = "Cartera " + cur.nombre.toLowerCase() + " · Carteras IA";
+    [document.getElementById("ciapdf"), document.getElementById("ciapdf2")].forEach(function (slot, i) {
+      if (!slot) return;
+      var pdfb = deckBtn(function () { deckPortfolio(title, cur.nombre, 0, p.lines); }); if (i === 0) pdfb.className = "btn";
+      var mb = mailBtn(function () { return pfMail(title, 0, p.lines); });
+      slot.replaceWith(pdfb); pdfb.parentNode.insertBefore(mb, pdfb.nextSibling);
+    });
     var xb = document.getElementById("ciaxray");
     if (xb) xb.addEventListener("click", function () {
-      var q = { id: uid(), name: "Carteras IA " + cur.nombre + " " + C.fecha, amount: null, lines: lines.map(function (l) { return { id: l.id, w: l.w }; }) };
+      var q = { id: uid(), name: "Carteras IA " + cur.nombre + " " + C.fecha, amount: null, lines: p.lines.map(function (l) { return { id: l.id, w: l.w }; }) };
       PF.push(q); savePf(); location.hash = "#/cartera/" + encodeURIComponent(q.id);
     });
   }
