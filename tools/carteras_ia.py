@@ -162,7 +162,6 @@ def adjusted(f, base, chosen, prof):
     s = base
     cg = cat_group(f)
     s -= 0.12 * sum(1 for x in chosen if cat_group(x) == cg)
-    s -= 0.10 * sum(1 for x in chosen if x["g"] == f["g"])
     if f["t"] == "rv" and us_heavy(f):
         s -= 0.07 * sum(1 for x in chosen if x["t"] == "rv" and us_heavy(x))
     if cg == "Tecnología":

@@ -3407,7 +3407,7 @@
       h += '<h2 class="sec">Cómo se han elegido</h2><div class="box ciaproc"><div class="ciafun">' + steps.map(function (z) {
         return '<div class="ciastep"><span class="cian">' + z[0] + '</span><span class="cial">' + esc(z[1]) + '</span><span class="ciabar"><i style="width:' + Math.max(4, Math.round(z[0] / steps[0][0] * 100)) + '%"></i></span></div>';
       }).join("") + "</div>" +
-        '<p class="muted">Cada fondo se puntúa de 0 a 100 dentro de su grupo (renta fija o renta variable) y se eligen los mejores con límites de diversificación: como máximo un fondo de tecnología, penalización a repetir categoría, gestora o exceso de EE.UU., y un tope de peso por fondo. Quedan fuera los fondos indexados.</p>';
+        '<p class="muted">Cada fondo se puntúa de 0 a 100 dentro de su grupo (renta fija o renta variable) y se eligen los mejores con límites de diversificación: como máximo un fondo de tecnología, penalización a repetir categoría o exceso de EE.UU., y un tope de peso por fondo. Quedan fuera los fondos indexados.</p>';
       if (cur.criterios) {
         h += '<h3 class="ciah3">Qué pesa más en este perfil</h3><div class="ciacrit">' + Object.keys(cur.criterios).sort(function (a, b) { return cur.criterios[b] - cur.criterios[a]; }).map(function (k) {
           return '<div><span>' + esc(CRIT[k] || k) + '</span><span class="ciabar"><i style="width:' + Math.round(cur.criterios[k] * 100 / 0.25 * 100 / 100) + '%"></i></span><b>' + nf(cur.criterios[k] * 100, 0) + "%</b></div>";

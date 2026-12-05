@@ -16,8 +16,7 @@ window.CARTERASIA = {
    "riesgos": [
     "Una subida de tipos mayor de la descontada penaliza sobre todo a Man Euro Corporate Bond (duración de 4,55 años, 8% del peso) y, en menor medida, al resto de la renta fija.",
     "Man Dynamic Income tiene calidad crediticia media BB: si los diferenciales se abren, es el fondo de renta fija que más lo notaría (12% del peso).",
-    "El 25% en renta variable resta unos 4 puntos si la bolsa cae un 15%.",
-    "Concentración por gestora: Renta 4 pesa el 31% y Man Group el 20%."
+    "El 25% en renta variable resta unos 4 puntos si la bolsa cae un 15%."
    ],
    "cambiar": [
     "Añadir duración (subir Man Euro Corporate Bond) solo si el BCE da señales de terminar las subidas.",
@@ -53,15 +52,6 @@ window.CARTERASIA = {
      "grupo": "RF flexible"
     },
     {
-     "id": "LU2278574988",
-     "w": 9,
-     "rol": "Renta fija flexible",
-     "motivo": "Gestión flexible de bonos, con libertad para ajustar duración y calidad crediticia. Cuatro estrellas Morningstar, alfa a 3 años de 3,14 (puesto 2 de 8 de su grupo), 4,5% anualizado a 3 años.",
-     "vigilar": "Sin alertas en los datos actuales.",
-     "score": 60,
-     "grupo": "RF flexible"
-    },
-    {
      "id": "ES0128522002",
      "w": 9,
      "rol": "Diversificador alternativo",
@@ -69,6 +59,15 @@ window.CARTERASIA = {
      "vigilar": "Sin alertas en los datos actuales.",
      "score": 50,
      "grupo": "Alternativo macro"
+    },
+    {
+     "id": "LU2278574988",
+     "w": 9,
+     "rol": "Renta fija flexible",
+     "motivo": "Gestión flexible de bonos, con libertad para ajustar duración y calidad crediticia. Cuatro estrellas Morningstar, alfa a 3 años de 3,14 (puesto 2 de 8 de su grupo), 4,5% anualizado a 3 años.",
+     "vigilar": "Sin alertas en los datos actuales.",
+     "score": 60,
+     "grupo": "RF flexible"
     },
     {
      "id": "IE000JM1MJ59",
@@ -171,26 +170,27 @@ window.CARTERASIA = {
    "obj": "Crecimiento del capital con riesgo medio, aceptando caídas temporales de la parte de bolsa.",
    "hor": "Cinco años o más",
    "pesos": "45% renta fija, 55% renta variable",
-   "tesis": "Reparto de 45% renta fija y 55% renta variable. La renta fija mezcla corta duración (Renta 4 Renta Fija y Diversified Short-Term, 21% del total), gestión flexible (Buy & Hold), crédito corporativo en euros (Man Euro Corporate Bond) y un pequeño tramo de high yield (Man High Yield Opportunities, 7%) por el cupón. La bolsa se apoya en dos fondos europeos de calidad y value (M&G European Strategic Value, el de mejor Sharpe de toda la selección, y Blended Research European), un fondo value global (Robeco BP Global Premium), uno de alta convicción (DWS Global Equity High Conviction) y uno de tecnología (DNB) para el crecimiento.",
+   "tesis": "Reparto de 45% renta fija y 55% renta variable. La renta fija combina un fondo de corta duración (Diversified Short-Term Bond Select, 11%) con crédito: corporativo en euros y global de grado de inversión (Man Euro Corporate Bond, 10%, y Man Global Investment Grade Opportunities, 8%), flexible (Man Dynamic Income, 8%) y un tramo de high yield (Man High Yield Opportunities, 8%) por el cupón. La bolsa se apoya en M&G European Strategic Value (14%, el de mejor Sharpe de toda la selección), un fondo value global (Robeco BP Global Premium), uno de alta convicción (DWS Global Equity High Conviction), emergentes (Robeco QI Emerging Markets) y tecnología (DNB) para el crecimiento.",
    "riesgos": [
+    "Man Global Investment Grade Opportunities (duración de 5,56 años) y Man Euro Corporate Bond (4,55 años) suman el 18% de la cartera y son los más sensibles a una subida de tipos mayor de la descontada.",
     "Una corrección de bolsa del 15% restaría unos 8 puntos (la renta variable pesa el 55%).",
-    "El 26% de la cartera está en bolsa europea (M&G y Blended Research): si Europa lo hace peor que EE.UU., se nota.",
     "Man High Yield Opportunities (calidad B, rentabilidad a 1 año de menos 0,51%) sufre primero si los diferenciales de crédito se abren.",
-    "DNB Technology es la posición más sensible a las rentabilidades de los bonos y tiene un 65% en EE.UU."
+    "Robeco QI Emerging Markets está en estado Alerta en la web y DNB Technology tiene un 65% en EE.UU."
    ],
    "cambiar": [
-    "Recortar DNB Technology si la amplitud NYSE sigue débil y el SPX queda bajo el G-Flip varias semanas.",
+    "Reducir Man Global Investment Grade Opportunities y Man Euro Corporate Bond si el Treasury a 10 años supera con claridad el 5,5%.",
     "Sustituir Man High Yield Opportunities si el diferencial high yield de EE.UU. supera el 4,5% (hoy en el 3,48%).",
-    "Subir renta fija si el Treasury a 10 años supera con claridad el 5,5% y el crédito sigue estrecho."
+    "Reducir Robeco QI Emerging Markets si sigue en Alerta dos revisiones seguidas.",
+    "Recortar DNB Technology si la amplitud NYSE sigue débil y el SPX queda bajo el G-Flip varias semanas."
    ],
    "fondos": [
     {
-     "id": "ES0176954008",
+     "id": "LU1706854152",
      "w": 11,
      "rol": "Base de corta duración",
-     "motivo": "Renta fija a corto plazo: limita la sensibilidad a las rentabilidades de los bonos mientras los bancos centrales siguen subiendo tipos. Cuatro estrellas Morningstar, caída máxima a 3 años de 0,7% (puesto 1 de 11 de su grupo), volatilidad a 3 años de 0,9% (puesto 1 de 9 de menor a mayor), 3,2% anualizado a 3 años.",
+     "motivo": "Renta fija a corto plazo: limita la sensibilidad a las rentabilidades de los bonos mientras los bancos centrales siguen subiendo tipos. Cinco estrellas Morningstar, 4,9% anualizado a 3 años.",
      "vigilar": "Sin alertas en los datos actuales.",
-     "score": 62,
+     "score": 72,
      "grupo": "RF corto plazo"
     },
     {
@@ -203,31 +203,31 @@ window.CARTERASIA = {
      "grupo": "Crédito corporativo"
     },
     {
-     "id": "LU1706854152",
-     "w": 10,
-     "rol": "Base de corta duración",
-     "motivo": "Renta fija a corto plazo: limita la sensibilidad a las rentabilidades de los bonos mientras los bancos centrales siguen subiendo tipos. Cinco estrellas Morningstar, 4,9% anualizado a 3 años.",
-     "vigilar": "Sin alertas en los datos actuales.",
-     "score": 72,
-     "grupo": "RF corto plazo"
-    },
-    {
-     "id": "LU2278574988",
-     "w": 7,
+     "id": "IE00008TZ2E8",
+     "w": 8,
      "rol": "Renta fija flexible",
-     "motivo": "Gestión flexible de bonos, con libertad para ajustar duración y calidad crediticia. Cuatro estrellas Morningstar, 4,5% anualizado a 3 años.",
-     "vigilar": "Sin alertas en los datos actuales.",
-     "score": 60,
+     "motivo": "Gestión flexible de bonos, con libertad para ajustar duración y calidad crediticia. Cinco estrellas Morningstar, 10,0% anualizado a 3 años.",
+     "vigilar": "Calidad crediticia media BB.",
+     "score": 65,
      "grupo": "RF flexible"
     },
     {
      "id": "IE00BDTYYP61",
-     "w": 7,
+     "w": 8,
      "rol": "Cupón extra con high yield",
      "motivo": "Bonos de menor calidad crediticia que aportan cupón adicional; con peso contenido porque los diferenciales ya están estrechos. Cuatro estrellas Morningstar, Sharpe a 3 años de 2,06 (puesto 1 de 9 de su grupo), alfa a 3 años de 3,59 (puesto 2 de 9 de su grupo), 6,4% anualizado a 3 años.",
      "vigilar": "Rentabilidad a 1 año negativa (-0,51%); calidad crediticia media B.",
      "score": 62,
      "grupo": "High yield"
+    },
+    {
+     "id": "IE000MI53C66",
+     "w": 8,
+     "rol": "Crédito corporativo",
+     "motivo": "Bonos de empresas con más cupón que la deuda pública, con más sensibilidad a tipos que la corta duración. Cinco estrellas Morningstar, Sharpe a 3 años de 1,39 (puesto 2 de 9 de su grupo), alfa a 3 años de 5,75 (puesto 1 de 9 de su grupo), 7,0% anualizado a 3 años.",
+     "vigilar": "Rentabilidad a 1 año negativa (-0,73%); duración de 5,56 años: sensible a subidas de tipos.",
+     "score": 66,
+     "grupo": "Crédito corporativo"
     },
     {
      "id": "LU1670707527",
@@ -239,17 +239,8 @@ window.CARTERASIA = {
      "grupo": "Europa"
     },
     {
-     "id": "LU0648597655",
-     "w": 12,
-     "rol": "Bolsa europea",
-     "motivo": "Aporta exposición a Europa y diversifica el peso de EE.UU. en la renta variable. Cinco estrellas Morningstar, Sharpe a 3 años de 1,30 (puesto 5 de 23 de su grupo), caída máxima a 3 años de 6,4% (puesto 2 de 23 de su grupo), volatilidad a 3 años de 10,1% (puesto 2 de 23 de menor a mayor), 16,8% anualizado a 3 años.",
-     "vigilar": "Sin alertas en los datos actuales.",
-     "score": 76,
-     "grupo": "Europa"
-    },
-    {
      "id": "LU0203975437",
-     "w": 11,
+     "w": 12,
      "rol": "Value global",
      "motivo": "Estilo value: empresas baratas frente a sus fundamentales, con un perfil más defensivo. Sharpe a 3 años de 1,32 (puesto 3 de 23 de su grupo), caída máxima a 3 años de 5,8% (puesto 1 de 23 de su grupo), volatilidad a 3 años de 9,9% (puesto 1 de 23 de menor a mayor), 17,8% anualizado a 3 años.",
      "vigilar": "Alfa negativo (-0,18) a 3 años.",
@@ -258,7 +249,7 @@ window.CARTERASIA = {
     },
     {
      "id": "LU0826452848",
-     "w": 10,
+     "w": 11,
      "rol": "Núcleo global",
      "motivo": "Cartera global que sirve de núcleo de la parte de bolsa. Cinco estrellas Morningstar, Sharpe a 3 años de 1,41 (puesto 2 de 23 de su grupo), alfa a 3 años de 6,37 (puesto 1 de 23 de su grupo), 25,1% anualizado a 3 años.",
      "vigilar": "Sin alertas en los datos actuales.",
@@ -266,8 +257,17 @@ window.CARTERASIA = {
      "grupo": "Global blend"
     },
     {
+     "id": "LU0329355670",
+     "w": 9,
+     "rol": "Emergentes",
+     "motivo": "Diversifica fuera de los mercados desarrollados. Cinco estrellas Morningstar, alfa a 3 años de 4,21 (puesto 5 de 23 de su grupo), 20,3% anualizado a 3 años.",
+     "vigilar": "Estado Alerta en la web (la caída consume el 69% de su drawdown a 3 años).",
+     "score": 70,
+     "grupo": "Emergentes"
+    },
+    {
      "id": "LU0302296495",
-     "w": 8,
+     "w": 9,
      "rol": "Tecnología",
      "motivo": "Temática de crecimiento: motor de rentabilidad, con más volatilidad que el resto de la cartera. Cuatro estrellas Morningstar, alfa a 3 años de 6,21 (puesto 2 de 23 de su grupo), 29,6% anualizado a 3 años.",
      "vigilar": "65% en EE.UU..",
@@ -278,12 +278,12 @@ window.CARTERASIA = {
    "fuera": {
     "rf": [
      {
-      "n": "Man Global Investment Grade Opportunities D H EUR",
-      "score": 66
+      "n": "Renta 4 Renta Fija R FI",
+      "score": 62
      },
      {
-      "n": "Man Dynamic Income D H EUR",
-      "score": 65
+      "n": "Buy & Hold Luxembourg B&H Bond Class 2",
+      "score": 60
      },
      {
       "n": "Renta 4 Valor Relativo R FI",
@@ -296,12 +296,12 @@ window.CARTERASIA = {
     ],
     "rv": [
      {
-      "n": "Global Equity A EUR (C)",
-      "score": 72
+      "n": "Blended Research European Equity Fund A1 EUR",
+      "score": 76
      },
      {
-      "n": "Robeco QI Emerging Markets Active Equities D €",
-      "score": 70
+      "n": "Global Equity A EUR (C)",
+      "score": 72
      },
      {
       "n": "Jupiter Merian World Equity Fund L EUR Acc",
@@ -330,10 +330,10 @@ window.CARTERASIA = {
    "obj": "Maximizar el crecimiento a largo plazo aceptando caídas de bolsa importantes.",
    "hor": "Ocho años o más",
    "pesos": "15% renta fija, 85% renta variable",
-   "tesis": "Reparto de 15% renta fija y 85% renta variable. La bolsa se reparte entre estilos y regiones: Europa (M&G European Strategic Value y Groupama Opportunities Europe, 23% del total), alta convicción global (DWS), tecnología (DNB), emergentes (Robeco QI Emerging Markets), mediana y pequeña capitalización (Jupiter Merian), value global (Contrarian Value) y Asia (Federated Hermes Asia ex-Japan). La renta fija se limita a dos fondos, uno de corta duración y otro de crédito corporativo en euros. Es la cartera que más depende de la bolsa, por eso ninguna posición supera el 14%.",
+   "tesis": "Reparto de 15% renta fija y 85% renta variable. La bolsa se reparte entre estilos y regiones: Europa (M&G European Strategic Value y Blended Research European, 24% del total), alta convicción global (DWS), tecnología (DNB), emergentes (Robeco QI Emerging Markets), mediana y pequeña capitalización (Jupiter Merian), value global (Contrarian Value) y Asia (Federated Hermes Asia ex-Japan). La renta fija se limita a dos fondos de crédito: Man Euro Corporate Bond (corporativo en euros) y Man Dynamic Income (flexible). Es la cartera que más depende de la bolsa, por eso ninguna posición supera el 14%.",
    "riesgos": [
     "Una caída de bolsa del 15% al 20% restaría entre 13 y 17 puntos a la cartera.",
-    "DNB Technology y Jupiter Merian concentran más del 60% en EE.UU. (22% del peso).",
+    "DNB Technology y Jupiter Merian concentran más del 60% en EE.UU. (21% del peso).",
     "Robeco QI Emerging Markets y Federated Hermes Asia están en estado Alerta en la web: se vigilan.",
     "Contrarian Value tiene beta de 1,17 y alfa negativo a 3 años."
    ],
@@ -353,13 +353,13 @@ window.CARTERASIA = {
      "grupo": "Crédito corporativo"
     },
     {
-     "id": "LU1706854152",
+     "id": "IE00008TZ2E8",
      "w": 7,
-     "rol": "Base de corta duración",
-     "motivo": "Renta fija a corto plazo: limita la sensibilidad a las rentabilidades de los bonos mientras los bancos centrales siguen subiendo tipos. Cinco estrellas Morningstar, 4,9% anualizado a 3 años.",
-     "vigilar": "Sin alertas en los datos actuales.",
-     "score": 69,
-     "grupo": "RF corto plazo"
+     "rol": "Renta fija flexible",
+     "motivo": "Gestión flexible de bonos, con libertad para ajustar duración y calidad crediticia. Cinco estrellas Morningstar, 10,0% anualizado a 3 años.",
+     "vigilar": "Calidad crediticia media BB.",
+     "score": 77,
+     "grupo": "RF flexible"
     },
     {
      "id": "LU1670707527",
@@ -381,7 +381,7 @@ window.CARTERASIA = {
     },
     {
      "id": "LU0302296495",
-     "w": 12,
+     "w": 11,
      "rol": "Tecnología",
      "motivo": "Temática de crecimiento: motor de rentabilidad, con más volatilidad que el resto de la cartera. Cuatro estrellas Morningstar, Sharpe a 3 años de 1,26 (puesto 7 de 29 de su grupo), alfa a 3 años de 6,21 (puesto 5 de 29 de su grupo), 29,6% anualizado a 3 años.",
      "vigilar": "65% en EE.UU..",
@@ -407,6 +407,15 @@ window.CARTERASIA = {
      "grupo": "Pequeña y mediana"
     },
     {
+     "id": "LU0648597655",
+     "w": 10,
+     "rol": "Bolsa europea",
+     "motivo": "Aporta exposición a Europa y diversifica el peso de EE.UU. en la renta variable. Cinco estrellas Morningstar, Sharpe a 3 años de 1,30 (puesto 5 de 29 de su grupo), caída máxima a 3 años de 6,4% (puesto 2 de 29 de su grupo), volatilidad a 3 años de 10,1% (puesto 2 de 29 de menor a mayor), 16,8% anualizado a 3 años.",
+     "vigilar": "Sin alertas en los datos actuales.",
+     "score": 65,
+     "grupo": "Europa"
+    },
+    {
      "id": "LU2459474701",
      "w": 9,
      "rol": "Value global",
@@ -414,15 +423,6 @@ window.CARTERASIA = {
      "vigilar": "Beta de 1,17: sube y baja más que su referencia; alfa negativo (-0,67) a 3 años.",
      "score": 64,
      "grupo": "Global value"
-    },
-    {
-     "id": "FR0010627851",
-     "w": 9,
-     "rol": "Bolsa europea",
-     "motivo": "Aporta exposición a Europa y diversifica el peso de EE.UU. en la renta variable. Cinco estrellas Morningstar, caída máxima a 3 años de 8,1% (puesto 6 de 29 de su grupo), volatilidad a 3 años de 10,7% (puesto 4 de 29 de menor a mayor), 17,1% anualizado a 3 años.",
-     "vigilar": "Sin alertas en los datos actuales.",
-     "score": 61,
-     "grupo": "Europa"
     },
     {
      "id": "IE00B88WFS66",
@@ -437,12 +437,12 @@ window.CARTERASIA = {
    "fuera": {
     "rf": [
      {
-      "n": "Man Dynamic Income D H EUR",
-      "score": 77
-     },
-     {
       "n": "Man Global Investment Grade Opportunities D H EUR",
       "score": 74
+     },
+     {
+      "n": "Diversified Short-Term Bond Select A EUR ND",
+      "score": 69
      },
      {
       "n": "Man High Yield Opportunities D EUR",
@@ -463,12 +463,12 @@ window.CARTERASIA = {
       "score": 67
      },
      {
-      "n": "Blended Research European Equity Fund A1 EUR",
-      "score": 65
-     },
-     {
       "n": "Robeco BP Global Premium Equities D EUR",
       "score": 64
+     },
+     {
+      "n": "Groupama Opportunities Europe NC",
+      "score": 61
      }
     ]
    },
@@ -487,8 +487,18 @@ window.CARTERASIA = {
  "revisiones": [
   {
    "fecha": "05/12/2026",
+   "titulo": "Sin penalización por gestora",
+   "resumen": "Se elimina del motor la penalización por repetir gestora. Los fondos se eligen solo por puntuación y por los límites de categoría, exposición a EE.UU. y tecnología. Se actualizan las carteras moderada y dinámica.",
+   "cambios": [
+    "Conservador: mismos fondos, con pesos ajustados.",
+    "Moderado: entran Man Dynamic Income D H EUR, Man Global Investment Grade Opportunitie, Robeco QI Emerging Markets Active Equiti; salen Renta 4 Renta Fija, Buy & Hold Luxembourg B&H Bond Class 2, Blended Research European Equity Fund A1.",
+    "Dinámico: entran Man Dynamic Income D H EUR, Blended Research European Equity Fund A1; salen Diversified Short-Term Bond Select ND, Groupama Opportunities Europe."
+   ]
+  },
+  {
+   "fecha": "05/12/2026",
    "titulo": "Selección con motor cuantitativo",
-   "resumen": "Las carteras se regeneran con un motor reproducible. Cada fondo se puntúa dentro de su grupo (renta fija o variable) con Sharpe, caída máxima, volatilidad, alfa, estrellas, rentabilidad a 3 años y coste (pesos distintos según el perfil), y se elige con límites de diversificación por categoría, gestora, exposición a EE.UU. y tecnología. Los pesos se ajustan por puntuación y riesgo. Esto sustituye a la primera selección manual.",
+   "resumen": "Las carteras se regeneran con un motor reproducible. Cada fondo se puntúa dentro de su grupo (renta fija o variable) con Sharpe, caída máxima, volatilidad, alfa, estrellas, rentabilidad a 3 años y coste (pesos distintos según el perfil), y se elige con límites de diversificación por categoría, exposición a EE.UU. y tecnología. Los pesos se ajustan por puntuación y riesgo. Esto sustituye a la primera selección manual.",
    "cambios": [
     "Conservador: entran Blended Research European Equity Fund ; salen Wellington Enduring Infrastructure Ass.",
     "Moderado: entran Renta 4 Renta Fija, Buy & Hold Luxembourg B&H Bond Class 2, Blended Research European Equity Fund , DNB Fund - Technology (Acc); salen Man Dynamic Income D H EUR, Renta 4 Valor Relativo, Global Equity (C), Big Data A-EUR accumulating.",
