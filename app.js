@@ -3376,7 +3376,7 @@
     var rvw = 0; cur.fondos.forEach(function (x) { var f = byId(x.id); if (f && f.t === "rv") rvw += x.w; });
     var costw = avg(function (f) { return pnum(f.cost); }), starw = avg(function (f) { return f.stars; });
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Carteras IA</h1>' +
-      '<p class="sub">Una cartera modelo por perfil con entre 8 y 10 fondos, sin fondos indexados. Las propone la IA a partir de los datos cuantitativos de los fondos, la Nota diaria, la Macro, la volatilidad, la amplitud y el análisis técnico, y se revisan cada mes con fundamento.</p>' +
+      '<p class="sub">Una cartera modelo por perfil con 10 fondos, sin fondos indexados. Las propone la IA a partir de los datos cuantitativos de los fondos, la Nota diaria, la Macro, la volatilidad, la amplitud y el análisis técnico, y se revisan cada mes con fundamento.</p>' +
       '<p class="note">Última revisión: ' + esc(C.fecha) + '. Próxima revisión prevista: ' + esc(C.proxima) + '.</p>' +
       '<nav class="pftabs" role="tablist">' + C.perfiles.map(function (x) { return '<button type="button" role="tab" data-pf="' + x.id + '" class="' + (x === cur ? "on" : "") + '" aria-selected="' + (x === cur) + '">' + esc(x.nombre) + "</button>"; }).join("") + "</nav>";
     h += '<div class="box ciabox"><h2 class="ciah">' + esc(cur.nombre) + '</h2><p>' + esc(cur.obj) + '</p><p class="muted">Horizonte: ' + esc(cur.hor) + ". Reparto: " + esc(cur.pesos) + ". " + cur.fondos.length + " fondos.</p></div>";
@@ -3386,13 +3386,13 @@
       kpi("Estrellas medias", starw === null ? "–" : nf(starw, 1)) + kpi("Renta fija y variable", nf(100 - rvw, 0) + "% y " + nf(rvw, 0) + "%") + "</div>";
     h += '<p class="note">Medias ponderadas por peso con datos de Morningstar. La volatilidad no tiene en cuenta las correlaciones entre fondos, así que la de la cartera real será algo menor. Rentabilidad pasada, no garantiza resultados futuros.</p>';
     h += '<h2 class="sec">Por qué esta cartera</h2><div class="box"><p>' + esc(cur.tesis) + '</p></div>';
-    h += '<h2 class="sec">Fondos y motivos</h2><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th><th scope="col">Peso %</th><th scope="col">Año</th><th scope="col">3 años</th><th scope="col">Vol. 3a</th><th scope="col">Sharpe 3a</th><th scope="col">Caída 3a</th></tr></thead><tbody>' +
+    h += '<h2 class="sec">Fondos y motivos</h2><div id="pftable" class="ciat"><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th><th scope="col">Peso</th><th scope="col">Año</th><th scope="col">3 años</th><th scope="col">Vol. 3a</th><th scope="col">Sharpe 3a</th><th scope="col">Caída 3a</th></tr></thead><tbody>' +
       cur.fondos.map(function (x) {
         var f = byId(x.id); if (!f) return "";
-        return '<tr class="pfrow" style="--c:' + (f.t === "rf" ? "#a3173f" : "#3b4a63") + '"><td class="fund"><div class="pfn"><span class="pfl">' + logoOrInit(f.g) + '</span><div class="pft"><a href="#/fondo/' + encodeURIComponent(f.id) + '"><b>' + esc(f.n) + "</b></a><small>" + esc(f.g) + " · " + esc(f.c) + "</small></div></div></td>" +
-          '<td class="num">' + nf(x.w, 0) + '</td><td>' + ret(f.ret.ytd) + "</td><td>" + ret(f.ret.y3, 1) + '</td><td class="num">' + (f.vol && isNum(f.vol[1]) ? pct(f.vol[1], false, 1) : "–") + '</td><td class="num">' + (f.sharpe && isNum(f.sharpe[1]) ? dec(f.sharpe[1]) : "–") + '</td><td class="num">' + (f.dd && isNum(f.dd[1]) ? pct(f.dd[1], false, 1) : "–") + "</td></tr>" +
-          '<tr class="ciam"><td colspan="7"><b>' + esc(x.rol) + ".</b> " + esc(x.motivo) + '<br><span class="muted">A vigilar: ' + esc(x.vigilar) + "</span></td></tr>";
-      }).join("") + "</tbody></table></div>";
+        return '<tr class="pfrow ciar" style="--c:' + (f.t === "rf" ? "#a3173f" : "#3b4a63") + '"><td class="fund"><div class="pfn"><span class="pfl">' + logoOrInit(f.g) + '</span><div class="pft"><a href="#/fondo/' + encodeURIComponent(f.id) + '"><b>' + esc(f.n) + "</b></a><small>" + esc(f.g) + " · " + esc(f.c) + "</small></div></div></td>" +
+          '<td class="pfw"><b class="ciaw">' + nf(x.w, 0) + '%</b><span class="wbar"><i style="width:' + Math.min(100, x.w * 4) + '%"></i></span></td><td>' + ret(f.ret.ytd) + "</td><td>" + ret(f.ret.y3, 1) + '</td><td class="num">' + (f.vol && isNum(f.vol[1]) ? pct(f.vol[1], false, 1) : "–") + '</td><td class="num">' + (f.sharpe && isNum(f.sharpe[1]) ? dec(f.sharpe[1]) : "–") + '</td><td class="num">' + (f.dd && isNum(f.dd[1]) ? pct(f.dd[1], false, 1) : "–") + "</td></tr>" +
+          '<tr class="ciam"><td colspan="7"><b>' + esc(x.rol) + ".</b> " + esc(x.motivo) + '<span class="ciav">A vigilar: ' + esc(x.vigilar) + "</span></td></tr>";
+      }).join("") + "</tbody></table></div></div>";
     h += '<div class="grid2 cia2"><div class="box"><h3>Riesgos principales</h3><ul>' + cur.riesgos.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + '</ul></div><div class="box"><h3>Qué haría cambiar la cartera</h3><ul>' + cur.cambiar.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul></div></div>";
     h += '<h2 class="sec">Contexto de la revisión</h2><div class="box"><p>' + esc(C.lectura) + '</p><p class="muted">Fuentes usadas: ' + esc(C.base) + "</p></div>";
     h += '<h2 class="sec">Historial de revisiones</h2><div class="box">' + (C.revisiones || []).map(function (r) {

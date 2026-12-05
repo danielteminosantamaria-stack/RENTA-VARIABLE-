@@ -12,7 +12,7 @@ window.CARTERASIA = {
    "obj": "Preservar capital con una rentabilidad algo por encima de la liquidez y caídas contenidas.",
    "hor": "Tres años o más",
    "pesos": "75% renta fija, 25% renta variable",
-   "tesis": "Cartera construida alrededor de la corta duración. Con los bancos centrales todavía subiendo tipos, lo prudente es cobrar cupón sin asumir demasiada sensibilidad a las rentabilidades de los bonos. La parte de renta fija reparte el riesgo entre corta duración, crédito flexible, un alternativo macro y algo de crédito corporativo en euros. La parte de bolsa es pequeña y defensiva: value global de calidad, calidad global e infraestructuras, con volatilidades de entre 9,9% y 11,8% a 3 años, de las más bajas de la selección de renta variable.",
+   "tesis": "Cartera construida alrededor de la corta duración. Con los bancos centrales todavía subiendo tipos, lo prudente es cobrar cupón sin asumir demasiada sensibilidad a las rentabilidades de los bonos. La parte de renta fija reparte el riesgo entre corta duración, crédito flexible, un alternativo macro y algo de crédito corporativo en euros. La parte de bolsa es pequeña y defensiva: value global de calidad, calidad global, infraestructuras y value europeo, con volatilidades de entre 9,9% y 11,8% a 3 años, de las más bajas de la selección de renta variable.",
    "riesgos": [
     "Una subida de tipos mayor de la descontada penaliza al fondo corporativo en euros (duración de 4,55 años) y, en menor medida, al resto.",
     "Si los diferenciales de crédito se abren, sufre Man Dynamic Income (calidad BB).",
@@ -68,24 +68,31 @@ window.CARTERASIA = {
     },
     {
      "id": "LU0203975437",
-     "w": 10,
+     "w": 8,
      "rol": "Bolsa global defensiva",
      "motivo": "Renta variable global value de calidad con la volatilidad más baja de los fondos de bolsa seleccionados (9,88% a 3 años), caída máxima de 5,8% y Sharpe de 1,32.",
      "vigilar": "Alfa de menos 0,18: bate poco a su índice. Se mantiene por su perfil defensivo, no por rentabilidad extra."
     },
     {
      "id": "LU1883342377",
-     "w": 8,
+     "w": 6,
      "rol": "Calidad global",
      "motivo": "Cinco estrellas, Sharpe a 3 años de 1,30, caída máxima de 8,7% y alfa de 2,36. Cartera concentrada en compañías de calidad con un 65% en EE.UU.",
      "vigilar": "Estado Vigilar en la web por una semana de más 1,9 sigmas. Coste de 1,93%."
     },
     {
      "id": "IE000JMRXFF8",
-     "w": 7,
+     "w": 6,
      "rol": "Infraestructuras globales",
      "motivo": "Activos con ingresos regulados o contractuales, muchos ligados a la inflación (3,7% en la zona euro). Volatilidad de 10,5% y caída máxima de 5,1%, la más baja de toda la renta variable seleccionada.",
      "vigilar": "Es sensible a las rentabilidades de los bonos. Estado Vigilar por una semana de más 2,1 sigmas."
+    },
+    {
+     "id": "LU1670707527",
+     "w": 5,
+     "rol": "Value europeo defensivo",
+     "motivo": "Cinco estrellas y el mejor Sharpe de toda la renta variable seleccionada (1,71 a 3 años), con volatilidad de 10,1% y caída máxima de 7,2%. Añade Europa a una bolsa por lo demás global y con sesgo estadounidense.",
+     "vigilar": "Peso pequeño por ser renta variable en una cartera conservadora. Europa con el BCE todavía subiendo tipos."
     }
    ]
   },
@@ -274,7 +281,7 @@ window.CARTERASIA = {
   {
    "fecha": "05/12/2026",
    "titulo": "Alta inicial",
-   "resumen": "Primera propuesta de las tres carteras con los datos del 4 de diciembre. Sin fondos indexados, entre 8 y 10 fondos por cartera y duración corta en renta fija por el ciclo de subidas de tipos.",
+   "resumen": "Primera propuesta de las tres carteras con los datos del 4 de diciembre. Sin fondos indexados, 10 fondos por cartera y duración corta en renta fija por el ciclo de subidas de tipos.",
    "cambios": []
   }
  ]
