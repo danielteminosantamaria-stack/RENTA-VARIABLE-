@@ -3365,6 +3365,48 @@
       '<line x1="10" x2="' + (W - 10) + '" y1="52" y2="52" stroke="#d9d3d7"/><line x1="' + px(0) + '" x2="' + px(0) + '" y1="12" y2="52" stroke="#bbb" stroke-dasharray="3 3"/>' + dots +
       '<path d="M' + px(md).toFixed(1) + ' 8 l-4 -7 h8z" fill="#1c1c26"/>' + tk.join("") + "</svg>";
   }
+  function viewCarterasIA(sel) {
+    var C = window.CARTERASIA;
+    setTitle("Carteras IA");
+    if (!C || !(C.perfiles || []).length) { app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Carteras IA</h1><div class="empty box">Todavía no hay carteras publicadas.</div>' + footer("rv"); return; }
+    var cur = C.perfiles.filter(function (x) { return x.id === sel; })[0] || C.perfiles[0];
+    var lines = cur.fondos.map(function (x) { return { id: x.id, w: x.w }; }), p = { lines: lines, amount: null };
+    var ok = cur.fondos.every(function (x) { return byId(x.id); });
+    function avg(fn) { return wAvg(p, fn).v; }
+    var rvw = 0; cur.fondos.forEach(function (x) { var f = byId(x.id); if (f && f.t === "rv") rvw += x.w; });
+    var costw = avg(function (f) { return pnum(f.cost); }), starw = avg(function (f) { return f.stars; });
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Carteras IA</h1>' +
+      '<p class="sub">Una cartera modelo por perfil con entre 8 y 10 fondos, sin fondos indexados. Las propone la IA a partir de los datos cuantitativos de los fondos, la Nota diaria, la Macro, la volatilidad, la amplitud y el análisis técnico, y se revisan cada mes con fundamento.</p>' +
+      '<p class="note">Última revisión: ' + esc(C.fecha) + '. Próxima revisión prevista: ' + esc(C.proxima) + '.</p>' +
+      '<nav class="pftabs" role="tablist">' + C.perfiles.map(function (x) { return '<button type="button" role="tab" data-pf="' + x.id + '" class="' + (x === cur ? "on" : "") + '" aria-selected="' + (x === cur) + '">' + esc(x.nombre) + "</button>"; }).join("") + "</nav>";
+    h += '<div class="box ciabox"><h2 class="ciah">' + esc(cur.nombre) + '</h2><p>' + esc(cur.obj) + '</p><p class="muted">Horizonte: ' + esc(cur.hor) + ". Reparto: " + esc(cur.pesos) + ". " + cur.fondos.length + " fondos.</p></div>";
+    h += '<div class="kpis" style="margin-top:14px">' + kpi("Rentabilidad del año", ret(avg(function (f) { return f.ret.ytd; })), true) + kpi("3 años anualizado", ret(avg(function (f) { return f.ret.y3; }), 1), true) +
+      kpi("Volatilidad 3 años", pct(avg(function (f) { return f.vol && f.vol[1]; }), false, 1)) + kpi("Sharpe 3 años", dec(avg(function (f) { return f.sharpe && f.sharpe[1]; }))) + "</div>" +
+      '<div class="kpis" style="margin-top:10px">' + kpi("Caída máxima 3 años", pct(avg(function (f) { return f.dd && f.dd[1]; }), false, 1)) + kpi("Coste medio", costw === null ? "–" : nf(costw, 2) + "%") +
+      kpi("Estrellas medias", starw === null ? "–" : nf(starw, 1)) + kpi("Renta fija y variable", nf(100 - rvw, 0) + "% y " + nf(rvw, 0) + "%") + "</div>";
+    h += '<p class="note">Medias ponderadas por peso con datos de Morningstar. La volatilidad no tiene en cuenta las correlaciones entre fondos, así que la de la cartera real será algo menor. Rentabilidad pasada, no garantiza resultados futuros.</p>';
+    h += '<h2 class="sec">Por qué esta cartera</h2><div class="box"><p>' + esc(cur.tesis) + '</p></div>';
+    h += '<h2 class="sec">Fondos y motivos</h2><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th><th scope="col">Peso %</th><th scope="col">Año</th><th scope="col">3 años</th><th scope="col">Vol. 3a</th><th scope="col">Sharpe 3a</th><th scope="col">Caída 3a</th></tr></thead><tbody>' +
+      cur.fondos.map(function (x) {
+        var f = byId(x.id); if (!f) return "";
+        return '<tr class="pfrow" style="--c:' + (f.t === "rf" ? "#a3173f" : "#3b4a63") + '"><td class="fund"><div class="pfn"><span class="pfl">' + logoOrInit(f.g) + '</span><div class="pft"><a href="#/fondo/' + encodeURIComponent(f.id) + '"><b>' + esc(f.n) + "</b></a><small>" + esc(f.g) + " · " + esc(f.c) + "</small></div></div></td>" +
+          '<td class="num">' + nf(x.w, 0) + '</td><td>' + ret(f.ret.ytd) + "</td><td>" + ret(f.ret.y3, 1) + '</td><td class="num">' + (f.vol && isNum(f.vol[1]) ? pct(f.vol[1], false, 1) : "–") + '</td><td class="num">' + (f.sharpe && isNum(f.sharpe[1]) ? dec(f.sharpe[1]) : "–") + '</td><td class="num">' + (f.dd && isNum(f.dd[1]) ? pct(f.dd[1], false, 1) : "–") + "</td></tr>" +
+          '<tr class="ciam"><td colspan="7"><b>' + esc(x.rol) + ".</b> " + esc(x.motivo) + '<br><span class="muted">A vigilar: ' + esc(x.vigilar) + "</span></td></tr>";
+      }).join("") + "</tbody></table></div>";
+    h += '<div class="grid2 cia2"><div class="box"><h3>Riesgos principales</h3><ul>' + cur.riesgos.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + '</ul></div><div class="box"><h3>Qué haría cambiar la cartera</h3><ul>' + cur.cambiar.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul></div></div>";
+    h += '<h2 class="sec">Contexto de la revisión</h2><div class="box"><p>' + esc(C.lectura) + '</p><p class="muted">Fuentes usadas: ' + esc(C.base) + "</p></div>";
+    h += '<h2 class="sec">Historial de revisiones</h2><div class="box">' + (C.revisiones || []).map(function (r) {
+      return '<div class="ciarev"><b>' + esc(r.fecha) + " · " + esc(r.titulo) + "</b><p>" + esc(r.resumen) + "</p>" + ((r.cambios || []).length ? "<ul>" + r.cambios.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : "") + "</div>";
+    }).join("") + "</div>";
+    h += '<div class="row tools2"><button class="btn" type="button" id="ciaxray">Guardar en Xray</button><a class="btn ghost" href="#/carteras">Ir a Xray</a></div><p class="note" id="ciamsg"></p><p class="note">' + esc(C.aviso || "") + "</p>";
+    app.innerHTML = '<div class="fundpg pfpg">' + h + "</div>" + footer("rv");
+    app.querySelectorAll("[data-pf]").forEach(function (b) { b.addEventListener("click", function () { location.hash = "#/carteras-ia/" + b.getAttribute("data-pf"); }); });
+    var xb = document.getElementById("ciaxray");
+    if (xb) xb.addEventListener("click", function () {
+      var q = { id: uid(), name: "Carteras IA " + cur.nombre + " " + C.fecha, amount: null, lines: lines.map(function (l) { return { id: l.id, w: l.w }; }) };
+      PF.push(q); savePf(); location.hash = "#/cartera/" + encodeURIComponent(q.id);
+    });
+  }
   function viewEstado() {
     setTitle("Estado de fondos");
     var E = window.ESTADO || {}, P = esPer(ESS2.p), shown = FUNDS.filter(function (f) { return ESS2.t === "all" || f.t === ESS2.t; });
@@ -3988,6 +4030,7 @@
     if (p[0] === "agenda") { location.hash = "#/nota"; return; }
     if (p[0] === "volatilidad") return viewVolat();
     if (p[0] === "estado") return viewEstado();
+    if (p[0] === "carteras-ia") return viewCarterasIA(p[1] ? decodeURIComponent(p[1]) : "");
     if (p[0] === "nota") return viewNota();
     if (p[0] === "macro") { window.__goMacro = true; return viewNota(); }
     if (p[0] === "tecnico") return viewTecnico();
