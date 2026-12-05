@@ -3026,3 +3026,6 @@ details.mkall>summary{font-size:13px}
 #app .ciacrit b{text-align:right;font-weight:600}
 @media(max-width:800px){#app .ciacards{grid-template-columns:1fr}#app .cia2{grid-template-columns:1fr}#app .ciastep{grid-template-columns:36px 1fr}#app .ciastep .ciabar{grid-column:1/3}#app .ciacrit>div{grid-template-columns:1fr 40px}#app .ciacrit .ciabar{grid-column:1/3;order:3}#app .ciat .ciam td{padding-left:12px!important}}
 #app #pftable.ciat .table-wrap{max-height:none!important;overflow-y:visible!important;overflow-x:auto}
+
+#app .ciacards.c2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media(max-width:640px){#app .ciacards.c2{grid-template-columns:1fr!important}}
