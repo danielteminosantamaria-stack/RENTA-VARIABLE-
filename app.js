@@ -3587,11 +3587,11 @@
     return "rgb(" + a.map(function (c, i) { return Math.round(c + (b[i] - c) * k); }).join(",") + ")";
   }
   function sigMap(el, list, P) {
-    var W = el.clientWidth, H = W < 600 ? 640 : 520, byR = ESS2.m === "r";
+    var W = el.clientWidth, H = W < 600 ? Math.max(820, list.length * 22) : Math.max(600, Math.min(900, list.length * 13)), byR = ESS2.m === "r";
     var ab = list.map(function (f) { return isNum(f.ret && f.ret[P[0]]) ? Math.abs(f.ret[P[0]]) : null; }).filter(isNum).sort(function (a, b) { return a - b; }), RM = Math.max(ab[Math.floor(ab.length * 0.9)] || 0, 0.3);
     var groups = {};
     list.forEach(function (f) {
-      var m = pnum(String(f.aum || "").replace(/,/g, "")), v = Math.sqrt(isNum(m) && m > 0 ? m : 100);
+      var m = pnum(String(f.aum || "").replace(/,/g, "")), v = 1 + Math.min(2, Math.log(Math.max(isNum(m) ? m : 100, 10)) / Math.LN10 / 2); // tamaño suave: el mayor no pasa de 3 veces el menor, para que todos los nombres quepan
       var gk = (list.some(function (z) { return z.t === "etf"; }) && list.some(function (z) { return z.t !== "etf"; }) && f.t === "etf" ? "ETF · " : "") + (f.c || "Otros"); (groups[gk] = groups[gk] || []).push({ v: v, f: f, s: esSig(f, P) });
     });
     var G = Object.keys(groups).map(function (k) { return { v: groups[k].reduce(function (a, b) { return a + b.v; }, 0), k: k, items: groups[k] }; });
@@ -3600,10 +3600,10 @@
       var head = g.h > 46 && g.w > 60 ? 17 : 0;
       html += '<div class="smg" style="left:' + g.x + "px;top:" + g.y + "px;width:" + g.w + "px;height:" + g.h + 'px" title="' + esc(g.k) + '">' + (head ? '<span class="smgh">' + esc(g.k.replace(/^RV /, "")) + "</span>" : "") + "</div>";
       squarify(g.items, g.x + pad, g.y + head + pad, Math.max(1, g.w - pad * 2), Math.max(1, g.h - head - pad * 2)).forEach(function (t) {
-        var f = t.f, big = t.w > 70 && t.h > 38, mid = t.w > 44 && t.h > 26, fs = Math.max(10, Math.min(18, Math.sqrt(t.w * t.h) / 7));
-        var nm = f.n.replace(/\b(Fund|Fondo|UCITS|ETF|Acc|Accumulating|Class|Clase|EUR|USD|FI|R|A|D|B|C|E|H|LC|Inc)\b|\(.*?\)/g, "").replace(/\s+/g, " ").trim();
+        var f = t.f, big = t.w > 64 && t.h > 52, mid = t.h > 34, fs = Math.max(9, Math.min(17, t.w / 9, t.h / 3.2));
+        var nm = f.n.replace(/\(.*?\)|\b(Fund|Fondo|UCITS|ETF|Acc|acc|accumulating|Ac|Index|Stock|Investor|Active|Other|Currency|Snap|Assets|Accumulating|Accumulation|Shares|Share|Class|Clase|Hedged|Hdg|EUR|USD|FI|FIL|SICAV|Investment|Funds|Portfolio|Inc|Dis|Dist|Cap|LC|IC|R|A|A2|B|C|D|DE|E|F|H|I|N|P|Z|X|T)\b|\b[A-Z]?\d+\b|\s[-–]\s.*$/g, "").replace(/€/g, "").replace(/\bMarkets\b/g, "Mkts").replace(/\bEquities\b/g, "Eq.").replace(/\s+/g, " ").replace(/[\s\-–&]+$/, "").trim() || f.n;
         html += '<a class="smt" href="#/fondo/' + encodeURIComponent(f.id) + '" style="left:' + (t.x + 1) + "px;top:" + (t.y + 1) + "px;width:" + Math.max(0, t.w - 2) + "px;height:" + Math.max(0, t.h - 2) + "px;background:" + sigCol(byR ? (isNum(t.f.ret && t.f.ret[P[0]]) ? t.f.ret[P[0]] / RM * 3 : null) : t.s) + ";font-size:" + fs.toFixed(1) + 'px" title="' + esc(f.n + " · " + P[1] + ": " + (isNum(f.ret[P[0]]) ? nf(f.ret[P[0]], 2) + "%" : "sin dato") + " · " + (t.s === null ? "sin sigma" : esSg(t.s) + " sigmas")) + '">' +
-          (mid ? "<b>" + esc(nm) + "</b>" : "") + (function () { var rv = isNum(f.ret[P[0]]) ? (f.ret[P[0]] > 0 ? "+" : "") + nf(f.ret[P[0]], 2) + "%" : "–", sg = t.s === null ? "–" : esSg(t.s) + "σ"; return (mid ? "<em>" + (byR ? rv : sg) + "</em>" : "") + (big ? "<small>" + (byR ? sg : rv) + "</small>" : ""); })() + "</a>";
+          "<b>" + esc(nm) + "</b>" + (function () { var rv = isNum(f.ret[P[0]]) ? (f.ret[P[0]] > 0 ? "+" : "") + nf(f.ret[P[0]], 2) + "%" : "–", sg = t.s === null ? "–" : esSg(t.s) + "σ"; return (mid ? "<em>" + (byR ? rv : sg) + "</em>" : "") + (big ? "<small>" + (byR ? sg : rv) + "</small>" : ""); })() + "</a>";
       });
     });
     el.style.height = H + "px"; el.innerHTML = html;
