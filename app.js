@@ -136,7 +136,7 @@
   function homeSection(title, tiles) { return '<h2 class="sec">' + esc(title) + '</h2><div class="tiles">' + tiles.join("") + "</div>"; }
   function alertsHtml() {
     var L = [];
-    FUNDS.forEach(function (f) {
+    FUNDS.concat(ETFF).forEach(function (f) {
       var best = null;
       [ESP[0], ESP[1], ESP[2]].forEach(function (p) { var n = esSig(f, p); if (n !== null && Math.abs(n) >= SIG_MIN && (!best || Math.abs(n) > Math.abs(best[0]))) best = [n, p[1]]; });
       if (best) L.push([best[0], best[1], f]);
@@ -144,9 +144,9 @@
     if (!L.length) return "";
     L.sort(function (a, b) { return Math.abs(b[0]) - Math.abs(a[0]); });
     var bell = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/></svg>';
-    return '<section class="alrt"><div class="alh"><span class="alb">' + bell + '</span><h3>Alertas: movimientos poco comunes</h3><span class="alpill">' + L.length + (L.length === 1 ? " fondo" : " fondos") + '</span><a class="alm" href="#/estado">' + (L.length > 4 ? "Ver los " + L.length + " en " : "Ver ") + 'Estado de fondos →</a></div><div class="alrow">' + L.slice(0, 4).map(function (x) {
+    return '<section class="alrt"><div class="alh"><span class="alb">' + bell + '</span><h3>Alertas: movimientos poco comunes</h3><span class="alpill">' + L.length + (L.some(function (x) { return x[2].t === "etf"; }) ? (L.length === 1 ? " fondo o ETF" : " fondos y ETF") : L.length === 1 ? " fondo" : " fondos") + '</span><a class="alm" href="#/estado">' + (L.length > 4 ? "Ver los " + L.length + " en " : "Ver ") + 'Estado de fondos →</a></div><div class="alrow">' + L.slice(0, 4).map(function (x) {
       var up = x[0] > 0;
-      return '<a class="alc ' + (up ? "up" : "dn") + '" href="#/fondo/' + encodeURIComponent(x[2].id) + '"><span class="alsg">' + (up ? "▲" : "▼") + " " + esSg(x[0]) + '<small>sigmas</small></span><b>' + esc(x[2].n) + '</b><span class="alp">' + esc(x[1]) + " · " + esc(x[2].g) + '</span></a>';
+      return '<a class="alc ' + (up ? "up" : "dn") + '" href="#/fondo/' + encodeURIComponent(x[2].id) + '"><span class="alsg">' + (up ? "▲" : "▼") + " " + esSg(x[0]) + '<small>sigmas</small></span><b>' + esc(x[2].n) + '</b><span class="alp">' + esc(x[1]) + (x[2].t === "etf" ? " · ETF" : "") + " · " + esc(x[2].g) + '</span></a>';
     }).join("") + '</div></section>';
   }
   function hoyHtml() {
@@ -4235,6 +4235,8 @@
     else if (site.classList.contains("mopen") && (e.target.closest(".site nav a") || !e.target.closest("header.site"))) setMenu(false);
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+  // el enlace de las alertas de portada abre Estado de fondos con todos los tipos, para ver las mismas alertas
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".alrt .alm")) { ESS2.t = "all"; ESS2.f = ""; } });
   function route() {
     markNav();
     var h = (location.hash || "#/").replace(/^#/, ""), p = h.split("/").filter(Boolean);
