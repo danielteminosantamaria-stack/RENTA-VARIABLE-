@@ -3824,10 +3824,15 @@
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Nota diaria y macro</h1>';
     if (!a) { app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay nota publicada. Aparecerá tras la próxima ejecución diaria.</div>' + macroBlock() + footer("rv"); macroBind(); return; }
     h += '<p class="sub">' + esc(a.titulo || "") + (a.fecha ? " (" + esc(a.fecha) + ")" : "") + ". Material de análisis, no una recomendación.</p>";
+    function vixVar() {
+      var V = window.VOLAT; if (!V || !isNum(V.vix)) return null;
+      var pv = isNum(V.vixchg) ? V.vix / (1 + V.vixchg / 100) : null;
+      return { u: "idx", dec: 2, v: V.vix, p: pv, d: String(V.fecha || "").replace(/ de /g, " ").replace(/ \d{4}$/, ""), ser: pv === null ? [] : [["ant", pv], ["hoy", V.vix]] };
+    }
     function nribbon() {
       var spec = [["ust10", "Treasury 10 años"], ["vix", "VIX"], ["hy_us", "Diferencial high yield"], ["eur12", "Euríbor 12 meses"]];
       var t = spec.map(function (z) {
-        var x = mxV(z[0]); if (!x) return "";
+        var x = z[0] === "vix" ? vixVar() : z[0] === "hy_us" ? ((window.CINTA || {}).hy_us || null) : mxV(z[0]); if (!x) return "";
         var dl = isNum(x.p) ? x.v - x.p : null, dtxt = "";
         if (dl !== null) { var pb = x.u === "%"; var vv = pb ? dl * 100 : dl; dtxt = Math.abs(vv) < (pb ? 0.5 : 0.005) ? "sin cambios" : (vv > 0 ? "▲ +" : "▼ −") + nf(Math.abs(vv), pb ? 0 : 2) + (pb ? " pb" : ""); }
         var sr = (x.ser || []).map(function (p) { return p[1]; }).filter(isNum), sp = "";

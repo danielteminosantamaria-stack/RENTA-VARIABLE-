@@ -253,57 +253,6 @@ window.MACRO = {
    "p": 4.2,
    "pd": "sep 2026",
    "dec": 1
-  },
-  {
-   "id": "hy_us",
-   "g": "bon",
-   "n": "Diferencial high yield EE.UU.",
-   "short": "Diferencial high yield",
-   "u": "%",
-   "dec": 2,
-   "v": 3.48,
-   "d": "2 dic 2026",
-   "p": 3.51,
-   "pd": "1 dic 2026",
-   "ser": [
-    [
-     "27 nov",
-     3.68
-    ],
-    [
-     "30 nov",
-     3.6
-    ],
-    [
-     "1 dic",
-     3.51
-    ],
-    [
-     "2 dic",
-     3.48
-    ]
-   ]
-  },
-  {
-   "id": "vix",
-   "g": "mer",
-   "n": "VIX",
-   "u": "idx",
-   "dec": 2,
-   "v": 19.89,
-   "d": "4 dic 2026",
-   "p": 18.46,
-   "pd": "3 dic 2026 (implícito en la variación del día)",
-   "ser": [
-    [
-     "3 dic",
-     18.46
-    ],
-    [
-     "4 dic",
-     19.89
-    ]
-   ]
   }
  ],
  "expect": [
