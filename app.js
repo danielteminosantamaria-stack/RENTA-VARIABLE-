@@ -3428,7 +3428,7 @@
   function esPc(n) { return n === null || n === undefined ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "") + nf(Math.abs(n), 1) + "%"; }
   function esLvl(n) { return n === null ? "" : Math.abs(n) >= SIG_MIN ? " l2" : Math.abs(n) >= 1.5 ? " l1" : ""; }
   function esLast(L) { var m = ""; (L || FUNDS).forEach(function (f) { var d = String(f.nd || "").split("/").reverse().join(""); if (d > m) m = d; }); return m ? m.slice(6) + "/" + m.slice(4, 6) + "/" + m.slice(0, 4) : ""; }
-  var ESS2 = { p: "w1", o: "dn", t: "rv", f: "", c: "", d: -1 };
+  var ESS2 = { p: "w1", o: "dn", t: "rv", f: "", c: "", d: -1, m: "r" };
   function esDist(rows) {
     var v = rows.filter(function (x) { return x.s !== null; }).map(function (x) { return x.s; });
     if (!v.length) return "";
@@ -3616,11 +3616,12 @@
     return "rgb(" + a.map(function (c, i) { return Math.round(c + (b[i] - c) * k); }).join(",") + ")";
   }
   function sigMap(el, list, P) {
-    var W = el.clientWidth, H = W < 600 ? 640 : 520;
+    var W = el.clientWidth, H = W < 600 ? 640 : 520, byR = ESS2.m === "r";
+    var ab = list.map(function (f) { return isNum(f.ret && f.ret[P[0]]) ? Math.abs(f.ret[P[0]]) : null; }).filter(isNum).sort(function (a, b) { return a - b; }), RM = Math.max(ab[Math.floor(ab.length * 0.9)] || 0, 0.3);
     var groups = {};
     list.forEach(function (f) {
       var m = pnum(String(f.aum || "").replace(/,/g, "")), v = Math.sqrt(isNum(m) && m > 0 ? m : 100);
-      (groups[f.c || "Otros"] = groups[f.c || "Otros"] || []).push({ v: v, f: f, s: esSig(f, P) });
+      var gk = (list.some(function (z) { return z.t === "etf"; }) && list.some(function (z) { return z.t !== "etf"; }) && f.t === "etf" ? "ETF · " : "") + (f.c || "Otros"); (groups[gk] = groups[gk] || []).push({ v: v, f: f, s: esSig(f, P) });
     });
     var G = Object.keys(groups).map(function (k) { return { v: groups[k].reduce(function (a, b) { return a + b.v; }, 0), k: k, items: groups[k] }; });
     var html = "", pad = 2;
@@ -3630,8 +3631,8 @@
       squarify(g.items, g.x + pad, g.y + head + pad, Math.max(1, g.w - pad * 2), Math.max(1, g.h - head - pad * 2)).forEach(function (t) {
         var f = t.f, big = t.w > 70 && t.h > 38, mid = t.w > 44 && t.h > 26, fs = Math.max(10, Math.min(18, Math.sqrt(t.w * t.h) / 7));
         var nm = f.n.replace(/\b(Fund|Fondo|UCITS|ETF|Acc|Accumulating|Class|Clase|EUR|USD|FI|R|A|D|B|C|E|H|LC|Inc)\b|\(.*?\)/g, "").replace(/\s+/g, " ").trim();
-        html += '<a class="smt" href="#/fondo/' + encodeURIComponent(f.id) + '" style="left:' + (t.x + 1) + "px;top:" + (t.y + 1) + "px;width:" + Math.max(0, t.w - 2) + "px;height:" + Math.max(0, t.h - 2) + "px;background:" + sigCol(t.s) + ";font-size:" + fs.toFixed(1) + 'px" title="' + esc(f.n + " · " + P[1] + ": " + (isNum(f.ret[P[0]]) ? nf(f.ret[P[0]], 2) + "%" : "sin dato") + " · " + (t.s === null ? "sin sigma" : esSg(t.s) + " sigmas")) + '">' +
-          (mid ? "<b>" + esc(nm) + "</b>" : "") + (mid ? "<em>" + (t.s === null ? "–" : esSg(t.s) + "σ") + "</em>" : "") + (big && isNum(f.ret[P[0]]) ? "<small>" + (f.ret[P[0]] > 0 ? "+" : "") + nf(f.ret[P[0]], 2) + "%</small>" : "") + "</a>";
+        html += '<a class="smt" href="#/fondo/' + encodeURIComponent(f.id) + '" style="left:' + (t.x + 1) + "px;top:" + (t.y + 1) + "px;width:" + Math.max(0, t.w - 2) + "px;height:" + Math.max(0, t.h - 2) + "px;background:" + sigCol(byR ? (isNum(t.f.ret && t.f.ret[P[0]]) ? t.f.ret[P[0]] / RM * 3 : null) : t.s) + ";font-size:" + fs.toFixed(1) + 'px" title="' + esc(f.n + " · " + P[1] + ": " + (isNum(f.ret[P[0]]) ? nf(f.ret[P[0]], 2) + "%" : "sin dato") + " · " + (t.s === null ? "sin sigma" : esSg(t.s) + " sigmas")) + '">' +
+          (mid ? "<b>" + esc(nm) + "</b>" : "") + (function () { var rv = isNum(f.ret[P[0]]) ? (f.ret[P[0]] > 0 ? "+" : "") + nf(f.ret[P[0]], 2) + "%" : "–", sg = t.s === null ? "–" : esSg(t.s) + "σ"; return (mid ? "<em>" + (byR ? rv : sg) + "</em>" : "") + (big ? "<small>" + (byR ? sg : rv) + "</small>" : ""); })() + "</a>";
       });
     });
     el.style.height = H + "px"; el.innerHTML = html;
@@ -3657,7 +3658,7 @@
     h += '<div class="kpis es2kp">' + kpi("Mediana de " + (ESS2.t === "etf" ? "los ETF" : ESS2.t === "all" ? "todos" : "los fondos") + " (" + P[1].toLowerCase() + ")", ret(med)) + kpiF("dn", "Caídas poco comunes", dn + " de " + tot) + kpiF("up", "Subidas poco comunes", up + " de " + tot) + kpi(ESS2.t === "etf" ? "ETF analizados" : ESS2.t === "all" ? "Analizados" : "Fondos analizados", String(tot)) + "</div>" +
       (ESS2.f ? '<p class="note es2flt">Mostrando solo los ' + NN + ' con ' + (ESS2.f === "dn" ? "caídas" : "subidas") + ' poco comunes. <a href="#" id="esflt0">Ver todos</a></p>' : "");
     h += '<p class="note">' + esc(ctx) + '</p>';
-    h += '<h2 class="sec">Mapa de sigmas <small class="muted">' + esc(P[1].toLowerCase()) + '</small></h2><div class="smap" id="smap" role="img" aria-label="Mapa de sigmas por categoría"></div><p class="note smleg"><span class="smk" style="background:' + sigCol(-3) + '"></span>Caída fuerte <span class="smk" style="background:' + sigCol(-1.5) + '"></span>Caída <span class="smk" style="background:' + sigCol(0) + '"></span>Normal <span class="smk" style="background:' + sigCol(1.5) + '"></span>Subida <span class="smk" style="background:' + sigCol(3) + '"></span>Subida fuerte. Cada recuadro es un fondo agrupado por categoría; el tamaño depende del patrimonio y el color de las sigmas del periodo elegido arriba. Pulsa en uno para abrir su ficha.</p>';
+    h += '<h2 class="sec">Mapa de ' + (ESS2.m === "r" ? "resultados" : "sigmas") + ' <small class="muted">' + esc(P[1].toLowerCase()) + '</small></h2><div class="chips cats es2chips" role="group" aria-label="Color del mapa">' + [["r", "Color por rentabilidad"], ["s", "Color por sigmas"]].map(function (o) { return '<button type="button" class="chip smm" aria-pressed="' + (o[0] === ESS2.m ? "true" : "false") + '" data-m="' + o[0] + '">' + o[1] + "</button>"; }).join("") + '</div><div class="smap" id="smap" role="img" aria-label="Mapa de sigmas por categoría"></div><p class="note smleg"><span class="smk" style="background:' + sigCol(-3) + '"></span>Caída fuerte <span class="smk" style="background:' + sigCol(-1.5) + '"></span>Caída <span class="smk" style="background:' + sigCol(0) + '"></span>Normal <span class="smk" style="background:' + sigCol(1.5) + '"></span>Subida <span class="smk" style="background:' + sigCol(3) + '"></span>Subida fuerte. Cada recuadro es un fondo o ETF agrupado por categoría; el tamaño depende del patrimonio y el color de ' + (ESS2.m === "r" ? "la rentabilidad (la escala se ajusta a los movimientos habituales del periodo)" : "las sigmas") + ' del periodo elegido arriba. Pulsa en uno para abrir su ficha.</p>';
     function sth(k, l) {
       var on = ESS2.c === k;
       return '<th scope="col" class="srt' + (on ? " on" : "") + '" aria-sort="' + (on ? (ESS2.d === -1 ? "descending" : "ascending") : "none") + '"><button type="button" class="sbtn" data-sc="' + k + '" title="Ordenar por esta columna">' + esc(l) + '<i>' + (on ? (ESS2.d === -1 ? "▼" : "▲") : "↕") + "</i></button></th>";
@@ -3693,6 +3694,7 @@
         }).join("") + "</tbody></table></div>";
     });
     app.innerHTML = h + footer("rv");
+    Array.prototype.forEach.call(document.querySelectorAll(".smm"), function (b) { b.addEventListener("click", function () { ESS2.m = b.getAttribute("data-m"); viewEstado(); }); });
     var smEl = document.getElementById("smap");
     if (smEl) { sigMap(smEl, shown, P); var smW = smEl.clientWidth; window.onresize = function () { var e = document.getElementById("smap"); if (e && Math.abs(e.clientWidth - smW) > 20) { smW = e.clientWidth; sigMap(e, shown, P); } }; }
     Array.prototype.forEach.call(document.querySelectorAll(".es2t2 tbody tr"), function (tr) { function go() { location.hash = "#/fondo/" + encodeURIComponent(tr.getAttribute("data-id")); } tr.addEventListener("click", go); tr.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); }); });
