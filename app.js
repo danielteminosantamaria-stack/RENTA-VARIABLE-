@@ -318,7 +318,7 @@
   var state = {
     rf: { view: "list", g: null, cat: null, q: "", sort: "n", dir: 1, pick: false, cols: loadCols("rf") },
     rv: { view: "list", g: null, cat: null, q: "", sort: "n", dir: 1, pick: false, cols: loadCols("rv") },
-    etf: { view: "list", g: null, cat: null, q: "", sort: "n", dir: 1, pick: false, cols: loadCols("etf") },
+    etf: { view: "list", g: null, cat: null, q: "", sort: "n", dir: 1, pick: false, sig: "", cols: loadCols("etf") },
     cx: "vol1", cy: "y1", front: true
   };
 
@@ -328,13 +328,23 @@
     });
   }
 
+  // Señales de ETF (momentum y base), calculadas una vez con los datos cargados
+  var ETFSIG = null;
+  function etfSigMap() {
+    if (!ETFSIG) {
+      var S = etfSenales(ETFF); ETFSIG = { mom: {}, base: {}, nmom: S.nmom, nbase: S.nbase };
+      S.mom.top.concat(S.mom.rest).forEach(function (x) { ETFSIG.mom[x.f.id] = x.s; });
+      S.base.top.concat(S.base.rest).forEach(function (x) { ETFSIG.base[x.f.id] = x.s; });
+    }
+    return ETFSIG;
+  }
   function filtered(t) {
-    var s = state[t];
-    return ofType(t).filter(function (f) { return (!s.g || f.g === s.g) && (!s.cat || f.c === s.cat) && matches(f, s.q); });
+    var s = state[t], sg = t === "etf" && s.sig ? etfSigMap()[s.sig] : null;
+    return ofType(t).filter(function (f) { return (!s.g || f.g === s.g) && (!s.cat || f.c === s.cat) && (!sg || sg[f.id] !== undefined) && matches(f, s.q); });
   }
   function sorted(t, list) {
     var s = state[t], c = cols(t).filter(function (x) { return x.k === s.sort; })[0];
-    var get = s.sort === "st" ? function (f) { return f.stars || null; } : s.sort === "n" ? function (f) { return f.n; } : c ? c.v : function (f) { return f.n; };
+    var get = s.sort === "sc" ? function (f) { var m = etfSigMap()[s.sig]; return m ? m[f.id] : null; } : s.sort === "st" ? function (f) { return f.stars || null; } : s.sort === "n" ? function (f) { return f.n; } : c ? c.v : function (f) { return f.n; };
     return list.slice().sort(function (a, b) {
       var x = get(a), y = get(b);
       var nx = x == null || x === "" || (typeof x === "number" && !isNum(x));
@@ -366,6 +376,9 @@
       '<label class="catsel"><span class="muted">Categoría</span><select id="catsel"><option value="">Todas (' + ofType(t).length + ")</option>" + cats.map(function (c) {
         return '<option value="' + esc(c) + '"' + (s.cat === c ? " selected" : "") + ">" + esc(c) + " (" + cc[c] + ")</option>";
       }).join("") + "</select></label>" +
+      (t === "etf" ? '<div class="etfsig"><span class="muted">Señal</span><div class="chips" role="group" aria-label="Señal">' + [["", "Todos (" + ofType(t).length + ")"], ["mom", "Con momentum (" + etfSigMap().nmom + ")"], ["base", "Con base (" + etfSigMap().nbase + ")"]].map(function (o) {
+        return '<button type="button" class="chip" data-sig="' + o[0] + '" aria-pressed="' + (s.sig === o[0]) + '">' + o[1] + "</button>";
+      }).join("") + "</div></div>" + (s.sig ? '<p class="note etfsignote">' + (s.sig === "mom" ? "Suben en el último mes y llevan meses de tendencia alcista: mes en positivo, 3 meses al menos +3%, 6 meses al menos +5% y 1 año al menos +10%. La puntuación combina el ranking de rentabilidad, el Sharpe y la caída máxima." : "Subieron en el último año pero llevan meses de lado, con volatilidad reciente baja: posibles bases antes de un nuevo tramo. La puntuación premia lo plano del último trimestre, el avance previo y la calma de la volatilidad.") + " Se calcula solo con rentabilidades y volatilidad, sin precios diarios ni volumen, y no es una recomendación de compra." + "</p>" : "") : "") +
       '<div class="filters"><div class="search">' + icon() +
       '<input id="q" type="search" placeholder="Buscar por nombre o ISIN" value="' + esc(s.q) + '" aria-label="Buscar fondo" autocomplete="off"></div>' +
       (s.view === "list" ? '<button type="button" class="chip" id="allBtn" aria-pressed="' + allCols(t) + '">Todos los campos</button><button type="button" class="chip" id="pickBtn" aria-expanded="' + s.pick + '">Columnas</button>' : "") + "</div>" +
@@ -374,6 +387,13 @@
 
     app.querySelectorAll("[data-view]").forEach(function (b) {
       b.addEventListener("click", function () { s.view = b.getAttribute("data-view"); viewList(t); });
+    });
+    app.querySelectorAll("[data-sig]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        s.sig = b.getAttribute("data-sig");
+        if (s.sig) { s.sort = "sc"; s.dir = -1; } else if (s.sort === "sc") { s.sort = "n"; s.dir = 1; }
+        viewList(t);
+      });
     });
     var cs = document.getElementById("catsel");
     cs.addEventListener("change", function () { s.cat = cs.value || null; viewList(t); document.getElementById("catsel").focus(); });
@@ -387,7 +407,7 @@
           s.prev = s.cols.slice();
           s.cols = s.cols.concat(metricsFor(t).map(function (m) { return m.k; }).filter(function (k) { return s.cols.indexOf(k) === -1; }));
         }
-        if (s.sort !== "n" && s.sort !== "st" && s.cols.indexOf(s.sort) === -1) { s.sort = "n"; s.dir = 1; }
+        if (s.sort !== "n" && s.sort !== "st" && s.sort !== "sc" && s.cols.indexOf(s.sort) === -1) { s.sort = "n"; s.dir = 1; }
         saveCols(t); viewList(t);
       });
     }
@@ -419,7 +439,7 @@
       b.addEventListener("click", function () {
         var k = b.getAttribute("data-col"), i = s.cols.indexOf(k);
         if (i !== -1) { if (s.cols.length > 1) s.cols.splice(i, 1); } else s.cols.push(k);
-        if (s.sort !== "n" && s.sort !== "st" && s.cols.indexOf(s.sort) === -1) { s.sort = "n"; s.dir = 1; }
+        if (s.sort !== "n" && s.sort !== "st" && s.sort !== "sc" && s.cols.indexOf(s.sort) === -1) { s.sort = "n"; s.dir = 1; }
         saveCols(t); renderPicker(t); renderBody(t);
       });
     });
@@ -451,13 +471,14 @@
       return '<th scope="col"' + (on ? ' aria-sort="' + (s.dir > 0 ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + k + '">' +
         l + (on ? (s.dir > 0 ? " ↑" : " ↓") : "") + "</button></th>";
     }
-    body.innerHTML = '<div class="table-wrap"><table><thead><tr>' + th("n", "Fondo") + th("st", "Morningstar") +
+    body.innerHTML = '<div class="table-wrap"><table><thead><tr>' + th("n", "Fondo") + th("st", "Morningstar") + (t === "etf" && s.sig ? th("sc", "Puntuación") : "") +
       c.map(function (x) { return th(x.k, x.l); }).join("") + "</tr></thead><tbody>" +
       rows.map(function (f) {
         return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><div class="fw"><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ftxt"><b>' + esc(f.n) +
           (f.idx ? '<span class="tag">Indexado</span>' : "") + "</b><small>" + esc(f.g) + (f.c ? " · " + esc(f.c) : "") + vlTag(f) +
           "</small></span></div></td>" +
           '<td class="mst">' + (f.stars ? '<span role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) + "</span>" : '<span class="muted">–</span>') + "</td>" +
+          (t === "etf" && s.sig ? '<td class="num"><b>' + esc(String(etfSigMap()[s.sig][f.id])) + "</b></td>" : "") +
           c.map(function (x) { return "<td>" + x.r(f) + "</td>"; }).join("") + "</tr>";
       }).join("") + "</tbody></table></div>";
     if (keep) { var tw = body.querySelector(".table-wrap"); tw.scrollLeft = keep[0]; tw.scrollTop = keep[1]; }
@@ -3543,56 +3564,6 @@
     return { n: U.length, mom: pick(mom, 8, 2), nmom: mom.length, base: pick(base, 8, 2), nbase: base.length, pct: function (f) { return Math.round(rank(f) * 100); } };
   }
 
-  function viewEtfSenales(tab) {
-    var isM = tab !== "base", S = etfSenales(ETFF), cur = isM ? S.mom : S.base, nTot = isM ? S.nmom : S.nbase;
-    setTitle(isM ? "ETF con momentum" : "ETF con base");
-    function f1(x) { return nf(x, 1); }
-    function pc1(x) { return nf(x, 1) + "%"; }
-    function reason(x) {
-      var f = x.f, r = f.ret, sh = f.sharpe && f.sharpe[0], dd = f.dd && f.dd[0], s = "";
-      if (isM) {
-        s = "Sube en los cuatro plazos: " + pc1(r.m1) + " en 1 mes, " + pc1(r.m3) + " en 3 meses, " + pc1(r.m6) + " en 6 meses y " + pc1(r.y1) + " en 1 año. Su fuerza relativa está en el percentil " + S.pct(f) + " de los " + S.n + " ETF analizados.";
-        if (isNum(sh)) s += " Sharpe a 1 año de " + nf(sh, 2) + (isNum(dd) ? " y caída máxima a 1 año de " + pc1(dd) : "") + ".";
-      } else {
-        s = "Venía de subir " + pc1(r.y1) + " en 1 año y ahora lleva 3 meses sin dirección: " + pc1(r.m3) + " en 3 meses, " + pc1(r.m1) + " en el último mes y " + pc1(r.m6) + " en 6 meses.";
-        if (isNum(f.vol[1]) && f.vol[1] > 0) s += x.ratio < 1 ? " La volatilidad de 1 año (" + pc1(f.vol[0]) + ") es menor que la de 3 años (" + pc1(f.vol[1]) + "), señal de que el precio se está calmando." : " La volatilidad de 1 año (" + pc1(f.vol[0]) + ") sigue por encima de la de 3 años (" + pc1(f.vol[1]) + "), así que la base todavía no está del todo asentada.";
-        if (isNum(dd)) s += " Caída máxima a 1 año de " + pc1(dd) + ".";
-      }
-      return s;
-    }
-    function watch(x) {
-      var f = x.f, r = f.ret, t10 = f.top10, us = f.reg && /Estados Unidos/.test(String(f.reg[0])) ? pnum(f.reg[1]) : null, w = [];
-      if (isM) {
-        if (x.ext) w.push("ha subido " + pc1(r.m1) + " en un mes, está muy extendido y cabe esperar un respiro");
-        if (f.vol[0] >= 30) w.push("volatilidad de " + pc1(f.vol[0]) + " a 1 año, conviene un tamaño de posición contenido");
-        if (isNum(t10) && t10 >= 50) w.push("concentración: los 10 primeros valores pesan " + pc1(t10));
-        if (us !== null && us >= 70) w.push(nf(us, 0) + "% en Estados Unidos");
-        if (!w.length) w.push("que el mes y los 3 meses sigan en positivo");
-        return w.slice(0, 2).join("; ");
-      }
-      w.push("que 1 mes y 3 meses pasen a positivo a la vez (hoy " + f1(r.m1) + "% y " + f1(r.m3) + "%)");
-      w.push("se daría por rota la base si cae más de un 8% en 3 meses");
-      if (f.vol[0] >= 30) w.push("volatilidad alta de " + pc1(f.vol[0]));
-      return w.slice(0, 3).join("; ");
-    }
-    function row(x, i) {
-      var f = x.f, r = f.ret;
-      return '<tr class="pfrow ciar" style="--c:#3b4a63"><td class="fund"><div class="pfn"><span class="pfl">' + logoOrInit(f.g) + '</span><div class="pft"><a href="#/fondo/' + encodeURIComponent(f.id) + '"><b>' + esc(f.n) + "</b></a><small>" + esc(f.g) + " · " + esc(f.c) + "</small></div></div></td>" +
-        '<td class="pfw"><b class="ciaw">' + (i + 1) + '</b></td><td>' + ret(r.m1, 1) + "</td><td>" + ret(r.m3, 1) + "</td><td>" + ret(r.m6, 1) + "</td><td>" + ret(r.y1, 1) + '</td><td class="num">' + pct(f.vol[0], false, 1) + '</td><td class="num">' + (f.sharpe && isNum(f.sharpe[0]) ? dec(f.sharpe[0]) : "–") + "</td></tr>" +
-        '<tr class="ciam"><td colspan="8"><div class="ciamx"><b>' + (isM ? "Momentum" : "Base") + '<span class="ciasc" title="Puntuación del modelo, de 0 a 100">' + x.s + ' / 100</span></b> ' + esc(reason(x)) + '<span class="ciav">A vigilar: ' + esc(watch(x)) + "</span></div></td></tr>";
-    }
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><div class="ciahero phero"><div><h1>' + (isM ? "ETF con momentum" : "ETF con base") + '</h1><p class="sub">' + (isM ? "ETF que ya están subiendo en todos los plazos y con el mejor comportamiento relativo del universo, candidatos a seguir haciéndolo." : "ETF que subieron con fuerza durante el último año, llevan unos meses sin dirección y han formado una base desde la que podrían reanudar la subida.") + '</p></div><div class="ciadate"><small>Datos a</small><b>' + esc(META.etf || "") + '</b><small>ETF analizados</small><b>' + S.n + "</b></div></div>";
-    h += '<div class="ciacards c2" role="tablist"><a class="ciacard' + (isM ? " on" : "") + '" role="tab" aria-selected="' + isM + '" href="#/etf-momentum"><small>Pestaña</small><b>Momentum</b><em>' + S.nmom + ' ETF cumplen el filtro</em></a><a class="ciacard' + (!isM ? " on" : "") + '" role="tab" aria-selected="' + !isM + '" href="#/etf-base"><small>Pestaña</small><b>Con base</b><em>' + S.nbase + " ETF cumplen el filtro</em></a></div>";
-    if (!cur.top.length) { app.innerHTML = '<div class="fundpg pfpg">' + h + '<div class="empty box">Ningún ETF cumple ahora el filtro.</div></div>' + footer("rv"); return; }
-    h += '<h2 class="sec">' + (isM ? "ETF recomendados por momentum" : "ETF con base formada") + '</h2><div id="pftable" class="ciat"><div class="table-wrap"><table><thead><tr><th scope="col">ETF</th><th scope="col">Nº</th><th scope="col">1 mes</th><th scope="col">3 meses</th><th scope="col">6 meses</th><th scope="col">1 año</th><th scope="col">Vol. 1a</th><th scope="col">Sharpe 1a</th></tr></thead><tbody>' + cur.top.map(row).join("") + "</tbody></table></div></div>";
-    if (cur.rest.length) h += '<h2 class="sec">También cumplen el filtro</h2><div class="box"><p class="muted">Se dejan fuera de la lista principal para no repetir más de dos ETF de la misma categoría: ' + cur.rest.map(function (x) { return '<a href="#/fondo/' + encodeURIComponent(x.f.id) + '">' + esc(x.f.n) + "</a> (" + x.s + ")"; }).join(", ") + ".</p></div>";
-    var crit = isM ? [["Fuerza relativa", "60%", "Percentil en 1, 3, 6 y 12 meses frente al resto, con más peso en 3 y 6 meses"], ["Calidad de la subida", "25%", "Sharpe a 1 año"], ["Caída contenida", "15%", "Caída máxima a 1 año"]] : [["Lateralidad a 3 meses", "25%", "Cuanto más plano, mejor"], ["Subida previa", "25%", "Rentabilidad a 1 año, hasta el 40%"], ["Lateralidad a 1 mes", "15%", "Sin giros bruscos recientes"], ["Volatilidad en calma", "15%", "Volatilidad de 1 año frente a la de 3 años"], ["Sharpe y caída máxima", "20%", "Calidad de la subida previa y daño sufrido"]];
-    var gate = isM ? "Filtro de entrada: sube en 1 mes, al menos un 3% en 3 meses, un 5% en 6 meses y un 10% en 1 año. Se excluyen los ETF de volatilidad y los de opciones cubiertas." : "Filtro de entrada: subida de al menos un 10% en 1 año, rentabilidad positiva en el año, entre un menos 4,5% y un 4% en 1 mes, entre un menos 5% y un 3% en 3 meses, y entre un menos 12% y un 8% en 6 meses. Se excluyen los que ya están en tendencia alcista clara.";
-    h += '<h2 class="sec">Cómo se puntúa</h2><div class="box"><p>' + esc(gate) + '</p><div class="ciacrit">' + crit.map(function (c) { return "<div><span>" + esc(c[0]) + '</span><span class="ciabar"><i style="width:' + Math.round(parseInt(c[1], 10) / Math.max.apply(null, crit.map(function (q) { return parseInt(q[1], 10); })) * 100) + '%"></i></span><b>' + c[1] + "</b></div>"; }).join("") + '</div><p class="muted">' + crit.map(function (c) { return esc(c[0]) + ": " + esc(c[2]); }).join(". ") + ".</p></div>";
-    h += '<p class="note">Lectura cuantitativa a partir de las rentabilidades, volatilidad y Sharpe de la hoja de ETF del Drive y de la web, que se actualiza sola con los datos diarios. No dispone de precios diarios ni de volumen, así que la base se infiere de las rentabilidades y la volatilidad, no de un gráfico. No es una recomendación personalizada: la decisión de inversión corresponde al cliente con su asesor. Rentabilidad pasada no garantiza resultados futuros.</p>';
-    app.innerHTML = '<div class="fundpg pfpg">' + h + "</div>" + footer("rv");
-  }
-  // ---------- mapa de sigmas (treemap por categoría) ----------
   function squarify(items, x, y, w, h) {
     // items: [{v, ...}] con v > 0; devuelve el mismo array con x, y, w, h
     var out = [], rest = items.slice().sort(function (a, b) { return b.v - a.v; }), tot = rest.reduce(function (a, b) { return a + b.v; }, 0);
@@ -4397,8 +4368,7 @@
     if (p[0] === "volatilidad") return viewVolat();
     if (p[0] === "estado") return viewEstado();
     if (p[0] === "carteras-ia") return viewCarterasIA(p[1] ? decodeURIComponent(p[1]) : "");
-    if (p[0] === "etf-momentum") return viewEtfSenales("momentum");
-    if (p[0] === "etf-base") return viewEtfSenales("base");
+    if (p[0] === "etf-momentum" || p[0] === "etf-base") { state.etf.sig = p[0] === "etf-base" ? "base" : "mom"; state.etf.sort = "sc"; state.etf.dir = -1; location.replace("#/etf"); return; }
     if (p[0] === "nota") return viewNota();
     if (p[0] === "macro") { window.__goMacro = true; return viewNota(); }
     if (p[0] === "tecnico") return viewTecnico();
