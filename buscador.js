@@ -1,7 +1,8 @@
 /* Buscador global y página de gestora. */
 (function () {
   "use strict";
-  var FUNDS = (window.DATA && window.DATA.funds) || [];
+  // fondos y ETF: el buscador y las páginas de gestora cubren las dos hojas
+  var FUNDS = ((window.DATA && window.DATA.funds) || []).concat((window.DATAETF && window.DATAETF.funds) || []);
   function UI() { return window.CFUI || {}; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
@@ -52,10 +53,11 @@
   var GS = { sort: "y1", dir: -1 };
   function viewGestora(app, setTitle, name) {
     var u = UI(), list = FUNDS.filter(function (f) { return f.g === name; });
-    if (!list.length) { app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Gestora no encontrada</h1>'; return; }
+    if (!list.length) { setTitle("Gestora no encontrada"); app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Gestora no encontrada</h1><p class="sub">No hay fondos ni ETF de ' + esc(name) + ' en la web.</p>' + (u.footer ? u.footer("rv") : ""); return; }
     setTitle(name);
-    var rv = list.filter(function (f) { return f.t === "rv"; }).length, rf = list.length - rv;
-    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><div class="fhead gh"><span class="flogo big" aria-hidden="true">' + (u.logo ? u.logo(name) : "") + "</span><div><h1>" + esc(name) + '</h1><p class="muted">' + list.length + (list.length === 1 ? " fondo" : " fondos") + " en seguimiento · " + rv + " renta variable y mixtos · " + rf + " renta fija</p></div></div>" +
+    var rv = list.filter(function (f) { return f.t === "rv"; }).length, rf = list.filter(function (f) { return f.t === "rf"; }).length, et = list.length - rv - rf;
+    var parts = []; if (rv) parts.push(rv + " renta variable"); if (rf) parts.push(rf + " renta fija"); if (et) parts.push(et + " ETF");
+    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><div class="fhead gh"><span class="flogo big" aria-hidden="true">' + (u.logo ? u.logo(name) : "") + "</span><div><h1>" + esc(name) + '</h1><p class="muted">' + (parts.length > 1 ? list.length + (et ? " fondos y ETF" : " fondos") + " en seguimiento · " + parts.join(" · ") : et ? list.length + " ETF en seguimiento" : list.length + (list.length === 1 ? " fondo de " : " fondos de ") + (rv ? "renta variable" : "renta fija") + " en seguimiento") + "</p></div></div>" +
       '<div id="gbody"></div>' + (u.footer ? u.footer("rv") : "");
     function draw() { var t = fundTable(list, GS, draw), el = document.getElementById("gbody"); el.innerHTML = t.html; t.bind(el); }
     draw();
@@ -127,7 +129,7 @@
       r.g.slice(0, 4).forEach(function (x) { items.push({ href: "#/gestora/" + encodeURIComponent(x[1]) }); h += '<div class="gr" data-i="' + (items.length - 1) + '"><span class="flogo" aria-hidden="true">' + (u.logo ? u.logo(x[1]) : "") + '</span><span class="gt"><b>' + esc(x[1]) + "</b><small>" + x[2] + (x[2] === 1 ? " fondo" : " fondos") + "</small></span></div>"; });
     }
     if (r.f.length) {
-      h += sec("Fondos", r.f.length);
+      h += sec("Fondos y ETF", r.f.length);
       r.f.slice(0, 8).forEach(function (x) { var f = x[1]; items.push({ href: "#/fondo/" + encodeURIComponent(f.id) }); h += '<div class="gr" data-i="' + (items.length - 1) + '"><span class="flogo" aria-hidden="true">' + (u.logo ? u.logo(f.g) : "") + '</span><span class="gt"><b>' + esc(f.n) + "</b><small>" + esc(f.g) + " · " + esc(f.id) + (f.c ? " · " + esc(f.c) : "") + "</small></span>" + (f.stars ? '<span class="gst">' + "★".repeat(f.stars) + "</span>" : "") + (f.ret && isNum(f.ret.ytd) && u.ret ? '<span class="gy"><small>Año</small>' + u.ret(f.ret.ytd) + "</span>" : "") + "</div>"; });
       if (r.f.length > 8) h += '<p class="gmore">Y ' + (r.f.length - 8) + " fondos más. Afina la búsqueda para verlos.</p>";
     }

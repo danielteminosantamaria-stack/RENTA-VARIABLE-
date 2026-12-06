@@ -1,28 +1,30 @@
-# GESTION DE CARTERAS - DANIEL TEMIÑO
+# Gestión de carteras
 
-Web estática (sin servidor, sin dependencias) con el seguimiento de fondos de renta fija y renta variable y mixtos a partir de las hojas de Morningstar del Drive.
+Web estática (sin servidor ni dependencias) publicada con GitHub Pages en https://gestiondecarteras.com: fondos de renta fija, renta variable y ETF con datos de Morningstar, carteras, mercado y nota diaria.
 
 ## Estructura
 
-- `index.html`, `styles.css`, `app.js`: la web.
-- `data.js`: los datos (se genera, no se edita a mano).
-- `tools/build_data.py`: convierte las hojas exportadas en `data.js`.
+- `index.html`, `styles.css`, `dark.css`, `app.js`: la web. `dark.css` se genera desde `styles.css` con `python3 tools/gen_dark.py`.
+- `buscador.js` (buscador global y páginas de gestora) y `asistente.js` (chat de ayuda).
+- Datos (se generan, no se editan a mano):
+  - `data.js` (fondos) y `etfdata.js` (ETF): `tools/build_data.py` y `tools/build_etf.py`, cada día laborable.
+  - `nota.js` y `macro.js`: tarea de la Nota diaria, cada día laborable.
+  - `volat.js`: informe de volatilidad del S&P 500, cada día laborable.
+  - `estado.js`: estado semanal de fondos, cada lunes.
+  - `carteras.js`: Carteras IA, revisión mensual (`tools/carteras_ia.py` y `tools/carteras_build.py`).
+  - `amplitud.js`: amplitud del NYSE, `tools/publicar_amplitud.py`.
+  - `cotizaciones.js`, `acciones.js`, `cinta.js`, `tecnico.js`, `media.js`, `comentarios.js`, `overrides.js`: datos de stocks, cinta de la nota, análisis técnico, grabaciones, comentarios de gestoras y datos manuales de renta fija.
+- La página `#/datos` (enlace "Estado de los datos" en el pie) muestra cuándo se actualizó cada bloque y avisa si alguno va atrasado.
 
-## Publicar en GitHub Pages
+## Actualizar los datos a mano
 
-1. Crear un repositorio (por ejemplo `seguimiento-fondos`) y subir todo el contenido de esta carpeta a la raíz.
-2. En el repositorio: Settings, Pages, Source: "Deploy from a branch", rama `main`, carpeta `/ (root)`.
-3. La web queda en `https://<usuario>.github.io/<repositorio>/`.
+- Fondos: exportar cada hoja (pestaña "Indexados") como CSV y ejecutar `python3 tools/build_data.py rf.csv rv.csv data.js`.
+- ETF: `python3 tools/build_etf.py etf.csv etfdata.js`.
+- Amplitud: descargar la hoja de amplitud del Drive como Excel y ejecutar `python3 tools/publicar_amplitud.py hoja.xlsx` (también admite la respuesta JSON de Google Sheets).
+- Después, subir en 1 el número `?v=` del fichero en `index.html` para que los navegadores no usen la versión antigua.
 
-Ojo: en cuentas gratuitas un repositorio con Pages es público. La web lleva `noindex`, pero cualquiera con el enlace puede verla.
-
-## Actualizar los datos
-
-1. En Google Sheets, exportar cada hoja (pestaña "Indexados") como CSV: `rf.csv` (Fondos Renta Fija) y `rv.csv` (Fondos Renta Variable).
-2. Ejecutar: `python3 tools/build_data.py rf.csv rv.csv data.js`
-3. Subir `data.js` al repositorio. La web se actualiza sola en un par de minutos.
+Los scripts tratan como dato que falta los ceros que Morningstar devuelve a veces cuando no tiene datos de un fondo.
 
 ## Probar antes de publicar
 
-`node tools/test_web.js` abre todas las secciones en móvil y ordenador y avisa de errores, desbordes y tablas
-que no se pueden deslizar.
+`node tools/test_web.js` abre todas las secciones en móvil y ordenador y avisa de errores, desbordes y tablas que no se pueden deslizar.

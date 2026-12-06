@@ -43,7 +43,7 @@
     [/\bpeg\b/, "PEG", "Relación entre el P/E esperado y el crecimiento esperado del beneficio. Menos de 1 sugiere que el crecimiento no está en el precio; más de 1,5 o 2, que el mercado ya paga una prima."],
     [/\bper\b|precio beneficio|p\/e/, "PER", "Cuántas veces paga el mercado el beneficio anual de las empresas de la cartera. Más alto indica valoraciones más exigentes y más expectativas de crecimiento."],
     [/composite|rs rating|eps rating|acc\/?dis|smr/, "Ratings de acciones", "Composite, EPS Rating y RS Rating van de 1 a 99 e indican la calidad global, la del crecimiento de beneficios y la fuerza relativa frente al mercado. Acc/Dis (A a E) mide si los grandes inversores compran o venden, y SMR (A a E) la calidad de ventas, márgenes y ROE."],
-    [/amplitud|breadth/, "Amplitud de mercado", "Mide cuántas acciones acompañan la tendencia del índice. Los datos están en el apartado Amplitud, que es privado."],
+    [/amplitud|breadth/, "Amplitud de mercado", "Mide cuántas acciones acompañan la tendencia del índice. Los datos y los gráficos están en el apartado Amplitud, dentro del menú Mercado."],
     [/\btir\b/, "TIR", "Rentabilidad anual que obtendría un bono si se mantiene hasta el vencimiento y cobra todos sus pagos."],
     [/calidad crediticia|rating crediticio|calificacion crediticia/, "Calidad crediticia", "Nota media de los emisores de bonos de la cartera. De AAA (máxima) a BBB es grado de inversión; BB o inferior es high yield, con más rentabilidad y más riesgo."],
     [/high yield|alto rendimiento/, "High yield", "Bonos con calidad crediticia inferior a BBB. Pagan más cupón a cambio de más riesgo de impago y más sensibilidad al ciclo."],
@@ -439,10 +439,14 @@
   }
 
   var NAV = [
-    [/amplitud/, "#/amplitud", "Amplitud de mercado (privado)"], [/renta fija|\brf\b/, "#/rf", "Renta fija"], [/renta variable|\brv\b/, "#/rv", "Renta variable"],
-    [/stocks|acciones|stock/, "#/acciones", "Stocks"], [/carteras?\b/, "#/carteras", "Carteras"], [/comparador/, "#/comparar", "Comparador"],
-    [/construir/, "#/construir", "Construir cartera"], [/estado/, "#/estado", "Estado"],
-    [/nota/, "#/nota", "Nota diaria"], [/agenda/, "#/agenda", "Agenda"], [/gestion/, "#/gestion", "Gestión"], [/newsletter|suscrib|boletin/, "#/newsletter", "Newsletter"], [/privacidad/, "#/privacidad", "Política de privacidad"], [/inicio|principal|home/, "#/", "Inicio"]
+    [/estado de los datos|datos al dia|actualizad|frescura de los datos/, "#/datos", "Estado de los datos"],
+    [/carteras? ia|carteras? de la ia|carteras? modelo/, "#/carteras-ia", "Carteras IA"],
+    [/momentum/, "#/etf-momentum", "ETF con momentum"], [/con base|etf base/, "#/etf-base", "ETF con base"], [/\betf\b/, "#/etf", "ETF"],
+    [/amplitud/, "#/amplitud", "Amplitud de mercado"], [/renta fija|\brf\b/, "#/rf", "Renta fija"], [/renta variable|\brv\b/, "#/rv", "Renta variable"],
+    [/volatilidad|\bvix\b|gamma/, "#/volatilidad", "Informe de volatilidad"], [/tecnico/, "#/tecnico", "Análisis técnico del mes"], [/\bmedia\b|grabacion|zoom/, "#/media", "Media"],
+    [/stocks|acciones|stock/, "#/acciones", "Stocks"], [/xray|x-ray/, "#/carteras", "Xray"], [/carteras?\b/, "#/carteras", "Carteras"], [/comparador/, "#/comparar", "Comparador"],
+    [/construir/, "#/construir", "Construir cartera"], [/estado/, "#/estado", "Estado de fondos"],
+    [/macro/, "#/macro", "Macro"], [/nota/, "#/nota", "Nota diaria"], [/agenda|calendario/, "#/nota", "Nota diaria (agenda del día)"], [/gestion/, "#/gestion", "Gestión"], [/inicio|principal|home/, "#/", "Inicio"]
   ];
 
   var AYUDA = "<p>Puedo responder con los datos de esta web. Algunos ejemplos:</p><ul>" +
@@ -525,7 +529,7 @@
     if (enc.length > 1) return "<p>Hay varios fondos que encajan, ¿cuál?</p><ul>" + enc.map(function (f) { return "<li>" + link(f) + "<small> " + esc(f.g) + "</small></li>"; }).join("") + "</ul>";
 
     if (g) return "<p><b>" + g[1] + "</b></p><p>" + g[2] + "</p>";
-    if (/amplitud|breadth/.test(t)) return '<p>Los datos de amplitud están en el apartado privado. <a href="#/amplitud">Ir a Amplitud →</a></p>';
+    if (/amplitud|breadth/.test(t)) return '<p>Los datos de amplitud del NYSE están en el apartado Amplitud. <a href="#/amplitud">Ir a Amplitud →</a></p>';
     return "<p>No he entendido bien la pregunta. Solo conozco los datos de esta web y no tengo noticias ni información externa.</p>" + AYUDA;
   }
 

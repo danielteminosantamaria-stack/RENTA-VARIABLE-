@@ -29,7 +29,9 @@ const srv = http.createServer((q, r) => {
     });
     await page.reload();
     const routes = ["", "rv", "rf", "rv/resumen", "fondo/" + ids.rv[0], "fondo/" + ids.rf[0], "comparar", "comparar/" + ids.rv.concat(ids.rf[0]).join(","),
-      "carteras", "cartera/prueba", "construir", "macro", "nota", "estado", "amplitud", "acciones", "accion/FROG"];
+      "carteras", "cartera/prueba", "construir", "macro", "nota", "estado", "amplitud", "acciones", "accion/FROG",
+      "etf", "rf/resumen", "etf/resumen", "carteras-ia", "carteras-ia/dinamico", "etf-momentum", "etf-base", "volatilidad", "tecnico", "media",
+      "datos", "gestora/Renta%204", "gestora/iShares", "noexiste"];
     for (const r of routes) {
       const before = errs.length;
       await page.goto(base + "#/" + r); await page.waitForTimeout(350);

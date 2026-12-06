@@ -75,7 +75,7 @@
   function footer(t) {
     var date = (t && META[t]) || META.rf || META.rv || "";
     return (window.NEWSLETTER && window.NEWSLETTER.mini ? window.NEWSLETTER.mini() : "") + '<footer class="foot"><span>Datos Morningstar a ' + esc(date) + '</span>' +
-      '<span>Información orientativa. Las rentabilidades pasadas no garantizan resultados futuros.</span></footer>';
+      '<span>Información orientativa. Las rentabilidades pasadas no garantizan resultados futuros.</span><a class="fdat" href="#/datos">Estado de los datos</a></footer>';
   }
   function matches(f, q) {
     var n = norm(q);
@@ -196,9 +196,10 @@
     var pick = l.slice(0, 5).concat(l.slice(5).slice(-5).reverse());
     if (!pick.length) return "";
     var mx = Math.max.apply(null, pick.map(function (x) { return Math.abs(x.v); })) || 1;
-    return '<section class="mv"><h3>' + esc(CATS[t].top) + '</h3><p class="label">5 mejores y 5 peores de la semana · VL a ' + esc(esLast()) + ' · ' + l.length + ' fondos</p>' + pick.map(function (x) {
+    var nb = Math.min(5, l.length);
+    return '<section class="mv"><h3>' + esc(CATS[t].top) + '</h3><p class="label">5 mejores y 5 peores de la semana · VL a ' + esc(esLast()) + ' · ' + l.length + ' fondos</p>' + pick.map(function (x, i) {
       var f = x.f, w = Math.max(2, Math.abs(x.v) / mx * 100).toFixed(0);
-      return '<a class="mvrow" href="#/fondo/' + encodeURIComponent(f.id) + '" title="' + esc(f.n + " · " + f.g) + '"><span class="mvn">' + fLogo(f.g) + '<em>' + esc(f.n) + '</em></span><span class="mvbar"><i class="' + (x.v < 0 ? "neg" : "pos") + '" style="width:' + w + '%"></i></span>' + ret(x.v) + "</a>";
+      return (i === 0 ? '<p class="mvsub">Mejores</p>' : i === nb ? '<p class="mvsub mvsub2">Peores</p>' : "") + '<a class="mvrow" href="#/fondo/' + encodeURIComponent(f.id) + '" title="' + esc(f.n + " · " + f.g) + '"><span class="mvn">' + fLogo(f.g) + '<em>' + esc(f.n) + '</em></span><span class="mvbar"><i class="' + (x.v < 0 ? "neg" : "pos") + '" style="width:' + w + '%"></i></span>' + ret(x.v) + "</a>";
     }).join("") + "</section>";
   }
   function viewHome() {
@@ -228,11 +229,11 @@
     q.addEventListener("input", function () {
       var v = q.value.trim();
       if (!v) { res.innerHTML = ""; return; }
-      var hits = FUNDS.filter(function (f) { return matches(f, v); }).slice(0, 8);
+      var hits = FUNDS.concat(ETFF).filter(function (f) { return matches(f, v); }).slice(0, 8);
       res.innerHTML = hits.length
         ? '<div class="list">' + hits.map(function (f) {
           return '<a href="#/fondo/' + encodeURIComponent(f.id) + '">' + esc(f.n) +
-            "<small>" + esc(f.g) + " · " + esc(f.id) + "</small></a>";
+            "<small>" + (f.t === "etf" ? "ETF · " : "") + esc(f.g) + " · " + esc(f.id) + "</small></a>";
         }).join("") + "</div>"
         : '<div class="list"><div class="empty">Sin resultados</div></div>';
     });
@@ -634,7 +635,7 @@
   }
   function viewFund(id) {
     var f = byId(id);
-    if (!f) { viewNotFound(); return; }
+    if (!f) { viewNotFound("fondo"); return; }
     setTitle(f.n);
     var r = f.ret, html = '<div class="fundpg">', TB = { res: "", ris: "", car: "", dat: "" };
     html += '<div class="topbar"><a href="#/' + f.t + '">← ' + esc(CATS[f.t].title) + '</a></div>';
@@ -827,9 +828,11 @@
     });
   }
 
-  function viewNotFound() {
+  function viewNotFound(kind) {
     setTitle("No encontrado");
-    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>No encontrado</h1><p class="muted">Este fondo no está en la web.</p>';
+    var msg = { fondo: "Este fondo no está en la web. Puede que haya salido de la selección o que el enlace esté incompleto.", cartera: "Esta cartera no está guardada en este navegador. Las carteras solo se guardan en el dispositivo donde se crearon.", stock: "Esta ficha de stock no está publicada." }[kind] || "Esta página no existe o el enlace no está completo.";
+    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>No encontrado</h1><p class="sub">' + esc(msg) + '</p>' +
+      '<div class="box nf"><p>Puedes buscar el fondo con el buscador (atajo /) o ir a una de estas secciones:</p><p class="nfl"><a href="#/rv">Renta variable</a><a href="#/rf">Renta fija</a><a href="#/etf">ETF</a><a href="#/carteras-ia">Carteras IA</a><a href="#/nota">Nota diaria y macro</a></p></div>' + footer("rv");
   }
 
   // ---------- utilidades comunes de comparador y carteras ----------
@@ -1957,7 +1960,7 @@
 
   function viewPortfolio(id) {
     var p = pfById(id);
-    if (!p) { viewNotFound(); return; }
+    if (!p) { viewNotFound("cartera"); return; }
     setTitle(p.name);
     var h = '<div class="topbar"><a href="#/carteras">← Carteras</a></div>' +
       '<div class="pfhead"><input class="inp big" id="pfname" value="' + esc(p.name) + '" maxlength="80" aria-label="Nombre de la cartera">' +
@@ -3365,7 +3368,7 @@
 
   function viewStock(t) {
     var s = stockBy(t);
-    if (!s) { viewNotFound(); return; }
+    if (!s) { viewNotFound("stock"); return; }
     setTitle(s.n);
     var h = '<div class="topbar"><a href="#/acciones">← Stocks</a></div><div class="fhead"><h1>' + stockLogo(s) + esc(s.n) + '</h1><p class="muted">' + esc(s.t) + (s.g ? " · " + esc(s.g) : "") + (s.px != null ? " · Precio " + dec(s.px) : "") + (s.f ? " · Ficha del " + esc(s.f) : "") + "</p></div>" +
       '<div class="kpis kp6">' + STCOLS.map(function (c) { return kpi(c[1], rcell(c[0], s[c[0]])); }).join("") + "</div>" +
@@ -3456,7 +3459,7 @@
     }
     var cur = C.perfiles.filter(function (x) { return x.id === sel; })[0] || C.perfiles[0];
     var p = pfOf(cur), st = stats(cur);
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><div class="ciahero"><div><h1>Carteras IA</h1><p class="sub">Tres carteras modelo, una por perfil, con 10 fondos de gestión activa cada una y sin fondos indexados. Las elabora la IA a partir de los datos cuantitativos de los fondos, el contexto de mercado y el análisis técnico, y se revisan cada mes con fundamento.</p></div><div class="ciadate"><small>Última revisión</small><b>' + esc(C.fecha) + '</b><small>Próxima revisión</small><b>' + esc(C.proxima) + "</b></div></div>";
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><div class="ciahero phero"><div><h1>Carteras IA</h1><p class="sub">Tres carteras modelo, una por perfil, con 10 fondos de gestión activa cada una y sin fondos indexados. Las elabora la IA a partir de los datos cuantitativos de los fondos, el contexto de mercado y el análisis técnico, y se revisan cada mes con fundamento.</p></div><div class="ciadate"><small>Última revisión</small><b>' + esc(C.fecha) + '</b><small>Próxima revisión</small><b>' + esc(C.proxima) + "</b></div></div>";
     h += '<div class="ciacards" role="tablist">' + C.perfiles.map(function (x) {
       var s = stats(x), on = x === cur;
       return '<a class="ciacard' + (on ? " on" : "") + '" role="tab" aria-selected="' + on + '" href="#/carteras-ia/' + x.id + '"><small>Perfil</small><b>' + esc(x.nombre) + '</b><span class="ciasplit" aria-hidden="true"><i style="width:' + (100 - s.rv) + '%"></i></span><em>' + nf(100 - s.rv, 0) + "% renta fija · " + nf(s.rv, 0) + '% renta variable</em><dl><div><dt>3 años anualizado</dt><dd>' + ret(s.y3, 1) + "</dd></div><div><dt>Volatilidad</dt><dd>" + pct(s.vol, false, 1) + "</dd></div><div><dt>Sharpe</dt><dd>" + dec(s.sh) + "</dd></div><div><dt>Caída máxima</dt><dd>" + pct(s.dd, false, 1) + "</dd></div></dl></a>";
@@ -3471,7 +3474,7 @@
         var f = byId(x.id); if (!f) return "";
         return '<tr class="pfrow ciar" style="--c:' + (f.t === "rf" ? "#a3173f" : "#3b4a63") + '"><td class="fund"><div class="pfn"><span class="pfl">' + logoOrInit(f.g) + '</span><div class="pft"><a href="#/fondo/' + encodeURIComponent(f.id) + '"><b>' + esc(f.n) + "</b></a><small>" + esc(f.g) + " · " + esc(f.c) + "</small></div></div></td>" +
           '<td class="pfw"><b class="ciaw">' + nf(x.w, 0) + '%</b><span class="wbar"><i style="width:' + Math.min(100, x.w * 5) + '%"></i></span></td><td>' + ret(f.ret.ytd) + "</td><td>" + ret(f.ret.y3, 1) + '</td><td class="num">' + (f.vol && isNum(f.vol[1]) ? pct(f.vol[1], false, 1) : "–") + '</td><td class="num">' + (f.sharpe && isNum(f.sharpe[1]) ? dec(f.sharpe[1]) : "–") + '</td><td class="num">' + (f.dd && isNum(f.dd[1]) ? pct(f.dd[1], false, 1) : "–") + "</td></tr>" +
-          '<tr class="ciam"><td colspan="7"><b>' + esc(x.rol) + (isNum(x.score) ? '<span class="ciasc" title="Puntuación del motor de selección, de 0 a 100, dentro de su grupo">' + x.score + " / 100</span>" : "") + "</b> " + esc(x.motivo) + '<span class="ciav">A vigilar: ' + esc(x.vigilar) + "</span></td></tr>";
+          '<tr class="ciam"><td colspan="7"><div class="ciamx"><b>' + esc(x.rol) + (isNum(x.score) ? '<span class="ciasc" title="Puntuación del motor de selección, de 0 a 100, dentro de su grupo">' + x.score + " / 100</span>" : "") + "</b> " + esc(x.motivo) + '<span class="ciav">A vigilar: ' + esc(x.vigilar) + "</span></div></td></tr>";
       }).join("") + "</tbody></table></div></div>";
     h += '<h2 class="sec">Análisis de la cartera</h2>' + analysisBlocks(p);
     h += '<h2 class="sec">Concentración y diversificación</h2><div class="kpis">' + kpi("Gestoras distintas", String(st.ng)) + kpi("Peso en fondos con más del 60% en EE.UU.", nf(st.us, 0) + "%") + kpi("Fondos de renta fija", cur.fondos.filter(function (z) { var f = byId(z.id); return f && f.t === "rf"; }).length + "") + kpi("Fondos de renta variable", cur.fondos.filter(function (z) { var f = byId(z.id); return f && f.t === "rv"; }).length + "") + "</div>";
@@ -3484,7 +3487,7 @@
         '<p class="muted">Cada fondo se puntúa de 0 a 100 dentro de su grupo (renta fija o renta variable) y se eligen los mejores con límites de diversificación: como máximo un fondo de tecnología, penalización a repetir categoría o exceso de EE.UU., y un tope de peso por fondo. Quedan fuera los fondos indexados.</p>';
       if (cur.criterios) {
         h += '<h3 class="ciah3">Qué pesa más en este perfil</h3><div class="ciacrit">' + Object.keys(cur.criterios).sort(function (a, b) { return cur.criterios[b] - cur.criterios[a]; }).map(function (k) {
-          return '<div><span>' + esc(CRIT[k] || k) + '</span><span class="ciabar"><i style="width:' + Math.round(cur.criterios[k] * 100 / 0.25 * 100 / 100) + '%"></i></span><b>' + nf(cur.criterios[k] * 100, 0) + "%</b></div>";
+          return '<div><span>' + esc(CRIT[k] || k) + '</span><span class="ciabar"><i style="width:' + Math.round(cur.criterios[k] / Math.max.apply(null, Object.keys(cur.criterios).map(function (q) { return cur.criterios[q]; })) * 100) + '%"></i></span><b>' + nf(cur.criterios[k] * 100, 0) + "%</b></div>";
         }).join("") + "</div>";
       }
       if (cur.fuera) {
@@ -3581,16 +3584,16 @@
       var f = x.f, r = f.ret;
       return '<tr class="pfrow ciar" style="--c:#3b4a63"><td class="fund"><div class="pfn"><span class="pfl">' + logoOrInit(f.g) + '</span><div class="pft"><a href="#/fondo/' + encodeURIComponent(f.id) + '"><b>' + esc(f.n) + "</b></a><small>" + esc(f.g) + " · " + esc(f.c) + "</small></div></div></td>" +
         '<td class="pfw"><b class="ciaw">' + (i + 1) + '</b></td><td>' + ret(r.m1, 1) + "</td><td>" + ret(r.m3, 1) + "</td><td>" + ret(r.m6, 1) + "</td><td>" + ret(r.y1, 1) + '</td><td class="num">' + pct(f.vol[0], false, 1) + '</td><td class="num">' + (f.sharpe && isNum(f.sharpe[0]) ? dec(f.sharpe[0]) : "–") + "</td></tr>" +
-        '<tr class="ciam"><td colspan="8"><b>' + (isM ? "Momentum" : "Base") + '<span class="ciasc" title="Puntuación del modelo, de 0 a 100">' + x.s + ' / 100</span></b> ' + esc(reason(x)) + '<span class="ciav">A vigilar: ' + esc(watch(x)) + "</span></td></tr>";
+        '<tr class="ciam"><td colspan="8"><div class="ciamx"><b>' + (isM ? "Momentum" : "Base") + '<span class="ciasc" title="Puntuación del modelo, de 0 a 100">' + x.s + ' / 100</span></b> ' + esc(reason(x)) + '<span class="ciav">A vigilar: ' + esc(watch(x)) + "</span></div></td></tr>";
     }
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><div class="ciahero"><div><h1>' + (isM ? "ETF con momentum" : "ETF con base") + '</h1><p class="sub">' + (isM ? "ETF que ya están subiendo en todos los plazos y con el mejor comportamiento relativo del universo, candidatos a seguir haciéndolo." : "ETF que subieron con fuerza durante el último año, llevan unos meses sin dirección y han formado una base desde la que podrían reanudar la subida.") + '</p></div><div class="ciadate"><small>Datos a</small><b>' + esc(META.etf || "") + '</b><small>ETF analizados</small><b>' + S.n + "</b></div></div>";
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><div class="ciahero phero"><div><h1>' + (isM ? "ETF con momentum" : "ETF con base") + '</h1><p class="sub">' + (isM ? "ETF que ya están subiendo en todos los plazos y con el mejor comportamiento relativo del universo, candidatos a seguir haciéndolo." : "ETF que subieron con fuerza durante el último año, llevan unos meses sin dirección y han formado una base desde la que podrían reanudar la subida.") + '</p></div><div class="ciadate"><small>Datos a</small><b>' + esc(META.etf || "") + '</b><small>ETF analizados</small><b>' + S.n + "</b></div></div>";
     h += '<div class="ciacards c2" role="tablist"><a class="ciacard' + (isM ? " on" : "") + '" role="tab" aria-selected="' + isM + '" href="#/etf-momentum"><small>Pestaña</small><b>Momentum</b><em>' + S.nmom + ' ETF cumplen el filtro</em></a><a class="ciacard' + (!isM ? " on" : "") + '" role="tab" aria-selected="' + !isM + '" href="#/etf-base"><small>Pestaña</small><b>Con base</b><em>' + S.nbase + " ETF cumplen el filtro</em></a></div>";
     if (!cur.top.length) { app.innerHTML = '<div class="fundpg pfpg">' + h + '<div class="empty box">Ningún ETF cumple ahora el filtro.</div></div>' + footer("rv"); return; }
     h += '<h2 class="sec">' + (isM ? "ETF recomendados por momentum" : "ETF con base formada") + '</h2><div id="pftable" class="ciat"><div class="table-wrap"><table><thead><tr><th scope="col">ETF</th><th scope="col">Nº</th><th scope="col">1 mes</th><th scope="col">3 meses</th><th scope="col">6 meses</th><th scope="col">1 año</th><th scope="col">Vol. 1a</th><th scope="col">Sharpe 1a</th></tr></thead><tbody>' + cur.top.map(row).join("") + "</tbody></table></div></div>";
     if (cur.rest.length) h += '<h2 class="sec">También cumplen el filtro</h2><div class="box"><p class="muted">Se dejan fuera de la lista principal para no repetir más de dos ETF de la misma categoría: ' + cur.rest.map(function (x) { return '<a href="#/fondo/' + encodeURIComponent(x.f.id) + '">' + esc(x.f.n) + "</a> (" + x.s + ")"; }).join(", ") + ".</p></div>";
     var crit = isM ? [["Fuerza relativa", "60%", "Percentil en 1, 3, 6 y 12 meses frente al resto, con más peso en 3 y 6 meses"], ["Calidad de la subida", "25%", "Sharpe a 1 año"], ["Caída contenida", "15%", "Caída máxima a 1 año"]] : [["Lateralidad a 3 meses", "25%", "Cuanto más plano, mejor"], ["Subida previa", "25%", "Rentabilidad a 1 año, hasta el 40%"], ["Lateralidad a 1 mes", "15%", "Sin giros bruscos recientes"], ["Volatilidad en calma", "15%", "Volatilidad de 1 año frente a la de 3 años"], ["Sharpe y caída máxima", "20%", "Calidad de la subida previa y daño sufrido"]];
     var gate = isM ? "Filtro de entrada: sube en 1 mes, al menos un 3% en 3 meses, un 5% en 6 meses y un 10% en 1 año. Se excluyen los ETF de volatilidad y los de opciones cubiertas." : "Filtro de entrada: subida de al menos un 10% en 1 año, rentabilidad positiva en el año, entre un menos 4,5% y un 4% en 1 mes, entre un menos 5% y un 3% en 3 meses, y entre un menos 12% y un 8% en 6 meses. Se excluyen los que ya están en tendencia alcista clara.";
-    h += '<h2 class="sec">Cómo se puntúa</h2><div class="box"><p>' + esc(gate) + '</p><div class="ciacrit">' + crit.map(function (c) { return "<div><span>" + esc(c[0]) + '</span><span class="ciabar"><i style="width:' + parseInt(c[1], 10) * 4 + '%"></i></span><b>' + c[1] + "</b></div>"; }).join("") + '</div><p class="muted">' + crit.map(function (c) { return esc(c[0]) + ": " + esc(c[2]); }).join(". ") + ".</p></div>";
+    h += '<h2 class="sec">Cómo se puntúa</h2><div class="box"><p>' + esc(gate) + '</p><div class="ciacrit">' + crit.map(function (c) { return "<div><span>" + esc(c[0]) + '</span><span class="ciabar"><i style="width:' + Math.round(parseInt(c[1], 10) / Math.max.apply(null, crit.map(function (q) { return parseInt(q[1], 10); })) * 100) + '%"></i></span><b>' + c[1] + "</b></div>"; }).join("") + '</div><p class="muted">' + crit.map(function (c) { return esc(c[0]) + ": " + esc(c[2]); }).join(". ") + ".</p></div>";
     h += '<p class="note">Lectura cuantitativa a partir de las rentabilidades, volatilidad y Sharpe de la hoja de ETF del Drive y de la web, que se actualiza sola con los datos diarios. No dispone de precios diarios ni de volumen, así que la base se infiere de las rentabilidades y la volatilidad, no de un gráfico. No es una recomendación personalizada: la decisión de inversión corresponde al cliente con su asesor. Rentabilidad pasada no garantiza resultados futuros.</p>';
     app.innerHTML = '<div class="fundpg pfpg">' + h + "</div>" + footer("rv");
   }
@@ -4024,6 +4027,88 @@
     app.innerHTML = h + footer("rv").replace(/<span>Datos Morningstar a [^<]*<\/span>/, "<span>Datos de mercado a " + esc(V.fecha || "") + "</span>");
   }
 
+  // ---------- estado de los datos ----------
+  // Fechas en cualquiera de los formatos de los ficheros de datos: dd/mm/aaaa, aaaa-mm-dd, "4 de diciembre de 2026", "2 dic 2026" o "nov 2026"
+  var MES3 = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  function anyDate(s) {
+    s = String(s || "").trim().toLowerCase(); var m, i;
+    if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s))) return new Date(+m[3], +m[2] - 1, +m[1]);
+    if ((m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s))) return new Date(+m[1], +m[2] - 1, +m[3]);
+    if ((m = /^(\d{1,2})\s+(?:de\s+)?([a-záéíóú]+)\.?\s+(?:de\s+)?(\d{4})/.exec(s)) && (i = MES3.indexOf(m[2].slice(0, 3))) > -1) return new Date(+m[3], i, +m[1]);
+    if ((m = /^([a-záéíóú]+)\.?\s+(?:de\s+)?(\d{4})$/.exec(s)) && (i = MES3.indexOf(m[1].slice(0, 3))) > -1) return new Date(+m[2], i, 1);
+    return null;
+  }
+  function day0(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function fmtD(d) { return d ? ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear() : "–"; }
+  // días laborables (lunes a viernes) transcurridos desde la fecha hasta hoy, sin contar la propia fecha
+  function bizLag(d, ref) {
+    if (!d) return null;
+    var a = day0(d), b = day0(ref || new Date()), n = 0;
+    if (a >= b) return 0;
+    for (var x = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1); x <= b; x.setDate(x.getDate() + 1)) { var w = x.getDay(); if (w && w !== 6) n++; }
+    return n;
+  }
+  function calLag(d) { return d ? Math.round((day0(new Date()) - day0(d)) / 864e5) : null; }
+  function maxDate(list) { var best = null; list.forEach(function (s) { var d = anyDate(s); if (d && (!best || d > best)) best = d; }); return best; }
+  function dataFeeds() {
+    var C = window.CARTERASIA || {}, N = window.NOTA || {}, A = window.AMPLITUD_DATA || {}, Q = window.COT || {}, T = window.TECNICO || {}, CI = window.CINTA || {}, CM = window.COMMENTS || {};
+    var etfMeta = (window.DATAETF && window.DATAETF.meta) || {};
+    var comm = []; Object.keys(CM).forEach(function (k) { (CM[k] || []).forEach(function (x) { comm.push(x.d); }); });
+    return [
+      { n: "Fondos de renta variable y renta fija", d: anyDate(META.rv || META.rf), f: "Cada día laborable", o: "Automática, desde las hojas de Morningstar", lag: 1, h: "#/rv" },
+      { n: "ETF", d: anyDate(etfMeta.etf), f: "Cada día laborable", o: "Automática, desde la hoja de ETF", lag: 1, h: "#/etf" },
+      { n: "Nota diaria", d: anyDate(N.actual && N.actual.fecha), f: "Cada día laborable", o: "Automática, antes de la apertura", lag: 1, h: "#/nota" },
+      { n: "Macro", d: anyDate(window.MACRO && window.MACRO.fecha), f: "Cada día laborable, con la nota", o: "Automática, con la nota diaria", lag: 1, h: "#/macro" },
+      { n: "Informe de volatilidad", d: anyDate(window.VOLAT && window.VOLAT.fecha), f: "Cada día laborable", o: "Automática, con datos de IBKR", lag: 1, h: "#/volatilidad" },
+      { n: "Estado de fondos (resumen semanal)", d: anyDate(window.ESTADO && window.ESTADO.fecha), f: "Cada lunes", o: "Automática, semanal", days: 8, h: "#/estado" },
+      { n: "Carteras IA", d: anyDate(C.fecha), f: "Cada mes", o: "Automática, revisión mensual", next: anyDate(C.proxima), h: "#/carteras-ia" },
+      { n: "Amplitud del NYSE", d: anyDate(A.actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
+      { n: "Cotizaciones de stocks", d: maxDate(Object.keys(Q).map(function (k) { return Q[k].f; })), f: "Cada sesión", o: "Con datos de IBKR", lag: 2, h: "#/acciones" },
+      { n: "Diferencial high yield (cinta de la nota)", d: anyDate(CI.hy_us && CI.hy_us.d), f: "Cada sesión", o: "Se actualiza aparte de la nota", lag: 2, h: "#/nota" },
+      { n: "Análisis técnico del mes", d: anyDate(T.fecha), f: "Cada mes", o: "Imágenes subidas a mano", days: 35, h: "#/tecnico" },
+      { n: "Fichas de stocks", d: maxDate((window.STOCKS || []).map(function (s) { return s.f; })), f: "Cuando hay fichas nuevas", o: "A mano", info: true, h: "#/acciones" },
+      { n: "Comentarios de las gestoras", d: maxDate(comm), f: "Cuando llegan informes", o: "A mano", info: true, month: true, h: "#/rv" }
+    ].map(function (x) {
+      var st = "ok", why = "";
+      if (x.info) st = "info";
+      else if (!x.d) { st = "rev"; why = "Sin fecha reconocible"; }
+      else if (x.next) { if (calLag(x.next) > 2) { st = "late"; why = "La revisión tocaba el " + fmtD(x.next); } }
+      else if (x.days) { var cl = calLag(x.d); if (cl > x.days) { st = "late"; why = cl + " días desde el último dato"; } }
+      else { var bl = bizLag(x.d); if (bl > x.lag) { st = "late"; why = bl + " días laborables sin actualizar"; } }
+      x.st = st; x.why = why; return x;
+    });
+  }
+  function dataHealth() { var F = dataFeeds(); return { feeds: F, late: F.filter(function (x) { return x.st === "late" || x.st === "rev"; }) }; }
+  function viewDatos() {
+    setTitle("Estado de los datos");
+    var H = dataHealth(), F = H.feeds, chk = F.filter(function (x) { return x.st !== "info"; }), ok = chk.filter(function (x) { return x.st === "ok"; }).length;
+    var lab = { ok: "Al día", late: "Atrasado", rev: "Revisar", info: "Según envíos" };
+    function dRow(x) {
+      return '<tr><td class="fund"><a href="' + x.h + '"><b>' + esc(x.n) + "</b></a><small>" + esc(x.f) + " · " + esc(x.o) + "</small></td>" +
+        '<td class="num">' + (x.month && x.d ? esc(MESES[x.d.getMonth()] + " " + x.d.getFullYear()) : esc(fmtD(x.d))) + '</td><td><span class="dst ' + x.st + '">' + lab[x.st] + "</span>" + (x.why ? "<small>" + esc(x.why) + "</small>" : "") + "</td></tr>";
+    }
+    // calidad: fondos y ETF cuyo VL va por detrás del resto, sin rentabilidades o sin historial de 3 años
+    function lagging(list) {
+      var newest = maxDate(list.map(function (f) { return f.nd; }));
+      return list.filter(function (f) { var d = anyDate(f.nd); return !d || (newest && bizLag(d, newest) > 2); });
+    }
+    var all = FUNDS.concat(ETFF), lagF = lagging(FUNDS).concat(lagging(ETFF));
+    var noRet = all.filter(function (f) { var r = f.ret || {}; return !isNum(r.m1) && !isNum(r.ytd) && !isNum(r.y1); });
+    var no3 = all.filter(function (f) { return f.ret && !isNum(f.ret.y3); });
+    var noPx = (window.STOCKS || []).filter(function (s) { return !(window.COT || {})[s.t]; });
+    function names(l, withNd) { return l.length ? l.slice(0, 12).map(function (f) { return '<a href="#/fondo/' + encodeURIComponent(f.id) + '">' + esc(f.n) + "</a>" + (withNd ? " (VL " + esc(f.nd || "sin fecha") + ")" : ""); }).join(", ") + (l.length > 12 ? " y " + (l.length - 12) + " más" : "") + "." : "Ninguno."; }
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Estado de los datos</h1><p class="sub">Cuándo se actualizó por última vez cada bloque de la web y si llega al día. Sirve para detectar a tiempo una actualización que no ha corrido.</p>';
+    h += '<div class="kpis">' + kpi("Bloques al día", ok + " de " + chk.length, true) + kpi("Atrasados o por revisar", String(H.late.length)) + kpi("Último dato de fondos", esc(META.rv || META.rf || "–")) + kpi("Fondos y ETF con VL rezagado", String(lagF.length)) + "</div>";
+    h += '<h2 class="sec">Bloques de la web</h2><div class="table-wrap dtab"><table><thead><tr><th scope="col">Bloque</th><th scope="col">Último dato</th><th scope="col">Estado</th></tr></thead><tbody>' + F.map(dRow).join("") + "</tbody></table></div>";
+    h += '<h2 class="sec">Comprobaciones de calidad</h2><div class="box dchk">' +
+      "<p><b>VL rezagado</b> (más de 2 días laborables por detrás del VL más reciente de su hoja): " + names(lagF, true) + "</p>" +
+      "<p><b>Sin rentabilidades</b> (la hoja no trae datos de 1 mes, año ni 1 año): " + names(noRet) + "</p>" +
+      '<div class="dl"><b>Sin historial de 3 años</b>: ' + no3.length + " de " + all.length + ". Es normal en fondos y ETF recientes; quedan fuera de las métricas a 3 años." + (no3.length ? ' <details class="dmore"><summary>Ver cuáles</summary>' + no3.map(function (f) { return '<a href="#/fondo/' + encodeURIComponent(f.id) + '">' + esc(f.n) + "</a>"; }).join(", ") + "." + "</details>" : "") + "</div>" +
+      "<p><b>Stocks sin cotización</b>: " + (noPx.length ? noPx.length + " de " + (window.STOCKS || []).length + " (" + noPx.map(function (s) { return esc(s.t); }).join(", ") + ")" : "ninguno") + ".</p></div>";
+    h += '<details class="how"><summary>Cómo se calcula</summary><p class="note">Un bloque diario está al día si su último dato no tiene más de un día laborable de antigüedad (dos en amplitud, cotizaciones y cinta, que dependen del cierre de EE. UU.). El resumen semanal admite ocho días naturales, el análisis técnico treinta y cinco, y las Carteras IA se dan por atrasadas si pasan dos días de la fecha de revisión prevista. Los fines de semana no cuentan como días laborables.</p></details>';
+    app.innerHTML = h + footer("rv");
+  }
+
   // ---------- router ----------
   // Cabecera tipo banner en todas las páginas interiores
   var decorating = false;
@@ -4123,7 +4208,13 @@
     var D = AMP.data, all = D.rows, n = Math.min(AMP.range, all.length), sl = all.slice(all.length - n);
     var col = function (k) { var j = D.cols.indexOf(k); return sl.map(function (r) { return r[j]; }); };
     var full = function (k) { var j = D.cols.indexOf(k); return all.map(function (r) { return r[j]; }); };
-    var last = all[all.length - 1], c = function (k) { return last[D.cols.indexOf(k)]; };
+    // último valor disponible de cada serie: si la última sesión llega incompleta (los % sobre medias se publican más tarde), se usa el de la sesión anterior y se indica su fecha
+    var last = all[all.length - 1], cFrom = {}, c = function (k) {
+      var j = D.cols.indexOf(k);
+      for (var i = all.length - 1; i >= Math.max(0, all.length - 6); i--) { var v = all[i][j]; if (v !== null && v !== undefined) { if (i < all.length - 1) cFrom[k] = all[i][0]; return v; } }
+      return null;
+    };
+    function cNote(k) { var d = cFrom[k]; if (!d) return ""; var x = d.split("-"); return " (dato del " + x[2] + "/" + x[1] + ")"; }
     var nyseAll = full("nyse"), s200 = sma(nyseAll, 200).slice(all.length - n), mx12 = Math.max.apply(null, nyseAll.slice(-252)), caida = (1 - c("nyse") / mx12) * 100;
     var dt = last[0].split("-"), fecha = dt[2] + "/" + dt[1] + "/" + dt[0];
     function kp(l, v, sub) { return '<div class="kpi"><small>' + esc(l) + "</small><span>" + v + "</span>" + (sub ? '<em class="ksub">' + sub + "</em>" : "") + "</div>"; }
@@ -4132,13 +4223,14 @@
     function lec(t, est, tono, expl) { return '<div class="amp-lr r-' + tono + '"><span class="amp-ic">' + (tono === "ok" ? "✓" : tono === "mal" ? "✕" : "•") + '</span><span class="amp-st ' + tono + '">' + est + '</span><div><b>' + t + '</b><p>' + expl + '</p></div></div>'; }
     var lecs = [
       lec("Tendencia del índice", m200 === null ? "Sin dato" : px >= m200 ? "Alcista" : "Bajista", m200 === null ? "n" : px >= m200 ? "ok" : "mal", m200 === null ? "Faltan sesiones para calcular la media de 200." : "El NYSE está " + (px >= m200 ? "por encima" : "por debajo") + " de su media de 200 sesiones (" + nf(m200, 0) + ")."),
-      lec("Participación (% sobre media 200)", p200 === null ? "Sin dato" : p200 >= 50 ? "Amplia" : "Estrecha", p200 === null ? "n" : p200 >= 50 ? "ok" : "mal", p200 === null ? "" : nf(p200, 1) + "% de los valores cotiza sobre su media de 200. Por debajo de 50 el mercado se apoya en pocos valores."),
-      lec("Corto plazo (% sobre media 50)", p50 === null ? "Sin dato" : p50 < 20 ? "Sobrevendido" : p50 > 80 ? "Sobrecomprado" : "Normal", p50 === null ? "n" : (p50 < 20 || p50 > 80) ? "av" : "n", p50 === null ? "" : nf(p50, 1) + "% sobre su media de 50. Bajo 20 suele indicar agotamiento vendedor, sobre 80 exceso de euforia."),
+      lec("Participación (% sobre media 200)", p200 === null ? "Sin dato" : p200 >= 50 ? "Amplia" : "Estrecha", p200 === null ? "n" : p200 >= 50 ? "ok" : "mal", p200 === null ? "" : nf(p200, 1) + "% de los valores cotiza sobre su media de 200" + cNote("p200") + ". Por debajo de 50 el mercado se apoya en pocos valores."),
+      lec("Corto plazo (% sobre media 50)", p50 === null ? "Sin dato" : p50 < 20 ? "Sobrevendido" : p50 > 80 ? "Sobrecomprado" : "Normal", p50 === null ? "n" : (p50 < 20 || p50 > 80) ? "av" : "n", p50 === null ? "" : nf(p50, 1) + "% sobre su media de 50" + cNote("p50") + ". Es una lectura de contexto: no suma ni resta en la puntuación. Bajo 20 suele indicar agotamiento vendedor, sobre 80 exceso de euforia."),
       lec("Línea avance/descenso", ad >= wma ? "Positiva" : "Débil", ad >= wma ? "ok" : "mal", "Está " + (ad >= wma ? "sobre" : "bajo") + " su media de 150. Si el índice sube y la línea no, hay divergencia."),
       lec("Impulso (McClellan)", mc >= 0 ? "Positivo" : "Negativo", mc >= 0 ? "ok" : "mal", "Oscilador en " + nf(mc, 0) + ". Sobre cero, más valores suben que bajan en el corto plazo."),
       lec("Máximos y mínimos de 52 semanas", nx >= nn ? "Más máximos" : "Más mínimos", nx >= nn ? "ok" : "mal", nf(nx, 0) + " valores en máximos frente a " + nf(nn, 0) + " en mínimos.")
     ];
-    var pos = lecs.filter(function (x) { return x.indexOf(" ok") > -1; }).length, tot = lecs.length;
+    // puntuación sobre las señales direccionales con dato (la de corto plazo es solo de contexto y nunca suma)
+    var pos = lecs.filter(function (x) { return x.indexOf(" ok") > -1; }).length, tot = [m200, p200, ad, mc, nx].filter(function (v) { return v !== null && v !== undefined; }).length;
     function spark(k, cl) { var v = col(k).filter(function (x) { return x !== null && x !== undefined; }).slice(-60); if (v.length < 2) return ""; var mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), r = (mx - mn) || 1, pts = v.map(function (y, i) { return (i / (v.length - 1) * 100).toFixed(1) + "," + (26 - (y - mn) / r * 24).toFixed(1); }); return '<svg class="kspk" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,28 ' + pts.join(" ") + ' 100,28" fill="' + cl + '" opacity=".12"/><polyline points="' + pts.join(" ") + '" fill="none" stroke="' + cl + '" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'; }
     function kq(l, v, sub, k, cl, tone) { return '<div class="kpi kq' + (tone ? " t-" + tone : "") + '" style="--kc:' + cl + '"><small>' + esc(l) + "</small><span>" + v + "</span>" + spark(k, cl) + '<em class="ksub">' + sub + "</em></div>"; }
     var sg = function (x) { return x >= 0 ? "ok" : "mal"; };
@@ -4146,7 +4238,7 @@
       kq("% sobre media 50", p50 === null ? "–" : nf(p50, 1) + "%", "Participación de corto plazo", "p50", "#9a949e", "") + kq("Línea AD", nf(ad, 0), "Avances menos descensos acumulados", "ad", "#3b4a63", ad >= wma ? "ok" : "mal") +
       kq("RASI", nf(rs, 0), "AD ajustada por tamaño del mercado", "rasi", "#3b4a63", sg(rs)) + kq("McClellan", nf(mc, 0), "Impulso de corto plazo", "mcos", "#3b4a63", sg(mc)) + kq("Summation", nf(sm, 0), "McClellan acumulado (largo plazo)", "sum", "#b7791f", sg(sm)) + kq("Máx. / mín. 52 sem.", nf(nx, 0) + " / " + nf(nn, 0), "Nuevos máximos y mínimos", "nmax", "#1f7a4d", nx >= nn ? "ok" : "mal");
     var seg = ""; for (var si = 0; si < tot; si++) seg += '<i class="' + (si < pos ? "on" : "") + '"></i>';
-    var veredicto = pos >= 5 ? ["Mercado sólido", "ok"] : pos >= 3 ? ["Mercado mixto", "av"] : pos >= 1 ? ["Mercado débil", "mal"] : ["Mercado muy débil", "mal"];
+    var rq = tot ? pos / tot : 0, veredicto = rq >= 0.99 ? ["Mercado sólido", "ok"] : rq >= 0.6 ? ["Mercado mixto", "av"] : rq > 0 ? ["Mercado débil", "mal"] : ["Mercado muy débil", "mal"];
     var lectura = '<section class="block amp-lec"><div class="amp-score"><div class="amp-big"><b>' + pos + '</b><span>/ ' + tot + '</span></div><div class="amp-sm"><strong class="v-' + veredicto[1] + '">' + veredicto[0] + '</strong><div class="amp-seg">' + seg + '</div><small>señales positivas de amplitud</small></div></div><div class="amp-lg">' + lecs.join("") + '</div></section>';
     var dates = col("f");
     var rng = [[63, "3 meses"], [126, "6 meses"], [252, "1 año"], [all.length, "Todo"]].map(function (r) { return '<button type="button" class="catchip" data-r="' + r[0] + '" aria-pressed="' + (AMP.range === r[0]) + '">' + r[1] + "</button>"; }).join("");
@@ -4163,7 +4255,8 @@
       card("Oscilador McClellan", lineChart(dates, [{ v: col("mcos"), c: col3 }], { lines: [{ y: 0, c: "#717171" }] }), lg([[col3, "McClellan"]]), "", vp("McClellan", nf(mc, 0), sg(mc))),
       card("Nuevos máximos y mínimos de 52 semanas", lineChart(dates, [{ v: col("nmax"), c: col3 }, { v: col("nmin"), c: colr }]), lg([[col3, "Nuevos máximos"], [colr, "Nuevos mínimos"]]), "", vp("Máximos", nf(nx, 0), "ok") + vp("Mínimos", nf(nn, 0), nn > nx ? "mal" : ""))
     ];
-    app.innerHTML = head + '<p class="note">Datos de amplitud del NYSE a ' + fecha + '. Los porcentajes sobre medias pueden revisarse al alza o a la baja el día siguiente.</p>' + lectura +
+    var lag = bizLag(new Date(+dt[0], +dt[1] - 1, +dt[2]));
+    app.innerHTML = head + '<p class="note">Datos de amplitud del NYSE a ' + fecha + '. Los porcentajes sobre medias pueden revisarse al alza o a la baja el día siguiente.' + (lag > 2 ? ' <b>Los datos llevan ' + lag + ' sesiones sin actualizarse.</b>' : "") + '</p>' + lectura +
       '<div class="catbar" role="group" aria-label="Periodo">' + rng + '</div><div class="amp-grid">' + charts.join("") + "</div>" +
       '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com.</p>' + footer("rv");
     app.querySelectorAll("[data-r]").forEach(function (b) { b.addEventListener("click", function () { AMP.range = +b.getAttribute("data-r"); ampRender(head); }); });
@@ -4213,6 +4306,7 @@
     document.querySelectorAll(".site nav a").forEach(function (l) {
       var s = (l.getAttribute("href").split("/")[1] || "");
       l.classList.toggle("on", s === seg);
+      if (s === seg) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current");
     });
     document.querySelectorAll(".site nav details").forEach(function (d) { d.classList.toggle("on", !!d.querySelector("a.on")); d.removeAttribute("open"); });
     setMenu(false);
@@ -4270,6 +4364,7 @@
     if (p[0] === "gestora" && p[1] && window.BUSCA) return window.BUSCA.gestora(app, setTitle, decodeURIComponent(p[1]));
     if (p[0] === "acceso") { location.replace("#/"); return; }
     if (p[0] === "amplitud") return viewAmplitud();
+    if (p[0] === "datos") return viewDatos();
     if (p[0] === "gestion") return viewGestion();
     if (p[0] === "newsletter" && window.NEWSLETTER) return window.NEWSLETTER.view(app, setTitle);
     if (p[0] === "privacidad" && window.NEWSLETTER) return window.NEWSLETTER.privacy(app, setTitle);

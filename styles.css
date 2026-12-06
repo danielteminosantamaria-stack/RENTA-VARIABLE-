@@ -3096,3 +3096,124 @@ details.mkall>summary{font-size:13px}
 #app .cmpx thead th{padding-top:16px!important}
 #app .cmpx .cmph{padding-right:18px}
 #app .cmpx .cq{top:8px!important;right:8px!important}
+
+/* ===== Correcciones y mejoras de la auditoría del 6/12/2026 ===== */
+
+/* Cabecera del móvil en una sola línea: logo, buscar, modo oscuro y menú (el botón de tema caía antes del logo y el menú pasaba a otra línea) */
+@media screen and (max-width: 760px) {
+  .site .logo { order: 1; min-width: 0; flex: 1 1 0; }
+  .site .logo b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .site .gbtn { order: 2; margin-left: auto !important; }
+  .site .tbtn { order: 3; margin-left: 0 !important; flex: 0 0 auto; }
+  .site .mbtn { order: 4; flex: 0 0 auto; border-radius: 6px !important; }
+  .site nav { order: 5; }
+  .site .sbar .in { column-gap: 6px !important; }
+}
+@media screen and (max-width: 420px) {
+  .site .logo { gap: 8px; }
+  .site .logo .lmark { width: 28px; height: 28px; }
+  .site .logo b { font-size: 13.5px !important; letter-spacing: .07em !important; }
+  .site .gbtn { padding: 8px 9px !important; }
+  .site .tbtn, .site .mbtn { width: 36px !important; height: 36px !important; }
+}
+@media screen and (max-width: 385px) { .site .logo b { font-size: 12.5px !important; letter-spacing: .05em !important; } }
+@media screen and (max-width: 345px) { .site .logo b { font-size: 11.5px !important; letter-spacing: .03em !important; } .site .logo .lmark { width: 26px; height: 26px; } }
+
+/* Modo oscuro: la línea del logo se veía negra sobre el cuadrado granate */
+html.dark .site .logo .lmark path { stroke: #fff !important; }
+
+/* Pie de página sin fondo gris y enlace discreto al estado de los datos */
+.foot { background: #fff !important; }
+.foot .fdat { margin-left: auto; color: #6b6772 !important; text-decoration: underline; text-underline-offset: 2px; }
+.foot .fdat:hover { color: #a3173f !important; }
+@media print { .foot .fdat { display: none; } }
+
+/* Carteras IA y ETF con momentum o con base: misma cabecera granate que el resto de páginas */
+#app .ciahero.phero { display: flex; gap: 24px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+#app .phero .ciadate { background: rgba(255, 255, 255, .08) !important; border-color: rgba(255, 255, 255, .28) !important; color: rgba(255, 255, 255, .72) !important; }
+#app .phero .ciadate b { color: #fff !important; }
+@media print { #app .ciahero.phero { display: block !important; background: none !important; color: #1c1c26 !important; padding: 0 !important; } #app .ciahero.phero h1, #app .ciahero.phero .sub { color: #1c1c26 !important; } }
+
+/* Motivos de cada fondo en Carteras IA y ETF: en el móvil el texto se queda dentro de la pantalla aunque la tabla se deslice */
+@media screen and (max-width: 760px) {
+  #app .ciat .ciam td { padding-left: 12px !important; }
+  #app .ciat .ciam .ciamx { position: sticky; left: 12px; max-width: calc(100vw - 64px); }
+}
+
+/* Movimientos de la semana: separación entre mejores y peores */
+#app .mv .mvsub { margin: 10px 0 2px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8a8590; }
+#app .mv .mvsub2 { margin-top: 12px; padding-top: 10px; border-top: 1px solid #e9e6ea; }
+
+/* Página no encontrada */
+#app .nf { margin-top: 14px; }
+#app .nf p { margin: 0; }
+#app .nf .nfl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#app .nf .nfl a { border: 1px solid #dcdfe3; border-radius: 6px; padding: 7px 12px; font-size: 13px; font-weight: 600; color: #1c1c26; text-decoration: none; }
+#app .nf .nfl a:hover { border-color: #a3173f; color: #a3173f; }
+
+/* Estado de los datos */
+#app .dtab td { vertical-align: top; }
+#app .dtab td.fund a { color: inherit; text-decoration: none; }
+#app .dtab td.fund a:hover b { color: #a3173f; }
+#app .dtab td.fund b { display: block; font-weight: 600; }
+#app .dtab td.fund small { display: block; margin-top: 2px; font-size: 12px; color: #6b6772; white-space: normal; }
+#app .dst { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 99px; border: 1px solid #dcdfe3; color: #1c1c26; white-space: nowrap; }
+#app .dst.ok { color: #1f7a4d; border-color: #b9dcc8; }
+#app .dst.late, #app .dst.rev { color: #a3173f; border-color: #e3b9c5; }
+#app .dst.info { color: #6b6772; }
+#app td .dst + small { display: block; margin-top: 3px; font-size: 11.5px; color: #6b6772; white-space: normal; }
+#app .dchk p, #app .dchk .dl { margin: 0 0 10px; font-size: 13.5px; line-height: 1.55; }
+#app .dchk p:last-child { margin-bottom: 0; }
+@media screen and (max-width: 560px) { #app .dtab td.num { white-space: nowrap; } #app .dtab td.fund:first-child { min-width: 150px; max-width: 180px; } }
+
+/* Ficha de fondo en pantallas estrechas: los bloques no fuerzan un ancho mayor que la pantalla */
+#app .grid2 > * { min-width: 0; }
+@media screen and (max-width: 760px) { #app .fundpg .grid2 { grid-template-columns: minmax(0, 1fr); } }
+
+/* Nota diaria: en el móvil el minigráfico de cada indicador va debajo de la cifra y ya no se sale del recuadro */
+@media screen and (max-width: 760px) {
+  #app .nrt { grid-template-columns: minmax(0, 1fr); grid-template-areas: "l" "v" "s" "e"; }
+  #app .nrt .nrsp { justify-self: stretch; width: 100%; max-width: 120px; height: 30px; }
+}
+
+/* Construir cartera en el móvil: la columna fija del fondo deja sitio al resto */
+@media screen and (max-width: 760px) {
+  .bpage table.bfr td.fund, .bpage table.bfr th:first-child { min-width: 150px !important; max-width: 170px; }
+}
+
+/* Comparador con cuatro fondos en pantallas muy estrechas: cabe sin desplazamiento lateral */
+@media screen and (max-width: 420px) {
+  #app .cmpx th, #app .cmpx td { padding-left: 4px !important; padding-right: 4px !important; }
+  #app .cmpx .msv { gap: 3px; font-size: 11px; }
+  #app .cmpx .cmph { padding-right: 10px !important; }
+  #app .cmpx .cmph > div { min-width: 0; max-width: 100%; }
+  #app .cmpx .cn { font-size: 12px; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
+  #app .cmpx .cv { min-width: 0; padding-left: 6px; padding-right: 6px; }
+}
+#app .dtab table { min-width: 0; }
+@media screen and (max-width: 560px) {
+  #gbody .table-wrap td:first-child, #gbody .table-wrap th:first-child { min-width: 150px !important; max-width: 170px; width: 160px; white-space: normal; }
+  #gbody .table-wrap td:first-child .flogo { display: none; }
+}
+@media screen and (max-width: 760px) { #app .cmpx .cq { right: 4px !important; margin-right: 0 !important; } }
+#app .dchk { padding: 16px 20px; }
+#app .dchk .dmore { display: inline; }
+#app .dchk .dmore summary { display: inline; cursor: pointer; color: #6b6772; text-decoration: underline; text-underline-offset: 2px; }
+#app .dchk .dmore[open] summary { display: block; margin: 4px 0; }
+
+/* Carteras IA y ETF: los recuadros de texto tenían el contenido pegado al borde */
+#app .pfpg .box { padding: 18px 20px; }
+#app .pfpg .box.empty { padding: 34px 20px; }
+
+/* Estado de los datos en el móvil: cada bloque como una ficha (nombre, fecha y estado) sin tabla deslizable */
+@media screen and (max-width: 560px) {
+  #app .dtab thead { display: none; }
+  #app .dtab table, #app .dtab tbody, #app .dtab tr { display: block; width: auto; }
+  #app .dtab tr { padding: 11px 14px; border-bottom: 1px solid #e9e6ea; }
+  #app .dtab tr:last-child { border-bottom: 0; }
+  #app .dtab td, #app .dtab td.fund:first-child { display: block; position: static !important; min-width: 0 !important; max-width: none !important; width: auto !important; padding: 0 !important; border: 0 !important; background: transparent !important; text-align: left !important; }
+  #app .dtab td.num { display: inline-block; margin: 7px 10px 0 0; font-size: 12.5px; color: #3b3b46; }
+  #app .dtab td:last-child { display: inline-block; vertical-align: top; margin-top: 5px; }
+  #app .dtab td .dst + small { display: inline; margin-left: 6px; }
+}
+#app .box.nf { padding: 16px 18px; }
