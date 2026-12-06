@@ -662,10 +662,10 @@
     var docs = [["xray", "X-Ray", "Morningstar"], ["ms", "Morningstar", "Ficha online"]]
       .filter(function (d) { return safeUrl(f[d[0]]); })
       .map(function (d) { return '<a class="doc" href="' + esc(f[d[0]]) + '" target="_blank" rel="noopener noreferrer">' + d[1] + "<small>" + d[2] + "</small></a>"; });
-    docs.push('<a class="doc" href="#/comparar/' + encodeURIComponent(f.id) + '">Comparar<small>Con otros fondos</small></a>');
     (function () {
-      var pe = peersOf(f), top = pe.list.filter(function (x) { return x !== f && x.sharpe && isNum(x.sharpe[1]); }).sort(function (a, b) { return b.sharpe[1] - a.sharpe[1]; }).slice(0, CMP_MAX - 1);
-      if (top.length) docs.push('<a class="doc" href="' + hashFor([f.id].concat(top.map(function (x) { return x.id; }))) + '">Comparar con su categoría<small>Con los ' + top.length + " de mejor Sharpe</small></a>");
+      var pool = f.t === "etf" ? ETFF : FUNDS.filter(function (x) { return x.t === f.t; });
+      var top = pool.filter(function (x) { return x !== f && x.c === f.c && x.sharpe && isNum(x.sharpe[1]); }).sort(function (a, b) { return b.sharpe[1] - a.sharpe[1]; }).slice(0, CMP_MAX - 1);
+      docs.push('<a class="doc" href="' + (top.length ? hashFor([f.id].concat(top.map(function (x) { return x.id; }))) : "#/comparar/" + encodeURIComponent(f.id)) + '">Comparar con su categoría<small>' + (top.length ? "Morningstar: " + top.length + " de mejor Sharpe" : "Morningstar") + "</small></a>");
     })();
     if (false && PF.length) docs.push('<span class="doc addpf">Añadir a cartera<small><select id="addpf" aria-label="Cartera">' + PF.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + "</option>"; }).join("") + '</select> <button type="button" id="addpfBtn" class="btn sm">Añadir</button></small></span>');
     html += '<div class="docs">' + docs.join("") + "</div>";
