@@ -2350,11 +2350,7 @@ a.fchip { color: var(--brand); }
 .tbtn { appearance: none; border: 1px solid var(--line); background: #fff; color: #1c1c26; width: 38px; height: 38px; border-radius: 999px; display: inline-grid; place-items: center; cursor: pointer; margin-left: 8px; }
 .tbtn:hover { border-color: #1c1c26; }
 .tbtn .tmoon { display: none; } html.dark .tbtn .tsun { display: none; } html.dark .tbtn .tmoon { display: block; }
-/* modo oscuro: se invierte la página y se devuelven a su color imágenes y gráficos de marca */
-html.dark { filter: invert(.93) hue-rotate(180deg); background: #fff; }
-html.dark img, html.dark video, html.dark .flogo img, html.dark .hero.vis { filter: invert(1) hue-rotate(180deg); }
-html.dark ::selection { background: #7a1d3a; }
-@media print { html.dark { filter: none; } html.dark img { filter: none; } }
+/* modo oscuro: ver dark.css */
 .candmore { margin: 10px 0 2px; font-size: 13px; padding: 6px 14px; }
 /* PDF de presentación: página de análisis de la cartera */
 #deck .dk-q { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm 14mm; }

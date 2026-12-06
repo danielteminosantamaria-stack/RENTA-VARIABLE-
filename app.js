@@ -2631,7 +2631,7 @@
       "</section>";
   }
   function bandStyle(r) {
-    return "background:linear-gradient(to right,#ececef 0," + r[0] + "%,#bdbdc6 " + r[0] + "%," + r[1] + "%,#ececef " + r[1] + "%,#ececef 100%)";
+    return "background:linear-gradient(to right,var(--rb1,#ececef) 0," + r[0] + "%,var(--rb2,#bdbdc6) " + r[0] + "%," + r[1] + "%,var(--rb1,#ececef) " + r[1] + "%,var(--rb1,#ececef) 100%)";
   }
 
   function viewBuild() {
