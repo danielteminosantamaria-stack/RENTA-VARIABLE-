@@ -182,6 +182,26 @@ def fund(row, kind):
         "xray": d.get("XRAY") or None,
         "run": last,
     }
+    return sanitize(f)
+
+
+SHORT = ("d1", "w1", "m1", "m3", "m6", "ytd", "y1")
+
+
+def sanitize(f):
+    """Morningstar devuelve a veces ceros en lugar de huecos cuando no tiene datos de un fondo.
+    Si todas las rentabilidades de corto plazo son 0 exacto, esos ceros se tratan como datos que faltan
+    (rentabilidades, años naturales y ratios), para que no salgan como +0,00% ni entren en rankings.
+    Una volatilidad de 0 tampoco es posible en un fondo: se trata siempre como dato que falta."""
+    ret = f.get("ret") or {}
+    if all(ret.get(k) == 0 for k in SHORT):
+        for k in list(ret):
+            if ret[k] == 0:
+                ret[k] = None
+        f["ann"] = [None if v == 0 else v for v in (f.get("ann") or [])]
+        for key in ("vol", "sharpe", "sortino", "mar", "pos", "skew", "kurt", "worst"):
+            f[key] = [None if v == 0 else v for v in (f.get(key) or [])]
+    f["vol"] = [None if v == 0 else v for v in (f.get("vol") or [])]
     return f
 
 
