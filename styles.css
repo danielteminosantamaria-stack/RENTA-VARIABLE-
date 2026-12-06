@@ -3053,3 +3053,46 @@ details.mkall>summary{font-size:13px}
 @media(max-width:760px){#app .nribbon{grid-template-columns:repeat(2,minmax(0,1fr))}#app .ntema .nbody{padding-left:18px}}
 
 #app .fundpg .block.wide svg{max-width:720px;display:block}
+
+/* Comparador: formato unificado con la ficha (esquinas rectas, sin sombras, tipografía y colores neutros) */
+#app .cmpc{background:#fff!important;border:1px solid #dcdfe3!important;border-top:3px solid var(--c)!important;border-radius:6px!important;box-shadow:none!important}
+#app .cmpc-x,#app .cmpx .cq{border-radius:6px!important}
+#app .cmpc-h .flogo{width:44px!important;height:44px!important;border:1px solid #dcdfe3!important;box-shadow:none!important}
+#app .cmpc-h .flogo img{width:28px;height:28px}
+#app .cmpc-n{font-size:14px;font-weight:700}
+#app .cmpc-i .cat,#app .cmpx tr.info .cat{border-radius:4px!important;border:1px solid #dcdfe3!important;background:#f7f6f8!important;font-weight:600}
+#app .cmpc-big b{font-size:30px;font-weight:700}
+#app .cmpc-big span{text-transform:uppercase;letter-spacing:.06em;font-size:10.5px}
+#app .cmpc dl{border-color:#eeecef!important}
+#app .cmpc dt{text-transform:uppercase;letter-spacing:.05em;font-size:10px;font-weight:600}
+#app .cmpc-b span{border-radius:4px!important;background:#eef6f1!important;border:0!important;color:#17663f!important;font-weight:600;padding:3px 9px}
+#app .cmpx{border:1px solid #dcdfe3!important;border-radius:6px!important;box-shadow:none!important}
+#app .cmpx thead th{background:#fff!important;border-top:3px solid var(--c,#dcdfe3)!important;border-radius:0!important}
+#app .cmpx thead th:first-child,#app .cmpx thead th:last-child{border-radius:0!important}
+#app .cmpx .cmph .flogo{width:36px!important;height:36px!important;border:1px solid #dcdfe3!important}
+#app .cmpx .cmph .flogo img{width:23px;height:23px}
+#app .cmpx th,#app .cmpx td{border-top:1px solid #eeecef!important}
+#app .cmpx td{padding-top:11px;padding-bottom:11px}
+#app .cmpx .lb{font-weight:600;color:#1c1c26;font-size:13px}
+#app .cmpx tr.grp th{background:#f7f6f8!important;box-shadow:none!important;border-top:1px solid #dcdfe3!important;border-bottom:1px solid #dcdfe3}
+#app .cmpx tr.grp th span{font-size:11px;letter-spacing:.14em;font-weight:700;color:#1c1c26}
+#app .cmpx .cv{border-radius:4px!important;border:0!important;background:transparent;font-size:14px;min-width:0;padding:2px 8px;font-variant-numeric:tabular-nums}
+#app .cmpx td.best .cv{background:#eef6f1!important;color:#17663f;font-weight:700}
+#app .cmpx .cbar,#app .cmpx .msplit{height:4px!important;max-width:110px;border-radius:2px!important;background:#eeecef!important}
+#app .cmpx .cbar u,#app .cmpx .msplit u{border-radius:2px!important}
+#app .cmpx .cbar u.dn{background:#a9a4b0!important}
+#app .cmpx .msplit{background:#cfcbd3!important;height:6px!important}
+#app .cmpx .msplit u{background:#1e7a4a!important}
+#app .cmpx tr.info td{background:#fff}
+#app .scat-plot{background:#fff!important;border-left:1px solid #b9b4bd;border-bottom:1px solid #b9b4bd}
+#app .scat-plot .sp .flogo{box-shadow:none!important;border:2px solid var(--c)!important;width:34px!important;height:34px!important}
+#app .scat-plot .sp .flogo img{width:21px;height:21px}
+#app .scat-l i{border-radius:2px!important}
+#app .cmpg{border-radius:6px!important}
+#app .cmpg-h .label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#1c1c26}
+#app .heat td,#app .heat th{border-radius:4px}
+#app .cmpf{border-radius:6px!important;box-shadow:none!important}
+#app .cmpf-pre button,#app .cmpf-more,#app .cmpf .cf,#app .cmpg .seg button{border-radius:6px!important}
+#app .cmpx thead th{padding-top:16px!important}
+#app .cmpx .cmph{padding-right:18px}
+#app .cmpx .cq{top:8px!important;right:8px!important}
