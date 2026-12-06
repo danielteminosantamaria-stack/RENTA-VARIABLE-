@@ -760,6 +760,7 @@ html.dark #app .dchk .dmore summary { color: #c9cdd6; }
 html.dark #app .dtab tr { border-bottom: 1px solid #1e222a; }
 html.dark #app .dtab td.num { color: #c9cdd6; }
 }
+html.dark #app .smt:hover { outline: 2px solid #1e222a; }
 html.dark svg [fill="#111" i] { fill: #e6e8ec; }
 html.dark svg [fill="#14161d" i] { fill: #e6e8ec; }
 html.dark svg [fill="#1c1c26" i] { fill: #e6e8ec; }

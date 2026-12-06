@@ -3217,3 +3217,15 @@ html.dark .site .logo .lmark path { stroke: #fff !important; }
   #app .dtab td .dst + small { display: inline; margin-left: 6px; }
 }
 #app .box.nf { padding: 16px 18px; }
+
+/* Mapa de sigmas (Estado de fondos) */
+#app .smap { position: relative; width: 100%; background: #1c1f26; border-radius: 6px; overflow: hidden; margin: 6px 0 8px; }
+#app .smg { position: absolute; box-sizing: border-box; border: 1px solid #1c1f26; }
+#app .smgh { position: absolute; left: 6px; right: 4px; top: 1px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #e6e8ec; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app .smt { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2px 4px; color: #fff !important; text-decoration: none; overflow: hidden; line-height: 1.15; }
+#app .smt:hover { outline: 2px solid #fff; outline-offset: -2px; z-index: 2; }
+#app .smt b { display: block; max-width: 100%; font-weight: 700; font-size: .78em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app .smt em { font-style: normal; font-weight: 700; font-size: 1.05em; }
+#app .smt small { font-size: .7em; opacity: .85; }
+#app .smleg .smk { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -2px; margin: 0 4px 0 10px; }
+#app .smleg .smk:first-child { margin-left: 0; }

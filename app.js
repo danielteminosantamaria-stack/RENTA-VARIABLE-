@@ -3424,11 +3424,6 @@
   function esVol(f) { var v = f.vol && (isNum(f.vol[1]) ? f.vol[1] : f.vol[0]); return isNum(v) && v > 0 ? v : null; }
   function esSig(f, p) { var r = f.ret && f.ret[p[0]], v = esVol(f); return isNum(r) && v !== null ? r / (v / Math.sqrt(p[2])) : null; }
   function esMed(a) { a = a.filter(isNum).sort(function (x, y) { return x - y; }); var n = a.length; return !n ? null : n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; }
-  function esRel(f, p) {
-    var peers = (f.t === "etf" ? ETFF : FUNDS).filter(function (g) { return g.c === f.c && isNum(g.ret && g.ret[p[0]]); });
-    if (peers.length < 3 || !isNum(f.ret[p[0]])) return null;
-    return f.ret[p[0]] - esMed(peers.map(function (g) { return g.ret[p[0]]; }));
-  }
   function esSg(n) { return n === null ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "") + nf(Math.abs(n), 1); }
   function esPc(n) { return n === null || n === undefined ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "") + nf(Math.abs(n), 1) + "%"; }
   function esLvl(n) { return n === null ? "" : Math.abs(n) >= SIG_MIN ? " l2" : Math.abs(n) >= 1.5 ? " l1" : ""; }
@@ -3597,27 +3592,72 @@
     h += '<p class="note">Lectura cuantitativa a partir de las rentabilidades, volatilidad y Sharpe de la hoja de ETF del Drive y de la web, que se actualiza sola con los datos diarios. No dispone de precios diarios ni de volumen, así que la base se infiere de las rentabilidades y la volatilidad, no de un gráfico. No es una recomendación personalizada: la decisión de inversión corresponde al cliente con su asesor. Rentabilidad pasada no garantiza resultados futuros.</p>';
     app.innerHTML = '<div class="fundpg pfpg">' + h + "</div>" + footer("rv");
   }
+  // ---------- mapa de sigmas (treemap por categoría) ----------
+  function squarify(items, x, y, w, h) {
+    // items: [{v, ...}] con v > 0; devuelve el mismo array con x, y, w, h
+    var out = [], rest = items.slice().sort(function (a, b) { return b.v - a.v; }), tot = rest.reduce(function (a, b) { return a + b.v; }, 0);
+    if (!tot) return out;
+    var sc = (w * h) / tot; rest.forEach(function (it) { it.a = it.v * sc; });
+    function worst(row, side) { var s = 0, mx = 0, mn = Infinity; row.forEach(function (r) { s += r.a; mx = Math.max(mx, r.a); mn = Math.min(mn, r.a); }); return Math.max(side * side * mx / (s * s), (s * s) / (side * side * mn)); }
+    while (rest.length) {
+      var side = Math.min(w, h), row = [rest[0]], i = 1;
+      while (i < rest.length && worst(row.concat([rest[i]]), side) <= worst(row, side)) { row.push(rest[i]); i++; }
+      rest = rest.slice(i);
+      var sum = row.reduce(function (a, b) { return a + b.a; }, 0);
+      if (w >= h) { var cw = sum / h, cy = y; row.forEach(function (r) { r.x = x; r.y = cy; r.w = cw; r.h = r.a / cw; cy += r.h; out.push(r); }); x += cw; w -= cw; }
+      else { var ch = sum / w, cx = x; row.forEach(function (r) { r.x = cx; r.y = y; r.w = r.a / ch; r.h = ch; cx += r.w; out.push(r); }); y += ch; h -= ch; }
+    }
+    return out;
+  }
+  function sigCol(sv) {
+    if (sv === null) return "#8a8f98";
+    var k = Math.min(1, Math.abs(sv) / 3), a = [107, 114, 128], b = sv >= 0 ? [31, 158, 88] : [36, 48, 70];
+    if (Math.abs(sv) < 0.25) k = 0;
+    return "rgb(" + a.map(function (c, i) { return Math.round(c + (b[i] - c) * k); }).join(",") + ")";
+  }
+  function sigMap(el, list, P) {
+    var W = el.clientWidth, H = W < 600 ? 640 : 520;
+    var groups = {};
+    list.forEach(function (f) {
+      var m = pnum(String(f.aum || "").replace(/,/g, "")), v = Math.sqrt(isNum(m) && m > 0 ? m : 100);
+      (groups[f.c || "Otros"] = groups[f.c || "Otros"] || []).push({ v: v, f: f, s: esSig(f, P) });
+    });
+    var G = Object.keys(groups).map(function (k) { return { v: groups[k].reduce(function (a, b) { return a + b.v; }, 0), k: k, items: groups[k] }; });
+    var html = "", pad = 2;
+    squarify(G, 0, 0, W, H).forEach(function (g) {
+      var head = g.h > 46 && g.w > 60 ? 17 : 0;
+      html += '<div class="smg" style="left:' + g.x + "px;top:" + g.y + "px;width:" + g.w + "px;height:" + g.h + 'px" title="' + esc(g.k) + '">' + (head ? '<span class="smgh">' + esc(g.k.replace(/^RV /, "")) + "</span>" : "") + "</div>";
+      squarify(g.items, g.x + pad, g.y + head + pad, Math.max(1, g.w - pad * 2), Math.max(1, g.h - head - pad * 2)).forEach(function (t) {
+        var f = t.f, big = t.w > 70 && t.h > 38, mid = t.w > 44 && t.h > 26, fs = Math.max(10, Math.min(18, Math.sqrt(t.w * t.h) / 7));
+        var nm = f.n.replace(/\b(Fund|Fondo|UCITS|ETF|Acc|Accumulating|Class|Clase|EUR|USD|FI|R|A|D|B|C|E|H|LC|Inc)\b|\(.*?\)/g, "").replace(/\s+/g, " ").trim();
+        html += '<a class="smt" href="#/fondo/' + encodeURIComponent(f.id) + '" style="left:' + (t.x + 1) + "px;top:" + (t.y + 1) + "px;width:" + Math.max(0, t.w - 2) + "px;height:" + Math.max(0, t.h - 2) + "px;background:" + sigCol(t.s) + ";font-size:" + fs.toFixed(1) + 'px" title="' + esc(f.n + " · " + P[1] + ": " + (isNum(f.ret[P[0]]) ? nf(f.ret[P[0]], 2) + "%" : "sin dato") + " · " + (t.s === null ? "sin sigma" : esSg(t.s) + " sigmas")) + '">' +
+          (mid ? "<b>" + esc(nm) + "</b>" : "") + (mid ? "<em>" + (t.s === null ? "–" : esSg(t.s) + "σ") + "</em>" : "") + (big && isNum(f.ret[P[0]]) ? "<small>" + (f.ret[P[0]] > 0 ? "+" : "") + nf(f.ret[P[0]], 2) + "%</small>" : "") + "</a>";
+      });
+    });
+    el.style.height = H + "px"; el.innerHTML = html;
+  }
   function viewEstado() {
     setTitle("Estado de fondos");
     var E = window.ESTADO || {}, P = esPer(ESS2.p), shown = FUNDS.concat(ETFF).filter(function (f) { return ESS2.t === "all" || f.t === ESS2.t; }), NN = ESS2.t === "etf" ? "ETF" : ESS2.t === "all" ? "fondos y ETF" : "fondos";
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Estado de fondos</h1>' +
       '<div class="sub es2sub"><p>Cuánto se ha movido cada fondo o ETF frente a lo normal en él. Una sigma es su volatilidad habitual (a 3 años) ajustada al periodo; con ' + nf(SIG_MIN, 1) + " sigmas o más el movimiento es poco común.</p><p>Datos con VL a " + esc(esLast(ESS2.t === "etf" ? ETFF : FUNDS)) + "." + (E.generado ? " Análisis realizado el " + esc(E.generado) + ". " + esc(E.vl || "") + "." : "") + "</p></div>";
     if (E.resumen) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:1.05rem">Resumen del informe semanal (' + esc(E.fecha || "") + ")</h2><p class=\"stxt\">" + esc(E.resumen) + "</p>" + "</div>";
-    h += '<details class="how"><summary>Cómo se calcula</summary><p>La sigma divide la rentabilidad del periodo entre la volatilidad a 3 años del fondo ajustada a ese periodo. Menos de 1,5 es normal, de 1,5 a ' + nf(SIG_MIN, 1) + ' es notable y ' + nf(SIG_MIN, 1) + ' o más es poco común. «Frente a su categoría» resta la mediana de los fondos de la misma categoría de esta web (solo si hay 3 o más); en los ETF se compara con los ETF de su misma categoría. Se recalcula con cada actualización de datos.</p></details>';
-    var rows = shown.map(function (f) { return { f: f, s: esSig(f, P), r: f.ret[P[0]], rel: esRel(f, P) }; });
+    h += '<details class="how"><summary>Cómo se calcula</summary><p>La sigma divide la rentabilidad del periodo entre la volatilidad a 3 años del fondo ajustada a ese periodo. Menos de 1,5 es normal, de 1,5 a ' + nf(SIG_MIN, 1) + ' es notable y ' + nf(SIG_MIN, 1) + ' o más es poco común. Se recalcula con cada actualización de datos.</p></details>';
+    var rows = shown.map(function (f) { return { f: f, s: esSig(f, P), r: f.ret[P[0]] }; });
     var tot = 0, dn = 0, up = 0;
     rows.forEach(function (x) { if (x.s === null) return; tot++; if (x.s <= -SIG_MIN) dn++; else if (x.s >= SIG_MIN) up++; });
     var med = esMed(rows.map(function (x) { return x.r; })), gen = tot && Math.max(dn, up) / tot >= 0.4;
     var ctx = !tot ? "" : gen
-      ? "Movimiento generalizado: " + Math.max(dn, up) + " de " + tot + " " + NN + " se mueven a la vez, así que la señal es de mercado. Para ver cuáles se desvían de verdad, mira la columna «Frente a su categoría»."
+      ? "Movimiento generalizado: " + Math.max(dn, up) + " de " + tot + " " + NN + " se mueven a la vez, así que la señal es de mercado más que de cada fondo."
       : (dn + up ? "Movimiento selectivo: solo " + (dn + up) + " de " + tot + " " + NN + " se salen de lo normal, y merecen revisión individual." : "Sin movimientos fuera de lo normal en este periodo.");
     h += '<div class="chips cats es2chips">' + ESP.map(function (p) { return '<button type="button" class="chip es2p" aria-pressed="' + (p[0] === ESS2.p ? "true" : "false") + '" data-p="' + p[0] + '">' + p[1] + "</button>"; }).join("") +
       '</div><div class="row es2sel"><label for="estipo">Tipo</label><select id="estipo" class="inp">' + [["rv", "Renta variable"], ["rf", "Renta fija"], ["etf", "ETF"], ["all", "Todos"]].map(function (o) { return '<option value="' + o[0] + '"' + (ESS2.t === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
-      '<label for="esord">Ordenar</label><select id="esord" class="inp">' + [["dn", "Mayores caídas"], ["up", "Mayores subidas"], ["rel", "Más lejos de su categoría"], ["n", "Nombre"]].map(function (o) { return '<option value="' + o[0] + '"' + (ESS2.o === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>";
+      '<label for="esord">Ordenar</label><select id="esord" class="inp">' + [["dn", "Mayores caídas"], ["up", "Mayores subidas"], ["n", "Nombre"]].map(function (o) { return '<option value="' + o[0] + '"' + (ESS2.o === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>";
     function kpiF(k, l, v) { return '<button type="button" class="kpi kpil' + (ESS2.f === k ? " on" : "") + '" data-flt="' + k + '" aria-pressed="' + (ESS2.f === k ? "true" : "false") + '" title="Ver esos fondos"><small>' + l + "</small><span>" + v + "</span></button>"; }
     h += '<div class="kpis es2kp">' + kpi("Mediana de " + (ESS2.t === "etf" ? "los ETF" : ESS2.t === "all" ? "todos" : "los fondos") + " (" + P[1].toLowerCase() + ")", ret(med)) + kpiF("dn", "Caídas poco comunes", dn + " de " + tot) + kpiF("up", "Subidas poco comunes", up + " de " + tot) + kpi(ESS2.t === "etf" ? "ETF analizados" : ESS2.t === "all" ? "Analizados" : "Fondos analizados", String(tot)) + "</div>" +
       (ESS2.f ? '<p class="note es2flt">Mostrando solo los ' + NN + ' con ' + (ESS2.f === "dn" ? "caídas" : "subidas") + ' poco comunes. <a href="#" id="esflt0">Ver todos</a></p>' : "");
     h += '<p class="note">' + esc(ctx) + '</p>';
+    h += '<h2 class="sec">Mapa de sigmas <small class="muted">' + esc(P[1].toLowerCase()) + '</small></h2><div class="smap" id="smap" role="img" aria-label="Mapa de sigmas por categoría"></div><p class="note smleg"><span class="smk" style="background:' + sigCol(-3) + '"></span>Caída fuerte <span class="smk" style="background:' + sigCol(-1.5) + '"></span>Caída <span class="smk" style="background:' + sigCol(0) + '"></span>Normal <span class="smk" style="background:' + sigCol(1.5) + '"></span>Subida <span class="smk" style="background:' + sigCol(3) + '"></span>Subida fuerte. Cada recuadro es un fondo agrupado por categoría; el tamaño depende del patrimonio y el color de las sigmas del periodo elegido arriba. Pulsa en uno para abrir su ficha.</p>';
     function sth(k, l) {
       var on = ESS2.c === k;
       return '<th scope="col" class="srt' + (on ? " on" : "") + '" aria-sort="' + (on ? (ESS2.d === -1 ? "descending" : "ascending") : "none") + '"><button type="button" class="sbtn" data-sc="' + k + '" title="Ordenar por esta columna">' + esc(l) + '<i>' + (on ? (ESS2.d === -1 ? "▼" : "▲") : "↕") + "</i></button></th>";
@@ -3630,7 +3670,7 @@
     [["rv", "Renta variable"], ["rf", "Renta fija"], ["etf", "ETF"]].filter(function (g) { return ESS2.t === "all" || ESS2.t === g[0]; }).forEach(function (g) {
       var items = rows.filter(function (x) { return x.f.t === g[0] && (!ESS2.f || (x.s !== null && (ESS2.f === "dn" ? x.s <= -SIG_MIN : x.s >= SIG_MIN))); });
       function cval(x) {
-        if (ESS2.c === "s") return x.s; if (ESS2.c === "r") return x.r; if (ESS2.c === "rel") return x.rel;
+        if (ESS2.c === "s") return x.s; if (ESS2.c === "r") return x.r;
         var q = null; ESP.forEach(function (p) { if (p[0] === ESS2.c) q = p; }); return q ? esSig(x.f, q) : null;
       }
       items.sort(function (a, b) {
@@ -3640,19 +3680,21 @@
           return -ESS2.d * (v - u);
         }
         if (ESS2.o === "n") return a.f.n.localeCompare(b.f.n, "es");
-        var k = ESS2.o === "rel" ? "rel" : "s", x = a[k], y = b[k];
+        var x = a.s, y = b.s;
         if (x === null && y === null) return 0; if (x === null) return 1; if (y === null) return -1;
-        return ESS2.o === "up" ? y - x : ESS2.o === "rel" ? Math.abs(y) - Math.abs(x) : x - y;
+        return ESS2.o === "up" ? y - x : x - y;
       });
-      h += '<h2 class="sec">' + g[1] + ' <small class="muted">' + items.length + (g[0] === "etf" ? " ETF" : " fondos") + '</small></h2><div class="table-wrap"><table class="es2t2"><thead><tr><th scope="col">Fondo</th>' + sth("s", "Sigma " + P[1].toLowerCase()) + sth("r", P[1]) + sth("rel", "Frente a su categoría") + ESP.map(function (p) { return sth(p[0], p[1]); }).join("") + '</tr></thead><tbody>' +
+      h += '<h2 class="sec">' + g[1] + ' <small class="muted">' + items.length + (g[0] === "etf" ? " ETF" : " fondos") + '</small></h2><div class="table-wrap"><table class="es2t2"><thead><tr><th scope="col">Fondo</th>' + sth("s", "Sigma " + P[1].toLowerCase()) + sth("r", P[1]) + ESP.map(function (p) { return sth(p[0], p[1]); }).join("") + '</tr></thead><tbody>' +
         items.map(function (x) {
           var f = x.f;
           return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><div class="fw"><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ftxt"><b>' + esc(f.n) + "</b><small>" + esc(f.g) + (f.c ? " · " + esc(f.c) : "") + vlTag(f) + "</small></span></div></td>" +
-            "<td>" + sg(x.s) + "</td><td>" + ret(x.r) + "</td><td>" + (x.rel === null ? '<span class="muted">–</span>' : '<span class="num ' + (x.rel < 0 ? "neg" : x.rel > 0 ? "pos" : "") + '">' + (x.rel > 0 ? "+" : x.rel < 0 ? "−" : "") + nf(Math.abs(x.rel), 1) + " pp</span>") + "</td>" +
+            "<td>" + sg(x.s) + "</td><td>" + ret(x.r) + "</td>" +
             ESP.map(function (p) { return "<td>" + sg(esSig(f, p)) + "</td>"; }).join("") + "</tr>";
         }).join("") + "</tbody></table></div>";
     });
     app.innerHTML = h + footer("rv");
+    var smEl = document.getElementById("smap");
+    if (smEl) { sigMap(smEl, shown, P); var smW = smEl.clientWidth; window.onresize = function () { var e = document.getElementById("smap"); if (e && Math.abs(e.clientWidth - smW) > 20) { smW = e.clientWidth; sigMap(e, shown, P); } }; }
     Array.prototype.forEach.call(document.querySelectorAll(".es2t2 tbody tr"), function (tr) { function go() { location.hash = "#/fondo/" + encodeURIComponent(tr.getAttribute("data-id")); } tr.addEventListener("click", go); tr.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); }); });
     Array.prototype.forEach.call(document.querySelectorAll(".kpil"), function (b) {
       b.addEventListener("click", function () {
