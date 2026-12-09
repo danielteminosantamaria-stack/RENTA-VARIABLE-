@@ -289,3 +289,7 @@ html.dark #app .tile .ico { background: var(--fill) !important; }
 main#app { padding-top: 36px !important; }
 html.dark .site nav a, html.dark .site .menu a { border: 0 !important; border-bottom: 0 !important; box-shadow: none !important; }
 html.dark .site nav a.on, html.dark .site nav a[aria-current] { background: var(--fill) !important; }
+
+/* Ancho completo del panel */
+main#app, #app, #app > *, #app .table-wrap, #app .wrap, #app .page, #app .list { max-width: none !important; }
+@media (min-width: 900px) { main#app { width: auto !important; margin-right: 8px !important; } }
