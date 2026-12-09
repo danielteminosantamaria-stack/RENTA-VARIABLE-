@@ -29,6 +29,10 @@ for r in rows[2:]:
         f = B.fund(r, "etf")
         if f:
             f["g"] = gest(f["n"]); f["n"] = clean(f["n"]); out.append(f)
+B.validate(out, "ETF")
+kept = B.carry_static(out, B.previous(sys.argv[2], "DATAETF"))
+if kept:
+    print(f"AVISO: {kept} ETF sin coste en la hoja; se mantiene el coste ya publicado")
 meta = {"etf": B.fmt(max((f["run"] for f in out), default=""))}
 open(sys.argv[2], "w", encoding="utf-8").write("window.DATAETF=" + json.dumps({"meta": meta, "funds": out}, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print(len(out), "ETF ->", sys.argv[2], meta)

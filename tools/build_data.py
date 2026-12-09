@@ -263,6 +263,52 @@ def fmt(date_iso):
         return ""
 
 
+def previous(path, var):
+    """Lee los fondos publicados antes en `path` (window.<var>={...}) para rellenar datos fijos que falten."""
+    try:
+        for line in open(path, encoding="utf-8"):
+            if line.startswith(f"window.{var}="):
+                d = json.loads(line[len(f"window.{var}="):].strip().rstrip(";"))
+                return {x["id"]: x for x in d.get("funds", [])}
+    except (OSError, ValueError):
+        pass
+    return {}
+
+
+def carry_static(funds, prev):
+    """El coste de un fondo casi no cambia: si Morningstar lo deja en blanco, se mantiene el ya publicado."""
+    n = 0
+    for f in funds:
+        old = prev.get(f["id"])
+        if old and not f.get("cost") and old.get("cost"):
+            f["cost"] = old["cost"]
+            n += 1
+    return n
+
+
+DATE = re.compile(r"^\d{2}/\d{2}/\d{4}$")
+
+
+def validate(funds, label):
+    """Corta la publicacion si las hojas vuelven a cambiar de formato (fechas, numeros, enlaces)."""
+    bad = []
+    for f in funds:
+        if not DATE.match(f.get("nd") or "") or not DATE.match(f.get("cre") or ""):
+            bad.append(f"{f['n']}: fecha con formato raro (VL {f.get('nd')!r}, creacion {f.get('cre')!r})")
+        elif not re.match(r"^EUR [\d.]+$", f.get("nav") or ""):
+            bad.append(f"{f['n']}: valor liquidativo raro {f.get('nav')!r}")
+        elif f.get("cost") and not re.match(r"^\d+,\d{2}%$", f["cost"]):
+            bad.append(f"{f['n']}: coste raro {f['cost']!r}")
+        elif any(v is not None and v > 0 for v in (f.get("worst") or [])):
+            bad.append(f"{f['n']}: peor mes positivo {f['worst']}")
+    n = len(funds)
+    if n and sum(1 for f in funds if f["ret"].get("y1") is None) > 0.3 * n:
+        bad.append("mas del 30% de los fondos sin rentabilidad a 1 año")
+    if bad:
+        print(f"ERROR de formato en {label}: no se publica.", *bad[:10], sep="\n  ")
+        sys.exit(2)
+
+
 def main():
     if len(sys.argv) != 4:
         sys.exit(__doc__)
@@ -276,6 +322,10 @@ def main():
         "annDate": ann_date,
     }
     payload = {"meta": meta, "funds": funds_rf + funds_rv}
+    validate(payload["funds"], "fondos")
+    kept = carry_static(payload["funds"], previous(out, "DATA"))
+    if kept:
+        print(f"AVISO: {kept} fondos sin coste en la hoja; se mantiene el coste ya publicado")
     # Foto semanal fija (ultimo valor liquidativo de cada semana), guardada en el propio data.js
     import datetime, os
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
