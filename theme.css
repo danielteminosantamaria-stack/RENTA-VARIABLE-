@@ -331,3 +331,6 @@ main#app, #app, #app > *, #app .table-wrap, #app .wrap, #app .page, #app .list {
 @media (min-width: 900px) { body.pn-open main#app { margin-right: 444px !important; } }
 @media (max-width: 899px) { .dpanel { display: none; } }
 #app .table-wrap td.fund { min-width: 270px; }
+
+/* Imágenes de análisis técnico: tamaño contenido y centradas */
+#app .tecimg { max-width: 980px !important; margin-left: auto !important; margin-right: auto !important; border-radius: 14px !important; box-shadow: none !important; }
