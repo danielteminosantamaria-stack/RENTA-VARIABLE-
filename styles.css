@@ -1326,6 +1326,7 @@ td.etfn small { display: block; color: var(--muted); font-size: 12px; font-weigh
 /* Estado semanal: sigmas */
 .sig { display: inline-block; min-width: 54px; text-align: right; padding: 3px 9px; border-radius: 999px; font-variant-numeric: tabular-nums; }
 .sig.dn { background: #c8102e; color: #fff; font-weight: 700; }
+.rpos { color: #1d7a45; font-weight: 600; } .rneg { color: inherit; font-weight: 600; }
 .sig.up { background: #1d7a45; color: #fff; font-weight: 700; }
 .estools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0; }
 .estools label { font-size: 13px; color: var(--muted); font-weight: 600; }
