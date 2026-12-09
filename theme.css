@@ -334,3 +334,41 @@ main#app, #app, #app > *, #app .table-wrap, #app .wrap, #app .page, #app .list {
 
 /* Imágenes de análisis técnico: tamaño contenido y centradas */
 #app .tecimg { max-width: 980px !important; margin-left: auto !important; margin-right: auto !important; border-radius: 14px !important; box-shadow: none !important; }
+
+/* ---------- Paleta refinada y menos relleno ---------- */
+:root { --acc: #2f5bea; --acc-soft: #eef2ff; --pos: #178a52; --bar: #3aa070; --bar-neg: #c9c9d1; }
+
+/* Cifras de tablas en texto limpio, sin píldoras */
+#app .table-wrap td .num.pos, #app .table-wrap td .num.neg, #app .es2t2 td .num, #app .es2t2 td .sgx { background: none !important; padding: 0 !important; border-radius: 0 !important; }
+#app .table-wrap td .num.neg, #app .es2t2 td .num.neg { color: #d11a3f; }
+
+/* Barras: verde suave, negativas en gris, caídas en gris neutro con marca */
+#app .fundpg .bar .fill, #app .bar .fill { background: #cfcfd6 !important; }
+#app .bar .fill.pos, #app .mvbar i.pos { background: var(--bar) !important; }
+#app .nsb i, #app .estrack i { background: var(--bar) !important; }
+#app .bar .track, #app .bar { background: #f3f3f5; }
+
+/* Fichas: bloques planos y uniformes */
+#app .kpi, #app .kpis > * { background: var(--panel) !important; border: 1px solid var(--ln) !important; }
+#app .kpi:nth-child(-n+2) { background: var(--panel) !important; }
+#app .kpi small { color: var(--mut); }
+
+/* Resumen largo recogido */
+#app .stxt.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#app .moretx { border: 0; background: none; padding: 6px 0 0; font: 600 13px/1 inherit; color: var(--acc); cursor: pointer; }
+
+/* Notas macro: texto explicativo recogido a dos líneas */
+#app .mxcard p, #app .block.mxcard p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#app .nsec h3, #app .ncal h3 { letter-spacing: 0 !important; }
+
+/* Detalles técnicos largos de acciones recogidos */
+#app .stxt { line-height: 1.55; }
+#app .efarea, #app .cotarea { fill: none !important; }
+
+/* Acento único para destacar */
+#app a:not(.btn):not(.tile):not([class]) { color: inherit; }
+#app .alrt small, #app .alrt .alm small { color: var(--mut) !important; }
+#app .kpi b, #app .kpi .v, #app .kpi strong { font-size: 22px !important; font-weight: 650 !important; }
+#app .ddkey { background: var(--acc) !important; }
+#app, #app * { letter-spacing: 0 !important; }
+#app .hero.vis, #app .hero.vis.hv2 { padding-top: 14px !important; }
