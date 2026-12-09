@@ -409,7 +409,7 @@ html.dark .phero > h1, html.dark .phero h1 { color: #e6e8ec !important; }
 html.dark .phero .sub, html.dark .phero p, html.dark .phero .muted { color: #c9cdd6 !important; }
 html.dark .page-head.phero .seg { background: #151a23; border: 1px solid #1e222a; }
 html.dark .phero .tag { background: #151a23; color: #c9cdd6; }
-html.dark .hero.vis.hv2 { background: radial-gradient(900px 420px at 88% -10%, rgba(255,255,255,0.08), transparent 62%), linear-gradient(135deg, #a3173f 0%, #6e0f2a 55%, #2a0914 100%) !important; }
+html.dark .hero.vis.hv2 { background: radial-gradient(900px 420px at 88% -10%, rgba(255,255,255,0.08), transparent 62%), linear-gradient(135deg, #0a0a0a 0%, #6e0f2a 55%, #2a0914 100%) !important; }
 html.dark .hero.vis.hv2 .eyebrow { background: rgba(255,255,255,0.08) !important; border: 1px solid #1e222a !important; }
 html.dark .hv-s { background: rgba(255,255,255,0.08); border: 1px solid #1e222a; }
 html.dark .mxtile { background: #11151d !important; }
@@ -497,7 +497,7 @@ html.dark .tecimg { border: 1px solid #1e222a; }
 html.dark .medit { border: 1px solid #1e222a; background: #11151d; }
 html.dark .medgo { color: #92a3be; }
 html.dark .hero.vis.hv2 { background: radial-gradient(700px 380px at 88% -20%, rgba(201, 162, 74, .28), transparent 62%),
-  radial-gradient(800px 520px at 0% 120%, rgba(163, 23, 63, .55), transparent 60%),
+  radial-gradient(800px 520px at 0% 120%, rgba(10, 10, 10, .55), transparent 60%),
   repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 64px),
   linear-gradient(135deg, #3a0c1a 0%, #5b1226 55%, #230711 100%) !important; }
 html.dark .hero.vis.hv2 .eyebrow { border: 1px solid #2f3239 !important; }
@@ -777,7 +777,7 @@ html.dark svg [fill="#777" i] { fill: #9ca3af; }
 html.dark svg [fill="#7d8494" i] { fill: #9ca3af; }
 html.dark svg [fill="#888" i] { fill: #9ca3af; }
 html.dark svg [fill="#8a8490" i] { fill: #9ca3af; }
-html.dark svg [fill="#a3173f" i] { fill: #ec7d95; }
+html.dark svg [fill="#0a0a0a" i] { fill: #ec7d95; }
 html.dark svg [fill="#c2570f" i] { fill: #f39a5e; }
 html.dark svg [fill="#f2c230" i] { fill: #f5cf5c; }
 html.dark svg [stroke="#14161d" i] { stroke: #e6e8ec; }
@@ -786,7 +786,7 @@ html.dark svg [stroke="#1d212b" i] { stroke: #e6e8ec; }
 html.dark svg [stroke="#262a35" i] { stroke: #e6e8ec; }
 html.dark svg [stroke="#3b4a63" i] { stroke: #92a3be; }
 html.dark svg [stroke="#9a949e" i] { stroke: #9ca3af; }
-html.dark svg [stroke="#a3173f" i] { stroke: #ec7d95; }
+html.dark svg [stroke="#0a0a0a" i] { stroke: #ec7d95; }
 html.dark svg [stroke="#bbb" i] { stroke: #2f3239; }
 html.dark svg [stroke="#bdbdbd" i] { stroke: #2f3239; }
 html.dark svg [stroke="#d9d3d7" i] { stroke: #2f3239; }
