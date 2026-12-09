@@ -605,7 +605,6 @@
     body.querySelectorAll("tbody tr").forEach(function (tr) {
       function go(e) {
         var id = tr.getAttribute("data-id");
-        if (window.innerWidth >= 900 && !(e && (e.metaKey || e.ctrlKey))) { openPanel(id); return; }
         location.hash = "#/fondo/" + encodeURIComponent(id);
       }
       tr.addEventListener("click", go);

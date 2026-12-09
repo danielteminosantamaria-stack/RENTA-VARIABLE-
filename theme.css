@@ -372,3 +372,10 @@ main#app, #app, #app > *, #app .table-wrap, #app .wrap, #app .page, #app .list {
 #app .ddkey { background: var(--acc) !important; }
 #app, #app * { letter-spacing: 0 !important; }
 #app .hero.vis, #app .hero.vis.hv2 { padding-top: 14px !important; }
+
+/* Tamaños contenidos en pantallas anchas */
+#app section svg[viewBox], #app .block svg[viewBox], #app .box svg[viewBox], #app .chart-card svg[viewBox] { max-height: 340px; width: 100%; }
+#app svg.vmap { max-height: none; }
+#app .fichaimg { max-width: 1100px; display: block; margin-left: auto; margin-right: auto; }
+#app .kpi b { font-size: 20px !important; }
+#app section svg[viewBox], #app .block svg[viewBox], #app .box svg[viewBox], #app .chart-card svg[viewBox] { display: block; margin-left: auto; margin-right: auto; }
