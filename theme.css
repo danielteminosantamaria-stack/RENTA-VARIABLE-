@@ -396,3 +396,10 @@ html:not(.dark) #app .tag, html:not(.dark) #app .pill { background: #fff !import
 html:not(.dark) #app .seg { background: #fff !important; border: 1px solid #0a0a0a; }
 html:not(.dark) #app .kpi, html:not(.dark) #app .kpis > *, html:not(.dark) #app .cat-card, html:not(.dark) #app .block, html:not(.dark) #app .tile { border-color: #0a0a0a33 !important; }
 html:not(.dark) #app th, html:not(.dark) #app thead th { color: #0a0a0a !important; }
+#app .smt * { color: inherit !important; }
+#app .smt:hover { outline: 2px solid #0a0a0a; }
+#app .smap { background: #fff !important; }
+html:not(.dark) #app .smt b, html:not(.dark) #app .smt em, html:not(.dark) #app .smt small { color: inherit !important; }
+html:not(.dark) #app .smt { text-shadow: none; }
+
+#app .smt, html:not(.dark) #app .smt { color: var(--tc, #fff) !important; }

@@ -3697,11 +3697,21 @@
     }
     return out;
   }
+  var SIGST = [[-3, [23, 48, 107]], [-1.5, [74, 111, 196]], [-0.3, [196, 211, 243]], [0, [240, 240, 242]], [0.3, [206, 238, 220]], [1.5, [76, 190, 128]], [3, [14, 120, 66]]];
+  function sigRGB(sv) {
+    var v = Math.max(-3, Math.min(3, sv)), i = 0;
+    while (i < SIGST.length - 2 && v > SIGST[i + 1][0]) i++;
+    var lo = SIGST[i], hi = SIGST[i + 1], k = (v - lo[0]) / (hi[0] - lo[0]);
+    return lo[1].map(function (c, j) { return Math.round(c + (hi[1][j] - c) * k); });
+  }
   function sigCol(sv) {
-    if (sv === null) return "#8a8f98";
-    var k = Math.min(1, Math.abs(sv) / 3), a = [150, 156, 166], b = sv >= 0 ? [58, 160, 112] : [84, 92, 110];
-    if (Math.abs(sv) < 0.25) k = 0;
-    return "rgb(" + a.map(function (c, i) { return Math.round(c + (b[i] - c) * k); }).join(",") + ")";
+    if (sv === null) return "#e6e6e9";
+    return "rgb(" + sigRGB(sv).join(",") + ")";
+  }
+  function sigTxt(sv) {
+    if (sv === null) return "#0a0a0a";
+    var c = sigRGB(sv);
+    return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) < 150 ? "#fff" : "#0a0a0a";
   }
   function sigMap(el, list, P) {
     var W = el.clientWidth, H = W < 600 ? Math.max(820, list.length * 22) : Math.max(600, Math.min(900, list.length * 13)), byR = ESS2.m === "r";
@@ -3719,7 +3729,7 @@
       squarify(g.items, g.x + pad, g.y + head + pad, Math.max(1, g.w - pad * 2), Math.max(1, g.h - head - pad * 2)).forEach(function (t) {
         var f = t.f, big = t.w > 64 && t.h > 52, mid = t.h > 34, fs = Math.max(9, Math.min(17, t.w / 9, t.h / 3.2));
         var nm = f.n.replace(/\(.*?\)|\b(Fund|Fondo|UCITS|ETF|Acc|acc|accumulating|Ac|Index|Stock|Investor|Active|Other|Currency|Snap|Assets|Accumulating|Accumulation|Shares|Share|Class|Clase|Hedged|Hdg|EUR|USD|FI|FIL|SICAV|Investment|Funds|Portfolio|Inc|Dis|Dist|Cap|LC|IC|R|A|A2|B|C|D|DE|E|F|H|I|N|P|Z|X|T)\b|\b[A-Z]?\d+\b|\s[-–]\s.*$/g, "").replace(/€/g, "").replace(/\bMarkets\b/g, "Mkts").replace(/\bEquities\b/g, "Eq.").replace(/\s+/g, " ").replace(/[\s\-–&]+$/, "").trim() || f.n;
-        html += '<a class="smt" href="#/fondo/' + encodeURIComponent(f.id) + '" style="left:' + (t.x + 1) + "px;top:" + (t.y + 1) + "px;width:" + Math.max(0, t.w - 2) + "px;height:" + Math.max(0, t.h - 2) + "px;background:" + sigCol(byR ? (isNum(t.f.ret && t.f.ret[P[0]]) ? t.f.ret[P[0]] / RM * 3 : null) : t.s) + ";font-size:" + fs.toFixed(1) + 'px" title="' + esc(f.n + " · " + P[1] + ": " + (isNum(f.ret[P[0]]) ? nf(f.ret[P[0]], 2) + "%" : "sin dato") + " · " + (t.s === null ? "sin sigma" : esSg(t.s) + " sigmas")) + '">' +
+        html += '<a class="smt" href="#/fondo/' + encodeURIComponent(f.id) + '" style="left:' + (t.x + 1) + "px;top:" + (t.y + 1) + "px;width:" + Math.max(0, t.w - 2) + "px;height:" + Math.max(0, t.h - 2) + "px;background:" + sigCol(byR ? (isNum(t.f.ret && t.f.ret[P[0]]) ? t.f.ret[P[0]] / RM * 3 : null) : t.s) + ";--tc:" + sigTxt(byR ? (isNum(t.f.ret && t.f.ret[P[0]]) ? t.f.ret[P[0]] / RM * 3 : null) : t.s) + ";font-size:" + fs.toFixed(1) + 'px" title="' + esc(f.n + " · " + P[1] + ": " + (isNum(f.ret[P[0]]) ? nf(f.ret[P[0]], 2) + "%" : "sin dato") + " · " + (t.s === null ? "sin sigma" : esSg(t.s) + " sigmas")) + '">' +
           "<b>" + esc(nm) + "</b>" + (function () { var rv = isNum(f.ret[P[0]]) ? (f.ret[P[0]] > 0 ? "+" : "") + nf(f.ret[P[0]], 2) + "%" : "–", sg = t.s === null ? "–" : esSg(t.s) + "σ"; return (mid ? "<em>" + (byR ? rv : sg) + "</em>" : "") + (big ? "<small>" + (byR ? sg : rv) + "</small>" : ""); })() + "</a>";
       });
     });
