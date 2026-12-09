@@ -120,7 +120,7 @@ def trio(d, prefix, scale=1.0):
 
 def fund(row, kind):
     d = parse_kv(row[-1].lstrip("'")) if row[-1] else {}
-    if d.get("STATUS") != "DONE":
+    if (d.get("STATUS") or row[3]).strip() != "DONE":
         return None
     name = d.get("NOMBRE") or row[1]
     acum = (d.get("ACUMULADA") or "").split("~")
