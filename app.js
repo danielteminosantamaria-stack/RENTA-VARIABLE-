@@ -4373,7 +4373,6 @@
     if (p[0] === "nota") return viewNota();
     if (p[0] === "macro") { window.__goMacro = true; return viewNota(); }
     if (p[0] === "tecnico") return viewTecnico();
-    if ((p[0] === "retail" || p[0] === "temas") && window.RALLIES_UI && window.RALLIES_UI.route(p, app, setTitle, footer)) return;
     if (p[0] === "media") return viewMedia();
     if (p[0] === "etfs") { location.replace("#/etf"); return; }
     if (p[0] === "accion" && p[1]) return viewStock(decodeURIComponent(p[1]));
