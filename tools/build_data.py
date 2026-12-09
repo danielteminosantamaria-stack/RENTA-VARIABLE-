@@ -102,6 +102,35 @@ def split_num(s):
     return [m.group(1).strip(), float(m.group(2))]
 
 
+def dmy(s):
+    """'2026-12-08' -> '08/12/2026' (las hojas nuevas traen fechas ISO; la web espera dd/mm/aaaa)"""
+    s = (s or "").lstrip("'").strip()
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", s)
+    return f"{m.group(3)}/{m.group(2)}/{m.group(1)}" if m else s
+
+
+def eur(s):
+    """'34.58' -> '34.58 EUR' (como las hojas antiguas)"""
+    v = num(s)
+    return "" if v is None else f"{v:,.2f} EUR"
+
+
+def coma(s):
+    """'1.67%' -> '1,67%'"""
+    v = num(s)
+    return "" if v is None else f"{v:.2f}".replace(".", ",") + "%"
+
+
+def reg_col(s):
+    """'Canada (65.7%)' (columna visible) -> ['Canada', 65.7]"""
+    m = re.match(r"^(.*?)\s*\((\d+(?:\.\d+)?)%\)\s*$", (s or "").strip())
+    return [m.group(1).strip(), float(m.group(2))] if m else None
+
+
+def scale(v, k):
+    return None if v is None else round(v * k, 2)
+
+
 def parse_kv(raw):
     parts = raw.split("|")
     d = {}
@@ -120,9 +149,10 @@ def trio(d, prefix, scale=1.0):
 
 def fund(row, kind):
     d = parse_kv(row[-1].lstrip("'")) if row[-1] else {}
-    if d.get("STATUS") != "DONE":
+    if (d.get("STATUS") or row[3]).strip() != "DONE":
         return None
     name = d.get("NOMBRE") or row[1]
+    mid = d.get("ID") or row[4]
     acum = (d.get("ACUMULADA") or "").split("~")
     acum += ["-"] * (10 - len(acum))
     ret = dict(zip(["d1", "w1", "m1", "m3", "m6", "ytd", "y1", "y3", "y5", "y10"],
@@ -130,6 +160,8 @@ def fund(row, kind):
     anual = [num(x) for x in (d.get("ANUAL") or "").split("~")] if d.get("ANUAL") else []
     stars = re.search(r"img/(\d)stars", d.get("RATING", ""))
     last = (d.get("LAST_RUN") or "").lstrip("'")[:10]
+    while anual and anual[-1] is None:
+        anual.pop()
     dd = [num(d.get(f"DRAWDOWN_{k}")) for k in ("1", "3", "5", "10", "MAX")]
     f = {
         "id": row[0],
@@ -139,12 +171,12 @@ def fund(row, kind):
         "t": kind,
         "idx": bool(INDEXED.search(name)),
         "stars": int(stars.group(1)) if stars else None,
-        "cost": d.get("COSTE_NETO", ""),
-        "cre": d.get("CREACION", "").lstrip("'"),
-        "aum": d.get("PATRIMONIO", ""),
-        "aumc": d.get("PATRIMONIO_CLASE", ""),
-        "nd": d.get("FECHA", ""),
-        "nav": d.get("PRECIO", ""),
+        "cost": coma(d.get("COSTE_NETO", "")),
+        "cre": dmy(d.get("CREACION", "")),
+        "aum": eur(d.get("PATRIMONIO", "")),
+        "aumc": eur(d.get("PATRIMONIO_CLASE", "")),
+        "nd": dmy(d.get("FECHA", "")),
+        "nav": ("EUR " + d["PRECIO"]) if d.get("PRECIO") else "",
         "top10": num(d.get("TOP_10")),
         "mix": [num(d.get("ACCIONES")), num(d.get("OBLIGACIONES")),
                 num(d.get("EFECTIVO")), num(d.get("OTRO"))],
@@ -153,8 +185,8 @@ def fund(row, kind):
         "per": num(d.get("PER")), "pcf": num(d.get("PCF")), "gro": num(d.get("CRECIMIENTO")),
         "cap": [num(d.get(k)) for k in ("CAP_GIGANTE", "CAP_GRANDE", "CAP_MEDIANO",
                                         "CAP_PEQUENO", "CAP_MICRO")],
-        "reg": split_num(d.get("RV_REGION")),
-        "sec": split_num(d.get("RV_SECTOR")),
+        "reg": split_num(d.get("RV_REGION")) or reg_col(row[36]),
+        "sec": split_num(d.get("RV_SECTOR")) or reg_col(row[37]),
         "vto": num(d.get("RF_VTO")),
         "dur": num(d.get("RF_DURACION")),
         "cal": d.get("RF_CALIDAD") or None,
@@ -162,7 +194,7 @@ def fund(row, kind):
         "ann": anual,
         "vol": trio(d, "VOLATILIDAD"),
         "dd": dd,
-        "worst": [num(d.get(f"WORST_MONTH_{k}")) for k in ("1", "3", "5")],
+        "worst": [scale(num(d.get(f"WORST_MONTH_{k}")), 100) for k in ("1", "3", "5")],
         "pos": trio(d, "RATIO", 100.0),
         "sharpe": trio(d, "SHARPE"),
         "sortino": trio(d, "SORTINO"),
@@ -176,10 +208,10 @@ def fund(row, kind):
         "alpha": num(d.get("ALPHA")),
         "beta": num(d.get("BETA")),
         "r2": num(d.get("RATIO_CUADRADO")),
-        "ms": d.get("URL") or None,
-        "ficha": d.get("FICHA") or None,
-        "informe": d.get("INFORME") or None,
-        "xray": d.get("XRAY") or None,
+        "ms": ("https://global.morningstar.com/es/inversiones/fondos/%s/cotizacion" % mid) if mid else None,
+        "ficha": "https://www.inversis.com/fondos/contenidos/kiid/%s_kiid_es_ES.pdf" % row[0],
+        "informe": "https://www.inversis.com/fondos/contenidos/inf_semestral/%s_inf_semestral_es_ES.pdf" % row[0],
+        "xray": ("https://lt.morningstar.com/j2uwuwirpv/xraypdf/default.aspx?LanguageId=es-ES&CurrencyId=EUR&securityIds=%s&marketValues=1%%7C&typeids=FO%%7C" % mid) if mid else None,
         "run": last,
     }
     return sanitize(f)
