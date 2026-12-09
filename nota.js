@@ -1,135 +1,89 @@
 window.NOTA = {
  "actual": {
-  "fecha": "4 de diciembre de 2026",
+  "fecha": "9 de diciembre de 2026",
   "titulo": "Briefing diario de mercados",
   "temas": [
    {
-    "t": "Empleo hoy y Fed el 9: el Treasury ya roza el 5,1%",
-    "r": "El Treasury a 10 años subió ayer hasta el 5,097% (cifra de la crónica de cierre del Ibex, sin hora exacta) y el bitcoin cayó un 10% hasta los 52.000 dólares, algo que la crónica atribuye al temor a una Fed más restrictiva y a la inteligencia artificial. Importa porque hoy a las 14:30 (Madrid) llega el empleo de EE.UU. de noviembre (consenso de +90.000 empleos y paro del 4,1%), cinco días antes de la reunión de la Fed del 9 de diciembre, donde el mercado descontaba una subida de 25 pb (94% en nuestra última lectura). Un dato por encima de lo previsto reforzaría la idea de más subidas y volvería a presionar a la duración; uno flojo, tras el ADP de 76.000 del miércoles, alimentaría el argumento de que el ciclo de alzas se acerca a su techo. Para la conversación con clientes de renta fija: con el 10 años en el 5,1% el cupón de entrada es alto, pero la sensibilidad de las carteras a los tipos también, y hoy es el día en que esa sensibilidad se pone a prueba."
+    "t": "Fed hoy: subida de 25 pb casi descontada y la clave son los dots de 2027",
+    "r": "La Reserva Federal decide esta tarde (20:00 CET, rueda de prensa a las 20:30) y el mercado descuenta una subida de 25 pb con un 94% de probabilidad, frente a un 6% para 50 pb. Lo que moverá los precios es la nueva proyección de tipos para 2027, no el movimiento en sí: un dot plot que sugiera más subidas presionaría a los bonos largos, con el Treasury a 10 años rondando el 5% (cerca del 5,03% el lunes según Saxo, aunque otra edición de la misma casa lo situaba justo por debajo del 5%, así que conviene tomarlo como un nivel aproximado). Hubo subasta de 10 años por 39.000 millones el martes y toca la de 30 años (22.000 millones) el jueves, junto al IPC de noviembre de EE.UU. Para el cliente, la idea práctica es que la semana concentra tres catalizadores de duración en 48 horas, y que la renta fija seguirá siendo la variable que condicione a la renta variable."
    },
    {
-    "t": "Crédito: el high yield sigue estrechándose, pero el Ibex duda",
-    "r": "El diferencial high yield de EE.UU. (ICE BofA, FRED) bajó al 3,48% el 2 de diciembre, desde el 3,51% del 1 de diciembre, el 3,60% del 30 de noviembre y el 3,68% del 27 de noviembre: 20 pb menos en tres sesiones. El crédito confirma así el rebote de la bolsa estadounidense, pero la española no acompañó: el Ibex 35 cedió un 0,29% hasta 19.590 puntos, con los bancos cayendo en bloque (sin motivo concreto en la crónica), tras subir un 0,91% el miércoles. Importa porque, con el Treasury en el 5,1%, el mercado no está pidiendo más prima por riesgo de impago, sino que el problema se concentra en el coste de financiación. Como argumento con clientes: en renta fija el diferencial ya descuenta bastante buena noticia (el dato del 3 de diciembre aún no está publicado), así que la rentabilidad extra depende más del cupón que de un estrechamiento adicional."
+    "t": "Europa cede con ruido corporativo y el bono español sigue estrechando frente al Bund",
+    "r": "Las bolsas europeas cerraron el martes a la baja (Stoxx 600 -0,3% hasta 653, DAX -0,2% hasta 25.760 y FTSE 100 -0,2% hasta 10.950), con castigos muy concretos: Thyssenkrupp cayó un 11% y Dürr también tras recortar previsiones, y Vestas se hundió un 18,5% el lunes por la rotura de una pala en un parque marino. Son caídas de valor, no de mercado. En renta fija, el Bund a 10 años cotiza en torno al 3,17% y el bono español en el 3,72% (Trading Economics, 9 de diciembre, datos intradía), lo que deja la prima de riesgo cerca de 55 pb, frente a los 57 pb del 4 de diciembre. El cierre del Ibex del martes no he podido verificarlo con una fuente fiable. Implicación: el diferencial de España con Alemania se comprime mientras el Bund baja de yield, una combinación que respalda el argumento de calidad en deuda periférica de cara al BCE del 17 de diciembre."
    },
    {
-    "t": "PMI de la zona euro: 51,9 en noviembre, con el BCE a punto de subir",
-    "r": "El PMI compuesto final de la zona euro de noviembre, publicado el 3 de diciembre, se revisó al alza hasta 51,9 (estimación preliminar de 51,7, octubre en 51,7 y septiembre en 53,1); en el avance, los servicios fueron más flojos de lo esperado (51,2 frente a 51,8 previstos). Importa porque el BCE se reúne el 17 de diciembre con una subida de 25 pb prácticamente descontada (depósito del 2,50% al 2,75%): una economía que se enfría desde septiembre pero sigue en expansión no frena al banco central, y la inflación de noviembre (3,7%, subyacente 2,4%) tampoco. La implicación práctica es que Europa parte de un crecimiento moderado con tipos todavía subiendo (Euríbor a 12 meses en el 3,32% el 1 de diciembre), lo que deja poco margen para hablar de bajadas de tipos a corto plazo con los clientes."
+    "t": "Petróleo y divisas: el riesgo Irán mantiene el Brent cerca de 90 dólares",
+    "r": "Saxo sitúa el Brent en torno a 91 dólares y el WTI en 82, con el mercado pendiente de las interrupciones de oferta vinculadas al conflicto con Irán (el lunes ambos habían retrocedido cerca de un 1,9%, así que el movimiento es de ida y vuelta; no se indica el contrato del Brent, por lo que la cifra es orientativa). El euro cotiza hacia 1,086 dólares y el dólar/yen en torno a 161. Un crudo alto retrasa la desinflación que el BCE necesita ver, y por eso es la variable que mejor une la reunión de hoy con la del 17. Para el análisis de cartera, mantiene vivo el argumento de duración corta y crédito de calidad frente a apuestas de crecimiento."
    },
    {
     "t": "Wall Street: lo que hay detrás del cierre",
-    "r": "El jueves 3 de diciembre el S&P 500 (SPY) cerró casi plano (739,18, +0,04% en el día y +8,40% en el año), el Nasdaq 100 (QQQ) subió un 0,89% y el Dow (DIA) cedió un 0,17%, mientras las siete magníficas (MAGS) retrocedieron un 1,21% y quedaron por detrás del SPY. La tecnología (XLK) lideró con un +1,84%, aunque no he podido verificar qué sostuvo al sector el mismo día en que Salesforce se desplomó cerca de un 10% por unas previsiones que no convencieron ante la competencia de la IA (crónica de Bolsamania). Por abajo, comunicaciones (XLC) cayó un 1,75% y acumula -7,72% en el año, y energía (XLE) perdió un 1,27% con el Brent en 94 dólares (-1,3%, contrato no especificado en la fuente), aunque sigue +40,53% en el año, el sector más rentable de 2026. El sector financiero (XLF) también cedió un 1,07% con el bono en el 5,1%. Nota de método: la base del año sale del cierre mensual de diciembre de 2025 porque la colección de cierres de referencia no estaba accesible, y los cierres de MAGS vienen con 15 minutos de retraso."
+    "r": "El martes 8 de diciembre el S&P 500 (SPY) subió un 0,45% hasta 724,36 (+6,22% en el año), el Nasdaq 100 (QQQ) un 0,86% y el Dow (DIA) un 0,61%, rebotando tras las caídas del lunes. Las mega caps (MAGS) avanzaron un 0,87% pero siguen un 1,36% por debajo de finales de 2025, así que el liderazgo tecnológico está fragmentado: el lunes Nvidia cayó cerca de un 5,7% por el retraso de su 10-Q y la debilidad detectada en controles contables, y Tesla un 10% tras romper las conversaciones de fusión con SpaceX; el martes Tesla perdió otro 3% con un recorte de BNP Paribas a infraponderar, mientras que Nvidia apenas cedió un 0,2%. CoreWeave cayó un 5,6% el lunes por una ampliación de 3.000 millones. Hoy publican Broadcom y Adobe tras el cierre. La tabla de sectores no se publica hoy porque no había base de cierre de 2025 accesible; el YTD de los índices se calcula con la barra mensual de diciembre de 2025."
    }
   ],
   "calendario": [
-   "14:30 (Madrid) Empleo de EE.UU. de noviembre: consenso de +90.000 empleos y paro del 4,1% (anterior, 4,1%)",
-   "Próximas citas: Fed el 9 de diciembre y BCE el 17 de diciembre, ambas con subida de 25 pb descontada; hoy no hay más eventos verificados en las fuentes consultadas"
+   "Todo el día: China publica IPC y PPI de noviembre (hora no precisada en la fuente)",
+   "Banco de Canadá: decisión de tipos (hora no precisada; Saxo cuenta con subida)",
+   "20:00 (Madrid): decisión de la Reserva Federal; esperada subida de 25 pb (94%); 20:30 rueda de prensa y dots de 2027",
+   "Después del cierre en EE.UU.: resultados de Broadcom, Adobe y Chewy",
+   "Jueves 10 dic: IPC de EE.UU. de noviembre (consenso no verificado) y subasta de bonos a 30 años por 22.000 millones"
   ],
   "usa": {
-   "sesion": "03/12",
+   "sesion": "08/12",
    "indices": [
     [
-     "SPY (S&P 500)",
-     "739,18",
-     "+0,04%",
-     "+8,40%"
+     "SPY",
+     "724,36",
+     "+0,45%",
+     "+6,22%"
     ],
     [
-     "QQQ (Nasdaq 100)",
-     "672,16",
-     "+0,89%",
-     "+9,42%"
+     "QQQ",
+     "649,73",
+     "+0,86%",
+     "+5,77%"
     ],
     [
-     "DIA (Dow Jones)",
-     "511,73",
-     "-0,17%",
-     "+6,48%"
+     "DIA",
+     "507,52",
+     "+0,61%",
+     "+5,61%"
     ],
     [
-     "MAGS (7 magníficas)",
-     "67,06",
-     "-1,21%",
-     "+1,67%"
+     "MAGS",
+     "65,06",
+     "+0,87%",
+     "-1,36%"
     ]
    ],
-   "sectores": [
-    [
-     "Tecnología (XLK)",
-     "167,09",
-     "+1,84%",
-     "+16,06%"
-    ],
-    [
-     "Materiales (XLB)",
-     "52,20",
-     "+1,24%",
-     "+15,10%"
-    ],
-    [
-     "Industrial (XLI)",
-     "172,30",
-     "+0,83%",
-     "+11,08%"
-    ],
-    [
-     "Utilities (XLU)",
-     "44,65",
-     "+0,34%",
-     "+4,59%"
-    ],
-    [
-     "Inmobiliario (XLRE)",
-     "43,89",
-     "+0,23%",
-     "+8,77%"
-    ],
-    [
-     "Consumo básico (XLP)",
-     "91,70",
-     "+0,03%",
-     "+18,05%"
-    ],
-    [
-     "Consumo discrecional (XLY)",
-     "120,77",
-     "-0,49%",
-     "+1,14%"
-    ],
-    [
-     "Salud (XLV)",
-     "182,52",
-     "-0,72%",
-     "+17,91%"
-    ],
-    [
-     "Financiero (XLF)",
-     "56,60",
-     "-1,07%",
-     "+3,34%"
-    ],
-    [
-     "Energía (XLE)",
-     "62,83",
-     "-1,27%",
-     "+40,53%"
-    ],
-    [
-     "Comunicaciones (XLC)",
-     "108,63",
-     "-1,75%",
-     "-7,72%"
-    ]
-   ],
+   "sectores": [],
    "notas": []
   },
   "ibex": [
-   "Ibex 35 cerró el jueves 3 de diciembre en 19.590 puntos (-0,29%, -57,1 puntos) tras subir un 0,91% el miércoles hasta 19.647; semana y año no constan en la fuente.",
-   "Al alza destacaron Indra (IDR.MC), Enagás (ENG.MC), Acciona (ANA.MC) e Inditex (ITX.MC); en Inditex, el respaldo de los analistas tras los resultados del 2 de diciembre. Las cifras exactas de subida no constan.",
-   "A la baja, los bancos en bloque (sector con SAN.MC, BBVA.MC, CABK.MC, SAB.MC, BKT.MC y UNI.MC, sin motivo concreto), Fluidra (FDR.MC) tras el recorte de precio objetivo de JP Morgan, Grifols (GRF.MC) por la próxima salida de su consejero delegado y Telefónica (TEF.MC) sin motivo indicado.",
-   "Aena (AENA.MC) aplaza la presentación de su Plan Estratégico 2027 a 2031; el Estado posee el 51% de su capital."
+   "Cierre del Ibex del 8 de diciembre no verificado con fuente fiable; sin movimientos de valores del Ibex contrastados en las últimas 24h"
   ]
  },
  "historial": [
+  {
+   "fecha": "4 de diciembre de 2026",
+   "temas": [
+    {
+     "t": "Empleo hoy y Fed el 9: el Treasury ya roza el 5,1%",
+     "r": "El Treasury a 10 años subió ayer hasta el 5,097% (cifra de la crónica de cierre del Ibex, sin hora exacta) y el bitcoin cayó un 10% hasta los 52.000 dólares, algo que la crónica atribuye al temor a una Fed más restrictiva y a la inteligencia artificial. Importa porque hoy a las 14:30 (Madrid) llega el empleo de EE.UU. de noviembre (consenso de +90.000 empleos y paro del 4,1%), cinco días antes de la reunión de la Fed del 9 de diciembre, donde el mercado descontaba una subida de 25 pb (94% en nuestra última lectura). Un dato por encima de lo previsto reforzaría la idea de más subidas y volvería a presionar a la duración; uno flojo, tras el ADP de 76.000 del miércoles, alimentaría el argumento de que el ciclo de alzas se acerca a su techo. Para la conversación con clientes de renta fija: con el 10 años en el 5,1% el cupón de entrada es alto, pero la sensibilidad de las carteras a los tipos también, y hoy es el día en que esa sensibilidad se pone a prueba."
+    },
+    {
+     "t": "Crédito: el high yield sigue estrechándose, pero el Ibex duda",
+     "r": "El diferencial high yield de EE.UU. (ICE BofA, FRED) bajó al 3,48% el 2 de diciembre, desde el 3,51% del 1 de diciembre, el 3,60% del 30 de noviembre y el 3,68% del 27 de noviembre: 20 pb menos en tres sesiones. El crédito confirma así el rebote de la bolsa estadounidense, pero la española no acompañó: el Ibex 35 cedió un 0,29% hasta 19.590 puntos, con los bancos cayendo en bloque (sin motivo concreto en la crónica), tras subir un 0,91% el miércoles. Importa porque, con el Treasury en el 5,1%, el mercado no está pidiendo más prima por riesgo de impago, sino que el problema se concentra en el coste de financiación. Como argumento con clientes: en renta fija el diferencial ya descuenta bastante buena noticia (el dato del 3 de diciembre aún no está publicado), así que la rentabilidad extra depende más del cupón que de un estrechamiento adicional."
+    },
+    {
+     "t": "PMI de la zona euro: 51,9 en noviembre, con el BCE a punto de subir",
+     "r": "El PMI compuesto final de la zona euro de noviembre, publicado el 3 de diciembre, se revisó al alza hasta 51,9 (estimación preliminar de 51,7, octubre en 51,7 y septiembre en 53,1); en el avance, los servicios fueron más flojos de lo esperado (51,2 frente a 51,8 previstos). Importa porque el BCE se reúne el 17 de diciembre con una subida de 25 pb prácticamente descontada (depósito del 2,50% al 2,75%): una economía que se enfría desde septiembre pero sigue en expansión no frena al banco central, y la inflación de noviembre (3,7%, subyacente 2,4%) tampoco. La implicación práctica es que Europa parte de un crecimiento moderado con tipos todavía subiendo (Euríbor a 12 meses en el 3,32% el 1 de diciembre), lo que deja poco margen para hablar de bajadas de tipos a corto plazo con los clientes."
+    },
+    {
+     "t": "Wall Street: lo que hay detrás del cierre",
+     "r": "El jueves 3 de diciembre el S&P 500 (SPY) cerró casi plano (739,18, +0,04% en el día y +8,40% en el año), el Nasdaq 100 (QQQ) subió un 0,89% y el Dow (DIA) cedió un 0,17%, mientras las siete magníficas (MAGS) retrocedieron un 1,21% y quedaron por detrás del SPY. La tecnología (XLK) lideró con un +1,84%, aunque no he podido verificar qué sostuvo al sector el mismo día en que Salesforce se desplomó cerca de un 10% por unas previsiones que no convencieron ante la competencia de la IA (crónica de Bolsamania). Por abajo, comunicaciones (XLC) cayó un 1,75% y acumula -7,72% en el año, y energía (XLE) perdió un 1,27% con el Brent en 94 dólares (-1,3%, contrato no especificado en la fuente), aunque sigue +40,53% en el año, el sector más rentable de 2026. El sector financiero (XLF) también cedió un 1,07% con el bono en el 5,1%. Nota de método: la base del año sale del cierre mensual de diciembre de 2025 porque la colección de cierres de referencia no estaba accesible, y los cierres de MAGS vienen con 15 minutos de retraso."
+    }
+   ]
+  },
   {
    "fecha": "3 de diciembre de 2026",
    "temas": [

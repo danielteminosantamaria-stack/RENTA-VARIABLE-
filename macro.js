@@ -2,12 +2,12 @@
    Cada variable: g grupo, n nombre, u unidad (% | pb | idx), v valor, d periodo del dato, p valor anterior, pd periodo anterior,
    ser = serie [[etiqueta, valor], ...] (se amplía cada día; con 3 o más puntos se dibuja la línea). */
 window.MACRO = {
- "fecha": "04/12/2026",
+ "fecha": "09/12/2026",
  "fuentes": "Eurostat, INE, BCE, Reserva Federal y LSEG, recogidos en la Nota diaria",
  "lecturas": {
   "inf": "La inflación baja en Europa (3,7% en la zona euro) pero sigue por encima del objetivo del 2%. En EE.UU. aún se mueve en torno al 3,7%.",
   "tip": "Los bancos centrales siguen subiendo tipos: el mercado da por casi segura una subida de 25 pb de la Fed el 9 de diciembre y del BCE el 17.",
-  "bon": "Las rentabilidades de los bonos a 10 años siguen altas: EE.UU. ronda el 5,1% y el Bund el 3,24%. La prima de riesgo de España, en torno a 57 pb.",
+  "bon": "Las rentabilidades de los bonos a 10 años siguen altas: EE.UU. ronda el 5% y el Bund el 3,17%. La prima de riesgo de España baja a unos 55 pb.",
   "act": "La actividad se mantiene: el PMI de la zona euro cerró noviembre en 51,9 (más de 50 es expansión) y el paro en EE.UU. fue del 4,1% en octubre."
  },
  "vars": [
@@ -150,10 +150,10 @@ window.MACRO = {
    "g": "bon",
    "n": "Bono alemán a 10 años",
    "u": "%",
-   "v": 3.24,
-   "d": "4 dic 2026, intradía",
-   "p": 3.28,
-   "pd": "27 nov 2026",
+   "v": 3.17,
+   "d": "9 dic 2026, intradía",
+   "p": 3.24,
+   "pd": "4 dic 2026, intradía",
    "dec": 2,
    "short": "Bund 10 años",
    "ser": [
@@ -168,6 +168,10 @@ window.MACRO = {
     [
      "4 dic",
      3.24
+    ],
+    [
+     "9 dic",
+     3.17
     ]
    ]
   },
@@ -176,12 +180,12 @@ window.MACRO = {
    "g": "bon",
    "n": "Bono español a 10 años",
    "u": "%",
-   "v": 3.81,
-   "d": "4 dic 2026, intradía",
+   "v": 3.72,
+   "d": "9 dic 2026, intradía",
    "dec": 2,
    "short": "España 10 años",
-   "p": 3.838,
-   "pd": "27 nov 2026"
+   "p": 3.81,
+   "pd": "4 dic 2026, intradía"
   },
   {
    "id": "ust10",
@@ -225,10 +229,10 @@ window.MACRO = {
    "g": "bon",
    "n": "Prima de riesgo España frente a Alemania",
    "u": "pb",
-   "v": 57,
-   "d": "4 dic 2026, intradía",
-   "p": 59.1,
-   "pd": "27 nov 2026",
+   "v": 55,
+   "d": "9 dic 2026, intradía",
+   "p": 57,
+   "pd": "4 dic 2026, intradía",
    "dec": 0,
    "short": "Prima de riesgo España"
   },
@@ -257,24 +261,24 @@ window.MACRO = {
  ],
  "expect": [
   {
-   "n": "BCE, subida el 17 dic",
+   "n": "Fed, subida el 9 dic",
    "v": 94
   },
   {
-   "n": "Fed, subida el 9 dic",
+   "n": "BCE, subida el 17 dic",
    "v": 94
   }
  ],
  "agenda": [
   {
-   "f": "4 dic",
-   "t": "Empleo de EE.UU. (noviembre)",
-   "s": "Se esperan 90.000 empleos nuevos y un paro del 4,1%"
-  },
-  {
    "f": "9 dic",
    "t": "Reunión de la Reserva Federal",
-   "s": "El mercado descuenta una subida de 25 pb (94%)"
+   "s": "El mercado descuenta una subida de 25 pb (94%); en foco la senda de tipos para 2027"
+  },
+  {
+   "f": "10 dic",
+   "t": "IPC de EE.UU. (noviembre)",
+   "s": "Consenso no verificado; el dato anterior fue 3,7% (septiembre)"
   },
   {
    "f": "17 dic",
