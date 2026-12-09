@@ -448,6 +448,115 @@
     });
   }
 
+  // ---------- trayectoria aproximada (a partir de rentabilidades por periodo) ----------
+  var HZ = [["y10", 10, 1], ["y5", 5, 1], ["y3", 3, 1], ["y1", 1, 0], ["m6", 0.5, 0], ["m3", 0.25, 0], ["m1", 1 / 12, 0], ["w1", 1 / 52, 0]];
+  var TPER = [["1M", 1 / 12], ["3M", 0.25], ["6M", 0.5], ["1A", 1], ["3A", 3], ["5A", 5]];
+  function growthAt(f, hz) {
+    var r = f.ret && f.ret[hz[0]];
+    if (!isNum(r) || r <= -100) return null;
+    return hz[2] ? Math.pow(1 + r / 100, hz[1]) : 1 + r / 100;
+  }
+  function trajPath(f, P) {
+    var gp = null, i, pts = [];
+    for (i = 0; i < HZ.length; i++) if (Math.abs(HZ[i][1] - P) < 1e-6) gp = growthAt(f, HZ[i]);
+    if (gp === null) return [];
+    HZ.forEach(function (hz) { if (hz[1] <= P + 1e-6) { var g = growthAt(f, hz); if (g !== null) pts.push({ h: hz[1], v: 100 * gp / g }); } });
+    pts.push({ h: 0, v: 100 * gp });
+    return pts.sort(function (a, b) { return b.h - a.h; });
+  }
+  function trajAt(pts, h) {
+    for (var i = 0; i < pts.length - 1; i++) {
+      if (h <= pts[i].h && h >= pts[i + 1].h) { var d = pts[i].h - pts[i + 1].h || 1, k = (pts[i].h - h) / d; return pts[i].v + (pts[i + 1].v - pts[i].v) * k; }
+    }
+    return pts.length ? pts[pts.length - 1].v : null;
+  }
+  function spkRow(f) {
+    var p = trajPath(f, 1);
+    if (p.length < 3) return '<span class="muted">–</span>';
+    var v = p.map(function (x) { return x.v; }), mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), r = (mx - mn) || 1;
+    var xs = p.map(function (x) { return ((1 - x.h) * 100).toFixed(1); });
+    var pts = p.map(function (x, i) { return xs[i] + "," + (22 - (x.v - mn) / r * 20).toFixed(1); }).join(" ");
+    var up = v[v.length - 1] >= v[0];
+    return '<svg class="rspk ' + (up ? "up" : "dn") + '" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  }
+  function mountTraj(el, fs, colors, per0) {
+    var per = per0 === undefined ? 3 : per0;
+    function avail(i) { return fs.some(function (f) { return trajPath(f, TPER[i][1]).length > 2; }); }
+    function draw() {
+      var P = TPER[per][1], W = Math.max(300, Math.round(el.clientWidth - 18)) || 860, H = W < 520 ? 210 : 280, L = 44, R = W < 520 ? 58 : 74, T = 14, B = 28, all = [], S;
+      S = fs.map(function (f, i) { return { f: f, c: colors[i % colors.length], p: trajPath(f, P) }; }).filter(function (s) { return s.p.length > 2; });
+      S.forEach(function (s) { s.p.forEach(function (x) { all.push(x.v); }); });
+      var btn = TPER.map(function (t, i) { return '<button type="button" class="tpb" data-i="' + i + '" aria-pressed="' + (i === per) + '"' + (avail(i) ? "" : " disabled") + ">" + t[0] + "</button>"; }).join("");
+      if (!S.length) { el.innerHTML = '<div class="trj"><div class="trjh"><span class="tpl">' + btn + '</span></div><p class="muted">Sin datos suficientes para este periodo.</p></div>'; bind(); return; }
+      var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), pad = (mx - mn) * 0.12 || 1;
+      mn -= pad; mx += pad;
+      var tk = ticks(mn, mx, 4);
+      function X(h) { return L + (1 - h / P) * (W - L - R); }
+      function Y(v) { return T + (1 - (v - mn) / (mx - mn)) * (H - T - B); }
+      var g = tk.map(function (v) { return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" class="tg"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end" class="tt">' + nf(v - 100, 0, true) + "%</text>"; }).join("");
+      var lab = [[P, "start"], [P / 2, "middle"], [0, "end"]].map(function (a) {
+        var txt = a[0] === 0 ? "hoy" : "hace " + (P >= 1 ? nf(a[0], a[0] % 1 ? 1 : 0) + (a[0] === 1 ? " año" : " años") : (a[0] * 12 < 1.5 ? nf(a[0] * 52, 0) + " sem." : nf(a[0] * 12, a[0] * 12 % 1 ? 1 : 0) + " meses"));
+        return '<text x="' + X(a[0]) + '" y="' + (H - 8) + '" text-anchor="' + a[1] + '" class="tt">' + txt + "</text>";
+      }).join("");
+      var lines = S.map(function (s) {
+        var d = s.p.map(function (x) { return X(x.h).toFixed(1) + "," + Y(x.v).toFixed(1); }).join(" "), last = s.p[s.p.length - 1];
+        return '<polyline points="' + d + '" fill="none" stroke="' + s.c + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+          s.p.map(function (x) { return '<circle cx="' + X(x.h).toFixed(1) + '" cy="' + Y(x.v).toFixed(1) + '" r="2.6" fill="#fff" stroke="' + s.c + '" stroke-width="1.6"/>'; }).join("") +
+          '<text x="' + (X(0) + 8) + '" y="' + (Y(last.v) + 4).toFixed(1) + '" class="te" fill="' + s.c + '">' + nf(last.v - 100, 1, true) + "%</text>";
+      }).join("");
+      var leg = S.map(function (s) { return '<span class="tl"><i style="background:' + s.c + '"></i>' + esc(s.f.n) + "</span>"; }).join("");
+      el.innerHTML = '<div class="trj"><div class="trjh"><span class="tpl">' + btn + '</span><span class="tleg">' + leg + "</span></div>" +
+        '<div class="tw"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Evolución aproximada de la rentabilidad">' + g + lab + '<line class="tcur" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" style="display:none"/>' + lines + '<rect class="thit" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent"/></svg><div class="ttip" style="display:none"></div></div>' +
+        '<p class="tnote">Trayectoria aproximada a partir de las rentabilidades por periodo del fondo (1 semana, 1, 3 y 6 meses, 1, 3 y 5 años), sin cotizaciones diarias. Base 100 al inicio del periodo.</p></div>';
+      bind();
+      var svg = el.querySelector("svg"), hit = el.querySelector(".thit"), cur = el.querySelector(".tcur"), tip = el.querySelector(".ttip"), tw = el.querySelector(".tw");
+      if (!svg || !hit) return;
+      hit.addEventListener("pointermove", function (e) {
+        var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, h = (1 - (x - L) / (W - L - R)) * P;
+        h = Math.max(0, Math.min(P, h));
+        cur.setAttribute("x1", X(h)); cur.setAttribute("x2", X(h)); cur.style.display = "";
+        var ago = h < 1 / 52 ? "hoy" : "hace " + (h >= 1 ? nf(h, 1) + " años" : nf(h * 12, 1) + " meses");
+        tip.innerHTML = "<b>" + ago + "</b>" + S.map(function (s) { var v = trajAt(s.p, h); return '<div><i style="background:' + s.c + '"></i>' + esc(s.f.n.length > 26 ? s.f.n.slice(0, 25) + "…" : s.f.n) + " <b>" + nf(v - 100, 1, true) + "%</b></div>"; }).join("");
+        tip.style.display = "";
+        var tx = e.clientX - tw.getBoundingClientRect().left + 14;
+        if (tx > tw.clientWidth - tip.offsetWidth - 4) tx -= tip.offsetWidth + 28;
+        tip.style.left = Math.max(0, tx) + "px"; tip.style.top = "8px";
+      });
+      hit.addEventListener("pointerleave", function () { cur.style.display = "none"; tip.style.display = "none"; });
+    }
+    function bind() {
+      [].forEach.call(el.querySelectorAll(".tpb"), function (b) { b.addEventListener("click", function () { per = +b.getAttribute("data-i"); draw(); }); });
+    }
+    if (!avail(per)) { for (var k = TPER.length - 1; k >= 0; k--) if (avail(k)) { per = k; break; } }
+    draw();
+  }
+
+  // ---------- panel lateral de detalle ----------
+  function closePanel() {
+    var p = document.getElementById("dpanel"); if (p) p.remove();
+    document.body.classList.remove("pn-open");
+    [].forEach.call(document.querySelectorAll("tr.rowsel"), function (r) { r.classList.remove("rowsel"); });
+  }
+  function openPanel(id) {
+    var f = byId(id); if (!f) return;
+    var p = document.getElementById("dpanel");
+    if (!p) { p = document.createElement("aside"); p.id = "dpanel"; p.className = "dpanel"; p.setAttribute("aria-label", "Detalle del fondo"); document.body.appendChild(p); }
+    document.body.classList.add("pn-open");
+    [].forEach.call(document.querySelectorAll("tbody tr"), function (r) { r.classList.toggle("rowsel", r.getAttribute("data-id") === id); });
+    function kv(l, v) { return '<div class="dpk"><small>' + l + "</small><b>" + v + "</b></div>"; }
+    var vol = f.vol && f.vol[0], sh = f.sharpe && f.sharpe[1], dd3 = f.dd && f.dd[1];
+    p.innerHTML = '<div class="dph"><span class="flogo">' + logoOrInit(f.g) + '</span><div class="dpt"><b>' + esc(f.n) + "</b><small>" + esc(f.g) + (f.c ? " · " + esc(f.c) : "") + '</small></div><button type="button" class="dpx" aria-label="Cerrar">×</button></div>' +
+      '<div class="dpst">' + (f.stars ? '<span class="mst" role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) + "</span>" : "") + '<span class="muted">ISIN ' + esc(f.id) + "</span></div>" +
+      '<div id="dpchart"></div>' +
+      '<div class="dpg">' + kv("En el año", ret(f.ret && f.ret.ytd, 1)) + kv("1 año", ret(f.ret && f.ret.y1, 1)) + kv("3 años (anual)", ret(f.ret && f.ret.y3, 1)) +
+      kv("Volatilidad 1 año", isNum(vol) ? pct(vol, false, 1) : "–") + kv("Sharpe 3 años", isNum(sh) ? nf(sh, 2) : "–") + kv("Caída máx. 3 años", isNum(dd3) ? pct(dd3, false, 1) : "–") +
+      kv("Coste", esc(f.cost || "–")) + kv("Estrellas", f.stars ? f.stars + " de 5" : "–") + "</div>" +
+      '<div class="dpa"><a class="btn" href="#/fondo/' + encodeURIComponent(f.id) + '">Ver ficha completa</a><a class="btn ghost" href="#/comparar/' + encodeURIComponent(f.id) + '">Comparar</a></div>';
+    p.querySelector(".dpx").addEventListener("click", closePanel);
+    mountTraj(document.getElementById("dpchart"), [f], ["#0a0a0a"], 3);
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePanel(); });
+
   function renderBody(t) {
     var s = state[t], body = document.getElementById("body");
     var list = filtered(t), old = body.querySelector(".table-wrap"), keep = old ? [old.scrollLeft, old.scrollTop] : null, ab = document.getElementById("allBtn");
@@ -471,13 +580,14 @@
       return '<th scope="col"' + (on ? ' aria-sort="' + (s.dir > 0 ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + k + '">' +
         l + (on ? (s.dir > 0 ? " ↑" : " ↓") : "") + "</button></th>";
     }
-    body.innerHTML = '<div class="table-wrap"><table><thead><tr>' + th("n", "Fondo") + th("st", "Morningstar") + (t === "etf" && s.sig ? th("sc", "Puntuación") : "") +
+    body.innerHTML = '<div class="table-wrap"><table><thead><tr>' + th("n", "Fondo") + th("st", "Morningstar") + '<th scope="col" class="spkh">Evolución 1 año</th>' + (t === "etf" && s.sig ? th("sc", "Puntuación") : "") +
       c.map(function (x) { return th(x.k, x.l); }).join("") + "</tr></thead><tbody>" +
-      rows.map(function (f) {
-        return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><div class="fw"><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ftxt"><b>' + esc(f.n) +
+      rows.map(function (f, ri) {
+        return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><div class="fw"><span class="rkn">' + (ri + 1) + '</span><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ftxt"><b>' + esc(f.n) +
           (f.idx ? '<span class="tag">Indexado</span>' : "") + "</b><small>" + esc(f.g) + (f.c ? " · " + esc(f.c) : "") + vlTag(f) +
           "</small></span></div></td>" +
           '<td class="mst">' + (f.stars ? '<span role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) + "</span>" : '<span class="muted">–</span>') + "</td>" +
+          '<td class="spk">' + spkRow(f) + "</td>" +
           (t === "etf" && s.sig ? '<td class="num"><b>' + esc(String(etfSigMap()[s.sig][f.id])) + "</b></td>" : "") +
           c.map(function (x) { return "<td>" + x.r(f) + "</td>"; }).join("") + "</tr>";
       }).join("") + "</tbody></table></div>";
@@ -490,9 +600,13 @@
       });
     });
     body.querySelectorAll("tbody tr").forEach(function (tr) {
-      function go() { location.hash = "#/fondo/" + encodeURIComponent(tr.getAttribute("data-id")); }
+      function go(e) {
+        var id = tr.getAttribute("data-id");
+        if (window.innerWidth >= 900 && !(e && (e.metaKey || e.ctrlKey))) { openPanel(id); return; }
+        location.hash = "#/fondo/" + encodeURIComponent(id);
+      }
       tr.addEventListener("click", go);
-      tr.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
+      tr.addEventListener("keydown", function (e) { if (e.key === "Enter") go(e); });
     });
   }
 
@@ -1436,9 +1550,10 @@
     }
     function topSh(list, k) { return list.filter(function (x) { return x.sharpe && isNum(x.sharpe[1]); }).sort(function (a, b) { return b.sharpe[1] - a.sharpe[1]; }).slice(0, k).map(function (x) { return x.id; }); }
     var QS = [["Los 4 mejores de renta variable por Sharpe", topSh(FUNDS.filter(function (x) { return x.t === "rv" && !x.idx; }), 4)], ["Los 4 mejores de renta fija por Sharpe", topSh(FUNDS.filter(function (x) { return x.t === "rf"; }), 4)], ["Los 4 mejores ETF por Sharpe", topSh(ETFF, 4)]];
-    h += fs.length >= 2 ? cmpPicker(fs) + '<div id="cmpbody">' + cmpBody(fs) + "</div>" : '<p class="muted" style="margin-top:20px">Añade al menos 2 fondos para compararlos, o empieza por un ejemplo:</p><div class="cmpqs">' + QS.map(function (q) { return '<a class="btn ghost" href="' + hashFor(q[1]) + '">' + esc(q[0]) + "</a>"; }).join("") + "</div>";
+    h += fs.length >= 2 ? '<div id="cmptraj" class="trjcard"></div>' + cmpPicker(fs) + '<div id="cmpbody">' + cmpBody(fs) + "</div>" : '<p class="muted" style="margin-top:20px">Añade al menos 2 fondos para compararlos, o empieza por un ejemplo:</p><div class="cmpqs">' + QS.map(function (q) { return '<a class="btn ghost" href="' + hashFor(q[1]) + '">' + esc(q[0]) + "</a>"; }).join("") + "</div>";
     app.innerHTML = h + footer("rv");
     if (fs.length >= 2) cmpWire(fs);
+    if (fs.length >= 2) mountTraj(document.getElementById("cmptraj"), fs, CMP_COLORS, 3);
     if (fs.length >= 2) {
       var cb = deckBtn(function () { deckCompare(fs); }); var tb = document.createElement("div"); tb.className = "row tools2"; tb.appendChild(cb);
       var lk = document.createElement("button"); lk.type = "button"; lk.className = "btn ghost"; lk.textContent = "Copiar enlace de esta comparación"; tb.appendChild(lk);
@@ -4344,6 +4459,7 @@
   // el enlace de las alertas de portada abre Estado de fondos con todos los tipos, para ver las mismas alertas
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".alrt .alm")) { ESS2.t = "all"; ESS2.f = ""; } });
   function route() {
+    closePanel();
     markNav();
     var h = (location.hash || "#/").replace(/^#/, ""), p = h.split("/").filter(Boolean);
     window.scrollTo(0, 0);
