@@ -547,13 +547,11 @@
     var vol = f.vol && f.vol[0], sh = f.sharpe && f.sharpe[1], dd3 = f.dd && f.dd[1];
     p.innerHTML = '<div class="dph"><span class="flogo">' + logoOrInit(f.g) + '</span><div class="dpt"><b>' + esc(f.n) + "</b><small>" + esc(f.g) + (f.c ? " · " + esc(f.c) : "") + '</small></div><button type="button" class="dpx" aria-label="Cerrar">×</button></div>' +
       '<div class="dpst">' + (f.stars ? '<span class="mst" role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) + "</span>" : "") + '<span class="muted">ISIN ' + esc(f.id) + "</span></div>" +
-      '<div id="dpchart"></div>' +
       '<div class="dpg">' + kv("En el año", ret(f.ret && f.ret.ytd, 1)) + kv("1 año", ret(f.ret && f.ret.y1, 1)) + kv("3 años (anual)", ret(f.ret && f.ret.y3, 1)) +
       kv("Volatilidad 1 año", isNum(vol) ? pct(vol, false, 1) : "–") + kv("Sharpe 3 años", isNum(sh) ? nf(sh, 2) : "–") + kv("Caída máx. 3 años", isNum(dd3) ? pct(dd3, false, 1) : "–") +
       kv("Coste", esc(f.cost || "–")) + kv("Estrellas", f.stars ? f.stars + " de 5" : "–") + "</div>" +
       '<div class="dpa"><a class="btn" href="#/fondo/' + encodeURIComponent(f.id) + '">Ver ficha completa</a><a class="btn ghost" href="#/comparar/' + encodeURIComponent(f.id) + '">Comparar</a></div>';
     p.querySelector(".dpx").addEventListener("click", closePanel);
-    mountTraj(document.getElementById("dpchart"), [f], ["#0a0a0a"], 3);
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePanel(); });
 
@@ -580,14 +578,14 @@
       return '<th scope="col"' + (on ? ' aria-sort="' + (s.dir > 0 ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + k + '">' +
         l + (on ? (s.dir > 0 ? " ↑" : " ↓") : "") + "</button></th>";
     }
-    body.innerHTML = '<div class="table-wrap"><table><thead><tr>' + th("n", "Fondo") + th("st", "Morningstar") + '<th scope="col" class="spkh">Evolución 1 año</th>' + (t === "etf" && s.sig ? th("sc", "Puntuación") : "") +
+    body.innerHTML = '<div class="table-wrap"><table><thead><tr>' + th("n", "Fondo") + th("st", "Morningstar") + (t === "etf" && s.sig ? th("sc", "Puntuación") : "") +
       c.map(function (x) { return th(x.k, x.l); }).join("") + "</tr></thead><tbody>" +
       rows.map(function (f, ri) {
         return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><div class="fw"><span class="rkn">' + (ri + 1) + '</span><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ftxt"><b>' + esc(f.n) +
           (f.idx ? '<span class="tag">Indexado</span>' : "") + "</b><small>" + esc(f.g) + (f.c ? " · " + esc(f.c) : "") + vlTag(f) +
           "</small></span></div></td>" +
           '<td class="mst">' + (f.stars ? '<span role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) + "</span>" : '<span class="muted">–</span>') + "</td>" +
-          '<td class="spk">' + spkRow(f) + "</td>" +
+          
           (t === "etf" && s.sig ? '<td class="num"><b>' + esc(String(etfSigMap()[s.sig][f.id])) + "</b></td>" : "") +
           c.map(function (x) { return "<td>" + x.r(f) + "</td>"; }).join("") + "</tr>";
       }).join("") + "</tbody></table></div>";
@@ -1550,10 +1548,9 @@
     }
     function topSh(list, k) { return list.filter(function (x) { return x.sharpe && isNum(x.sharpe[1]); }).sort(function (a, b) { return b.sharpe[1] - a.sharpe[1]; }).slice(0, k).map(function (x) { return x.id; }); }
     var QS = [["Los 4 mejores de renta variable por Sharpe", topSh(FUNDS.filter(function (x) { return x.t === "rv" && !x.idx; }), 4)], ["Los 4 mejores de renta fija por Sharpe", topSh(FUNDS.filter(function (x) { return x.t === "rf"; }), 4)], ["Los 4 mejores ETF por Sharpe", topSh(ETFF, 4)]];
-    h += fs.length >= 2 ? '<div id="cmptraj" class="trjcard"></div>' + cmpPicker(fs) + '<div id="cmpbody">' + cmpBody(fs) + "</div>" : '<p class="muted" style="margin-top:20px">Añade al menos 2 fondos para compararlos, o empieza por un ejemplo:</p><div class="cmpqs">' + QS.map(function (q) { return '<a class="btn ghost" href="' + hashFor(q[1]) + '">' + esc(q[0]) + "</a>"; }).join("") + "</div>";
+    h += fs.length >= 2 ? cmpPicker(fs) + '<div id="cmpbody">' + cmpBody(fs) + "</div>" : '<p class="muted" style="margin-top:20px">Añade al menos 2 fondos para compararlos, o empieza por un ejemplo:</p><div class="cmpqs">' + QS.map(function (q) { return '<a class="btn ghost" href="' + hashFor(q[1]) + '">' + esc(q[0]) + "</a>"; }).join("") + "</div>";
     app.innerHTML = h + footer("rv");
     if (fs.length >= 2) cmpWire(fs);
-    if (fs.length >= 2) mountTraj(document.getElementById("cmptraj"), fs, CMP_COLORS, 3);
     if (fs.length >= 2) {
       var cb = deckBtn(function () { deckCompare(fs); }); var tb = document.createElement("div"); tb.className = "row tools2"; tb.appendChild(cb);
       var lk = document.createElement("button"); lk.type = "button"; lk.className = "btn ghost"; lk.textContent = "Copiar enlace de esta comparación"; tb.appendChild(lk);
