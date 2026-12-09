@@ -3697,22 +3697,10 @@
     }
     return out;
   }
-  var SIGST = [[-3, [23, 48, 107]], [-1.5, [74, 111, 196]], [-0.3, [196, 211, 243]], [0, [240, 240, 242]], [0.3, [206, 238, 220]], [1.5, [76, 190, 128]], [3, [14, 120, 66]]];
-  function sigRGB(sv) {
-    var v = Math.max(-3, Math.min(3, sv)), i = 0;
-    while (i < SIGST.length - 2 && v > SIGST[i + 1][0]) i++;
-    var lo = SIGST[i], hi = SIGST[i + 1], k = (v - lo[0]) / (hi[0] - lo[0]);
-    return lo[1].map(function (c, j) { return Math.round(c + (hi[1][j] - c) * k); });
-  }
-  function sigCol(sv) {
-    if (sv === null) return "#e6e6e9";
-    return "rgb(" + sigRGB(sv).join(",") + ")";
-  }
-  function sigTxt(sv) {
-    if (sv === null) return "#0a0a0a";
-    var c = sigRGB(sv);
-    return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) < 150 ? "#fff" : "#0a0a0a";
-  }
+  var SIGBIN = [["#1e3a8a", "#fff"], ["#7f9be0", "#0a0a0a"], ["#ececef", "#0a0a0a"], ["#8fd8ae", "#0a0a0a"], ["#12803f", "#fff"]];
+  function sigBin(sv) { return sv <= -2 ? 0 : sv < -0.5 ? 1 : sv <= 0.5 ? 2 : sv < 2 ? 3 : 4; }
+  function sigCol(sv) { return sv === null ? "#ececef" : SIGBIN[sigBin(sv)][0]; }
+  function sigTxt(sv) { return sv === null ? "#0a0a0a" : SIGBIN[sigBin(sv)][1]; }
   function sigMap(el, list, P) {
     var W = el.clientWidth, H = W < 600 ? Math.max(820, list.length * 22) : Math.max(600, Math.min(900, list.length * 13)), byR = ESS2.m === "r";
     var ab = list.map(function (f) { return isNum(f.ret && f.ret[P[0]]) ? Math.abs(f.ret[P[0]]) : null; }).filter(isNum).sort(function (a, b) { return a - b; }), RM = Math.max(ab[Math.floor(ab.length * 0.9)] || 0, 0.3);
@@ -3734,6 +3722,8 @@
       });
     });
     el.style.height = H + "px"; el.innerHTML = html;
+    var th = document.getElementById("smth");
+    if (th) th.textContent = (byR ? "Casi igual: entre " + nf(-RM / 6, 1) + "% y +" + nf(RM / 6, 1) + "%. Fuerte: más de " + nf(RM * 2 / 3, 1) + "% arriba o abajo. " : "Casi igual: entre -0,5 y +0,5 sigmas. Fuerte: más de 2 sigmas. ") + "Azul es caída y verde es subida; cuanto más oscuro, más fuerte. Cada recuadro es un fondo o ETF agrupado por categoría y su tamaño depende del patrimonio. Pulsa en uno para abrir su ficha.";
   }
   function viewEstado() {
     setTitle("Estado de fondos");
@@ -3756,7 +3746,7 @@
     h += '<div class="kpis es2kp">' + kpi("Mediana de " + (ESS2.t === "etf" ? "los ETF" : ESS2.t === "all" ? "todos" : "los fondos") + " (" + P[1].toLowerCase() + ")", ret(med)) + kpiF("dn", "Caídas poco comunes", dn + " de " + tot) + kpiF("up", "Subidas poco comunes", up + " de " + tot) + kpi(ESS2.t === "etf" ? "ETF analizados" : ESS2.t === "all" ? "Analizados" : "Fondos analizados", String(tot)) + "</div>" +
       (ESS2.f ? '<p class="note es2flt">Mostrando solo los ' + NN + ' con ' + (ESS2.f === "dn" ? "caídas" : "subidas") + ' poco comunes. <a href="#" id="esflt0">Ver todos</a></p>' : "");
     h += '<p class="note">' + esc(ctx) + '</p>';
-    h += '<h2 class="sec">Mapa de ' + (ESS2.m === "r" ? "resultados" : "sigmas") + ' <small class="muted">' + esc(P[1].toLowerCase()) + '</small></h2><div class="chips cats es2chips" role="group" aria-label="Color del mapa">' + [["r", "Color por rentabilidad"], ["s", "Color por sigmas"]].map(function (o) { return '<button type="button" class="chip smm" aria-pressed="' + (o[0] === ESS2.m ? "true" : "false") + '" data-m="' + o[0] + '">' + o[1] + "</button>"; }).join("") + '</div><div class="smap" id="smap" role="img" aria-label="Mapa de sigmas por categoría"></div><p class="note smleg"><span class="smk" style="background:' + sigCol(-3) + '"></span>Caída fuerte <span class="smk" style="background:' + sigCol(-1.5) + '"></span>Caída <span class="smk" style="background:' + sigCol(0) + '"></span>Normal <span class="smk" style="background:' + sigCol(1.5) + '"></span>Subida <span class="smk" style="background:' + sigCol(3) + '"></span>Subida fuerte. Cada recuadro es un fondo o ETF agrupado por categoría; el tamaño depende del patrimonio y el color de ' + (ESS2.m === "r" ? "la rentabilidad (la escala se ajusta a los movimientos habituales del periodo)" : "las sigmas") + ' del periodo elegido arriba. Pulsa en uno para abrir su ficha.</p>';
+    h += '<h2 class="sec">Mapa de ' + (ESS2.m === "r" ? "resultados" : "sigmas") + ' <small class="muted">' + esc(P[1].toLowerCase()) + '</small></h2><div class="chips cats es2chips" role="group" aria-label="Color del mapa">' + [["r", "Color por rentabilidad"], ["s", "Color por sigmas"]].map(function (o) { return '<button type="button" class="chip smm" aria-pressed="' + (o[0] === ESS2.m ? "true" : "false") + '" data-m="' + o[0] + '">' + o[1] + "</button>"; }).join("") + '</div><div class="smap" id="smap" role="img" aria-label="Mapa de sigmas por categoría"></div><div class="smleg2"><span><i style="background:' + sigCol(-3) + '"></i>Cae fuerte</span><span><i style="background:' + sigCol(-1) + '"></i>Cae</span><span><i style="background:' + sigCol(0) + '"></i>Casi igual</span><span><i style="background:' + sigCol(1) + '"></i>Sube</span><span><i style="background:' + sigCol(3) + '"></i>Sube fuerte</span></div><p class="note smleg" id="smth"></p>';
     function sth(k, l) {
       var on = ESS2.c === k;
       return '<th scope="col" class="srt' + (on ? " on" : "") + '" aria-sort="' + (on ? (ESS2.d === -1 ? "descending" : "ascending") : "none") + '"><button type="button" class="sbtn" data-sc="' + k + '" title="Ordenar por esta columna">' + esc(l) + '<i>' + (on ? (ESS2.d === -1 ? "▼" : "▲") : "↕") + "</i></button></th>";
