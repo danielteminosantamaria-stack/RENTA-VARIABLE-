@@ -1153,3 +1153,12 @@ html.dark #app .nnum { background: linear-gradient(135deg,#d9506a,#7d1c30) !impo
 #app .vrow li::before { content: ""; position: absolute; left: 0; top: .62em; width: 4px; height: 4px; border-radius: 50%; background: linear-gradient(135deg,#a3263c,#4e0f1c); }
 #app details.tecdet { margin-top: 14px; }
 #app details.tecdet > a.tecimg { margin: 0; padding: 0 16px 16px; }
+
+/* Amplitud: gráficos más pequeños */
+#app section.amp-card svg.amp-svg[viewBox] { width: 100%; max-width: 760px; display: block; }
+#app .amp-wrap { max-width: 760px; }
+#app .amp-card .amp-vals .kpi { padding: 8px 12px; }
+#app .amp-card .amp-vals .kpi small { font-size: 11px; margin-bottom: 2px; }
+#app .amp-card .amp-vals .kpi span { font-size: 17px !important; font-weight: 500 !important; }
+#app .amp-card .legend { font-size: 12px; margin-top: 10px; }
+#app section.amp-card svg.amp-svg[viewBox] { overflow: visible; margin-left: 8px; width: calc(100% - 8px); }
