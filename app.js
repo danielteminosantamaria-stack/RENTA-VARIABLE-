@@ -3564,7 +3564,7 @@
   // gráfico y ratios de MarketSurge
   function fichaDatos(s) {
     var h = "";
-    if (s.img) h += '<section class="block"><h3>Gráfico</h3><a href="' + esc(s.img) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img class="fichaimg" src="' + esc(s.img) + '" alt="Gráfico de MarketSurge de ' + esc(s.n) + '" loading="lazy"></a></section>';
+    if (s.img) h += '<details class="block gdet" open><summary>Gráfico</summary><a href="' + esc(s.img) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img class="fichaimg" src="' + esc(s.img) + '" alt="Gráfico de MarketSurge de ' + esc(s.n) + '" loading="lazy"></a></details>';
     if (s.ratios) h += '<div class="frat">' + s.ratios.map(function (g) { return '<section class="block"><h3>' + esc(g[0]) + "</h3><dl>" + g[1].map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl></section>"; }).join("") + "</div>";
     function tabla(t, p, L) { return '<section class="block"><h3>' + t + '</h3><table class="rtable"><thead><tr><th scope="col">' + p + '</th><th scope="col">BPA ($)</th><th scope="col">Var.</th><th scope="col">Ventas (miles de M $)</th><th scope="col">Var.</th></tr></thead><tbody>' + L.map(function (r) { return "<tr>" + r.map(function (c, i) { return "<td" + (i ? ' class="num"' : "") + ">" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></section>"; }
     if (s.anual && s.trim) h += '<div class="grid2">' + tabla("Resultados anuales", "Año", s.anual) + tabla("Resultados trimestrales", "Trimestre", s.trim) + "</div>";
