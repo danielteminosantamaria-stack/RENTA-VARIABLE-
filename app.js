@@ -3561,13 +3561,22 @@
       '<div style="margin-top:14px">' + svg + '</div><p class="note">Cierre del ' + esc(q.f) + ". Gráfico de un año con cierres semanales. Fuente: Interactive Brokers. Datos posiblemente diferidos.</p></section>";
   }
 
+  // gráfico y ratios de MarketSurge
+  function fichaDatos(s) {
+    var h = "";
+    if (s.img) h += '<section class="block"><h3>Gráfico</h3><a href="' + esc(s.img) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img class="fichaimg" src="' + esc(s.img) + '" alt="Gráfico de MarketSurge de ' + esc(s.n) + '" loading="lazy"></a></section>';
+    if (s.ratios) h += '<div class="frat">' + s.ratios.map(function (g) { return '<section class="block"><h3>' + esc(g[0]) + "</h3><dl>" + g[1].map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl></section>"; }).join("") + "</div>";
+    function tabla(t, p, L) { return '<section class="block"><h3>' + t + '</h3><table class="rtable"><thead><tr><th scope="col">' + p + '</th><th scope="col">BPA ($)</th><th scope="col">Var.</th><th scope="col">Ventas (miles de M $)</th><th scope="col">Var.</th></tr></thead><tbody>' + L.map(function (r) { return "<tr>" + r.map(function (c, i) { return "<td" + (i ? ' class="num"' : "") + ">" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></section>"; }
+    if (s.anual && s.trim) h += '<div class="grid2">' + tabla("Resultados anuales", "Año", s.anual) + tabla("Resultados trimestrales", "Trimestre", s.trim) + "</div>";
+    return h ? h + '<p class="note">Gráfico y ratios de MarketSurge (IBD).</p>' : "";
+  }
   function viewStock(t) {
     var s = stockBy(t);
     if (!s) { viewNotFound("stock"); return; }
     setTitle(s.n);
     var h = '<div class="topbar"><a href="#/acciones">← Stocks</a></div><div class="fhead"><h1>' + stockLogo(s) + esc(s.n) + '</h1><p class="muted">' + esc(s.t) + (s.g ? " · " + esc(s.g) : "") + (s.px != null ? " · Precio " + dec(s.px) : "") + (s.f ? " · Ficha del " + esc(s.f) : "") + "</p></div>" ;
     var nota = (window.RALLIES_UI && window.RALLIES_UI.nota) ? window.RALLIES_UI.nota(s.t) : "";
-    if (s.soloNota && nota) h += nota;
+    if (s.soloNota && nota) h += fichaDatos(s) + nota;
     else h +=
       '<div class="kpis kp6">' + STCOLS.map(function (c) { return kpi(c[1], rcell(c[0], s[c[0]])); }).join("") + "</div>" +
       '<div class="grid2" style="margin-top:22px"><section class="block"><h3>Bloque técnico</h3>' +

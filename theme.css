@@ -1052,3 +1052,13 @@ html.dark #app :is(.bpage, .pfpg) .fundpg .legv li[style*="#111114"]::before { b
 #app.compacto .search, #app.compacto .filters { margin-top: 8px; margin-bottom: 8px; }
 #app.compacto .search input { height: 36px; }
 #app.compacto .xpbtn { top: 6px; right: 8px; height: 24px; }
+
+/* ficha de acción: gráfico y ratios */
+#app .fichaimg { display: block; width: 100%; height: auto; background: #fff; border-radius: 6px; }
+#app .frat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#app .frat section.block { min-width: 0; margin-top: 8px; }
+#app .frat dl { margin: 0; }
+#app .frat dl div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid rgba(10,10,10,.1); font-size: 12.5px; }
+#app .frat dl div:last-child { border-bottom: 0; }
+#app .frat dt { margin: 0; } #app .frat dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { #app .frat { grid-template-columns: minmax(0, 1fr); } }
