@@ -3504,7 +3504,6 @@
       (s.tecTxt ? '<p class="stxt">' + esc(s.tecTxt) + "</p>" : "") + (!(s.tec && s.tec.length) && !s.tecTxt ? '<p class="muted">Sin datos técnicos.</p>' : "") +
       '</section><section class="block"><h3>Bloque cliente</h3><p class="stxt">' + esc(s.cli || "Sin texto para el cliente.") + "</p></section></div>" +
       cotBlock(s.t) +
-      (window.RALLIES_UI ? window.RALLIES_UI.stock(s.t) : "") +
       (s.img ? '<section class="block" style="margin-top:22px"><h3>Captura de MarketSurge</h3><a href="' + esc(s.img) + '" target="_blank" rel="noopener"><img class="fichaimg" src="' + esc(s.img) + '" alt="Captura de MarketSurge de ' + esc(s.n) + '" loading="lazy"></a></section>' : "") +
       '<p class="note">Ficha elaborada a partir de los datos de MarketSurge (IBD) que has enviado. Información orientativa, no es una recomendación personalizada de inversión.</p>';
     app.innerHTML = h + footer("rv");
@@ -4514,6 +4513,7 @@
     if (p[0] === "nota") return viewNota();
     if (p[0] === "macro") { window.__goMacro = true; return viewNota(); }
     if (p[0] === "tecnico") return viewTecnico();
+    if (p[0] === "notas" && window.RALLIES_UI && window.RALLIES_UI.route(p, app, setTitle, footer)) return;
     if (p[0] === "media") { location.replace("#/"); return; }
     if (p[0] === "etfs") { location.replace("#/etf"); return; }
     if (p[0] === "accion" && p[1]) return viewStock(decodeURIComponent(p[1]));

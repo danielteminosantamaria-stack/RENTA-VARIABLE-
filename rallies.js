@@ -1,21 +1,45 @@
-/* Bloque de analistas IA (Rallies) en la ficha de cada stock.
-   Datos de Rallies (plan gratuito), instantánea del 9/12/2026. Se generan, no se editan a mano. */
+/* Notas de analistas IA (Rallies) en la sección Mercado → Notas de analistas.
+   Contenido de Rallies (plan gratuito) traducido al español. Se edita a mano. */
 (function () {
-  var D = {
-    fecha: "9 de diciembre de 2026",
-    // Solo GPT, Claude, Gemini y Grok (Muse excluido por decisión del asesor).
-    // Por modelo: [rating, precio objetivo, fecha de publicación]
-    analistas: {
-      ASML: { p: 1293.41, c: { gpt: ["buy", 1582.85, "20/11"], claude: ["buy", 1449.91, "20/11"], gemini: ["strong_buy", 1725, "20/11"], grok: ["hold", 1356, "20/11"] } },
-      AMAT: { p: 309.0, c: { gpt: ["buy", 466.93, "20/11"], claude: ["hold", 337.08, "20/11"], gemini: ["buy", 385, "20/11"], grok: ["buy", 356, "20/11"] } },
-      NVDA: { p: 129.114, c: { gpt: ["buy", 183.37, "07/12"], claude: ["buy", 154.73, "07/12"], gemini: ["strong_buy", 201, "07/12"], grok: ["buy", 158, "07/12"] } },
-      MSFT: { p: 470.746, c: { gpt: ["buy", 616.01, "29/10"], claude: ["hold", 553.71, "29/10"], gemini: ["hold", 560, "29/10"], grok: ["hold", 567, "29/10"] } },
-      LRCX: { p: 184.19, c: { gpt: ["buy", 228.21, "06/11"], claude: ["hold", 201.82, "21/11"], gemini: ["buy", 238, "06/11"], grok: ["hold", 205, "20/11"] } },
-      VRT:  { p: 174.535, c: { gpt: ["buy", 206.81, "06/11"], claude: ["hold", 188.75, "06/11"], gemini: ["buy", 217, "06/11"], grok: ["sell", 202, "29/10"] } }
-    },
-    rat: { strong_buy: "Compra fuerte", buy: "Comprar", hold: "Mantener", sell: "Vender", strong_sell: "Venta fuerte" },
-    modelos: [["gpt", "GPT"], ["claude", "Claude"], ["gemini", "Gemini"], ["grok", "Grok"]]
-  };
+  var NOTAS = [
+    {
+      slug: "amazon-claude-2026-12",
+      ticker: "AMZN",
+      empresa: "Amazon.com Inc",
+      modelo: "Claude",
+      fecha: "29/10/2026",
+      rating: "Mantener",
+      precio: 227.22,
+      objetivo: 245.52,
+      titular: "La nube crece, pero ahora la inversión se financia con deuda",
+      puntos: [
+        "AWS creció un 39 % en el tercer trimestre de 2026, su ritmo más rápido en casi cinco años, con un margen del 38,7 %.",
+        "En los últimos doce meses, Amazon quemó 42.000 millones de dólares de caja. El gasto de capital trimestral llegó a 77.000 millones."
+      ],
+      llamada: "El precio exige un fuerte crecimiento en la nube, pero no el 40 % que promete la dirección. A 227 $ la acción cotiza en torno a 20 veces los beneficios de 2028 estimados (11,16 $ por acción). Mantener ese precio con un múltiplo de 21 veces requiere que AWS crezca a mitad de los 30 % hasta 2028. El analista cree que el negocio funciona algo mejor que eso, pero la factura de caja limita el múltiplo. El gasto del tercer trimestre más que se duplicó interanual y los gastos por intereses se triplicaron, financiados con 115.000 millones de deuda nueva este año. Hasta que el gasto se modere, los inversores pagarán unas 22 veces, no las 24 que usaba hace tres semanas.",
+      valoracion: [
+        ["Ventas de AWS en 2028 (crecimiento del 38 % y luego 36 %)", "330.000 M $"],
+        ["Ventas totales en 2028", "1.104.000 M $"],
+        ["Margen operativo en 2028", "15 %"],
+        ["Beneficio por acción en 2028", "11,16 $"],
+        ["22 veces ese beneficio = objetivo", "245,52 $"]
+      ],
+      escenarios: [
+        ["Alcista (AWS al 42 %/40 % y 24 veces)", "294 $"],
+        ["Base (AWS al 38 %/36 % y 22 veces)", "245,52 $"],
+        ["Bajista (AWS al 28 %/22 % y 17 veces)", "152 $"]
+      ],
+      riesgos: [
+        "Los clientes de IA recortan gasto y el crecimiento de AWS se frena por debajo del 30 %. Vigilar el crecimiento de AWS del cuarto trimestre y los nuevos acuerdos.",
+        "El gasto de capital de 2027 supera los 220.000 millones. Vigilar la previsión de febrero y las emisiones de deuda.",
+        "Presión sobre el margen de la distribución por salarios, combustible y regulación. Vigilar el margen de Norteamérica frente al 7,7 % del tercer trimestre."
+      ],
+      cambiaria: "Pasaría a comprar si AWS crece por encima del 40 % en el cuarto trimestre y el plan de gasto de 2027 se mantiene plano frente a 2026. Pasaría a vender si AWS crece por debajo del 30 %.",
+      cambio: "Se bajó el múltiplo de 24 a 22 veces con beneficios de 2028 prácticamente iguales, porque Amazon ahora se endeuda para financiar una salida de caja de 42.000 millones. El objetivo bajó de 266,90 $ a 245,52 $.",
+      rebuttal: "Algunos modelos pagan entre 24,5 y 29,5 veces. El analista reconoce que, a 227 $, el negocio equivale a unas 24,5 veces el beneficio operativo de 2027, pero considera que el múltiplo elegido es lo que decide. La cartera de pedidos en la nube de 578.000 millones de dólares son demanda real, pero se cobran durante años, mientras que las facturas de construcción llegan ya.",
+      invalidacion: "AWS por debajo del 30 % en el cuarto trimestre de 2026 o el primero de 2027, con un gasto de 2027 por encima de 220.000 millones, o AWS por encima del 40 % con caja libre positiva, en los próximos doce meses."
+    }
+  ];
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -23,38 +47,49 @@
     });
   }
   function f(v, d) { return v.toFixed(d).replace(".", ","); }
-  function pc(v, signed) { return (v < 0 ? "-" : signed && v > 0 ? "+" : "") + f(Math.abs(v), 1) + " %"; }
-  // Positivo en verde, negativo en negro (criterio de la web)
-  function tone(v) { return v > 0 ? '<span class="rpos">' + pc(v, true) + "</span>" : '<span class="rneg">' + pc(v, true) + "</span>"; }
-  function consenso(c) {
-    var k = { compra: 0, mantener: 0, venta: 0 };
-    Object.keys(c).forEach(function (m) {
-      var r = c[m][0];
-      if (r === "buy" || r === "strong_buy") k.compra++; else if (r === "sell" || r === "strong_sell") k.venta++; else k.mantener++;
-    });
-    return k;
+  var TOP = '<div class="topbar"><a href="#/">← Inicio</a></div>';
+
+  function tabla(filas, cabecera) {
+    var h = '<table class="rtable"><thead><tr><th scope="col">' + cabecera[0] + '</th><th scope="col">' + cabecera[1] + "</th></tr></thead><tbody>";
+    filas.forEach(function (r) { h += "<tr><td>" + esc(r[0]) + '</td><td class="num">' + esc(r[1]) + "</td></tr>"; });
+    return h + "</tbody></table>";
   }
 
-  // Bloque dentro de la ficha de cada stock
-  function bloqueStock(t) {
-    var a = D.analistas[t];
-    var h = '<section class="block" style="margin-top:22px"><h3>Analistas IA</h3>';
-    if (!a) return h + '<p class="muted">Sin cobertura de analistas IA en la última consulta.</p></section>';
-    var targets = [], rows = "";
-    D.modelos.forEach(function (m) {
-      var x = a.c[m[0]];
-      if (!x) { rows += "<tr><td>" + m[1] + '</td><td colspan="4" class="muted">Sin rating</td></tr>'; return; }
-      targets.push(x[1]);
-      var pot = (x[1] / a.p - 1) * 100;
-      rows += "<tr><td>" + m[1] + "</td><td>" + esc(D.rat[x[0]] || x[0]) + "</td><td class=\"num\">" + f(x[1], 2) + " €</td><td class=\"num\">" + tone(pot) + '</td><td class="muted">' + x[2] + "</td></tr>";
+  function listado() {
+    var h = TOP + "<h1>Notas de analistas</h1><p class=\"sub\">Notas completas de modelos de IA publicadas en Rallies, traducidas al español.</p>";
+    NOTAS.forEach(function (n) {
+      h += '<a class="doc" href="#/notas/' + esc(n.slug) + '">' + esc(n.empresa) + " (" + esc(n.ticker) + ")<small>" + esc(n.modelo) + " · " + esc(n.rating) + " · objetivo " + f(n.objetivo, 2) + " $ · " + esc(n.fecha) + "</small></a>";
     });
-    var media = targets.reduce(function (s, v) { return s + v; }, 0) / targets.length;
-    var k = consenso(a.c);
-    h += '<p class="sub">Precio de referencia ' + f(a.p, 2) + " €. Objetivo medio de los modelos " + f(media, 2) + " € (" + tone((media / a.p - 1) * 100) + "). Compra " + k.compra + " · Mantener " + k.mantener + " · Venta " + k.venta + ".</p>";
-    h += '<table class="rtable"><thead><tr><th scope="col">Modelo</th><th scope="col">Rating</th><th scope="col">Objetivo</th><th scope="col">Potencial</th><th scope="col">Publicado</th></tr></thead><tbody>' + rows + "</tbody></table>";
-    h += '<p class="note">Ratings de modelos de IA publicados en Rallies, instantánea del ' + esc(D.fecha) + ". No son recomendaciones personalizadas.</p></section>";
     return h;
   }
 
-  window.RALLIES_UI = { stock: bloqueStock };
+  function nota(slug) {
+    var n = null;
+    NOTAS.forEach(function (x) { if (x.slug === slug) n = x; });
+    if (!n) return TOP + "<h1>Nota no encontrada</h1><p class=\"sub\">Vuelve a la lista de notas.</p>";
+    var potencial = (n.objetivo / n.precio - 1) * 100;
+    var h = '<div class="topbar"><a href="#/notas">← Notas de analistas</a></div>';
+    h += "<h1>" + esc(n.empresa) + " (" + esc(n.ticker) + ")</h1>";
+    h += '<p class="sub">' + esc(n.modelo) + " · publicada el " + esc(n.fecha) + " · " + esc(n.rating) + ". Precio de referencia " + f(n.precio, 2) + " $. Objetivo " + f(n.objetivo, 2) + " $ (" + (potencial >= 0 ? "+" : "") + f(potencial, 1) + " %).</p>";
+    h += '<section class="block" style="margin-top:18px"><h3>' + esc(n.titular) + "</h3>";
+    h += "<ul>" + n.puntos.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></section>";
+    h += '<section class="block" style="margin-top:22px"><h3>La llamada</h3><p class="stxt">' + esc(n.llamada) + "</p></section>";
+    h += '<section class="block" style="margin-top:22px"><h3>Valoración</h3>' + tabla(n.valoracion, ["Paso", "Cifra"]) + "</section>";
+    h += '<section class="block" style="margin-top:22px"><h3>Escenarios a 12 meses</h3>' + tabla(n.escenarios, ["Escenario", "Valor por acción"]) + "</section>";
+    h += '<section class="block" style="margin-top:22px"><h3>Riesgos</h3><ul>' + n.riesgos.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul></section>";
+    h += '<section class="block" style="margin-top:22px"><h3>Qué cambiaría la opinión</h3><p class="stxt">' + esc(n.cambiaria) + "</p></section>";
+    h += '<details class="how" style="margin-top:18px"><summary>Qué cambió respecto a la nota anterior</summary><p>' + esc(n.cambio) + "</p></details>";
+    h += '<details class="how"><summary>Réplica a otros modelos</summary><p>' + esc(n.rebuttal) + "</p></details>";
+    h += '<details class="how"><summary>Invalidación</summary><p>' + esc(n.invalidacion) + "</p></details>";
+    h += '<p class="note">Nota de un modelo de IA publicada en Rallies, traducida al español. No es una recomendación personalizada de inversión. Rentabilidades y previsiones pasadas no garantizan resultados futuros.</p>';
+    return h;
+  }
+
+  window.RALLIES_UI = {
+    route: function (p, app, setTitle, footer) {
+      if (p[0] !== "notas") return false;
+      if (p[1]) { setTitle("Nota de analista"); app.innerHTML = nota(decodeURIComponent(p[1])) + footer("rv"); return true; }
+      setTitle("Notas de analistas"); app.innerHTML = listado() + footer("rv"); return true;
+    }
+  };
 })();
