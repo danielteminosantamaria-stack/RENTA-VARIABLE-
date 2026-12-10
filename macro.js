@@ -2,13 +2,13 @@
    Cada variable: g grupo, n nombre, u unidad (% | pb | idx), v valor, d periodo del dato, p valor anterior, pd periodo anterior,
    ser = serie [[etiqueta, valor], ...] (se amplía cada día; con 3 o más puntos se dibuja la línea). */
 window.MACRO = {
- "fecha": "09/12/2026",
+ "fecha": "10/12/2026",
  "fuentes": "Eurostat, INE, BCE, Reserva Federal y LSEG, recogidos en la Nota diaria",
  "lecturas": {
   "inf": "La inflación baja en Europa (3,7% en la zona euro) pero sigue por encima del objetivo del 2%. En EE.UU. aún se mueve en torno al 3,7%.",
-  "tip": "Los bancos centrales siguen subiendo tipos: el mercado da por casi segura una subida de 25 pb de la Fed el 9 de diciembre y del BCE el 17.",
-  "bon": "Las rentabilidades de los bonos a 10 años siguen altas: EE.UU. ronda el 5% y el Bund el 3,17%. La prima de riesgo de España baja a unos 55 pb.",
-  "act": "La actividad se mantiene: el PMI de la zona euro cerró noviembre en 51,9 (más de 50 es expansión) y el paro en EE.UU. fue del 4,1% en octubre."
+  "tip": "La Reserva Federal subió tipos al rango del 4,00% a 4,25% y apunta a más subidas en 2027. En la zona euro se espera otra del BCE el 17.",
+  "bon": "Las rentabilidades siguen altas aunque aflojaron tras la Fed: EE.UU. a 10 años ronda el 4,9% y Alemania el 3,17%. La prima de España está en unos 55 pb.",
+  "act": "La zona euro sigue creciendo según su PMI (51,9). En EE.UU. se perdieron 6.000 empleos en noviembre, aunque el paro bajó al 4,0%."
  },
  "vars": [
   {
@@ -105,12 +105,12 @@ window.MACRO = {
   {
    "id": "fed",
    "g": "tip",
-   "n": "Tipos Fed (punto medio del rango 3,75% a 4,00%)",
+   "n": "Tipos Fed (punto medio del rango 4,00% a 4,25%)",
    "u": "%",
-   "v": 3.875,
-   "d": "28 oct 2026",
+   "v": 4.125,
+   "d": "9 dic 2026",
    "p": 3.875,
-   "pd": "16 sep 2026",
+   "pd": "28 oct 2026",
    "dec": 2,
    "short": "Tipos Fed",
    "vt": "3,75% a 4,00%"
@@ -129,10 +129,10 @@ window.MACRO = {
    "g": "tip",
    "n": "Euríbor 12 meses",
    "u": "%",
-   "v": 3.32,
-   "d": "1 dic 2026",
-   "p": 3.341,
-   "pd": "27 nov 2026",
+   "v": 3.303,
+   "d": "8 dic 2026",
+   "p": 3.32,
+   "pd": "1 dic 2026",
    "dec": 2,
    "ser": [
     [
@@ -142,6 +142,10 @@ window.MACRO = {
     [
      "1 dic",
      3.32
+    ],
+    [
+     "8 dic",
+     3.303
     ]
    ]
   },
@@ -192,10 +196,10 @@ window.MACRO = {
    "g": "bon",
    "n": "Bono EE.UU. a 10 años",
    "u": "%",
-   "v": 5.097,
-   "d": "3 dic 2026, intradía",
-   "p": 5.07,
-   "pd": "2 dic 2026, intradía",
+   "v": 4.94,
+   "d": "9 dic 2026",
+   "p": 5.097,
+   "pd": "3 dic 2026, intradía",
    "dec": 2,
    "short": "EE.UU. 10 años",
    "ser": [
@@ -210,6 +214,10 @@ window.MACRO = {
     [
      "3 dic",
      5.097
+    ],
+    [
+     "9 dic",
+     4.94
     ]
    ]
   },
@@ -218,10 +226,10 @@ window.MACRO = {
    "g": "bon",
    "n": "Pendiente 2 a 10 años EE.UU.",
    "u": "pb",
-   "v": 23,
-   "d": "27 nov 2026",
-   "p": 24,
-   "pd": "25 nov 2026",
+   "v": 16,
+   "d": "9 dic 2026, intradía tras la Fed",
+   "p": 23,
+   "pd": "27 nov 2026",
    "dec": 0
   },
   {
@@ -252,38 +260,24 @@ window.MACRO = {
    "g": "act",
    "n": "Paro EE.UU.",
    "u": "%",
-   "v": 4.1,
-   "d": "oct 2026",
-   "p": 4.2,
-   "pd": "sep 2026",
+   "v": 4.0,
+   "d": "nov 2026",
+   "p": 4.1,
+   "pd": "oct 2026",
    "dec": 1
   }
  ],
- "expect": [
-  {
-   "n": "Fed, subida el 9 dic",
-   "v": 94
-  },
-  {
-   "n": "BCE, subida el 17 dic",
-   "v": 94
-  }
- ],
+ "expect": [],
  "agenda": [
-  {
-   "f": "9 dic",
-   "t": "Reunión de la Reserva Federal",
-   "s": "El mercado descuenta una subida de 25 pb (94%); en foco la senda de tipos para 2027"
-  },
   {
    "f": "10 dic",
    "t": "IPC de EE.UU. (noviembre)",
-   "s": "Consenso no verificado; el dato anterior fue 3,7% (septiembre)"
+   "s": "Se espera un 3,7% interanual en la tasa general y un 2,9% en la subyacente"
   },
   {
    "f": "17 dic",
    "t": "Reunión del BCE",
-   "s": "El mercado descuenta una subida de 25 pb (94%)"
+   "s": "El mercado espera una subida de 25 pb, hasta el 2,75% de depósito"
   }
  ]
 };
