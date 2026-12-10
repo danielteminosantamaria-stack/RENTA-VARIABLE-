@@ -174,9 +174,8 @@
     }
     var E = window.ESTADO && window.ESTADO.fondos;
     if (E) {
-      var al = 0, op = 0, ch = [];
-      FUNDS.forEach(function (f) { var e = E[f.id]; if (!e) return; if (e.e === "ALERTA") al++; else if (e.e === "OPORTUNIDAD") op++; if (e.c && e.c !== "SALE") ch.push(f.n); });
-      cards.push(card("#/estado", "Estado de fondos", al + (al === 1 ? " alerta" : " alertas") + " · " + op + (op === 1 ? " oportunidad" : " oportunidades"), ch.length ? ch.length + (ch.length === 1 ? " cambia" : " cambian") + " de estado: " + ch.slice(0, 2).join(", ") + (ch.length > 2 ? "…" : "") : "Sin cambios de estado esta semana", window.ESTADO.fecha));
+      var rs = String(window.ESTADO.resumen || "").split(". ")[0];
+      cards.push(card("#/estado", "Estado de fondos", "Sigmas de día, semana y mes", rs ? rs.replace(/\.$/, "") + "." : "", window.ESTADO.fecha));
     }
     var eye = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
     return cards.length ? '<section class="alrt hoy"><div class="alh"><span class="alb">' + eye + '</span><h3>Hoy en un vistazo</h3><span class="alpill">' + cards.length + " bloques</span>" + '<a class="alm" href="#/nota">Ver Nota diaria y macro →</a></div><div class="alrow">' + cards.join("") + "</div></section>" : "";
