@@ -3512,8 +3512,7 @@
   function viewStocks() {
     setTitle("Stocks");
     var all = stocks();
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Stocks</h1>' +
-      '<p class="sub">Fichas de acciones individuales con un bloque técnico para tu análisis y un bloque en lenguaje cliente. ' + (all.length ? all.length + (all.length === 1 ? " ficha." : " fichas.") : "") + "</p>";
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Stocks</h1>';
     if (!all.length) {
       app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay fichas. Envíale a Claude las capturas o el Excel de MarketSurge y se añadirán aquí, con su bloque técnico, su bloque cliente y el PEG calculado.</div>' + footer("rv");
       return;
