@@ -3861,11 +3861,19 @@
   }
   function viewMedia() {
     setTitle("Media");
-    var L = window.MEDIA || [];
-    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Media</h1><p class="sub">Grabaciones y enlaces.</p>' +
-      (L.length ? '<div class="medlist">' + L.map(function (x) {
-        return '<a class="medit" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer"><span class="medic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span class="medt"><b>' + esc(x.titulo) + "</b><small>" + esc(x.tipo || "Enlace") + (x.fecha ? " · " + esc(x.fecha) : "") + '</small></span><span class="medgo">Abrir ↗</span></a>';
-      }).join("") + "</div>" : '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay contenido.</div>') + footer("rv");
+    var M = window.MEDIA || {};
+    function item(x) {
+      return '<a class="medit" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer"><span class="medic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span class="medt"><b>' + esc(x.titulo) + "</b><small>" + esc(x.tipo || "Enlace") + (x.fecha ? " · " + esc(x.fecha) : "") + '</small></span><span class="medgo">Abrir ↗</span></a>';
+    }
+    function sec(id, img, nombre, L) {
+      return '<section class="medsec" id="media-' + id + '"><div class="medban"><img src="' + img + '" alt="' + esc(nombre) + '" loading="lazy"></div>' +
+        (L.length ? '<div class="medlist">' + L.map(item).join("") + "</div>" : '<div class="medempty">Todavía no hay contenido.</div>') + "</section>";
+    }
+    var ot = M.otros || [];
+    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Media</h1>' +
+      sec("caruso", "media-caruso.jpg", "Caruso Insights", M.caruso || []) +
+      sec("rainking", "media-rainking.jpg", "Rain King Insights", M.rainking || []) +
+      (ot.length ? '<section class="medsec"><h2 class="sec" style="margin-top:0">Otras grabaciones</h2><div class="medlist">' + ot.map(item).join("") + "</div></section>" : "") + footer("rv");
   }
   function viewTecnico() {
     setTitle("Análisis técnico del mes");
