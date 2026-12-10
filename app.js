@@ -3963,7 +3963,7 @@
       cuts.sort(function (x, y) { return x.i - y.i; });
       if (!cuts.length) return '<p class="stxt">' + esc(m) + "</p>";
       var out = '<div class="npart"><b>Qué ha pasado</b><p class="stxt">' + esc(m.slice(0, cuts[0].i).trim()) + "</p></div>";
-      for (k = 0; k < cuts.length; k++) out += '<div class="npart"><b>' + cuts[k].l + '</b><p class="stxt">' + esc(m.slice(cuts[k].i, k + 1 < cuts.length ? cuts[k + 1].i : m.length).trim()) + "</p></div>";
+      for (k = 0; k < cuts.length; k++) if (cuts[k].l !== "Con clientes") out += '<div class="npart"><b>' + cuts[k].l + '</b><p class="stxt">' + esc(m.slice(cuts[k].i, k + 1 < cuts.length ? cuts[k + 1].i : m.length).trim()) + "</p></div>";
       return out;
     }
     h += '<div class="ntbar"><button type="button" class="btn ghost" id="ntall">Abrir todos</button></div><div class="ntemas">';
