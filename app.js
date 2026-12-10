@@ -4151,7 +4151,6 @@
       kp("G-Flip", n0(V.gflip), V.regimen ? "Gamma " + esc(V.regimen) + (pos ? " (SPX por encima)" : " (SPX por debajo)") : "", V.regimen ? (pos ? "ok" : "mal") : "") +
       kp("Call Wall", n0(V.callwall), "Primera resistencia") +
       kp("Put Wall", n0(V.putwall), "Primer soporte") + "</div>";
-    if (V.titular) h += '<section class="block amp-lec" style="margin-top:14px"><p class="vtit" style="margin:0">' + esc(V.titular) + "</p></section>";
     // mapa de niveles (visual: zonas de gamma, pastillas, distancias al SPX)
     var mapa = "", L = (V.niveles || []).filter(function (x) { return isNum(x.v); });
     if (L.length) {
