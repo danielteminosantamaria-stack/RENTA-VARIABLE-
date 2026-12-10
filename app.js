@@ -4626,7 +4626,7 @@
       var bs = app.querySelectorAll("button, a.btn");
       for (var i = 0; i < bs.length; i++) {
         var t = (bs[i].textContent || "").trim();
-        if (/^(Descargar PDF|Correo|Correo del cambio)$/.test(t) && !bs[i].closest(".mbox")) bs[i].hidden = true, bs[i].style.display = "none";
+        if (/^(Descargar PDF|Correo|Correo del cambio|Copiar enlace.*)$/.test(t) && !bs[i].closest(".mbox")) bs[i].hidden = true, bs[i].style.display = "none";
       }
     }
     new MutationObserver(function () { if (pend) return; pend = true; requestAnimationFrame(hide); }).observe(app, { childList: true, subtree: true });
