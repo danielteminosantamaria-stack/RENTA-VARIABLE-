@@ -696,3 +696,8 @@ html.dark #app .medempty { border-color: #2f3239; }
 #app .tiles .tile .arrow { position: absolute; top: 14px; right: 16px; }
 #app .tiles .tile::after { z-index: 1; }
 #app .tiles .tile::after { top: auto !important; right: 0 !important; width: auto !important; border-radius: 0 !important; }
+
+/* Estado de fondos: rentabilidad y sigma por plazo */
+#app .es2t2 th.esg { text-align: center; font-weight: 500; border-bottom: 1px solid var(--line); }
+#app .es2t2 td.esr { border-left: 1px solid var(--line); }
+#app .es2t2 th.srt:nth-child(2n+1) { border-left: 1px solid var(--line); }

@@ -3749,6 +3749,7 @@
       var items = rows.filter(function (x) { return x.f.t === g[0] && (!ESS2.f || (x.s !== null && (ESS2.f === "dn" ? x.s <= -SIG_MIN : x.s >= SIG_MIN))); });
       function cval(x) {
         if (ESS2.c === "s") return x.s; if (ESS2.c === "r") return x.r;
+        if (/^r:/.test(ESS2.c)) { var rv = x.f.ret && x.f.ret[ESS2.c.slice(2)]; return isNum(rv) ? rv : null; }
         var q = null; ESP_ALL.forEach(function (p) { if (p[0] === ESS2.c) q = p; }); return q ? esSig(x.f, q) : null;
       }
       items.sort(function (a, b) {
@@ -3762,12 +3763,11 @@
         if (x === null && y === null) return 0; if (x === null) return 1; if (y === null) return -1;
         return ESS2.o === "up" ? y - x : x - y;
       });
-      h += '<details class="es2grp" data-g="' + g[0] + '"' + (ESS2.open && ESS2.open[g[0]] ? " open" : "") + '><summary><h2 class="sec">' + g[1] + ' <small class="muted">' + items.length + (g[0] === "etf" ? " ETF" : " fondos") + ' · sigmas de día, semana, mes y 3 meses</small><i class="nchev" aria-hidden="true"></i></h2></summary><div class="table-wrap"><table class="es2t2"><thead><tr class="es2gh"><th scope="col"></th><th scope="col"></th><th scope="col" colspan="' + ESP_ALL.length + '">Sigmas por plazo</th></tr><tr><th scope="col">Fondo</th>' + sth("r", "Rent. " + P[1].toLowerCase()) + ESP_ALL.map(function (p) { return sth(p[0], p[1]); }).join("") + '</tr></thead><tbody>' +
+      h += '<details class="es2grp" data-g="' + g[0] + '"' + (ESS2.open && ESS2.open[g[0]] ? " open" : "") + '><summary><h2 class="sec">' + g[1] + ' <small class="muted">' + items.length + (g[0] === "etf" ? " ETF" : " fondos") + ' · rentabilidad y sigma por plazo</small><i class="nchev" aria-hidden="true"></i></h2></summary><div class="table-wrap"><table class="es2t2"><thead><tr class="es2gh"><th scope="col"></th>' + ESP_ALL.map(function (p) { return '<th scope="col" class="esg" colspan="2">' + esc(p[1]) + "</th>"; }).join("") + '</tr><tr><th scope="col">Fondo</th>' + ESP_ALL.map(function (p) { return sth("r:" + p[0], "Rent.") + sth(p[0], "Sigma"); }).join("") + '</tr></thead><tbody>' +
         items.map(function (x) {
           var f = x.f;
           return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><div class="fw"><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ftxt"><b>' + esc(f.n) + "</b><small>" + gLine(f) + (gLine(f) ? " · " : "") + vlTag(f).replace(/^\s*·\s*/, "") + "</small></span></div></td>" +
-            "<td>" + ret(x.r) + "</td>" +
-            ESP_ALL.map(function (p) { return "<td>" + sg(esSig(f, p)) + "</td>"; }).join("") + "</tr>";
+            ESP_ALL.map(function (p) { var rv = f.ret && f.ret[p[0]]; return '<td class="esr">' + (isNum(rv) ? ret(rv) : "–") + "</td><td>" + sg(esSig(f, p)) + "</td>"; }).join("") + "</tr>";
         }).join("") + "</tbody></table></div></details>";
     });
     app.innerHTML = h + footer("rv");
