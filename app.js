@@ -59,10 +59,10 @@
   function logoSlug(g) { return g.toLowerCase().replace(/&/g, "y").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   function logoSrc(g) {
     var L = window.LOGOS || {}, D = window.LOGODOM || {};
-    return L[g] ? "logos/" + L[g] : D[g] ? "https://www.google.com/s2/favicons?sz=128&domain=" + encodeURIComponent(D[g]) : null;
+    return L[g] ? "logos/" + L[g] : D[g] ? "https://www.google.com/s2/favicons?sz=256&domain=" + encodeURIComponent(D[g]) : null;
   }
   function logoOrInit(g) {
-    var L = window.LOGOS || {}, D = window.LOGODOM || {}, src = L[g] ? "logos/" + L[g] : D[g] ? "https://www.google.com/s2/favicons?sz=128&domain=" + encodeURIComponent(D[g]) : null;
+    var L = window.LOGOS || {}, D = window.LOGODOM || {}, src = L[g] ? "logos/" + L[g] : D[g] ? "https://www.google.com/s2/favicons?sz=256&domain=" + encodeURIComponent(D[g]) : null;
     return src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + esc(initials(g)) + '\'">' : esc(initials(g));
   }
   function fLogo(g, now) { // icono de la gestora; now = cargar ya (PDF)

@@ -433,3 +433,8 @@ html:not(.dark) #app .mvbar i.pos, html:not(.dark) #app .nsb i, html:not(.dark) 
 html:not(.dark) #app .mvbar i.neg, html:not(.dark) #app .nsb i.dn, html:not(.dark) #app .es2tr i.dn, html:not(.dark) #app .estrack i.dn.big { background: linear-gradient(90deg, #d9d9de 0%, #111114 100%) !important; }
 html:not(.dark) #app .fundpg .bar .fill, html:not(.dark) #app .fundpg .bar .fill.pos { background: linear-gradient(90deg, #a9bdf5 0%, #2f5bea 100%) !important; height: 100% !important; border-radius: 3px !important; }
 html:not(.dark) #app .fundpg .bar .fill.neg { background: linear-gradient(90deg, #d9d9de 0%, #111114 100%) !important; }
+
+/* Iconos de gestora: centrados, con margen interior y nítidos */
+.flogo { display: grid !important; place-items: center !important; line-height: 1 !important; padding: 0 !important; box-sizing: border-box !important; overflow: hidden; }
+.flogo img { display: block !important; width: 70% !important; height: 70% !important; max-width: none !important; margin: 0 auto !important; object-fit: contain !important; object-position: center !important; image-rendering: auto !important; -webkit-user-drag: none; }
+.flogo.big img { width: 62% !important; height: 62% !important; }
