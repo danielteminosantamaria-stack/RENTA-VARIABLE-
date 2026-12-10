@@ -472,3 +472,6 @@ html:not(.dark) #app .fundpg .bar .fill.neg { background: linear-gradient(90deg,
 #app .fundpg .fhero .fhm p { line-height: 1.55 !important; margin: 10px 0 !important; }
 #app .fundpg .fhero h1 { margin: 0 0 2px !important; }
 #app .fundpg .fhero .chips, #app .fundpg .fhero .fhm > div { gap: 8px !important; }
+
+/* De momento: sin botones Compartir, Correo y Descargar PDF en la ficha */
+#app .fundpg .tools2 { display: none !important; }
