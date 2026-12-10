@@ -3799,7 +3799,7 @@
     });
     el.style.height = H + "px"; el.innerHTML = html;
     var th = document.getElementById("smth");
-    if (th) th.textContent = (byR ? "Casi igual: entre " + nf(-RM / 6, 1) + "% y +" + nf(RM / 6, 1) + "%. Fuerte: más de " + nf(RM * 2 / 3, 1) + "% arriba o abajo. " : "Casi igual: entre -0,5 y +0,5 sigmas. Fuerte: más de 2 sigmas. ") + "Rojo es caída y verde es subida; cuanto más oscuro, más fuerte. Cada recuadro es un fondo o ETF agrupado por categoría y todos tienen el mismo tamaño. Pulsa en uno para abrir su ficha.";
+    if (th) { th.textContent = ""; th.style.display = "none"; }
   }
   function viewEstado() {
     setTitle("Estado de fondos");
