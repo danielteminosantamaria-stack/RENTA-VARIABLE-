@@ -49,6 +49,31 @@
   function f(v, d) { return v.toFixed(d).replace(".", ","); }
   var TOP = '<div class="topbar"><a href="#/">← Inicio</a></div>';
 
+
+  // Ratings de los modelos de IA (Rallies, plan gratuito). Solo GPT, Claude, Gemini y Grok (Muse excluido por decisión del asesor).
+  var RAT = {
+    AMZN: { p: 254.83, fecha: "10 de diciembre de 2026", c: { gpt: ["buy", 260.81, "29/10"], claude: ["hold", 245.52, "29/10"], gemini: ["buy", 264, "29/10"], grok: ["strong_buy", 296, "29/10"] } }
+  };
+  var RLAB = { strong_buy: "Compra fuerte", buy: "Comprar", hold: "Mantener", sell: "Vender", strong_sell: "Venta fuerte" };
+  var MODS = [["gpt", "GPT"], ["claude", "Claude"], ["gemini", "Gemini"], ["grok", "Grok"]];
+  function pc(v) { return (v > 0 ? "+" : v < 0 ? "-" : "") + f(Math.abs(v), 1) + " %"; }
+  function analistas(t) {
+    var a = RAT[t];
+    if (!a) return "";
+    var rows = "", sum = 0, k = { c: 0, m: 0, v: 0 };
+    MODS.forEach(function (m) {
+      var x = a.c[m[0]];
+      sum += x[1];
+      if (x[0] === "buy" || x[0] === "strong_buy") k.c++; else if (x[0] === "sell" || x[0] === "strong_sell") k.v++; else k.m++;
+      var pot = (x[1] / a.p - 1) * 100;
+      rows += "<tr><td>" + m[1] + "</td><td>" + esc(RLAB[x[0]]) + '</td><td class="num">' + f(x[1], 2) + ' $</td><td class="num ' + (pot >= 0 ? "pos" : "") + '">' + pc(pot) + '</td><td class="muted">' + x[2] + "</td></tr>";
+    });
+    var media = sum / MODS.length;
+    return '<section class="block" style="margin-top:22px"><h3>Analistas IA</h3><p class="sub">Precio de referencia ' + f(a.p, 2) + " $. Objetivo medio de los modelos " + f(media, 2) + " $ (" + pc((media / a.p - 1) * 100) + "). Compra " + k.c + " · Mantener " + k.m + " · Venta " + k.v + ".</p>" +
+      '<table class="rtable"><thead><tr><th scope="col">Modelo</th><th scope="col">Rating</th><th scope="col">Objetivo</th><th scope="col">Potencial</th><th scope="col">Publicado</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+      '<p class="note">Ratings de modelos de IA publicados en Rallies, consulta del ' + esc(a.fecha) + ". No son recomendaciones personalizadas.</p></section>";
+  }
+
   function tabla(filas, cabecera) {
     var h = '<table class="rtable"><thead><tr><th scope="col">' + cabecera[0] + '</th><th scope="col">' + cabecera[1] + "</th></tr></thead><tbody>";
     filas.forEach(function (r) { h += "<tr><td>" + esc(r[0]) + '</td><td class="num">' + esc(r[1]) + "</td></tr>"; });
@@ -76,7 +101,7 @@
     nota: function (ticker) {
       var n = null;
       NOTAS.forEach(function (x) { if (x.ticker === ticker) n = x; });
-      return n ? '<h2 class="sec" style="margin-top:26px">Nota de analista</h2>' + bloque(n) : "";
+      return n ? analistas(ticker) + '<h2 class="sec" style="margin-top:26px">Nota de analista</h2>' + bloque(n) : "";
     },
     route: function (p) { if (p[0] !== "notas") return false; location.replace("#/accion/AMZN"); return true; }
   };
