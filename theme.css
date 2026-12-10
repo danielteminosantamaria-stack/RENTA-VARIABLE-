@@ -1089,3 +1089,9 @@ html.dark #app :is(.bpage, .pfpg) .fundpg .legv li[style*="#111114"]::before { b
 /* Iconos del menú lateral en el mismo granate degradado del logo */
 .site nav .menu a::before, html.dark .site nav .menu a::before, .site nav .menu a[aria-current]::before { background: linear-gradient(135deg, #a3263c 0%, #851a2e 45%, #4e0f1c 100%) !important; opacity: 1 !important; }
 html.dark .site nav .menu a::before { background: linear-gradient(135deg, #d9506a 0%, #b02a45 50%, #7d1c30 100%) !important; }
+
+/* Menú lateral: elemento seleccionado en gris suave, no negro */
+html body .site nav .menu a.on, html body .site nav .menu a[aria-current], html body .site nav .menu a.on:focus, html body .site nav .menu a:focus-visible { background: #ececf0 !important; color: var(--ink, #0a0a0a) !important; outline: 0 !important; box-shadow: none !important; border: 0 !important; }
+html body .site nav .menu a:hover { background: #f3f3f6 !important; }
+html.dark body .site nav .menu a.on, html.dark body .site nav .menu a[aria-current] { background: #212733 !important; color: #e6e8ec !important; }
+html.dark body .site nav .menu a:hover { background: #181d27 !important; }
