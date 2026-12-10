@@ -4078,9 +4078,9 @@
     if (L.length) {
       var all = L.map(function (x) { return x.v; }).concat([V.spot]); if (isNum(mv.lo)) all.push(mv.lo, mv.hi);
       var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), pad = (mx - mn) * 0.1 || 10; mn -= pad; mx += pad;
-      var H = 470, Y = function (v) { return 24 + (mx - v) / (mx - mn) * (H - 48); };
+      var H = 520, Y = function (v) { return 24 + (mx - v) / (mx - mn) * (H - 48); };
       var pal = { res: ["#e9eefd", "#2f5bea"], sop: ["#efeff2", "#111114"], flip: ["#f6ecd6", "#8a5a0a"] };
-      var X1 = 168, X2 = 470, XM = (X1 + X2) / 2, svg = '<svg class="vmap" viewBox="0 0 640 ' + H + '" role="img" aria-label="Mapa de niveles del S&amp;P 500">';
+      var X1 = 168, X2 = 470, XM = (X1 + X2) / 2, svg = '<svg class="vmap" viewBox="0 0 615 ' + H + '" role="img" aria-label="Mapa de niveles del S&amp;P 500">';
       var GF = isNum(V.gflip) ? V.gflip : (L.filter(function (x) { return x.t === "flip"; })[0] || {}).v;
       if (isNum(GF)) {
         var yg = Y(GF);

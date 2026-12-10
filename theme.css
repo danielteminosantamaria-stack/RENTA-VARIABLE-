@@ -657,3 +657,16 @@ html.dark #app .medempty { border-color: #2f3239; }
 #app .nribbon .nrt span, #app .nrt span { font-weight: 400 !important; }
 #app .nrt b { font-weight: 500 !important; font-size: 24px !important; }
 #app .ntbar .btn, #app #ntall { font-weight: 400 !important; font-size: 12.5px !important; padding: 5px 12px !important; }
+
+/* Informe de volatilidad: texto más compacto y mapa más grande */
+@media (min-width: 900px) {
+  #app .vgrid.grid2 { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) !important; gap: 16px !important; }
+}
+#app .vgrid .block { padding: 10px 14px 10px !important; }
+#app .vgrid .block h3 { font-size: 13px !important; margin: 0 0 6px !important; padding-bottom: 6px !important; font-weight: 500 !important; }
+#app .vgrid .vp1 { font-size: 12.5px !important; line-height: 1.45 !important; margin: 0 !important; }
+#app .vgrid .block[style*="margin-top"] { margin-top: 10px !important; }
+#app .vgrid .vmapw svg.vmap { width: 100%; height: auto; }
+#app .vgrid .vleg { font-size: 11.5px !important; gap: 12px !important; }
+#app .vgrid .vcap { font-size: 11.5px !important; line-height: 1.4 !important; }
+#app .block svg.vmap, #app section svg.vmap { max-height: none !important; height: auto !important; }
