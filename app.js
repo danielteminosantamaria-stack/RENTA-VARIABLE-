@@ -65,6 +65,10 @@
     var L = window.LOGOS || {}, D = window.LOGODOM || {}, src = L[g] ? "logos/" + L[g] : D[g] ? "https://www.google.com/s2/favicons?sz=256&domain=" + encodeURIComponent(D[g]) : null;
     return src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + esc(initials(g)) + '\'">' : esc(initials(g));
   }
+  function segG(c, a0, a1) { // tramo de gráfico circular con degradado fino
+    var L = { "#2f5bea": "#a9bdf5", "#111114": "#d9d9de" }[c];
+    return L ? L + " " + a0.toFixed(2) + "%, " + c + " " + a1.toFixed(2) + "%" : c + " " + a0.toFixed(2) + "% " + a1.toFixed(2) + "%";
+  }
   function fLogo(g, now) { // icono de la gestora; now = cargar ya (PDF)
     return '<span class="flogo">' + (now ? logoOrInit(g).replace(' loading="lazy"', "") : logoOrInit(g)) + "</span>";
   }
@@ -835,11 +839,11 @@
     }
 
     // Composición
-    var mix = f.mix, labels = ["Acciones", "Bonos", "Efectivo", "Otros"], colors = ["#111114", "#2f5bea", "#d5d2d8", "#9a949e"];
+    var mix = f.mix, labels = ["Acciones", "Bonos", "Efectivo", "Otros"], colors = ["#2f5bea", "#111114", "#d5d2d8", "#9a949e"];
     if (mix.some(isNum)) {
       var tot = mix.reduce(function (a, v) { return a + (isNum(v) && v > 0 ? v : 0); }, 0) || 1;
       var odd = mix.some(function (v) { return isNum(v) && v < 0; }) || Math.abs(mix.reduce(function (a, v) { return a + (isNum(v) ? v : 0); }, 0) - 100) > 2;
-      TB.car += '<section class="block"><h3>Asignación de activos</h3><div class="donutw"><div class="donut" role="img" aria-label="Composición" style="background:conic-gradient(' + (function () { var acc = 0; return mix.map(function (v, i) { if (!(isNum(v) && v > 0)) return null; var a0 = acc; acc += v / tot * 100; return colors[i] + " " + a0.toFixed(2) + "% " + acc.toFixed(2) + "%"; }).filter(Boolean).join(","); })() + ')"><i>' + nf(Math.max(mix[0] || 0, mix[1] || 0), 0) + "%" + '<small>' + (mix[0] >= mix[1] ? "Acciones" : "Bonos") + '</small></i></div><div class="keys">' + mix.map(function (v, i) {
+      TB.car += '<section class="block"><h3>Asignación de activos</h3><div class="donutw"><div class="donut" role="img" aria-label="Composición" style="background:conic-gradient(' + (function () { var acc = 0; return mix.map(function (v, i) { if (!(isNum(v) && v > 0)) return null; var a0 = acc; acc += v / tot * 100; return segG(colors[i], a0, acc); }).filter(Boolean).join(","); })() + ')"><i>' + nf(Math.max(mix[0] || 0, mix[1] || 0), 0) + "%" + '<small>' + (mix[0] >= mix[1] ? "Acciones" : "Bonos") + '</small></i></div><div class="keys">' + mix.map(function (v, i) {
         return isNum(v) && Math.abs(v) >= 0.05 ? '<span style="--c:' + colors[i] + '">' + labels[i] + " <b>" + pct(v, false, 1) + "</b></span>" : "";
       }).join("") + "</div></div>" +
         (odd ? '<p class="note">Posiciones netas: pueden incluir derivados y apalancamiento, por lo que no suman 100%.</p>' : "") +
@@ -2576,11 +2580,11 @@
     var h = "";
     h += '<div class="grid2">';
     // Composición
-    var labels = ["Acciones", "Bonos", "Efectivo", "Otros"], colors = ["#111114", "#2f5bea", "#d5d2d8", "#9a949e"];
+    var labels = ["Acciones", "Bonos", "Efectivo", "Otros"], colors = ["#2f5bea", "#111114", "#d5d2d8", "#9a949e"];
     var mix = [0, 1, 2, 3].map(function (i) { return wAvg(p, function (f) { return f.mix[i]; }).v; });
     if (mix.some(isNum)) {
       var pos = mix.reduce(function (a, x) { return a + (isNum(x) && x > 0 ? x : 0); }, 0) || 1, acc0 = 0;
-      var grad = mix.map(function (v, i) { if (!(isNum(v) && v > 0)) return null; var a0 = acc0; acc0 += v / pos * 100; return colors[i] + " " + a0.toFixed(2) + "% " + acc0.toFixed(2) + "%"; }).filter(Boolean).join(",");
+      var grad = mix.map(function (v, i) { if (!(isNum(v) && v > 0)) return null; var a0 = acc0; acc0 += v / pos * 100; return segG(colors[i], a0, acc0); }).filter(Boolean).join(",");
       h += '<section class="block"><h3>Composición</h3><div class="donutw"><div class="donut" role="img" aria-label="Composición de la cartera" style="background:conic-gradient(' + grad + ')"><i>' + nf(Math.max(mix[0] || 0, mix[1] || 0), 0) + "%<small>" + (mix[0] >= mix[1] ? "Acciones" : "Bonos") + '</small></i></div><ul class="legv">' + mix.map(function (x, i) {
         return isNum(x) && Math.abs(x) >= 0.05 ? '<li style="--c:' + colors[i] + '"><span>' + labels[i] + "</span><b>" + pct(x, false, 1) + "</b></li>" : "";
       }).join("") + "</ul></div></section>";
