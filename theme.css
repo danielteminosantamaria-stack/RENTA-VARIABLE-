@@ -1122,3 +1122,24 @@ html.dark #app .nnum { background: linear-gradient(135deg,#d9506a,#7d1c30) !impo
 #app details.gdet > summary::after { content: ""; width: 7px; height: 7px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg); margin-right: 4px; transition: transform .15s; }
 #app details.gdet[open] > summary::after { transform: rotate(-135deg); }
 #app details.gdet > a { display: block; padding: 0 16px 16px; }
+
+/* Amplitud de mercado: todo un poco más pequeño */
+#app .amp-lec { padding: 18px 22px !important; margin: 14px 0 6px; }
+#app .amp-lec .amp-score { padding-bottom: 14px; margin-bottom: 8px; gap: 16px; }
+#app .amp-big { padding: 6px 14px; }
+#app .amp-big b { font-size: 34px !important; }
+#app .amp-big span { font-size: 14px !important; }
+#app .amp-sm strong { font-size: 16px !important; }
+#app .amp-sm small { font-size: 12px !important; }
+#app .amp-seg { width: 190px; margin: 6px 0 4px; }
+#app .amp-seg i { height: 6px; }
+#app .amp-lec .amp-lg { gap: 6px 22px; }
+#app .amp-lec .amp-lr { padding: 10px 12px !important; margin-top: 6px; gap: 10px; }
+#app .amp-lr b { font-size: 13px !important; }
+#app .amp-lr p { font-size: 12px !important; line-height: 1.45 !important; }
+#app .amp-ic { width: 20px; height: 20px; font-size: 11px; }
+#app .amp-lr .amp-st { min-width: 80px; font-size: 11.5px !important; padding: 4px 10px !important; }
+#app .amp-grid { gap: 20px; margin-top: 14px; }
+#app .amp-grid .amp-card { padding: 18px 22px !important; }
+#app .amp-card h3 { padding-bottom: 10px; margin-bottom: 12px; font-size: 14px; }
+#app .amp-card .amp-ex { font-size: 12.5px; margin-bottom: 12px; }
