@@ -1765,7 +1765,7 @@
         var a = (0.1 + Math.min(1, Math.abs(v) / 40) * 0.45).toFixed(2);
         return '<td class="' + (v === best ? "best" : "") + '" style="background:rgba(' + (v < 0 ? "110,106,118," : "31,140,85,") + a + ')">' + pct(v, true, 1) + "</td>";
       }).join("") + "</tr>";
-    }).join("") + '</tbody></table><p class="note">Verde: año en positivo. Gris: año en negativo. Con borde, el mejor de cada año.</p></div>';
+    }).join("") + '</tbody></table></div>';
   }
 
   // ---------- carteras (se guardan solo en este navegador) ----------
