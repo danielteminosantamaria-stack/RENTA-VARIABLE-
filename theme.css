@@ -1062,3 +1062,25 @@ html.dark #app :is(.bpage, .pfpg) .fundpg .legv li[style*="#111114"]::before { b
 #app .frat dl div:last-child { border-bottom: 0; }
 #app .frat dt { margin: 0; } #app .frat dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 900px) { #app .frat { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===== Macro: más pequeño y sencillo ===== */
+#app .mk { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px !important; margin: 10px 0 20px !important; }
+#app .mkc { padding: 14px 16px 10px !important; border-radius: 12px !important; border-top: 1px solid var(--line, rgba(10,10,10,.16)) !important; box-shadow: none !important; }
+#app .mkc h3 { margin: 0 0 8px !important; font-size: 13px !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--muted) !important; }
+#app .mkh { gap: 0 6px; }
+#app .mkh small { font-size: 12px; color: var(--ink); }
+#app .mkh b { font-size: 24px !important; font-weight: 500 !important; line-height: 1.2; }
+#app .mkh .mxd { font-size: 11.5px !important; font-weight: 400 !important; }
+#app .mkh .mkd { font-size: 11px; color: var(--muted) !important; margin-top: 0; }
+#app .mkc > p { margin: 8px 0 10px !important; font-size: 12px !important; line-height: 1.45 !important; color: var(--muted) !important; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#app .mkc li { grid-template-columns: minmax(0, 1fr) auto auto !important; gap: 8px !important; padding: 6px 0 !important; font-size: 12px !important; }
+#app .mkc li b { font-weight: 500 !important; }
+#app .mkc li .mxd { font-size: 11px; font-weight: 400; }
+#app .mka { gap: 12px !important; margin: 8px 0 14px !important; }
+#app .mkv { padding: 10px 14px !important; border-radius: 10px !important; }
+#app .mkv > b { font-weight: 500 !important; font-size: 13px; }
+#app .mkv strong { font-weight: 500; font-size: 13px; } #app .mkv small { font-size: 11.5px; }
+#app .mkp { padding: 12px 16px !important; border-radius: 10px !important; }
+#app .mkp h4 { font-size: 12.5px; font-weight: 500; }
+@media (max-width: 1180px) { #app .mk { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (max-width: 640px) { #app .mk, #app .mka { grid-template-columns: minmax(0, 1fr) !important; } }
