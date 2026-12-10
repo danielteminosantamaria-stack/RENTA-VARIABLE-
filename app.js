@@ -945,7 +945,7 @@
     setTitle("No encontrado");
     var msg = { fondo: "Este fondo no está en la web. Puede que haya salido de la selección o que el enlace esté incompleto.", cartera: "Esta cartera no está guardada en este navegador. Las carteras solo se guardan en el dispositivo donde se crearon.", stock: "Esta ficha de stock no está publicada." }[kind] || "Esta página no existe o el enlace no está completo.";
     app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>No encontrado</h1><p class="sub">' + esc(msg) + '</p>' +
-      '<div class="box nf"><p>Puedes buscar el fondo con el buscador (atajo /) o ir a una de estas secciones:</p><p class="nfl"><a href="#/rv">Renta variable</a><a href="#/rf">Renta fija</a><a href="#/etf">ETF</a><a href="#/carteras-ia">Carteras IA</a><a href="#/nota">Nota diaria y macro</a></p></div>' + footer("rv");
+      '<div class="box nf"><p>Puedes buscar el fondo con el buscador (atajo /) o ir a una de estas secciones:</p><p class="nfl"><a href="#/rv">Renta variable</a><a href="#/rf">Renta fija</a><a href="#/etf">ETF</a><a href="#/nota">Nota diaria y macro</a></p></div>' + footer("rv");
   }
 
   // ---------- utilidades comunes de comparador y carteras ----------
@@ -2010,7 +2010,7 @@
       return '<a class="pfcard" href="#/cartera/' + encodeURIComponent(p.id) + '"><b>' + esc(p.name) + "</b><small>" + p.lines.length +
         (p.lines.length === 1 ? " fondo" : " fondos") + (p.amount ? " · " + nf(p.amount, 0) + " €" : "") + "</small><span>" +
         (a.v === null ? '<span class="muted">Sin datos</span>' : ret(a.v) + ' <small>en el año</small>') + "</span></a>";
-    }).join("") : '<div class="empty box">Todavía no hay carteras. Crea la primera aquí abajo' + ((window.CARTERASIA && (window.CARTERASIA.perfiles || []).length) ? ', o empieza con una cartera modelo de Carteras IA:</div><div class="row tools2 iaxs">' + window.CARTERASIA.perfiles.map(function (x) { return '<button type="button" class="btn ghost" data-ia="' + esc(x.id) + '">Cartera ' + esc(x.nombre.toLowerCase()) + "</button>"; }).join("") + "</div>" : '.</div>')) + "</div>";
+    }).join("") : '<div class="empty box">Todavía no hay carteras. Crea la primera aquí abajo' + '.</div>') + "</div>";
     h += '<form class="newpf" id="newpf"><p class="label">Nueva cartera</p><div class="row">' +
       '<input class="inp grow" id="npn" placeholder="Nombre (por ejemplo, Cartera moderada)" maxlength="80" required aria-label="Nombre de la cartera">' +
       '<input class="inp amt" id="npa" type="number" min="0" step="1000" placeholder="Importe (€), opcional" aria-label="Importe en euros">' +
@@ -4214,7 +4214,6 @@
       { n: "Macro", d: anyDate(window.MACRO && window.MACRO.fecha), f: "Cada día laborable, con la nota", o: "Automática, con la nota diaria", lag: 1, h: "#/macro" },
       { n: "Informe de volatilidad", d: anyDate(window.VOLAT && window.VOLAT.fecha), f: "Cada día laborable", o: "Automática, con datos de IBKR", lag: 1, h: "#/volatilidad" },
       { n: "Estado de fondos (resumen semanal)", d: anyDate(window.ESTADO && window.ESTADO.fecha), f: "Cada lunes", o: "Automática, semanal", days: 8, h: "#/estado" },
-      { n: "Carteras IA", d: anyDate(C.fecha), f: "Cada mes", o: "Automática, revisión mensual", next: anyDate(C.proxima), h: "#/carteras-ia" },
       { n: "Amplitud del NYSE", d: anyDate(A.actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
       { n: "Cotizaciones de stocks", d: maxDate(Object.keys(Q).map(function (k) { return Q[k].f; })), f: "Cada sesión", o: "Con datos de IBKR", lag: 2, h: "#/acciones" },
       { n: "Diferencial high yield (cinta de la nota)", d: anyDate(CI.hy_us && CI.hy_us.d), f: "Cada sesión", o: "Se actualiza aparte de la nota", lag: 2, h: "#/nota" },
@@ -4502,7 +4501,7 @@
     if (p[0] === "agenda") { location.hash = "#/nota"; return; }
     if (p[0] === "volatilidad") return viewVolat();
     if (p[0] === "estado") return viewEstado();
-    if (p[0] === "carteras-ia") return viewCarterasIA(p[1] ? decodeURIComponent(p[1]) : "");
+    if (p[0] === "carteras-ia") { location.replace("#/"); return; }
     if (p[0] === "etf-momentum" || p[0] === "etf-base") { state.etf.sig = p[0] === "etf-base" ? "base" : "mom"; state.etf.sort = "sc"; state.etf.dir = -1; location.replace("#/etf"); return; }
     if (p[0] === "nota") return viewNota();
     if (p[0] === "macro") { window.__goMacro = true; return viewNota(); }

@@ -440,7 +440,6 @@
 
   var NAV = [
     [/estado de los datos|datos al dia|actualizad|frescura de los datos/, "#/datos", "Estado de los datos"],
-    [/carteras? ia|carteras? de la ia|carteras? modelo/, "#/carteras-ia", "Carteras IA"],
     [/momentum|con base|etf base|\betf\b/, "#/etf", "ETF"],
     [/amplitud/, "#/amplitud", "Amplitud de mercado"], [/renta fija|\brf\b/, "#/rf", "Renta fija"], [/renta variable|\brv\b/, "#/rv", "Renta variable"],
     [/volatilidad|\bvix\b|gamma/, "#/volatilidad", "Informe de volatilidad"], [/tecnico/, "#/tecnico", "Análisis técnico del mes"], [/\bmedia\b|grabacion|zoom/, "#/media", "Media"],
