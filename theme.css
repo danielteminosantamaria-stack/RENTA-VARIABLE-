@@ -762,3 +762,12 @@ html.dark #app .medempty { border-color: #2f3239; }
   .site nav { order: 5; display: none !important; flex: 0 0 100%; max-height: calc(100vh - 80px); overflow-y: auto; border-top: 1px solid var(--line); }
   .site.mopen nav { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
 }
+
+/* Portada: Top 5 del año con el mismo estilo limpio que Mejores y peores (sin líneas) */
+#app .list { padding: 14px 18px 10px !important; }
+#app .list a { border: 0 !important; border-top: 0 !important; border-bottom: 0 !important; padding: 8px 0 !important; min-height: 0 !important; background: transparent !important; }
+#app .list a + a { border-top: 0 !important; }
+#app .list a:hover { background: transparent !important; }
+#app .list a:hover em { text-decoration: underline; text-underline-offset: 3px; }
+#app .list a .tln { gap: 10px; }
+#app .list a .num, #app .list a > span:last-child { font-size: 12.5px; }
