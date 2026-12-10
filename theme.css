@@ -1084,3 +1084,7 @@ html.dark #app :is(.bpage, .pfpg) .fundpg .legv li[style*="#111114"]::before { b
 #app .mkp h4 { font-size: 12.5px; font-weight: 500; }
 @media (max-width: 1180px) { #app .mk { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 @media (max-width: 640px) { #app .mk, #app .mka { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* Iconos del menú lateral en el mismo granate degradado del logo */
+.site nav .menu a::before, html.dark .site nav .menu a::before, .site nav .menu a[aria-current]::before { background: linear-gradient(135deg, #a3263c 0%, #851a2e 45%, #4e0f1c 100%) !important; opacity: 1 !important; }
+html.dark .site nav .menu a::before { background: linear-gradient(135deg, #d9506a 0%, #b02a45 50%, #7d1c30 100%) !important; }
