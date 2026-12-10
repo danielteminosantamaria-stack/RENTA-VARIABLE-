@@ -857,7 +857,6 @@
     var rows = [
       ["Volatilidad", f.vol, function (v) { return pct(v, false, 1); }],
       ["Ratio de Sharpe", f.sharpe, function (v) { return dec(v); }],
-      ["Ratio de Sortino", f.sortino, function (v) { return dec(v); }],
       ["Ratio MAR", f.mar, function (v) { return dec(v); }],
       ["Peor mes", f.worst, function (v) { return pct(v, false, 1); }],
       ["Meses en positivo", f.pos, function (v) { return pct(v, false, 0); }],
@@ -868,10 +867,8 @@
         rows.map(function (x) { return "<tr><td>" + x[0] + "</td>" + x[1].map(function (v) { return '<td class="num">' + x[2](v) + "</td>"; }).join("") + "</tr>"; }).join("") +
         "</tbody></table>" +
         '<h4 class="subr">Otros indicadores</h4><dl class="facts facts2">' +
-        (isNum(f.dd[4]) ? fact("Caída máxima histórica", pct(f.dd[4], false, 1)) : "") +
         (isNum(f.alpha) ? fact("Alpha 3 años", dec(f.alpha)) : "") + (isNum(f.beta) ? fact("Beta 3 años", dec(f.beta)) : "") +
         (isNum(f.r2) ? fact("R² 3 años", dec(f.r2, 1)) : "") +
-        (isNum(f.rmed) ? fact("Rentabilidad media 3 años", pct(f.rmed, false, 2)) : "") +
         (f.score && isNum(f.score[3]) ? fact("Score (indicador interno)", dec(f.score[3]) + ' <span class="muted">(1A ' + dec(f.score[0]) + " · 3A " + dec(f.score[1]) + " · 5A " + dec(f.score[2]) + ")</span>") : "") +
         (f.mrent ? fact("Rentabilidad Morningstar", esc(f.mrent)) : "") + (f.mris ? fact("Riesgo Morningstar", esc(f.mris)) : "") + "</dl></section>";
     }
