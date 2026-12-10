@@ -723,3 +723,7 @@ html.dark #app .medempty { border-color: #2f3239; }
 #app header.hero.hero.hnew .hv-s { padding: 0 !important; margin: 0 !important; min-height: 0 !important; background: none !important; border: 0 !important; }
 #app header.hero.hero.hnew .hv-stats { padding-left: 0 !important; padding-bottom: 0 !important; margin-bottom: 0 !important; }
 #app header.hero.hero.hnew { margin-bottom: 14px !important; padding-bottom: 18px !important; }
+#app header.hero.hero.hnew { padding: 22px 28px 20px !important; }
+#app header.hero.hero.hnew h1 { margin-top: 0 !important; }
+#app header.hero.hero.hnew + * { margin-top: 14px !important; }
+#app header.hero.hero.hnew { padding-bottom: 24px !important; }
