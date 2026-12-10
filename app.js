@@ -586,7 +586,7 @@
     body.innerHTML = '<div class="table-wrap"><table><thead><tr>' + th("n", "Fondo") + th("st", "Morningstar") + (t === "etf" && s.sig ? th("sc", "Puntuación") : "") +
       c.map(function (x) { return th(x.k, x.l); }).join("") + "</tr></thead><tbody>" +
       rows.map(function (f, ri) {
-        return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><div class="fw"><span class="rkn">' + (ri + 1) + '</span><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ftxt"><b>' + esc(f.n) +
+        return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><div class="fw"><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ftxt"><b>' + esc(f.n) +
           (f.idx ? '<span class="tag">Indexado</span>' : "") + "</b><small>" + esc(f.g) + (f.c ? " · " + esc(f.c) : "") + vlTag(f) +
           "</small></span></div></td>" +
           '<td class="mst">' + (f.stars ? '<span role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) + "</span>" : '<span class="muted">–</span>') + "</td>" +
