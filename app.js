@@ -3971,8 +3971,7 @@
       '<p class="note">Lectura de datos, no constituye asesoramiento personalizado.</p>' + footer("rv");
   }
   function macroBlock() {
-    var M = mxData(), h = '<h2 class="sec" id="macro">Macro</h2>' +
-      '<p class="sub mxsub">Cómo está el entorno económico, en un vistazo. Datos más recientes a ' + esc(dlong(M.fecha) || M.fecha || "") + ".</p>";
+    var M = mxData(), h = '<h2 class="sec" id="macro">Macro</h2>';
     if (!(M.vars || []).length) return h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay datos macro publicados.</div>';
     function dl(x) { var d = mxDelta(x); return d ? '<i class="mxd s' + d.s + '">' + mxArrow(d) + " " + esc(d.t) + "</i>" : ""; }
     function line(id) {
