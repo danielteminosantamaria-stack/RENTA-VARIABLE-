@@ -978,3 +978,7 @@ html.dark #app :is(.bpage, .pfpg) .fundpg .legv li[style*="#111114"]::before { b
 
 /* Construir cartera: reparto renta fija / renta variable editable */
 #app .bpage .btl .bpct { font: inherit; color: inherit; width: 4.2ch; box-sizing: content-box; padding: 0 6px; margin-right: 4px; text-align: right; background: transparent; border: 1px solid var(--line, rgba(10,10,10,.16)); border-radius: 6px; }
+
+/* icono del menú junto al título de Estado de fondos */
+#app h1.h1ico { display: flex; align-items: center; gap: 12px; }
+#app h1.h1ico svg { width: 1em; height: 1em; flex: none; }
