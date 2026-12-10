@@ -483,3 +483,7 @@ html:not(.dark) #app .fundpg .bar .fill.neg { background: linear-gradient(90deg,
 #app .fundpg dl.facts2 { display: grid !important; grid-template-columns: 1fr auto 1fr auto; column-gap: 0; }
 #app .fundpg dl.facts2 > :nth-child(4n+3) { padding-left: 32px !important; }
 @media (max-width: 900px) { #app .fundpg dl.facts2 { grid-template-columns: 1fr auto; } }
+
+/* Logo de gestora a círculo completo, sin margen en blanco */
+.flogo img, .flogo.big img { width: 100% !important; height: 100% !important; object-fit: cover !important; border-radius: 50%; }
+.flogo { border-color: rgba(10,10,10,.14) !important; }
