@@ -1162,3 +1162,6 @@ html.dark #app .nnum { background: linear-gradient(135deg,#d9506a,#7d1c30) !impo
 #app .amp-card .legend { font-size: 12px; margin-top: 10px; }
 #app section.amp-card svg.amp-svg[viewBox] { overflow: visible; margin-left: 8px; width: calc(100% - 8px); }
 #app section.amp-card svg.amp-svg[viewBox] { margin-left: 0; width: 100%; }
+
+/* Amplitud: dos gráficos por fila en pantallas anchas */
+@media (min-width: 1250px) { #app .amp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 20px !important; align-items: start; } #app .amp-grid .amp-card { padding: 16px 18px !important; min-width: 0; } }
