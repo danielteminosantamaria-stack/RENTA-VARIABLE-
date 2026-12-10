@@ -487,3 +487,6 @@ html:not(.dark) #app .fundpg .bar .fill.neg { background: linear-gradient(90deg,
 /* Logo de gestora a círculo completo, sin margen en blanco */
 .flogo img, .flogo.big img { width: 100% !important; height: 100% !important; object-fit: cover !important; border-radius: 50%; }
 .flogo { border-color: rgba(10,10,10,.14) !important; }
+
+/* Sin el desplegable "Cómo se calcula" en la ficha */
+#app .fundpg details.how { display: none !important; }
