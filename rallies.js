@@ -80,14 +80,17 @@
     return h + "</tbody></table>";
   }
 
-  function bloque(n) {
+  function resumen(n) {
     var potencial = (n.objetivo / n.precio - 1) * 100;
-    var h = '<p class="sub">' + esc(n.modelo) + " · publicada el " + esc(n.fecha) + " · " + esc(n.rating) + ". Precio de referencia " + f(n.precio, 2) + " $. Objetivo " + f(n.objetivo, 2) + " $ (" + (potencial >= 0 ? "+" : "") + f(potencial, 1) + " %).</p>";
-    h += '<section class="block" style="margin-top:18px"><h3>' + esc(n.titular) + "</h3>";
-    h += "<ul>" + n.puntos.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></section>";
+    return '<section class="block" style="margin-top:22px"><h3>Resumen</h3>' +
+      '<p class="stxt"><b>' + esc(n.modelo) + ": " + esc(n.rating) + "</b>. Objetivo " + f(n.objetivo, 2) + " $ frente a " + f(n.precio, 2) + " $ en la fecha de la nota (" + pc(potencial) + "). Nota publicada el " + esc(n.fecha) + ".</p>" +
+      '<p class="stxt">' + esc(n.titular) + ".</p></section>";
+  }
+
+  function bloque(n) {
+    var h = '<section class="block" style="margin-top:18px"><h3>Puntos clave</h3><ul>' + n.puntos.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></section>";
     h += '<section class="block" style="margin-top:22px"><h3>La llamada</h3><p class="stxt">' + esc(n.llamada) + "</p></section>";
-    h += '<section class="block" style="margin-top:22px"><h3>Valoración</h3>' + tabla(n.valoracion, ["Paso", "Cifra"]) + "</section>";
-    h += '<section class="block" style="margin-top:22px"><h3>Escenarios a 12 meses</h3>' + tabla(n.escenarios, ["Escenario", "Valor por acción"]) + "</section>";
+    h += '<div class="grid2" style="margin-top:22px"><section class="block"><h3>Valoración</h3>' + tabla(n.valoracion, ["Paso", "Cifra"]) + '</section><section class="block"><h3>Escenarios a 12 meses</h3>' + tabla(n.escenarios, ["Escenario", "Valor por acción"]) + "</section></div>";
     h += '<section class="block" style="margin-top:22px"><h3>Riesgos</h3><ul>' + n.riesgos.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul></section>";
     h += '<section class="block" style="margin-top:22px"><h3>Qué cambiaría la opinión</h3><p class="stxt">' + esc(n.cambiaria) + "</p></section>";
     h += '<details class="how" style="margin-top:18px"><summary>Qué cambió respecto a la nota anterior</summary><p>' + esc(n.cambio) + "</p></details>";
@@ -101,7 +104,7 @@
     nota: function (ticker) {
       var n = null;
       NOTAS.forEach(function (x) { if (x.ticker === ticker) n = x; });
-      return n ? analistas(ticker) + '<h2 class="sec" style="margin-top:26px">Nota de analista</h2>' + bloque(n) : "";
+      return n ? resumen(n) + analistas(ticker) + '<h2 class="sec" style="margin-top:26px">Nota de Claude</h2>' + bloque(n) : "";
     },
     route: function (p) { if (p[0] !== "notas") return false; location.replace("#/accion/AMZN"); return true; }
   };
