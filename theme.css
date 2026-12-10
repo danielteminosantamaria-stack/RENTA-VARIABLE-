@@ -475,3 +475,5 @@ html:not(.dark) #app .fundpg .bar .fill.neg { background: linear-gradient(90deg,
 
 /* De momento: sin botones Compartir, Correo y Descargar PDF en la ficha */
 #app .fundpg .tools2 { display: none !important; }
+
+#app .fsgs .sgbox { display: inline-block; padding: 2px 8px; border: 1px solid #111114; border-radius: 6px; background: #fff; color: #111114 !important; font-weight: 700; font-size: 12px; text-decoration: none !important; }
