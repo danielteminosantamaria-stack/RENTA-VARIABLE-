@@ -4151,8 +4151,29 @@
       graf = '<section class="block" style="margin-top:26px"><h3>Gráfico con zonas</h3><div class="vchw">' + g + '</div><div class="vleg"><span><i style="background:#e5484d"></i>Zona de resistencia</span><span><i style="background:#26a269"></i>Zona de soporte</span><span><i style="background:#d4a017"></i>G-Flip</span><span><i style="background:#f2c230"></i>SPX y rango implícito de hoy</span></div><p class="vcap">Velas diarias del S&amp;P 500 de los últimos seis meses. La línea gruesa es la media de 20 sesiones (verde si sube, roja si baja). Las bandas sombreadas marcan las zonas entre los dos primeros niveles de cada lado.</p></section>';
     }
     var txt = "";
-    if (V.sintesis) txt += '<section class="block"><h3>En síntesis</h3><p class="vp1">' + esc(V.sintesis) + "</p></section>";
-    if (V.conclusion) txt += '<section class="block" style="margin-top:22px"><h3>Conclusión</h3><p class="vp1">' + esc(V.conclusion) + "</p></section>";
+    function vSent(t) {
+      return String(t).replace(/EE\. UU\./g, "EE. UU.").replace(/\b(p|ej|aprox|etc)\.\s/gi, "$1. ").split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/).map(function (x) { return x.replace(/ /g, " ").trim(); }).filter(Boolean);
+    }
+    function vGroups(sents, rules, first) {
+      var g = {}, order = [];
+      sents.forEach(function (x, i) {
+        var k = null;
+        rules.some(function (r) { if (r[1].test(x)) { k = r[0]; return true; } return false; });
+        if (!k) k = first;
+        if (!g[k]) { g[k] = []; order.push(k); }
+        g[k].push(x);
+      });
+      return { g: g, order: order };
+    }
+    function vRows(sents, rules, first, pref) {
+      var r = vGroups(sents, rules, first), ord = pref.filter(function (k) { return r.g[k]; }).concat(r.order.filter(function (k) { return pref.indexOf(k) < 0; }));
+      return '<div class="vrows">' + ord.map(function (k) { return '<div class="vrow"><span class="vrl">' + esc(k) + '</span><p>' + esc(r.g[k].join(" ")) + "</p></div>"; }).join("") + "</div>";
+    }
+    var VR1 = [["Volatilidad", /\bVVIX\b|\bVIX\b|futuro de|futuros/], ["Catalizador del día", /catalizador|se publica|\bIPC\b|\bNFP\b|agenda|resultados de|reunión del/i],
+      ["Gamma y flip", /^(?!Por (arriba|abajo))(?=.*(gamma|G-Flip|Flip))/], ["Resistencias", /^Por arriba|resistencia|Call Wall/i], ["Soportes", /^Por abajo|soporte|Put Wall/i], ["Movimiento esperado", /straddle|movimiento|rango impl/i]];
+    var VR2 = [["Escenario bajista", /^Si .*\b(pierde|pierda|cae|rompe|rompa|perfora)/i], ["Escenario alcista", /^Si .*\b(recupera|recupere|supera|supere|sube|mantiene)/i]];
+    if (V.sintesis) txt += '<section class="block"><h3>En síntesis</h3>' + vRows(vSent(V.sintesis), VR1, "Cierre y apertura", ["Cierre y apertura", "Catalizador del día", "Volatilidad", "Movimiento esperado", "Gamma y flip", "Resistencias", "Soportes"]) + "</section>";
+    if (V.conclusion) { var cs = vSent(V.conclusion); txt += '<section class="block" style="margin-top:22px"><h3>Conclusión</h3>' + vRows(cs, VR2, "Clave del día", ["Clave del día", "Escenario bajista", "Escenario alcista"]) + "</section>"; }
     if (mapa || txt) h += '<div class="grid2 vgrid">' + mapa + "<div>" + txt + "</div></div>";
     if (V.ref) h += '<details class="how"><summary>Referencia externa</summary><p class="note">' + esc(V.ref) + "</p></details>";
     h += '<p class="note">' + esc(V.notas || "Niveles de gamma y G-Flip calculados con interés abierto y gamma del mercado de opciones bajo la hipótesis estándar (mercado largo en calls y corto en puts). Son estimaciones propias y pueden diferir de las de otros proveedores.") + " Documento informativo y educativo, no constituye asesoramiento ni recomendación. Los derivados conllevan riesgo elevado.</p>";

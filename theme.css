@@ -670,3 +670,11 @@ html.dark #app .medempty { border-color: #2f3239; }
 #app .vgrid .vleg { font-size: 11.5px !important; gap: 12px !important; }
 #app .vgrid .vcap { font-size: 11.5px !important; line-height: 1.4 !important; }
 #app .block svg.vmap, #app section svg.vmap { max-height: none !important; height: auto !important; }
+
+/* Informe de volatilidad: síntesis y conclusión por apartados */
+#app .vrows { display: block; }
+#app .vrow { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 14px; padding: 8px 0; border-top: 1px solid var(--line, rgba(10,10,10,.1)); }
+#app .vrow:first-child { border-top: 0; padding-top: 2px; }
+#app .vrl { font-size: 11.5px; color: #6e6a76; padding-top: 1px; }
+#app .vrow p { margin: 0; font-size: 12.5px; line-height: 1.5; }
+@media (max-width: 560px) { #app .vrow { grid-template-columns: 1fr; gap: 2px; } }
