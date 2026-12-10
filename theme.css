@@ -1095,3 +1095,12 @@ html body .site nav .menu a.on, html body .site nav .menu a[aria-current], html 
 html body .site nav .menu a:hover { background: #f3f3f6 !important; }
 html.dark body .site nav .menu a.on, html.dark body .site nav .menu a[aria-current] { background: #212733 !important; color: #e6e8ec !important; }
 html.dark body .site nav .menu a:hover { background: #181d27 !important; }
+
+/* Comparador: botón para cerrar la comparación */
+#app .cmphead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+#app .cmphead h1 { margin: 0; }
+#app .cmpclose { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border: 1px solid rgba(10,10,10,.14); border-radius: 999px; background: #fff; color: #111114; font-size: 13px; font-weight: 600; text-decoration: none; }
+#app .cmpclose b { font-size: 17px; line-height: 1; font-weight: 500; }
+#app .cmpclose:hover { background: #f3f3f6; }
+html.dark #app .cmpclose { background: #151a22; color: #e6e8ec; border-color: rgba(255,255,255,.16); }
+html.dark #app .cmpclose:hover { background: #1b2029; }
