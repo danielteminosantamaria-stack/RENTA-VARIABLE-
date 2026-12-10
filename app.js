@@ -294,7 +294,7 @@
   var DEFAULTS = {
     rf: ["dur", "cal", "ytd", "y1", "y3", "y5", "y10", "vol1"],
     rv: ["m1", "ytd", "y3", "sh3", "mar3", "alpha", "vol3"],
-    etf: ["ytd", "y1", "y3", "y5", "vol1", "ddmax"]
+    etf: ["m1", "ytd", "y3", "sh3", "mar3", "alpha", "vol3"]
   };
   function metricsFor(t) { if (t === "etf") t = "rv"; return METRICS.filter(function (m) { return !m.only || m.only === t; }); }
   function metric(k) { for (var i = 0; i < METRICS.length; i++) if (METRICS[i].k === k) return METRICS[i]; return null; }
@@ -311,14 +311,14 @@
   }
   function loadCols(t) {
     var ok = metricsFor(t).map(function (m) { return m.k; }), saved = null;
-    try { saved = JSON.parse(localStorage.getItem(STORE + t + (t === "rv" ? "2" : "")) || "null"); } catch (e) { saved = null; }
+    try { saved = JSON.parse(localStorage.getItem(STORE + t + (t === "rv" || t === "etf" ? "2" : "")) || "null"); } catch (e) { saved = null; }
     if (Array.isArray(saved)) {
       saved = saved.filter(function (k) { return ok.indexOf(k) !== -1; });
       if (saved.length) return saved;
     }
     return DEFAULTS[t].slice();
   }
-  function saveCols(t) { try { localStorage.setItem(STORE + t + (t === "rv" ? "2" : ""), JSON.stringify(state[t].cols)); } catch (e) { /* sin almacenamiento */ } }
+  function saveCols(t) { try { localStorage.setItem(STORE + t + (t === "rv" || t === "etf" ? "2" : ""), JSON.stringify(state[t].cols)); } catch (e) { /* sin almacenamiento */ } }
 
   var state = {
     rf: { view: "list", g: null, cat: null, q: "", sort: "n", dir: 1, pick: false, cols: loadCols("rf") },
