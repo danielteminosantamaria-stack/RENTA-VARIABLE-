@@ -448,3 +448,20 @@ html:not(.dark) #app .fundpg .bar .fill.neg { background: linear-gradient(90deg,
 #app .fundpg .block svg { max-height: 230px !important; }
 #app .fundpg .rtable td, #app .fundpg .rtable th { padding: 6px 8px !important; }
 #app .fundpg .bars { gap: 6px !important; }
+
+/* Ficha: aún más compacta */
+#app .fundpg > * + * { margin-top: 10px !important; }
+#app .fundpg .fhero { padding: 12px 16px !important; }
+#app .fundpg .fhero .fhm p { font-size: 13.5px !important; line-height: 1.45 !important; margin: 4px 0 !important; }
+#app .fundpg .fhero h1 { font-size: 22px !important; }
+#app .fundpg .tools2 {  gap: 6px !important; }
+#app .fundpg .tools2 .btn { padding: 5px 10px !important; font-size: 12.5px !important; min-height: 0 !important; }
+#app .fundpg .kpis { display: grid !important; grid-template-columns: repeat(8, minmax(0, 1fr)) !important; gap: 8px !important; }
+#app .fundpg .kpi { padding: 8px 10px !important; min-height: 0 !important; border-radius: 12px !important; }
+#app .fundpg .kpi small, #app .fundpg .kpi span:first-child { font-size: 11px !important; }
+#app .fundpg .kpi > span, #app .fundpg .kpi > span .num { font-size: 17px !important; line-height: 1.25 !important; font-weight: 700 !important; }
+#app .fundpg .docs { gap: 6px !important; }
+#app .fundpg .doc { padding: 5px 10px !important; font-size: 12.5px !important; }
+#app .fundpg .mstabs button, #app .fundpg .mstabs a { padding: 8px 12px !important; }
+#app .fundpg .grid2 { gap: 12px !important; }
+@media (max-width: 900px) { #app .fundpg .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
