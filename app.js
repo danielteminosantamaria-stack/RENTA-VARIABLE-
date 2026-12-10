@@ -560,6 +560,19 @@
     var open = p.classList.toggle("clamp"); b.textContent = open ? "Ver más" : "Ver menos";
   });
 
+  var GSTOP = { asset: 1, management: 1, investment: 1, investments: 1, capital: 1, fund: 1, funds: 1, group: 1, partners: 1, global: 1, de: 1, la: 1, del: 1, and: 1, gi: 1, am: 1, sicav: 1 };
+  function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function gInName(f) {
+    var nm = " " + norm(f.n).replace(/[^a-z0-9&]+/g, " ") + " ", toks = norm(f.g).replace(/[^a-z0-9&]+/g, " ").split(" ");
+    if (norm(f.g).replace(/[^a-z0-9&]+/g, " ").trim() && nm.indexOf(" " + norm(f.g).replace(/[^a-z0-9&]+/g, " ").trim() + " ") !== -1) return true;
+    for (var i = 0; i < toks.length; i++) {
+      var t = toks[i];
+      if (t.length < 3 || GSTOP[t] || /^\d+$/.test(t)) continue;
+      if (nm.indexOf(" " + t + " ") !== -1) return true;
+    }
+    return false;
+  }
+  function gLine(f) { return (gInName(f) ? "" : esc(f.g)) + (f.c ? (gInName(f) ? "" : " · ") + esc(f.c) : ""); }
   function renderBody(t) {
     var s = state[t], body = document.getElementById("body");
     var list = filtered(t), old = body.querySelector(".table-wrap"), keep = old ? [old.scrollLeft, old.scrollTop] : null, ab = document.getElementById("allBtn");
@@ -587,7 +600,7 @@
       c.map(function (x) { return th(x.k, x.l); }).join("") + "</tr></thead><tbody>" +
       rows.map(function (f, ri) {
         return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><div class="fw"><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ftxt"><b>' + esc(f.n) +
-          (f.idx ? '<span class="tag">Indexado</span>' : "") + "</b><small>" + esc(f.g) + (f.c ? " · " + esc(f.c) : "") + vlTag(f) +
+          (f.idx ? '<span class="tag">Indexado</span>' : "") + "</b><small>" + gLine(f) + (gLine(f) ? " · " : "") + vlTag(f).replace(/^\s*·\s*/, "") +
           "</small></span></div></td>" +
           '<td class="mst">' + (f.stars ? '<span role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) + "</span>" : '<span class="muted">–</span>') + "</td>" +
           
@@ -3776,7 +3789,7 @@
       h += '<h2 class="sec">' + g[1] + ' <small class="muted">' + items.length + (g[0] === "etf" ? " ETF" : " fondos") + '</small></h2><div class="table-wrap"><table class="es2t2"><thead><tr><th scope="col">Fondo</th>' + sth("s", "Sigma " + P[1].toLowerCase()) + sth("r", P[1]) + ESP.map(function (p) { return sth(p[0], p[1]); }).join("") + '</tr></thead><tbody>' +
         items.map(function (x) {
           var f = x.f;
-          return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><div class="fw"><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ftxt"><b>' + esc(f.n) + "</b><small>" + esc(f.g) + (f.c ? " · " + esc(f.c) : "") + vlTag(f) + "</small></span></div></td>" +
+          return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><div class="fw"><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ftxt"><b>' + esc(f.n) + "</b><small>" + gLine(f) + (gLine(f) ? " · " : "") + vlTag(f).replace(/^\s*·\s*/, "") + "</small></span></div></td>" +
             "<td>" + sg(x.s) + "</td><td>" + ret(x.r) + "</td>" +
             ESP.map(function (p) { return "<td>" + sg(esSig(f, p)) + "</td>"; }).join("") + "</tr>";
         }).join("") + "</tbody></table></div>";
