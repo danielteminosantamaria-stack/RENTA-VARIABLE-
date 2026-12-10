@@ -88,11 +88,9 @@
   }
 
   function bloque(n) {
-    var h = '<section class="block" style="margin-top:8px"><h3>Puntos clave</h3><ul>' + n.puntos.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></section>";
-    h += '<section class="block" style="margin-top:10px"><h3>La llamada</h3><p class="stxt">' + esc(n.llamada) + "</p></section>";
+    var h = '<section class="block" style="margin-top:8px"><h3>Puntos clave</h3><ul>' + n.puntos.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + '</ul><p class="stxt">' + esc(n.llamada) + "</p></section>";
     h += '<div class="grid2" style="margin-top:10px"><section class="block"><h3>Valoración</h3>' + tabla(n.valoracion, ["Paso", "Cifra"]) + '</section><section class="block"><h3>Escenarios a 12 meses</h3>' + tabla(n.escenarios, ["Escenario", "Valor por acción"]) + "</section></div>";
-    h += '<section class="block" style="margin-top:10px"><h3>Riesgos</h3><ul>' + n.riesgos.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul></section>";
-    h += '<section class="block" style="margin-top:10px"><h3>Qué cambiaría la opinión</h3><p class="stxt">' + esc(n.cambiaria) + "</p></section>";
+    h += '<section class="block" style="margin-top:10px"><h3>Riesgos</h3><ul>' + n.riesgos.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + '</ul><p class="stxt"><b>Qué cambiaría la opinión.</b> ' + esc(n.cambiaria) + "</p></section>";
     h += '<details class="how" style="margin-top:8px"><summary>Qué cambió respecto a la nota anterior</summary><p>' + esc(n.cambio) + "</p></details>";
     h += '<details class="how"><summary>Réplica a otros modelos</summary><p>' + esc(n.rebuttal) + "</p></details>";
     h += '<details class="how"><summary>Invalidación</summary><p>' + esc(n.invalidacion) + "</p></details>";
