@@ -384,5 +384,13 @@ window.STOCKS = [
   ],
   "tecTxt": "Datos de la tabla del fondo (Fondo EEUU), sin fecha de corte indicada. PEG calculado como PER entre crecimiento del BPA del mismo año (2027e 1,03, 2028e 0,77). Sin datos de MarketSurge (Composite, EPS, RS, SMR, A/D) ni precio.",
   "cli": ""
+ },
+ {
+  "t": "AMZN",
+  "n": "Amazon.com Inc",
+  "logo": "https://s3-symbol-logo.tradingview.com/amazon--big.svg",
+  "f": "29/10/2026",
+  "g": "",
+  "soloNota": true
  }
 ];

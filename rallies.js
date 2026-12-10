@@ -55,22 +55,9 @@
     return h + "</tbody></table>";
   }
 
-  function listado() {
-    var h = TOP + "<h1>Notas de analistas</h1><p class=\"sub\">Notas completas de modelos de IA publicadas en Rallies, traducidas al español.</p>";
-    NOTAS.forEach(function (n) {
-      h += '<a class="doc" href="#/notas/' + esc(n.slug) + '">' + esc(n.empresa) + " (" + esc(n.ticker) + ")<small>" + esc(n.modelo) + " · " + esc(n.rating) + " · objetivo " + f(n.objetivo, 2) + " $ · " + esc(n.fecha) + "</small></a>";
-    });
-    return h;
-  }
-
-  function nota(slug) {
-    var n = null;
-    NOTAS.forEach(function (x) { if (x.slug === slug) n = x; });
-    if (!n) return TOP + "<h1>Nota no encontrada</h1><p class=\"sub\">Vuelve a la lista de notas.</p>";
+  function bloque(n) {
     var potencial = (n.objetivo / n.precio - 1) * 100;
-    var h = '<div class="topbar"><a href="#/notas">← Notas de analistas</a></div>';
-    h += "<h1>" + esc(n.empresa) + " (" + esc(n.ticker) + ")</h1>";
-    h += '<p class="sub">' + esc(n.modelo) + " · publicada el " + esc(n.fecha) + " · " + esc(n.rating) + ". Precio de referencia " + f(n.precio, 2) + " $. Objetivo " + f(n.objetivo, 2) + " $ (" + (potencial >= 0 ? "+" : "") + f(potencial, 1) + " %).</p>";
+    var h = '<p class="sub">' + esc(n.modelo) + " · publicada el " + esc(n.fecha) + " · " + esc(n.rating) + ". Precio de referencia " + f(n.precio, 2) + " $. Objetivo " + f(n.objetivo, 2) + " $ (" + (potencial >= 0 ? "+" : "") + f(potencial, 1) + " %).</p>";
     h += '<section class="block" style="margin-top:18px"><h3>' + esc(n.titular) + "</h3>";
     h += "<ul>" + n.puntos.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></section>";
     h += '<section class="block" style="margin-top:22px"><h3>La llamada</h3><p class="stxt">' + esc(n.llamada) + "</p></section>";
@@ -86,10 +73,11 @@
   }
 
   window.RALLIES_UI = {
-    route: function (p, app, setTitle, footer) {
-      if (p[0] !== "notas") return false;
-      if (p[1]) { setTitle("Nota de analista"); app.innerHTML = nota(decodeURIComponent(p[1])) + footer("rv"); return true; }
-      setTitle("Notas de analistas"); app.innerHTML = listado() + footer("rv"); return true;
-    }
+    nota: function (ticker) {
+      var n = null;
+      NOTAS.forEach(function (x) { if (x.ticker === ticker) n = x; });
+      return n ? '<h2 class="sec" style="margin-top:26px">Nota de analista</h2>' + bloque(n) : "";
+    },
+    route: function (p) { if (p[0] !== "notas") return false; location.replace("#/accion/AMZN"); return true; }
   };
 })();
