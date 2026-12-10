@@ -4410,10 +4410,10 @@
       .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
   }
   function sma(a, n) { return a.map(function (_, i) { if (i < n - 1) return null; var s = 0; for (var j = i - n + 1; j <= i; j++) s += a[j]; return s / n; }); }
-  function ampW() { return window.innerWidth < 900 ? 640 : 1100; }
+  function ampW() { return window.innerWidth < 900 ? 640 : Math.max(900, Math.min(2000, window.innerWidth - 400)); }
   function lineChart(dates, series, o) {
     o = o || {};
-    var W = ampW(), H = o.h || (W > 640 ? 300 : 240), L = 52, R = 12, T = 12, B = 26, all = [];
+    var W = ampW(), H = o.h || (W > 640 ? 230 : 240), L = 52, R = 12, T = 12, B = 26, all = [];
     series.forEach(function (s) { s.v.forEach(function (v) { if (v !== null && v !== undefined) all.push(v); }); });
     (o.lines || []).forEach(function (l) { all.push(l.y); });
     var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), pad = (mx - mn) * 0.06 || 1;
