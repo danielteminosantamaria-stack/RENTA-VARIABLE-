@@ -2843,22 +2843,23 @@
     if (!bld) bldReset("moderado", false);
     var GC = { "Renta fija": "g-rf", "Otros": "g-alt", "Renta variable": "g-rv" }, GN = { "Renta fija": "Renta fija", "Otros": "Alternativos y mixtos", "Renta variable": "Renta variable" };
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><header class="phero"><h1>Construir cartera</h1>' +
-      '<p class="sub">Elige el perfil, ajusta el porcentaje de cada categoría dentro de su horquilla y selecciona los fondos propuestos. La zona sombreada de cada barra es la horquilla recomendada para el perfil.</p></header>' +
-      '<div class="bhead"><label class="fld"><span class="muted">Nombre de la cartera</span><input class="inp" id="bname" maxlength="80" placeholder="Por ejemplo, Cartera cliente" value="' + esc(bld.name) + '"></label>' +
+      '<p class="sub">Cuatro pasos: datos y perfil, reparto por categoría, fondos de cada categoría y resultado. La zona marcada en cada barra es la horquilla recomendada para el perfil.</p></header>' +
+      '<p class="bstep"><i>1</i>Datos y perfil</p><div class="bhead"><label class="fld"><span class="muted">Nombre de la cartera</span><input class="inp" id="bname" maxlength="80" placeholder="Por ejemplo, Cartera cliente" value="' + esc(bld.name) + '"></label>' +
       '<label class="fld"><span class="muted">Importe (€)</span><input class="inp amt" id="bamt" type="number" min="0" step="1000" placeholder="Opcional" value="' + (bld.amount || "") + '"></label>' +
       '<div class="fld"><span class="muted">Perfil</span><div class="seg" role="group" aria-label="Perfil">' + Object.keys(BPROF).map(function (k) {
         return '<button type="button" data-prof="' + k + '" aria-pressed="' + (bld.profile === k) + '">' + BPROF[k].n + "</button>";
       }).join("") + "</div></div></div>" +
-      '<div id="bbands"></div>';
+      '<p class="bstep"><i>2</i>Reparto por categoría</p><div id="bbands"></div>';
     var last = "";
     BUCKETS.forEach(function (b) {
+      if (!last) h += '<p class="bstep"><i>3</i>Ajusta el peso y elige los fondos de cada categoría</p>';
       if (b.g !== last) { h += '<div class="bgh ' + GC[b.g] + '"><h2>' + GN[b.g] + '</h2><b data-gt="' + b.g + '"></b></div>'; last = b.g; }
       h += '<div class="bk ' + GC[b.g] + '" id="bk-' + b.k + '"><div class="bkh"><div><b>' + esc(b.n) + "</b>" + (b.d ? "<small>" + esc(b.d) + "</small>" : "") + '</div>' +
         '<div class="bkw"><input class="inp w" type="number" min="0" max="100" step="1" data-n="' + b.k + '" aria-label="Porcentaje de ' + esc(b.n) + '"><span>%</span></div></div>' +
         '<input type="range" min="0" max="100" step="1" class="rng" data-r="' + b.k + '" aria-label="Peso de ' + esc(b.n) + '">' +
         '<p class="bkm"><span data-hq="' + b.k + '"></span><span class="bst" data-st="' + b.k + '"></span></p><div class="cands" id="c-' + b.k + '"></div></div>';
     });
-    h += '<div id="bsum"></div><div id="bfinal"></div><div class="row tools2"><button type="button" class="btn" id="bsave">Guardar en mis carteras</button>' +
+    h += '<p class="bstep"><i>4</i>Resultado</p><div id="bsum"></div><div id="bfinal"></div><div class="row tools2"><button type="button" class="btn" id="bsave">Guardar en mis carteras</button>' +
       '<button type="button" class="btn ghost" id="bmail">Correo</button><button type="button" class="btn ghost" id="bpdf">Descargar PDF</button><button type="button" class="btn ghost" id="bnorm">Ajustar a 100%</button><button type="button" class="btn ghost" id="breset">Valores del perfil</button></div>';
     app.innerHTML = '<div class="bpage">' + h + "</div>" + footer("rv") + '<div class="bleft-sp"></div><div id="bleft" role="status" aria-live="polite"></div>';
 
