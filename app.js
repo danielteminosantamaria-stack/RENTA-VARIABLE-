@@ -4042,7 +4042,6 @@
     var N = window.NOTA || {}, a = N.actual;
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Nota diaria y macro</h1>' + macroBlock() + '<h2 class="sec">Nota diaria</h2>';
     if (!a) { app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay nota publicada. Aparecerá tras la próxima ejecución diaria.</div>' + footer("rv"); macroBind(); return; }
-    h += '<p class="sub">' + esc(a.titulo || "") + (a.fecha ? " (" + esc(a.fecha) + ")" : "") + ". Material de análisis, no una recomendación.</p>";
     function vixVar() {
       var V = window.VOLAT; if (!V || !isNum(V.vix)) return null;
       var pv = isNum(V.vixchg) ? V.vix / (1 + V.vixchg / 100) : null;
