@@ -4508,7 +4508,7 @@
     if (p[0] === "nota") return viewNota();
     if (p[0] === "macro") { window.__goMacro = true; return viewNota(); }
     if (p[0] === "tecnico") return viewTecnico();
-    if (p[0] === "media") return viewMedia();
+    if (p[0] === "media") { location.replace("#/"); return; }
     if (p[0] === "etfs") { location.replace("#/etf"); return; }
     if (p[0] === "accion" && p[1]) return viewStock(decodeURIComponent(p[1]));
     if (p[0] === "categoria" && p[1] && window.BUSCA) return window.BUSCA.categoria(app, setTitle, decodeURIComponent(p[1]));
