@@ -632,3 +632,6 @@ html .site .logo .lmark path, html.dark .site .logo .lmark path { stroke: #fff !
 
 /* Tabla principal del comparador: mejor dato solo sombreado, sin negrita */
 #app .cmpx table td .num, #app .cmpx table .cv .num, #app .cmpx table td.best .num, #app .cmpx table td.best .cv, #app .cmpx table td.best { font-weight: 400 !important; }
+
+/* Quitar etiqueta "Vista" del selector del comparador */
+#app .cmpf-t { display: none !important; }
