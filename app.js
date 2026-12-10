@@ -3546,7 +3546,7 @@
   }
   // Sigmas calculadas en vivo con los datos de la web: rentabilidad del periodo entre la volatilidad normal del fondo para ese periodo
   var ESP = [["d1", "Día", 252, "D"], ["w1", "Semana", 52, "S"], ["m1", "Mes", 12, "M"], ["m3", "3 meses", 4, "3M"]];
-  var ESP_ALL = ESP.concat([["m6", "6 meses", 2, "6M"], ["y1", "1 año", 1, "1A"], ["y3", "3 años", 1, "3A"], ["y5", "5 años", 1, "5A"], ["y10", "10 años", 1, "10A"]]);
+  var ESP_ALL = ESP;
   function esPer(k) { for (var i = 0; i < ESP.length; i++) if (ESP[i][0] === k) return ESP[i]; return ESP[1]; }
   function esVol(f) { var v = f.vol && (isNum(f.vol[1]) ? f.vol[1] : f.vol[0]); return isNum(v) && v > 0 ? v : null; }
   function esSig(f, p) { var r = f.ret && f.ret[p[0]], v = esVol(f); return isNum(r) && v !== null ? r / (v / Math.sqrt(p[2])) : null; }
@@ -3762,7 +3762,7 @@
         if (x === null && y === null) return 0; if (x === null) return 1; if (y === null) return -1;
         return ESS2.o === "up" ? y - x : x - y;
       });
-      h += '<details class="es2grp" data-g="' + g[0] + '"' + (ESS2.open && ESS2.open[g[0]] ? " open" : "") + '><summary><h2 class="sec">' + g[1] + ' <small class="muted">' + items.length + (g[0] === "etf" ? " ETF" : " fondos") + ' · sigmas de todos los plazos</small><i class="nchev" aria-hidden="true"></i></h2></summary><div class="table-wrap"><table class="es2t2"><thead><tr class="es2gh"><th scope="col"></th><th scope="col"></th><th scope="col" colspan="' + ESP_ALL.length + '">Sigmas por plazo</th></tr><tr><th scope="col">Fondo</th>' + sth("r", "Rent. " + P[1].toLowerCase()) + ESP_ALL.map(function (p) { return sth(p[0], p[1]); }).join("") + '</tr></thead><tbody>' +
+      h += '<details class="es2grp" data-g="' + g[0] + '"' + (ESS2.open && ESS2.open[g[0]] ? " open" : "") + '><summary><h2 class="sec">' + g[1] + ' <small class="muted">' + items.length + (g[0] === "etf" ? " ETF" : " fondos") + ' · sigmas de día, semana, mes y 3 meses</small><i class="nchev" aria-hidden="true"></i></h2></summary><div class="table-wrap"><table class="es2t2"><thead><tr class="es2gh"><th scope="col"></th><th scope="col"></th><th scope="col" colspan="' + ESP_ALL.length + '">Sigmas por plazo</th></tr><tr><th scope="col">Fondo</th>' + sth("r", "Rent. " + P[1].toLowerCase()) + ESP_ALL.map(function (p) { return sth(p[0], p[1]); }).join("") + '</tr></thead><tbody>' +
         items.map(function (x) {
           var f = x.f;
           return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><div class="fw"><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ftxt"><b>' + esc(f.n) + "</b><small>" + gLine(f) + (gLine(f) ? " · " : "") + vlTag(f).replace(/^\s*·\s*/, "") + "</small></span></div></td>" +
