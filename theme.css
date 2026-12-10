@@ -988,3 +988,6 @@ html.dark #app :is(.bpage, .pfpg) .fundpg .legv li[style*="#111114"]::before { b
 
 /* gráfico de dispersión: más alto para que las bolas tengan hueco */
 #app .chart-card svg.disp[viewBox] { max-height: 860px; height: auto; }
+
+/* comparador: lista bajo el gráfico sin negritas */
+#app .cmpg .scat-l b, #app .cmpg .scat-ax, #app .cmpg .scat-ay, #app .cmpg .scat-l span { font-weight: 400 !important; }

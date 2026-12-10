@@ -1724,7 +1724,7 @@
       return '<a class="sp" href="#/fondo/' + encodeURIComponent(p.f.id) + '" style="--c:' + CMP_COLORS[p.i] + ";left:" + X(p.v) + "%;bottom:" + Y(p.r) + '%" title="' + esc(p.f.n) + ": rentabilidad " + pct(p.r, true, 2) + ", volatilidad " + pct(p.v, false, 1) + '">' + fLogo(p.f.g) + "</a>";
     }).join("") + '</div></div><p class="scat-ax">Volatilidad (riesgo) →</p><ul class="scat-l">' + pts.map(function (p) {
       return '<li style="--c:' + CMP_COLORS[p.i] + '"><i></i><span>' + esc(p.f.n) + '</span><b class="' + cls(p.r) + '">' + pct(p.r, true, 2) + "</b><small>Vol. " + pct(p.v, false, 1) + "</small></li>";
-    }).join("") + "</ul>" + (miss.length ? '<p class="note">Sin datos a ' + y + " años: " + esc(miss.map(function (f) { return f.n; }).join(", ")) + ".</p>" : '<p class="note">Cuanto más arriba y más a la izquierda, más rentabilidad con menos riesgo.</p>') + "</div>";
+    }).join("") + "</ul>" + (miss.length ? '<p class="note">Sin datos a ' + y + " años: " + esc(miss.map(function (f) { return f.n; }).join(", ")) + ".</p>" : "") + "</div>";
   }
 
   function cmpTable(fs) {
