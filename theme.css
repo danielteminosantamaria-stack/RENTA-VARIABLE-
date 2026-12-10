@@ -1007,3 +1007,18 @@ html.dark #app :is(.bpage, .pfpg) .fundpg .legv li[style*="#111114"]::before { b
 #app .cmpx.xp-full { padding: 56px 24px 40px !important; }
 #app .cmpx.xp-full > .xpbtn { left: auto; right: 16px; }
 #app .cmpx.xp-full .csec.shut tr:not(.grp) { display: table-row; }
+
+/* Amplitud: más aire y gráficos a lo ancho, como el resto de páginas */
+#app .amp-lec { padding: 28px 32px !important; margin: 20px 0 8px; }
+#app .amp-lec .amp-score { padding-bottom: 22px; margin-bottom: 12px; }
+#app .amp-lec .amp-lg { gap: 10px 36px; }
+#app .amp-lec .amp-lr { padding: 16px 18px !important; margin-top: 10px; }
+#app .amp-lec .amp-lr p { line-height: 1.55; margin-top: 4px; }
+#app .amp-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 32px; margin-top: 20px; }
+#app .amp-grid .amp-card { padding: 28px 32px !important; margin: 0; }
+#app .amp-card h3 { padding-bottom: 16px; margin-bottom: 18px; }
+#app .amp-card .amp-vals { gap: 14px; margin-bottom: 14px; }
+#app .amp-card .amp-ex { margin: 0 0 18px; line-height: 1.55; }
+#app .amp-card .legend { margin-top: 16px; gap: 22px; }
+#app section.amp-card svg.amp-svg[viewBox] { max-height: none; height: auto; }
+@media (max-width: 760px) { #app .amp-lec, #app .amp-grid .amp-card { padding: 18px 14px !important; } #app .amp-grid { gap: 20px; } }

@@ -4405,9 +4405,10 @@
       .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
   }
   function sma(a, n) { return a.map(function (_, i) { if (i < n - 1) return null; var s = 0; for (var j = i - n + 1; j <= i; j++) s += a[j]; return s / n; }); }
+  function ampW() { return window.innerWidth < 900 ? 640 : 1100; }
   function lineChart(dates, series, o) {
     o = o || {};
-    var W = 640, H = o.h || 240, L = 48, R = 12, T = 12, B = 26, all = [];
+    var W = ampW(), H = o.h || (W > 640 ? 300 : 240), L = 52, R = 12, T = 12, B = 26, all = [];
     series.forEach(function (s) { s.v.forEach(function (v) { if (v !== null && v !== undefined) all.push(v); }); });
     (o.lines || []).forEach(function (l) { all.push(l.y); });
     var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), pad = (mx - mn) * 0.06 || 1;
@@ -4488,21 +4489,21 @@
     ];
     var lag = bizLag(new Date(+dt[0], +dt[1] - 1, +dt[2]));
     app.innerHTML = head + '<p class="note">Datos de amplitud del NYSE a ' + fecha + '. Los porcentajes sobre medias pueden revisarse al alza o a la baja el día siguiente.' + (lag > 2 ? ' <b>Los datos llevan ' + lag + ' sesiones sin actualizarse.</b>' : "") + '</p>' + lectura +
-      '<div class="catbar" role="group" aria-label="Periodo">' + rng + '</div><div class="amp-grid">' + charts.join("") + "</div>" +
+      '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + rng + '</div><div class="amp-grid">' + charts.join("") + "</div>" +
       '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com.</p>' + footer("rv");
     app.querySelectorAll("[data-r]").forEach(function (b) { b.addEventListener("click", function () { AMP.range = +b.getAttribute("data-r"); ampRender(head); }); });
     app.querySelectorAll(".amp-wrap").forEach(function (w, ci) {
       var svg = w.querySelector("svg"), tip = w.querySelector(".amp-tip"), xh = svg.querySelector(".xh");
       var defs = [["nyse", "NYSE", "s200"], ["ad", "Línea AD", "wma"], ["p50", "% media 50", "p200"], ["rasi", "RASI", "sum"], ["mcos", "McClellan"], ["nmax", "Máximos", "nmin"]][ci];
       w.addEventListener("mousemove", function (e) {
-        var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 640, i = Math.round((x - 48) / (640 - 60) * (dates.length - 1));
+        var r = svg.getBoundingClientRect(), AW = svg.viewBox.baseVal.width, x = (e.clientX - r.left) / r.width * AW, i = Math.round((x - 52) / (AW - 64) * (dates.length - 1));
         if (i < 0 || i >= dates.length) { tip.style.display = "none"; xh.style.display = "none"; return; }
         var f = dates[i].split("-"), txt = "<b>" + f[2] + "/" + f[1] + "/" + f[0] + "</b>";
         var a = col(defs[0])[i]; txt += "<br>" + defs[1] + ": " + (a === null ? "–" : nf(a, 1));
         if (defs[2]) { var b2 = defs[2] === "s200" ? s200[i] : col(defs[2])[i], nm = { s200: "Media 200", wma: "WMA150", p200: "% media 200", sum: "Summation", nmin: "Mínimos" }[defs[2]]; txt += "<br>" + nm + ": " + (b2 === null || b2 === undefined ? "–" : nf(b2, 1)); }
         tip.innerHTML = txt; tip.style.display = "block";
         tip.style.left = Math.min(e.clientX - r.left + 14, r.width - 150) + "px"; tip.style.top = "8px";
-        var px = 48 + i / Math.max(1, dates.length - 1) * (640 - 60); xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.style.display = "";
+        var px = 52 + i / Math.max(1, dates.length - 1) * (AW - 64); xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.style.display = "";
       });
       w.addEventListener("mouseleave", function () { tip.style.display = "none"; xh.style.display = "none"; });
     });
