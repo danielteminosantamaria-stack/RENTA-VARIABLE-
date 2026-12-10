@@ -102,7 +102,7 @@
     nota: function (ticker) {
       var n = null;
       NOTAS.forEach(function (x) { if (x.ticker === ticker) n = x; });
-      return n ? resumen(n) + analistas(ticker) + '<h2 class="sec" style="margin-top:14px">Nota de Claude</h2>' + bloque(n) : "";
+      return n ? analistas(ticker) + '<h2 class="sec" style="margin-top:14px">Nota de Claude</h2>' + bloque(n) : "";
     },
     route: function (p) { if (p[0] !== "notas") return false; location.replace("#/accion/AMZN"); return true; }
   };
