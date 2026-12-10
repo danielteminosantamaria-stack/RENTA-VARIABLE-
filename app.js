@@ -4062,7 +4062,7 @@
       }).join("");
       return t ? '<div class="nribbon" aria-label="Variables clave">' + t + "</div>" : "";
     }
-    h += nribbon();
+    /* franja de variables clave retirada a petición */
     var lbl = [[/\s(?=Importa porque)/, "Por qué importa"], [/\s(?=(?:Para la conversación|Como argumento|La implicación práctica|Para clientes|Con clientes))/, "Con clientes"]];
     function parts(r) {
       var m = String(r), cuts = [], k;
