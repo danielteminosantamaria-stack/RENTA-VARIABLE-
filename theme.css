@@ -508,3 +508,28 @@ body.xp-lock main#app, body.xp-lock #app { transform: none !important; animation
 body.xp-lock main#app { z-index: 1000; position: relative; }
 .xp-nt { transform: none !important; animation: none !important; filter: none !important; will-change: auto !important; contain: none !important; perspective: none !important; }
 #app .xp-full .scat-plot { height: min(60vh, 620px) !important; aspect-ratio: auto !important; }
+
+/* Comparador: cifras limpias y nítidas */
+#app .cmpx table { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: 100%; }
+#app .cmpx table th.lb, #app .cmpx table td.lb { width: 17%; text-align: left; font-size: 13px; font-weight: 600; color: #111114; padding: 12px 12px 12px 4px; }
+#app .cmpx table th.ch, #app .cmpx table td { text-align: left !important; vertical-align: top; }
+#app .cmpx table tbody td:not(.lb) { padding: 11px 16px 10px !important; border-top: 1px solid rgba(10,10,10,.1); }
+#app .cmpx table tbody td.lb { border-top: 1px solid rgba(10,10,10,.1); vertical-align: middle; }
+#app .cmpx table .cv { display: block; text-align: left; }
+#app .cmpx table .cv .num, #app .cmpx table td .num { font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -.005em; color: #111114; opacity: 1 !important; }
+#app .cmpx table .cv .num.pos { color: #12803f !important; }
+#app .cmpx table .cv .num.neg { color: #c4122f !important; }
+#app .cmpx table td.best { background: rgba(47,91,234,.07) !important; }
+#app .cmpx table td.best .num { font-weight: 800; }
+#app .cmpx table .cbar { display: block; height: 4px; margin-top: 7px; border-radius: 3px; background: rgba(10,10,10,.07); overflow: hidden; }
+#app .cmpx table .cbar u { display: block; height: 100%; min-width: 2px; border-radius: 3px; text-decoration: none; background: linear-gradient(90deg, #a9bdf5, #2f5bea) !important; }
+#app .cmpx table .cbar u.dn { background: linear-gradient(90deg, #e4e4e8, #a4a4ad) !important; }
+#app .cmpx table .cbar.two { position: relative; }
+#app .cmpx table tr.sec td, #app .cmpx table tr.sec th { font-size: 12px; font-weight: 700; letter-spacing: .02em; padding: 14px 4px 6px !important; background: transparent !important; border-top: 0 !important; color: #111114; }
+#app .cmpx table th.ch { padding: 14px 16px 12px; border-bottom: 1px solid #111114; }
+#app .cmpx table .cv, #app .cmpx table td.best .cv { background: none !important; border: 0 !important; padding: 0 !important; min-width: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+#app .cmpx table .cbar, #app .cmpx table .msplit { max-width: none !important; width: 100% !important; margin: 7px 0 0 !important; height: 4px !important; border-radius: 3px !important; background: rgba(10,10,10,.07) !important; }
+#app .cmpx table .cbar.two::after { background: rgba(10,10,10,.35); }
+#app .cmpx table .cbar.two u { border-radius: 0 3px 3px 0 !important; }
+#app .cmpx table .cbar.two u.dn { border-radius: 3px 0 0 3px !important; }
+#app .cmpx table .cbar:not(.two) u { position: static; }
