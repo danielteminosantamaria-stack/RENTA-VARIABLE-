@@ -465,3 +465,10 @@ html:not(.dark) #app .fundpg .bar .fill.neg { background: linear-gradient(90deg,
 #app .fundpg .mstabs button, #app .fundpg .mstabs a { padding: 8px 12px !important; }
 #app .fundpg .grid2 { gap: 12px !important; }
 @media (max-width: 900px) { #app .fundpg .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+
+/* Cabecera de ficha con más aire */
+#app .fundpg .fhero { padding: 20px 24px !important; gap: 16px !important; }
+#app .fundpg .fhero .fhm > * + * { margin-top: 10px !important; }
+#app .fundpg .fhero .fhm p { line-height: 1.55 !important; margin: 10px 0 !important; }
+#app .fundpg .fhero h1 { margin: 0 0 2px !important; }
+#app .fundpg .fhero .chips, #app .fundpg .fhero .fhm > div { gap: 8px !important; }
