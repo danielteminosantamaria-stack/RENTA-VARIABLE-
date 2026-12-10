@@ -864,3 +864,74 @@ html.dark #app .bpage { --bc-rf: #d9d9de; --bc-alt: #7d828c; --bc-rv: #6f8ff0; -
 #app .bpage .bk + .bk { margin-top: 18px !important; }
 #app .bpage .bgh { margin-top: 40px !important; }
 #app .bpage .tools2 { margin-top: 34px; }
+
+/* ===== Resultado de la cartera: compacto, limpio y con aire ===== */
+#app :is(.bpage, .pfpg) .fundpg { --r-gap: 16px; }
+#app :is(.bpage, .pfpg) .fundpg .kpis { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px !important; margin: 0 0 var(--r-gap) !important; }
+#app :is(.bpage, .pfpg) .fundpg .kpi { padding: 14px 16px !important; border-radius: 12px !important; min-height: 0; box-shadow: none !important; border: 1px solid var(--line, rgba(10,10,10,.14)) !important; }
+#app :is(.bpage, .pfpg) .fundpg .kpi small { font-size: 12.5px; font-weight: 400; display: block; margin-bottom: 4px; white-space: nowrap; }
+#app :is(.bpage, .pfpg) .fundpg .kpi > span { font-size: 22px; font-weight: 500; line-height: 1.2; }
+#app :is(.bpage, .pfpg) .fundpg .kpi > span .num { font-weight: 500; }
+#app :is(.bpage, .pfpg) .fundpg .kpi.hi { border-top: 3px solid var(--bc-rv, #2f5bea) !important; }
+/* bloques */
+#app :is(.bpage, .pfpg) .fundpg .block { padding: 20px 22px !important; border-radius: 14px !important; box-shadow: none !important; border: 1px solid var(--line, rgba(10,10,10,.14)) !important; margin: 0 !important; }
+#app :is(.bpage, .pfpg) .fundpg .block h3 { font-size: 15px !important; font-weight: 500 !important; margin: 0 0 14px !important; padding-bottom: 12px; border-bottom: 1px solid var(--line, rgba(10,10,10,.14)) !important; }
+#app :is(.bpage, .pfpg) .fundpg .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--r-gap) !important; margin-top: var(--r-gap); }
+#app :is(.bpage, .pfpg) .fundpg #aptrfrv { margin: 0 0 var(--r-gap) !important; }
+#app :is(.bpage, .pfpg) .fundpg details.how { margin: 0 0 var(--r-gap); }
+#app :is(.bpage, .pfpg) .fundpg b, #app :is(.bpage, .pfpg) .fundpg strong { font-weight: 500; }
+/* aportación */
+#app :is(.bpage, .pfpg) .fundpg .aptot { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+#app :is(.bpage, .pfpg) .fundpg .aptot b { color: var(--ink); }
+#app :is(.bpage, .pfpg) .fundpg .apgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+#app :is(.bpage, .pfpg) .fundpg .apc { border: 1px solid var(--line, rgba(10,10,10,.14)) !important; border-top: 3px solid var(--c) !important; border-radius: 10px !important; padding: 14px 16px !important; box-shadow: none !important; }
+#app :is(.bpage, .pfpg) .fundpg .apgrid .apc:nth-child(1) { --c: var(--bc-rf, #111114) !important; }
+#app :is(.bpage, .pfpg) .fundpg .apgrid .apc:nth-child(2) { --c: var(--bc-rv, #2f5bea) !important; }
+#app :is(.bpage, .pfpg) .fundpg .apt { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 500; }
+#app :is(.bpage, .pfpg) .fundpg .apt small, #app :is(.bpage, .pfpg) .fundpg .apf { font-size: 12.5px; color: var(--muted); font-weight: 400; }
+#app :is(.bpage, .pfpg) .fundpg .apv { margin: 10px 0 10px; display: flex; align-items: baseline; gap: 8px; }
+#app :is(.bpage, .pfpg) .fundpg .apv .num { font-size: 26px; font-weight: 500; line-height: 1.1; }
+#app :is(.bpage, .pfpg) .fundpg .apv small { font-size: 12.5px; color: var(--muted); }
+#app :is(.bpage, .pfpg) .fundpg .apbar { height: 6px; border-radius: 4px; background: var(--bc-track, #e7e8ed) !important; overflow: hidden; margin: 0 0 10px; }
+#app :is(.bpage, .pfpg) .fundpg .apbar i { display: block; height: 100%; background: var(--c) !important; border-radius: 4px; }
+#app :is(.bpage, .pfpg) .fundpg .apf { display: flex; justify-content: space-between; gap: 10px; }
+/* composición y pesos */
+#app :is(.bpage, .pfpg) .fundpg .donutw { display: flex; align-items: center; gap: 28px; padding: 4px 0; }
+#app :is(.bpage, .pfpg) .fundpg .donut { flex: none; width: 128px; height: 128px; }
+#app :is(.bpage, .pfpg) .fundpg .legv { flex: 1; margin: 0; padding: 0; list-style: none; }
+#app :is(.bpage, .pfpg) .fundpg .legv li { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; font-size: 13.5px; border-bottom: 1px solid var(--line, rgba(10,10,10,.1)); }
+#app :is(.bpage, .pfpg) .fundpg .legv li:last-child { border-bottom: 0; }
+#app :is(.bpage, .pfpg) .fundpg .legv b { font-weight: 500; }
+#app :is(.bpage, .pfpg) .fundpg .bars { display: grid; gap: 4px; }
+#app :is(.bpage, .pfpg) .fundpg .bar { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 54px; gap: 14px; align-items: center; padding: 5px 0; font-size: 13px; }
+#app :is(.bpage, .pfpg) .fundpg .bar .track { height: 6px; border-radius: 4px; background: var(--bc-track, #e7e8ed) !important; overflow: hidden; }
+#app :is(.bpage, .pfpg) .fundpg .bar .fill { height: 100%; border-radius: 4px; background: var(--bc-rv, #2f5bea) !important; }
+#app :is(.bpage, .pfpg) .fundpg .bar .v { text-align: right; font-weight: 500; }
+/* gráfico y métricas */
+#app :is(.bpage, .pfpg) .fundpg svg[viewBox] rect[fill="#3aa070"] { fill: var(--bc-rv, #2f5bea); }
+#app :is(.bpage, .pfpg) .fundpg .xp-host svg[viewBox] { max-height: 230px !important; }
+#app :is(.bpage, .pfpg) .fundpg .note { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
+#app :is(.bpage, .pfpg) .fundpg .mcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#app :is(.bpage, .pfpg) .fundpg .mc { border: 1px solid var(--line, rgba(10,10,10,.14)) !important; border-radius: 10px !important; padding: 12px 14px !important; box-shadow: none !important; background: transparent !important; }
+#app :is(.bpage, .pfpg) .fundpg .mc small { font-size: 12.5px; color: var(--muted); font-weight: 400; display: block; }
+#app :is(.bpage, .pfpg) .fundpg .mc b { display: block; font-size: 20px; font-weight: 500; margin: 3px 0 1px; }
+#app :is(.bpage, .pfpg) .fundpg .mc em { font-style: normal; font-size: 11.5px; color: var(--muted); }
+/* tabla de composición, rentabilidad y riesgo */
+#app :is(.bpage, .pfpg) #bcomp { margin-top: var(--r-gap) !important; }
+#app :is(.bpage, .pfpg) table.bft thead th { font-weight: 400 !important; color: var(--muted) !important; font-size: 12px; }
+#app :is(.bpage, .pfpg) table.bft thead th.bfh { color: var(--ink) !important; font-weight: 500 !important; }
+#app :is(.bpage, .pfpg) table.bft tr.bfg td { font-weight: 500; background: var(--fill, #f5f5f7) !important; border-top: 0 !important; }
+#app :is(.bpage, .pfpg) table.bft tbody td { padding-top: 9px !important; padding-bottom: 9px !important; }
+#app :is(.bpage, .pfpg) table.bft td.fund b a { font-weight: 500; }
+#app :is(.bpage, .pfpg) table.bft tfoot td { font-weight: 500; border-top: 2px solid var(--ink) !important; }
+@media (max-width: 900px) {
+  #app :is(.bpage, .pfpg) .fundpg .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  #app :is(.bpage, .pfpg) .fundpg .grid2, #app :is(.bpage, .pfpg) .fundpg .apgrid { grid-template-columns: minmax(0, 1fr); }
+  #app :is(.bpage, .pfpg) .fundpg .donutw { flex-direction: column; align-items: stretch; }
+  #app :is(.bpage, .pfpg) .fundpg .donut { align-self: center; }
+}
+#app :is(.bpage, .pfpg) table.bft tr.bfg td, #app :is(.bpage, .pfpg) table.bft tr.bfg td:first-child { background: var(--fill, #f5f5f7) !important; border-left: 0 !important; color: var(--ink) !important; }
+#app :is(.bpage, .pfpg) table.bft td.mst { padding-left: 10px !important; padding-right: 8px !important; white-space: nowrap; }
+#app :is(.bpage, .pfpg) .fundpg .bar { background: transparent !important; border: 0 !important; }
+html.dark #app :is(.bpage, .pfpg) .fundpg .bar span { color: var(--ink) !important; }
+html.dark #app :is(.bpage, .pfpg) .fundpg .legv li[style*="#111114"]::before { background: #d9d9de; }
