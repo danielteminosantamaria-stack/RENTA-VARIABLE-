@@ -66,7 +66,7 @@
     return src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + esc(initials(g)) + '\'">' : esc(initials(g));
   }
   function segG(c, a0, a1) { // tramo de gráfico circular con degradado fino
-    var L = { "#2f5bea": "#a9bdf5", "#111114": "#d9d9de" }[c];
+    var L = { "#851a2e": "#d9a0ab", "#111114": "#d9d9de" }[c];
     return L ? L + " " + a0.toFixed(2) + "%, " + c + " " + a1.toFixed(2) + "%" : c + " " + a0.toFixed(2) + "% " + a1.toFixed(2) + "%";
   }
   function fLogo(g, now) { // icono de la gestora; now = cargar ya (PDF)
@@ -134,7 +134,7 @@
   };
   function tile(href, ic, small, title, count) {
     var TC = { chart: "#0a0a0a", trend: "#111114", pie: "#111114", swap: "#9a949e", brief: "#111114", bolt: "#b7791f", alert: "#b7791f", doc: "#5b6b7b" };
-    return '<a class="tile" style="--c:' + (TC[ic] || "#2f5bea") + '" href="' + href + '"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="rgba(255,255,255,.3)" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[ic] + '</svg></span>' +
+    return '<a class="tile" style="--c:' + (TC[ic] || "#851a2e") + '" href="' + href + '"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="rgba(255,255,255,.3)" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[ic] + '</svg></span>' +
       '<span class="tt">' + (small ? "<small>" + esc(small) + "</small>" : "") + "<b>" + esc(title) + '</b></span><span class="cnt">' + esc(count) + '</span><span class="arrow" aria-hidden="true">→</span></a>';
   }
   function homeSection(title, tiles) { return '<h2 class="sec">' + esc(title) + '</h2><div class="tiles">' + tiles.join("") + "</div>"; }
@@ -189,7 +189,7 @@
     var rvs = ofType("rv").length, rfs = ofType("rf").length, wk = FUNDS.map(function (f) { return f.ret && f.ret.w1; }).filter(isNum), md = esMed(wk);
     var stat = function (n, l, c) { return '<div class="hv-s"><b' + (c ? ' class="' + c + '"' : "") + ">" + esc(String(n)) + "</b><span>" + esc(l) + "</span></div>"; };
     var dt = esLast(), ng = Object.keys(gest).length;
-    return '<header class="hero vis hv2 hnew"><svg class="hdeco" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hdg" x1="0" x2="1"><stop offset="0" stop-color="#a9bdf5" stop-opacity="0"/><stop offset="1" stop-color="#2f5bea" stop-opacity=".55"/></linearGradient></defs><path d="M0 120 C40 112 70 100 105 104 S170 80 210 70 280 78 315 46 370 22 400 8" fill="none" stroke="url(#hdg)" stroke-width="2.2"/><path d="M0 132 C50 126 90 120 140 118 S230 100 280 92 350 80 400 62" fill="none" stroke="#2f5bea" stroke-opacity=".12" stroke-width="2"/></svg>' +
+    return '<header class="hero vis hv2 hnew"><svg class="hdeco" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hdg" x1="0" x2="1"><stop offset="0" stop-color="#d9a0ab" stop-opacity="0"/><stop offset="1" stop-color="#851a2e" stop-opacity=".55"/></linearGradient></defs><path d="M0 120 C40 112 70 100 105 104 S170 80 210 70 280 78 315 46 370 22 400 8" fill="none" stroke="url(#hdg)" stroke-width="2.2"/><path d="M0 132 C50 126 90 120 140 118 S230 100 280 92 350 80 400 62" fill="none" stroke="#851a2e" stroke-opacity=".12" stroke-width="2"/></svg>' +
       '<div class="hv-main"><h1>Gestión de <em>carteras</em></h1><p class="lead">Rentabilidad, riesgo y ratios de los fondos y ETF en seguimiento, con datos de Morningstar.</p></div>' +
       "</header>";
   }
@@ -862,7 +862,7 @@
     }
 
     // Composición
-    var mix = f.mix, labels = ["Acciones", "Bonos", "Efectivo", "Otros"], colors = ["#2f5bea", "#111114", "#d5d2d8", "#9a949e"];
+    var mix = f.mix, labels = ["Acciones", "Bonos", "Efectivo", "Otros"], colors = ["#851a2e", "#111114", "#d5d2d8", "#9a949e"];
     if (mix.some(isNum)) {
       var tot = mix.reduce(function (a, v) { return a + (isNum(v) && v > 0 ? v : 0); }, 0) || 1;
       var odd = mix.some(function (v) { return isNum(v) && v < 0; }) || Math.abs(mix.reduce(function (a, v) { return a + (isNum(v) ? v : 0); }, 0) - 100) > 2;
@@ -980,7 +980,7 @@
   var CMP_HIDE = "so1 so3 so5 rmed sh5 mar5 worst1 pos1 neg1 neg3 neg5".split(" "); // métricas que no salen en el comparador
   var CMP_MONTH = "worst3 pos3 worst5 pos5".split(" "); // van juntas en "Comportamiento mensual"
   var CMP_NOBAR = "beta r2 dur top10".split(" ");
-  var CMP_COLORS = ["#2f5bea", "#3b3b3b", "#1e7a4a", "#c27c0e"];
+  var CMP_COLORS = ["#851a2e", "#3b3b3b", "#1e7a4a", "#c27c0e"];
   var YEARS = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
 
   function annOf(f, y) { return f.ann && isNum(f.ann[2026 - y]) ? f.ann[2026 - y] : null; }
@@ -1167,7 +1167,7 @@
     return { subject: "Propuesta de cartera: " + (name || ""), body: mailClean(L.join("\n")) + MAIL_PIE, chart: function () { return mcPf(name, amount, fs.filter(function (x) { return x.l.w > 0; }), tw, rfW); } };
   }
   /* ---- Gráficos para los correos ---- */
-  var MC = { br: "#2f5bea", bl: "#111114", ink: "#111114", mut: "#111114", trk: "rgba(10,10,10,.14)", pos: "#1f7a4d", neg: "#111114", line: "rgba(10,10,10,.14)" };
+  var MC = { br: "#851a2e", bl: "#111114", ink: "#111114", mut: "#111114", trk: "rgba(10,10,10,.14)", pos: "#1f7a4d", neg: "#111114", line: "rgba(10,10,10,.14)" };
   function mcCanvas(h) { var c = document.createElement("canvas"); c.width = 1200; c.height = h; var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 1200, h); return [c, g]; }
   function mcRR(g, x, y, w, h, r) { r = Math.min(r, h / 2, w / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function mcTitle(g, t, sub) {
@@ -1422,18 +1422,18 @@
     var rfp = tw ? rfW / tw * 100 : 0, mxw = 1;
     fs.forEach(function (x) { mxw = Math.max(mxw, x.l.w); });
     var rows = fs.slice().sort(function (p, q) { return q.f.t === p.f.t ? q.l.w - p.l.w : (p.f.t === "rf" ? -1 : 1); }).map(function (x) {
-      return "<tr><td><b>" + esc(x.f.n) + "</b><small>ISIN " + esc(x.f.id) + " · " + esc(x.f.g) + " · " + esc(x.f.c) + '</small></td><td class="w"><div class="dk-pb"><i style="width:' + (x.l.w / mxw * 100) + '%;background:' + (x.f.t === "rf" ? "#2f5bea" : "#111114") + '"></i></div><b>' + nf(x.l.w, 1) + "%</b></td>" + (amount > 0 ? '<td class="r">' + nf(amount * x.l.w / 100, 0) + " €</td>" : "") + '<td class="r">' + dkv(x.f.ret.y1) + "</td></tr>";
+      return "<tr><td><b>" + esc(x.f.n) + "</b><small>ISIN " + esc(x.f.id) + " · " + esc(x.f.g) + " · " + esc(x.f.c) + '</small></td><td class="w"><div class="dk-pb"><i style="width:' + (x.l.w / mxw * 100) + '%;background:' + (x.f.t === "rf" ? "#851a2e" : "#111114") + '"></i></div><b>' + nf(x.l.w, 1) + "%</b></td>" + (amount > 0 ? '<td class="r">' + nf(amount * x.l.w / 100, 0) + " €</td>" : "") + '<td class="r">' + dkv(x.f.ret.y1) + "</td></tr>";
     }).join("");
     S.push(dkSlide("Composición de la cartera", fs.length + " fondos de gestión activa",
       '<div class="dk-two dk-comp"><div class="dk-l"><table class="dk-t"><thead><tr><th>Fondo</th><th>Peso</th>' + (amount > 0 ? '<th class="r">Importe</th>' : "") + '<th class="r">1 año</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<div class="dk-r"><div class="dk-dn" style="background:conic-gradient(#2f5bea 0 ' + rfp + "%,#111114 " + rfp + '% 100%)"><i><b>' + nf(fs.length, 0) + "</b>fondos</i></div>" +
-      '<div class="dk-lgd"><span><u style="background:#2f5bea"></u>Renta fija<b>' + nf(rfp, 0) + '%</b></span><span><u style="background:#111114"></u>Renta variable<b>' + nf(100 - rfp, 0) + "%</b></span></div></div></div>", n++)
+      '<div class="dk-r"><div class="dk-dn" style="background:conic-gradient(#851a2e 0 ' + rfp + "%,#111114 " + rfp + '% 100%)"><i><b>' + nf(fs.length, 0) + "</b>fondos</i></div>" +
+      '<div class="dk-lgd"><span><u style="background:#851a2e"></u>Renta fija<b>' + nf(rfp, 0) + '%</b></span><span><u style="background:#111114"></u>Renta variable<b>' + nf(100 - rfp, 0) + "%</b></span></div></div></div>", n++)
       // con muchos fondos se compactan las filas para que la composición entre en una página
       .replace('class="dk-s"', 'class="dk-s' + (fs.length > 15 ? " dk-one-page dk-c3" : fs.length > 10 ? " dk-one-page dk-c2" : fs.length > 6 ? " dk-one-page dk-c1" : "") + '"'));
     // Análisis de la cartera: composición, peso por categoría, rentabilidad por año y métricas ponderadas (siempre en la presentación)
     (function () {
       var pp = { lines: lines.filter(function (l) { return l.w > 0 && byId(l.id); }) };
-      var labs = ["Acciones", "Bonos", "Efectivo", "Otros"], cols = ["#111114", "#2f5bea", "#bfc3c9", "#b7791f"];
+      var labs = ["Acciones", "Bonos", "Efectivo", "Otros"], cols = ["#111114", "#851a2e", "#bfc3c9", "#b7791f"];
       var mix = [0, 1, 2, 3].map(function (i) { return wAvg(pp, function (f) { return f.mix && f.mix[i]; }).v; });
       var blk = "";
       if (mix.some(isNum)) {
@@ -2169,7 +2169,7 @@
       t.innerHTML = '<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th scope="col">Fondo</th><th scope="col">Morningstar</th><th scope="col">Peso %</th><th scope="col">Importe</th><th scope="col">Año</th><th scope="col">3 años</th><th scope="col">Vol. 3a</th><th scope="col">Sharpe 3a</th><th scope="col">Alpha 3a</th><th scope="col">Caída 3a</th><th scope="col">Aporta al año</th><th scope="col"><span class="sr">Quitar</span></th></tr></thead><tbody>' +
         p.lines.map(function (l, i) {
           var f = byId(l.id);
-          return '<tr data-i="' + i + '" class="pfrow" style="--c:' + (f.t === "rf" ? "#2f5bea" : "#111114") + '"><td class="fund"><div class="pfn"><span class="pfl">' + logoOrInit(f.g) + '</span><div class="pft"><a href="#/fondo/' + encodeURIComponent(f.id) + '"><b>' + esc(f.n) + (f.idx ? '<span class="tag">Indexado</span>' : "") + "</b></a><small>" + esc(f.g) + " · " + esc(f.c) + vlTag(f) + "</small></div></div></td>" +
+          return '<tr data-i="' + i + '" class="pfrow" style="--c:' + (f.t === "rf" ? "#851a2e" : "#111114") + '"><td class="fund"><div class="pfn"><span class="pfl">' + logoOrInit(f.g) + '</span><div class="pft"><a href="#/fondo/' + encodeURIComponent(f.id) + '"><b>' + esc(f.n) + (f.idx ? '<span class="tag">Indexado</span>' : "") + "</b></a><small>" + esc(f.g) + " · " + esc(f.c) + vlTag(f) + "</small></div></div></td>" +
             '<td class="pfs">' + (f.stars ? '<span role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) + "</span>" : "–") + "</td>" +
             '<td class="pfw"><input class="inp w" type="number" min="0" max="100" step="0.5" value="' + (l.w || 0) + '" data-w="' + i + '" aria-label="Peso de ' + esc(f.n) + '"><span class="wbar"><i style="width:' + Math.min(100, l.w || 0) + '%"></i></span></td>' +
             '<td class="num" data-imp="' + i + '"></td><td>' + ret(f.ret.ytd) + "</td><td>" + ret(f.ret.y3, 1) + '</td><td class="num">' + (f.vol && isNum(f.vol[1]) ? pct(f.vol[1], false, 1) : "–") + '</td><td class="num">' + (f.sharpe && isNum(f.sharpe[1]) ? dec(f.sharpe[1]) : "–") + '</td><td class="num">' + (isNum(f.alpha) ? dec(f.alpha) : "–") + '</td><td class="num">' + (f.dd && isNum(f.dd[1]) ? pct(f.dd[1], false, 1) : "–") + '</td><td class="num" data-ap="' + i + '"></td>' +
@@ -2269,7 +2269,7 @@
       return '<div class="apc" style="--c:' + col + '"><div class="apt"><span>' + n + '</span><small>' + fmtPct(a.w) + ' del peso</small></div><div class="apv">' + ret(a.y) + '<small>aporta en el año</small></div>' +
         '<div class="apbar"><i style="width:' + share.toFixed(1) + '%"></i></div><div class="apf"><span>' + (ty ? nf(share, 0) + " % de la rentabilidad del año" : "–") + "</span><span>1 año: <b>" + ret(a.y1) + "</b></span></div></div>";
     }
-    return '<section class="block apw"><h3>Aportación por tipo de activo</h3><div class="aptot">Cartera: <b>' + ret(ty) + "</b> en el año · <b>" + ret(t1) + "</b> en 1 año · peso " + fmtPct(tw) + '</div><div class="apgrid">' + card("Renta fija", A.rf, "#2f5bea") + card("Renta variable", A.rv, "#111114") + "</div></section>";
+    return '<section class="block apw"><h3>Aportación por tipo de activo</h3><div class="aptot">Cartera: <b>' + ret(ty) + "</b> en el año · <b>" + ret(t1) + "</b> en 1 año · peso " + fmtPct(tw) + '</div><div class="apgrid">' + card("Renta fija", A.rf, "#851a2e") + card("Renta variable", A.rv, "#111114") + "</div></section>";
   }
 
   // ---------- análisis de cambios frente a la cartera original ----------
@@ -2340,8 +2340,8 @@
       var cx = 10 + k * cw + cw / 2;
       return [1, 2].map(function (j) {
         var v = x[j], h = Math.max(1.5, Math.abs(v) / mx * ph), bx = cx + (j === 1 ? -bw - 1 : 1), up = v >= 0;
-        return '<rect x="' + bx.toFixed(1) + '" y="' + (up ? base - h : base).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + (j === 1 ? "#b4b7c0" : "#2f5bea") + '"><title>' + (j === 1 ? "Original: " : "Nueva: ") + pct(v, true, 2) + "</title></rect>" +
-          '<text x="' + (bx + bw / 2).toFixed(1) + '" y="' + (up ? base - h - (j === 1 ? 5 : 17) : base + h + (j === 1 ? 13 : 25)).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + (j === 1 ? "#666a73" : "#2f5bea") + '">' + nf(v, 1) + "</text>";
+        return '<rect x="' + bx.toFixed(1) + '" y="' + (up ? base - h : base).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + (j === 1 ? "#b4b7c0" : "#851a2e") + '"><title>' + (j === 1 ? "Original: " : "Nueva: ") + pct(v, true, 2) + "</title></rect>" +
+          '<text x="' + (bx + bw / 2).toFixed(1) + '" y="' + (up ? base - h - (j === 1 ? 5 : 17) : base + h + (j === 1 ? 13 : 25)).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + (j === 1 ? "#666a73" : "#851a2e") + '">' + nf(v, 1) + "</text>";
       }).join("") + '<text x="' + cx.toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11" fill="#111114">' + esc(x[0]) + "</text>";
     }).join("") + "</svg>";
   }
@@ -2617,7 +2617,7 @@
     var h = "";
     h += '<div class="grid2">';
     // Composición
-    var labels = ["Acciones", "Bonos", "Efectivo", "Otros"], colors = ["#2f5bea", "#111114", "#d5d2d8", "#9a949e"];
+    var labels = ["Acciones", "Bonos", "Efectivo", "Otros"], colors = ["#851a2e", "#111114", "#d5d2d8", "#9a949e"];
     var mix = [0, 1, 2, 3].map(function (i) { return wAvg(p, function (f) { return f.mix[i]; }).v; });
     if (mix.some(isNum)) {
       var pos = mix.reduce(function (a, x) { return a + (isNum(x) && x > 0 ? x : 0); }, 0) || 1, acc0 = 0;
@@ -3676,7 +3676,7 @@
     h += '<h2 class="sec">Fondos y motivos</h2><div id="pftable" class="ciat"><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th><th scope="col">Peso</th><th scope="col">Año</th><th scope="col">3 años</th><th scope="col">Vol. 3a</th><th scope="col">Sharpe 3a</th><th scope="col">Caída 3a</th></tr></thead><tbody>' +
       cur.fondos.map(function (x) {
         var f = byId(x.id); if (!f) return "";
-        return '<tr class="pfrow ciar" style="--c:' + (f.t === "rf" ? "#2f5bea" : "#111114") + '"><td class="fund"><div class="pfn"><span class="pfl">' + logoOrInit(f.g) + '</span><div class="pft"><a href="#/fondo/' + encodeURIComponent(f.id) + '"><b>' + esc(f.n) + "</b></a><small>" + esc(f.g) + " · " + esc(f.c) + "</small></div></div></td>" +
+        return '<tr class="pfrow ciar" style="--c:' + (f.t === "rf" ? "#851a2e" : "#111114") + '"><td class="fund"><div class="pfn"><span class="pfl">' + logoOrInit(f.g) + '</span><div class="pft"><a href="#/fondo/' + encodeURIComponent(f.id) + '"><b>' + esc(f.n) + "</b></a><small>" + esc(f.g) + " · " + esc(f.c) + "</small></div></div></td>" +
           '<td class="pfw"><b class="ciaw">' + nf(x.w, 0) + '%</b><span class="wbar"><i style="width:' + Math.min(100, x.w * 5) + '%"></i></span></td><td>' + ret(f.ret.ytd) + "</td><td>" + ret(f.ret.y3, 1) + '</td><td class="num">' + (f.vol && isNum(f.vol[1]) ? pct(f.vol[1], false, 1) : "–") + '</td><td class="num">' + (f.sharpe && isNum(f.sharpe[1]) ? dec(f.sharpe[1]) : "–") + '</td><td class="num">' + (f.dd && isNum(f.dd[1]) ? pct(f.dd[1], false, 1) : "–") + "</td></tr>" +
           '<tr class="ciam"><td colspan="7"><div class="ciamx"><b>' + esc(x.rol) + (isNum(x.score) ? '<span class="ciasc" title="Puntuación del motor de selección, de 0 a 100, dentro de su grupo">' + x.score + " / 100</span>" : "") + "</b> " + esc(x.motivo) + '<span class="ciav">A vigilar: ' + esc(x.vigilar) + "</span></div></td></tr>";
       }).join("") + "</tbody></table></div></div>";
@@ -3880,7 +3880,7 @@
   }
 
   /* ---- Macro ---- */
-  var MX = { br: "#2f5bea", bl: "#111114", ink: "#111114", mut: "#111114", trk: "rgba(10,10,10,.14)", up: "#0f7b43", dn: "#111114" };
+  var MX = { br: "#851a2e", bl: "#111114", ink: "#111114", mut: "#111114", trk: "rgba(10,10,10,.14)", up: "#0f7b43", dn: "#111114" };
   var MXG = [["inf", "Inflación"], ["tip", "Tipos de interés"], ["bon", "Bonos"], ["act", "Actividad"]];
   function mxData() { return window.MACRO || { vars: [], lecturas: {}, expect: [] }; }
   function mxV(id) { var a = mxData().vars || []; for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
@@ -4057,7 +4057,7 @@
         var sr = (x.ser || []).map(function (p) { return p[1]; }).filter(isNum), sp = "";
         if (sr.length >= 2) {
           var mn = Math.min.apply(null, sr), mx = Math.max.apply(null, sr), w = 120, hh = 34, pts = sr.map(function (v, i) { return [3 + i / (sr.length - 1) * (w - 6), hh - 5 - (mx === mn ? 0.5 : (v - mn) / (mx - mn)) * (hh - 10)]; });
-          sp = '<svg class="nrsp" width="' + w + '" height="' + hh + '" viewBox="0 0 ' + w + " " + hh + '" aria-hidden="true"><polyline points="' + pts.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="none" stroke="#111114" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + pts[pts.length - 1][0].toFixed(1) + '" cy="' + pts[pts.length - 1][1].toFixed(1) + '" r="3.2" fill="#2f5bea"/></svg>';
+          sp = '<svg class="nrsp" width="' + w + '" height="' + hh + '" viewBox="0 0 ' + w + " " + hh + '" aria-hidden="true"><polyline points="' + pts.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="none" stroke="#111114" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + pts[pts.length - 1][0].toFixed(1) + '" cy="' + pts[pts.length - 1][1].toFixed(1) + '" r="3.2" fill="#851a2e"/></svg>';
         }
         return '<div class="nrt"><span>' + esc(z[1]) + "</span><b>" + esc(mxNum(x, x.v)) + "</b><em>" + (dtxt ? esc(dtxt) + " · " : "") + esc(String(x.d).replace(/ 2026.*$/, "")) + "</em>" + sp + "</div>";
       }).join("");
@@ -4164,7 +4164,7 @@
       var all = L.map(function (x) { return x.v; }).concat([V.spot]); if (isNum(mv.lo)) all.push(mv.lo, mv.hi);
       var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), pad = (mx - mn) * 0.1 || 10; mn -= pad; mx += pad;
       var H = 520, Y = function (v) { return 24 + (mx - v) / (mx - mn) * (H - 48); };
-      var pal = { res: ["#e9eefd", "#2f5bea"], sop: ["#efeff2", "#111114"], flip: ["#f6ecd6", "#8a5a0a"] };
+      var pal = { res: ["#e9eefd", "#851a2e"], sop: ["#efeff2", "#111114"], flip: ["#f6ecd6", "#8a5a0a"] };
       var X1 = 168, X2 = 470, XM = (X1 + X2) / 2, svg = '<svg class="vmap" viewBox="0 0 615 ' + H + '" role="img" aria-label="Mapa de niveles del S&amp;P 500">';
       var GF = isNum(V.gflip) ? V.gflip : (L.filter(function (x) { return x.t === "flip"; })[0] || {}).v;
       if (isNum(GF)) {
@@ -4176,8 +4176,8 @@
       }
       if (isNum(mv.lo)) {
         var yh = Y(mv.hi), yl = Y(mv.lo);
-        svg += '<rect x="' + (XM - 60) + '" y="' + yh.toFixed(1) + '" width="120" height="' + (yl - yh).toFixed(1) + '" rx="6" fill="#2f5bea" opacity=".10"/>' +
-          '<text x="' + XM + '" y="' + (yl - 6).toFixed(1) + '" text-anchor="middle" font-size="9.5" fill="#2f5bea">rango implícito</text>';
+        svg += '<rect x="' + (XM - 60) + '" y="' + yh.toFixed(1) + '" width="120" height="' + (yl - yh).toFixed(1) + '" rx="6" fill="#851a2e" opacity=".10"/>' +
+          '<text x="' + XM + '" y="' + (yl - 6).toFixed(1) + '" text-anchor="middle" font-size="9.5" fill="#851a2e">rango implícito</text>';
       }
       var items = L.concat([{ n: "SPX", v: V.spot, t: "spot" }]).sort(function (a, b) { return b.v - a.v; }), GAP = 26, tys = [];
       items.forEach(function (x, i) { var y = Y(x.v); tys.push(i && y < tys[i - 1] + GAP ? tys[i - 1] + GAP : y); });
@@ -4193,7 +4193,7 @@
           '<text x="' + (X2 + 14) + '" y="' + (ty + 4.5).toFixed(1) + '" font-size="13" font-weight="600" fill="' + c + '">' + n0(x.v) + "</text>" +
           (spot ? "" : '<text x="' + (X2 + 70) + '" y="' + (ty + 4.5).toFixed(1) + '" font-size="12" fill="#6e6a76">' + (d > 0 ? "+" : "−") + nf(Math.abs(d), 0) + " pts</text>");
       });
-      var lg = '<div class="vleg"><span><i style="background:#2f5bea"></i>Resistencias</span><span><i style="background:#111114"></i>Soportes</span><span><i style="background:#b7791f"></i>Flip de gamma</span><span><i style="background:#2f5bea;opacity:.3"></i>Rango implícito</span></div>' +
+      var lg = '<div class="vleg"><span><i style="background:#851a2e"></i>Resistencias</span><span><i style="background:#111114"></i>Soportes</span><span><i style="background:#b7791f"></i>Flip de gamma</span><span><i style="background:#851a2e;opacity:.3"></i>Rango implícito</span></div>' +
         '<p class="vcap">Distancia en puntos respecto al SPX. Por debajo del G-Flip los movimientos tienden a amplificarse (gamma negativa); por encima, a amortiguarse (gamma positiva).</p>';
       mapa = '<section class="block"><h3>Mapa de niveles</h3><div class="vmapw">' + svg + "</svg></div>" + lg + "</section>";
     }
@@ -4425,7 +4425,7 @@
     function Y(v) { return T + (mx - v) / (mx - mn) * (H - T - B); }
     var g = "", tk = ticks(mn, mx, 4), d = dd(tk);
     tk.forEach(function (v) { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="rgba(10,10,10,.16)"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#111114">' + nf(v, d) + "</text>"; });
-    (o.lines || []).forEach(function (l) { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(l.y).toFixed(1) + '" y2="' + Y(l.y).toFixed(1) + '" stroke="' + (l.c || "#2f5bea") + '" stroke-dasharray="5 4" opacity=".7"/><text x="' + (W - R - 2) + '" y="' + (Y(l.y) - 4).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="' + (l.c || "#b01030") + '">' + esc(l.t || "") + "</text>"; });
+    (o.lines || []).forEach(function (l) { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(l.y).toFixed(1) + '" y2="' + Y(l.y).toFixed(1) + '" stroke="' + (l.c || "#851a2e") + '" stroke-dasharray="5 4" opacity=".7"/><text x="' + (W - R - 2) + '" y="' + (Y(l.y) - 4).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="' + (l.c || "#b01030") + '">' + esc(l.t || "") + "</text>"; });
     var step = Math.max(1, Math.round(n / 6));
     for (var i = 0; i < n; i += step) { var p = dates[i].split("-"); g += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#111114">' + p[2] + "/" + p[1] + "/" + p[0].slice(2) + "</text>"; }
     series.forEach(function (s) {
