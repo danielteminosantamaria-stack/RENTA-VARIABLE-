@@ -898,46 +898,13 @@
 
     // Frente a su categoría
     (function () {
-      var pe = peersOf(f), L = pe.list, n = L.length;
+      var pool = f.t === "etf" ? ETFF : FUNDS.filter(function (x) { return x.t === f.t; });
+      var L = pool.filter(function (x) { return x.c === f.c; }), n = L.length, pe = { short: "su categoría (" + n + " " + (f.t === "etf" ? "ETF" : "fondos") + ")" };
       if (n < 3) return;
-      var use3 = isNum(r.y3) && f.vol && isNum(f.vol[1]), xi = use3 ? 1 : 0, per = use3 ? "3 años" : "1 año";
-      function ry(x) { return use3 ? x.ret && x.ret.y3 : x.ret && x.ret.y1; }
-      function vx(x) { return x.vol && x.vol[xi]; }
-      var pts = L.filter(function (x) { return x !== f && isNum(ry(x)) && isNum(vx(x)); });
-      if (isNum(ry(f)) && isNum(vx(f)) && pts.length >= 2) {
-        var all = pts.concat([f]), xs = all.map(vx), ys = all.map(ry);
-        var x0 = 0, x1 = Math.ceil(Math.max.apply(null, xs) * 1.08), y0 = Math.min(0, Math.floor(Math.min.apply(null, ys))), y1 = Math.ceil(Math.max.apply(null, ys) * 1.1);
-        if (y1 <= y0) y1 = y0 + 1;
-        var W = 560, H = 300, ml = 46, mr = 14, mt = 14, mb = 40;
-        function sx(v) { return ml + (v - x0) / (x1 - x0) * (W - ml - mr); }
-        function sy(v) { return mt + (1 - (v - y0) / (y1 - y0)) * (H - mt - mb); }
-        var g = "", k, tx = 5, ty = 5;
-        for (k = 0; k <= tx; k++) { var xv = x0 + (x1 - x0) * k / tx; g += '<line x1="' + sx(xv).toFixed(1) + '" x2="' + sx(xv).toFixed(1) + '" y1="' + mt + '" y2="' + (H - mb) + '" stroke="rgba(10,10,10,.16)"/><text x="' + sx(xv).toFixed(1) + '" y="' + (H - mb + 15) + '" text-anchor="middle" font-size="11" fill="#111114">' + nf(xv, 0) + "</text>"; }
-        for (k = 0; k <= ty; k++) { var yv2 = y0 + (y1 - y0) * k / ty; g += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + sy(yv2).toFixed(1) + '" y2="' + sy(yv2).toFixed(1) + '" stroke="' + (Math.abs(yv2) < 1e-9 ? "#111114" : "rgba(10,10,10,.14)") + '"/><text x="' + (ml - 6) + '" y="' + (sy(yv2) + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#111114">' + nf(yv2, 0) + "</text>"; }
-        var mx2 = medianOf(pts.map(vx)), my2 = medianOf(pts.map(ry));
-        g += '<line x1="' + sx(mx2).toFixed(1) + '" x2="' + sx(mx2).toFixed(1) + '" y1="' + mt + '" y2="' + (H - mb) + '" stroke="#111114" stroke-dasharray="4 4"/><line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + sy(my2).toFixed(1) + '" y2="' + sy(my2).toFixed(1) + '" stroke="#111114" stroke-dasharray="4 4"/>';
-        g += pts.map(function (x) { return '<circle cx="' + sx(vx(x)).toFixed(1) + '" cy="' + sy(ry(x)).toFixed(1) + '" r="4.5" fill="#111114" fill-opacity=".85"><title>' + esc(x.n) + ": " + nf(ry(x), 1) + "% de rentabilidad, " + nf(vx(x), 1) + "% de volatilidad</title></circle>"; }).join("");
-        var fx = sx(vx(f)), fy = sy(ry(f)), anc = fx > W - 150 ? "end" : "start", lx = anc === "end" ? fx - 11 : fx + 11;
-        g += '<circle cx="' + fx.toFixed(1) + '" cy="' + fy.toFixed(1) + '" r="7.5" fill="#2f5bea" stroke="#fff" stroke-width="2"><title>' + esc(f.n) + "</title></circle><text x=\"" + lx.toFixed(1) + '" y="' + (fy + 4).toFixed(1) + '" text-anchor="' + anc + '" font-size="12" font-weight="700" fill="#2f5bea">Este ' + (f.t === "etf" ? "ETF" : "fondo") + "</text>";
-        g += '<text x="' + ((ml + W - mr) / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11" fill="#111114">Volatilidad a ' + per + " (%)</text>" + '<text transform="translate(12 ' + ((mt + H - mb) / 2) + ') rotate(-90)" text-anchor="middle" font-size="11" fill="#111114">Rentabilidad ' + (use3 ? "anualizada a 3 años" : "a 1 año") + " (%)</text>";
-        var best = ry(f) >= my2 && vx(f) <= mx2 ? "Mejor que la mediana en rentabilidad y en riesgo" : ry(f) >= my2 ? "Más rentabilidad que la mediana, con más riesgo" : vx(f) <= mx2 ? "Menos riesgo que la mediana, con menos rentabilidad" : "Menos rentabilidad que la mediana y con más riesgo";
-        TB.res += '<section class="block wide"><h3>Riesgo y rentabilidad frente a ' + esc(pe.short) + '</h3><svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Mapa de riesgo y rentabilidad">' + g + '</svg><p class="note"><b>' + best + ".</b> Cada punto gris es uno de los " + pts.length + " " + (f.t === "etf" ? "ETF" : "fondos") + " comparados en " + esc(pe.long) + "; las líneas discontinuas marcan la mediana. Pasa el ratón por un punto para ver cuál es.</p></section>";
-      }
       function rk(fn, hi) { var v = fn(f); if (!isNum(v)) return null; var c = 0, t = 0; L.forEach(function (x) { var w = fn(x); if (isNum(w)) { t++; if (hi ? w > v : w < v) c++; } }); return [c + 1, t]; }
       var cmp = [["Rentabilidad 1 año", function (x) { return x.ret && x.ret.y1; }, true, ret], ["Rentabilidad 3 años (anual)", function (x) { return x.ret && x.ret.y3; }, true, ret], ["Volatilidad 3 años", function (x) { return x.vol && x.vol[1]; }, false, function (v) { return pct(v, false, 1); }], ["Sharpe 3 años", function (x) { return x.sharpe && x.sharpe[1]; }, true, function (v) { return dec(v); }], ["Caída máxima 3 años", function (x) { return x.dd && x.dd[1]; }, true, function (v) { return pct(v, false, 1); }]];
       var crows = cmp.map(function (c) { var v = c[1](f), m = medianOf(L.map(c[1])), q = rk(c[1], c[2]); if (!isNum(v) || !isNum(m)) return ""; return "<tr><td>" + c[0] + '</td><td class="num"><b>' + c[3](v) + '</b></td><td class="num">' + c[3](m) + '</td><td class="num">' + q[0] + " de " + q[1] + "</td></tr>"; }).join("");
       if (crows) TB.res += '<section class="block"><h3>Posición en ' + esc(pe.short) + '</h3><table class="rtable"><thead><tr><th scope="col"></th><th scope="col">Este</th><th scope="col">Mediana</th><th scope="col">Puesto</th></tr></thead><tbody>' + crows + '</tbody></table><p class="note">El puesto 1 es el mejor: más rentabilidad, menos volatilidad, mayor Sharpe y menor caída.</p></section>';
-      var dr = [["1 año", 0], ["3 años", 1], ["5 años", 2], ["Histórica", 4]].map(function (d) { return { l: d[0], v: f.dd && f.dd[d[1]], m: medianOf(L.map(function (x) { return x.dd && x.dd[d[1]]; })) }; }).filter(function (d) { return isNum(d.v); });
-      if (dr.length) {
-        var dm = Math.max.apply(null, dr.map(function (d) { return Math.max(Math.abs(d.v), isNum(d.m) ? Math.abs(d.m) : 0); })) || 1, BW = 330, g2 = "";
-        dr.forEach(function (d, i) {
-          var y = 14 + i * 40, w = Math.abs(d.v) / dm * BW;
-          g2 += '<text x="0" y="' + (y + 15) + '" font-size="12" fill="#111114">' + d.l + '</text><rect x="70" y="' + y + '" width="' + BW + '" height="22" fill="rgba(10,10,10,.16)"/><rect x="70" y="' + y + '" width="' + w.toFixed(1) + '" height="22" fill="#111114"/>';
-          if (isNum(d.m)) g2 += '<line x1="' + (70 + Math.abs(d.m) / dm * BW).toFixed(1) + '" x2="' + (70 + Math.abs(d.m) / dm * BW).toFixed(1) + '" y1="' + (y - 4) + '" y2="' + (y + 26) + '" stroke="#2f5bea" stroke-width="2.5"/>';
-          g2 += '<text x="' + (70 + BW + 10) + '" y="' + (y + 16) + '" font-size="12" font-weight="700" fill="#222">' + pct(d.v, false, 1) + "</text>";
-        });
-        TB.res += '<section class="block"><h3>Caída máxima por plazo</h3><svg viewBox="0 0 ' + (70 + BW + 70) + " " + (dr.length * 40 + 24) + '" width="100%" role="img" aria-label="Caída máxima por plazo">' + g2 + '</svg><p class="note"><span class="ddkey"></span> Marca azul: mediana de ' + esc(pe.short) + ". Barra más corta, menos caída. Es la mayor caída del valor liquidativo en cada plazo; la curva diaria no está disponible en los datos.</p></section>";
-      }
     })();
 
     // Datos generales
