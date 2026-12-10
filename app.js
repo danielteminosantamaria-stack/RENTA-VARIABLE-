@@ -188,8 +188,10 @@
     var gest = {}; FUNDS.forEach(function (f) { gest[f.g] = 1; });
     var rvs = ofType("rv").length, rfs = ofType("rf").length, wk = FUNDS.map(function (f) { return f.ret && f.ret.w1; }).filter(isNum), md = esMed(wk);
     var stat = function (n, l, c) { return '<div class="hv-s"><b' + (c ? ' class="' + c + '"' : "") + ">" + esc(String(n)) + "</b><span>" + esc(l) + "</span></div>"; };
-    return '<header class="hero vis hv2"><svg class="deco" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 190 C60 170 90 150 140 160 S230 120 290 110 380 130 430 80 530 40 600 20" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3"/><path d="M0 210 C70 195 110 185 170 180 S260 150 320 145 420 150 470 110 560 80 600 60" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/></svg><div class="hv-main"><h1>Gestión de <em>carteras</em></h1><p class="lead">Rentabilidad, riesgo y ratios de los fondos y ETF en seguimiento, con datos de Morningstar.</p>' +
-      '</div>' + "</header>";
+    var dt = esLast(), ng = Object.keys(gest).length;
+    return '<header class="hero vis hv2 hnew"><svg class="hdeco" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hdg" x1="0" x2="1"><stop offset="0" stop-color="#a9bdf5" stop-opacity="0"/><stop offset="1" stop-color="#2f5bea" stop-opacity=".55"/></linearGradient></defs><path d="M0 120 C40 112 70 100 105 104 S170 80 210 70 280 78 315 46 370 22 400 8" fill="none" stroke="url(#hdg)" stroke-width="2.2"/><path d="M0 132 C50 126 90 120 140 118 S230 100 280 92 350 80 400 62" fill="none" stroke="#2f5bea" stroke-opacity=".12" stroke-width="2"/></svg>' +
+      '<div class="hv-main"><span class="hkick">Cuaderno de seguimiento</span><h1>Gestión de <em>carteras</em></h1><p class="lead">Rentabilidad, riesgo y ratios de los fondos y ETF en seguimiento, con datos de Morningstar.</p></div>' +
+      '<div class="hv-stats">' + stat(rvs, "fondos de renta variable") + stat(rfs, "fondos de renta fija") + stat(ETFF.length, "ETF") + stat(ng, "gestoras") + (dt ? stat(dt, "último dato") : "") + "</div></header>";
   }
   function searchHtml() {
     return '<div class="search big">' + icon() + '<input id="q" type="search" placeholder="Buscar fondo por nombre o ISIN" autocomplete="off" aria-label="Buscar fondo"></div><div class="results" id="res"></div>';
