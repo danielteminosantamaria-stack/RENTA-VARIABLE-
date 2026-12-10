@@ -1111,3 +1111,6 @@ html.dark #app .cmpclose:hover { background: #1b2029; }
 /* Nota diaria: números de los temas en granate */
 #app .nnum { background: linear-gradient(135deg,#a3263c,#851a2e 45%,#4e0f1c) !important; color: #fff !important; }
 html.dark #app .nnum { background: linear-gradient(135deg,#d9506a,#7d1c30) !important; }
+
+/* Nota diaria: tarjetas de índices sin negritas */
+#app .ntile > span, #app .ntile b, #app .ntile em { font-weight: 400 !important; }
