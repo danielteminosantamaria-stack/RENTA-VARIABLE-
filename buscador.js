@@ -63,6 +63,17 @@
     draw();
   }
 
+  function viewCategoria(app, setTitle, name) {
+    var u = UI(), list = FUNDS.filter(function (f) { return f.c === name; });
+    if (!list.length) { setTitle("Categoría no encontrada"); app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Categoría no encontrada</h1><p class="sub">No hay fondos en la categoría ' + esc(name) + '.</p>' + (u.footer ? u.footer("rv") : ""); return; }
+    setTitle(name);
+    var et = list.filter(function (f) { return f.t === "etf"; }).length;
+    app.innerHTML = '<div class="topbar"><a href="javascript:history.back()">← Volver</a></div><div class="fhead gh"><div><h1>' + esc(name) + '</h1><p class="muted">' + list.length + (et === list.length ? " ETF" : et ? " fondos y ETF" : list.length === 1 ? " fondo" : " fondos") + " de la categoría en seguimiento</p></div></div>" +
+      '<div id="gbody"></div>' + (u.footer ? u.footer("rv") : "");
+    function draw() { var t = fundTable(list, GS, draw), el = document.getElementById("gbody"); el.innerHTML = t.html; t.bind(el); }
+    draw();
+  }
+
   // ---------- buscador global ----------
   var ov = null, inp = null, resEl = null, items = [], cur = -1;
   function build() {
@@ -149,5 +160,5 @@
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#gbtn")) { e.preventDefault(); open(); } });
   window.addEventListener("hashchange", function () { if (ov && !ov.hidden) close(); });
 
-  window.BUSCA = { gestora: viewGestora, open: open };
+  window.BUSCA = { gestora: viewGestora, categoria: viewCategoria, open: open };
 })();

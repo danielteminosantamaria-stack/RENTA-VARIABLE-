@@ -804,7 +804,7 @@
       return t;
     })();
     html += '<header class="fhero"><span class="flogo big">' + logoOrInit(f.g) + '</span><div class="fhm"><h1 class="h1star">' + esc(f.n) + ' <span class="isin" data-isin="' + esc(f.id) + '" title="Copiar ISIN" role="button" tabindex="0">' + esc(f.id) + "</span></h1>" +
-      '<p class="fchips"><a class="fchip" href="#/gestora/' + encodeURIComponent(f.g) + '">' + esc(f.g) + '</a><span class="fchip alt">' + esc(f.c) + '</span><span class="fchip ' + f.t + '">' + (f.t === "rf" ? "Renta fija" : f.t === "etf" ? "ETF" : "Renta variable") + "</span>" +
+      '<p class="fchips"><a class="fchip" href="#/gestora/' + encodeURIComponent(f.g) + '">' + esc(f.g) + '</a><a class="fchip alt" href="#/categoria/' + encodeURIComponent(f.c) + '">' + esc(f.c) + '</a><span class="fchip ' + f.t + '">' + (f.t === "rf" ? "Renta fija" : f.t === "etf" ? "ETF" : "Renta variable") + "</span>" +
       (f.stars ? '<span class="fchip star">' + "★".repeat(f.stars) + "</span>" : "") + (f.idx ? '<span class="fchip">Indexado</span>' : "") + (f.nd ? '<span class="fchip vl">VL ' + esc(String(f.nd).slice(0, 5)) + "</span>" : "") + "</p>" + (vd ? '<p class="fverd">' + esc(vd) + "</p>" : "") +
       (fsg ? '<p class="fsgs"><a href="#/estado">Sigmas</a>' + fsg + "</p>" : "") + "</div></header>";
     html += '<div class="row tools2" id="fundtools"></div><div class="kpis">' +
@@ -4472,6 +4472,7 @@
     if (p[0] === "media") return viewMedia();
     if (p[0] === "etfs") { location.replace("#/etf"); return; }
     if (p[0] === "accion" && p[1]) return viewStock(decodeURIComponent(p[1]));
+    if (p[0] === "categoria" && p[1] && window.BUSCA) return window.BUSCA.categoria(app, setTitle, decodeURIComponent(p[1]));
     if (p[0] === "gestora" && p[1] && window.BUSCA) return window.BUSCA.gestora(app, setTitle, decodeURIComponent(p[1]));
     if (p[0] === "acceso") { location.replace("#/"); return; }
     if (p[0] === "amplitud") return viewAmplitud();
