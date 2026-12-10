@@ -771,3 +771,8 @@ html.dark #app .medempty { border-color: #2f3239; }
 #app .list a:hover em { text-decoration: underline; text-underline-offset: 3px; }
 #app .list a .tln { gap: 10px; }
 #app .list a .num, #app .list a > span:last-child { font-size: 12.5px; }
+
+/* Mapa de resultados: degradado continuo rojo y verde */
+#app .smt { background-image: linear-gradient(155deg, rgba(255,255,255,.30), rgba(255,255,255,0) 62%) !important; border-radius: 4px; }
+#app .smleg2 { align-items: center; gap: 12px !important; font-weight: 400 !important; font-size: 12.5px !important; }
+#app .smleg2 .smbar { width: 260px; max-width: 60vw; height: 10px; border-radius: 6px; border: 1px solid rgba(10,10,10,.12); display: inline-block; }
