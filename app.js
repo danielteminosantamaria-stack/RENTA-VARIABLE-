@@ -3967,7 +3967,7 @@
     var T = window.TECNICO || {};
     app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Análisis técnico del mes</h1><p class="sub">' + (T.fecha ? esc(T.fecha) : "") + "</p>" +
       (T.texto ? '<p class="note" style="margin-top:0">' + esc(T.texto) + "</p>" : "") +
-      ((T.imagenes || []).length ? T.imagenes.map(function (x) { return '<h2 class="sec">' + esc(x.titulo || "") + '</h2><a class="tecimg" href="' + esc(x.src) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img src="' + esc(x.src) + '" alt="Gráfico: ' + esc(x.titulo || "análisis técnico") + '" loading="lazy"></a>'; }).join("") : '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay análisis técnico publicado.</div>') +
+      ((T.imagenes || []).length ? T.imagenes.map(function (x) { return '<details class="block gdet tecdet" open><summary>' + esc(x.titulo || "") + '</summary><a class="tecimg" href="' + esc(x.src) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img src="' + esc(x.src) + '" alt="Gráfico: ' + esc(x.titulo || "análisis técnico") + '" loading="lazy"></a></details>'; }).join("") : '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay análisis técnico publicado.</div>') +
       '<p class="note">Lectura de datos, no constituye asesoramiento personalizado.</p>' + footer("rv");
   }
   function macroBlock() {

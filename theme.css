@@ -1151,3 +1151,5 @@ html.dark #app .nnum { background: linear-gradient(135deg,#d9506a,#7d1c30) !impo
 #app .vrow ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 #app .vrow li { position: relative; padding-left: 12px; font-size: 12.5px; line-height: 1.5; color: var(--ink, #111114); }
 #app .vrow li::before { content: ""; position: absolute; left: 0; top: .62em; width: 4px; height: 4px; border-radius: 50%; background: linear-gradient(135deg,#a3263c,#4e0f1c); }
+#app details.tecdet { margin-top: 14px; }
+#app details.tecdet > a.tecimg { margin: 0; padding: 0 16px 16px; }
