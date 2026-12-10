@@ -894,7 +894,10 @@
     TB.res += '<section class="block"><h3>Evolución reciente</h3><dl class="facts">' +
       [["1 día", r.d1], ["1 semana", r.w1], ["1 mes", r.m1], ["3 meses", r.m3], ["6 meses", r.m6]].map(function (x) {
         return fact(x[0], ret(x[1]));
-      }).join("") + "</dl></section>";
+      }).join("") +
+      (f.cre ? fact("Fecha de creación", esc(f.cre)) : "") +
+      (f.aum ? fact("Patrimonio del fondo", money(f.aum)) : "") +
+      (f.nav ? fact("Valor liquidativo", money2(f.nav) + ' <span class="muted">(' + esc(f.nd) + ")</span>") : "") + "</dl></section>";
 
     // Frente a su categoría
     (function () {
@@ -908,16 +911,8 @@
     })();
 
     // Datos generales
-    TB.res += '<section class="block"><h3>Datos generales</h3><dl class="facts">' +
-      fact("Categoría Morningstar", esc(f.c)) + fact("Gestora", esc(f.g)) +
-      (f.stars ? fact("Rating Morningstar", stars(f.stars)) : "") +
-      (f.cre ? fact("Fecha de creación", esc(f.cre)) : "") +
-      (f.aum ? fact("Patrimonio del fondo", money(f.aum)) : "") +
-      (f.aumc ? fact("Patrimonio de la clase", money(f.aumc)) : "") +
-      (f.nav ? fact("Valor liquidativo", money2(f.nav) + ' <span class="muted">(' + esc(f.nd) + ")</span>") : "") + "</dl></section>";
-
     var cm = (window.COMMENTS && window.COMMENTS[f.id]) || [];
-    TB.res += '<section class="block"><h3>Comentarios de la gestora</h3>' + (cm.length
+    TB.res += '<section class="block wide"><h3>Comentarios de la gestora</h3>' + (cm.length
       ? cm.map(function (c) { return '<div class="comment"><p class="cm-h"><b>' + esc(c.d || "") + "</b>" + (c.s ? " · " + esc(c.s) : "") + '</p>' + (c.secs ? '<div class="cm-secs">' + c.secs.map(function (x) { return '<div class="cm-sec"><h4>' + esc(x.h) + "</h4><p>" + esc(x.t) + "</p></div>"; }).join("") + "</div>" : '<p class="cm-t">' + esc(c.t || "") + "</p>") + "</div>"; }).join("")
       : '<p class="muted">Todavía no hay comentarios de la gestora para este fondo.</p>') + "</section>";
     var TABS = [["res", "Resumen"], ["ris", "Riesgo"], ["car", "Cartera"]].filter(function (t) { return TB[t[0]]; });
