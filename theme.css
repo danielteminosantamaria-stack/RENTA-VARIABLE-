@@ -1165,3 +1165,9 @@ html.dark #app .nnum { background: linear-gradient(135deg,#d9506a,#7d1c30) !impo
 
 /* Amplitud: dos gráficos por fila en pantallas anchas */
 @media (min-width: 1250px) { #app .amp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 20px !important; align-items: start; } #app .amp-grid .amp-card { padding: 16px 18px !important; min-width: 0; } }
+
+/* Inicio: tarjetas en granate en lugar de azul */
+#app .tiles .tile:nth-child(n) .ico { color: #851a2e !important; }
+#app .tiles .tile::after { background: linear-gradient(90deg, #d9a0ab, #851a2e) !important; }
+#app .tiles .tile:nth-child(n):hover .ico { background: rgba(133,26,46,.08) !important; border-color: rgba(133,26,46,.35) !important; color: #851a2e !important; }
+#app .tiles .tile:hover .arrow { color: #851a2e !important; }
