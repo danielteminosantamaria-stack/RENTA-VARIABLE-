@@ -2862,7 +2862,7 @@
     if (!bld) bldReset("moderado", false);
     var GC = { "Renta fija": "g-rf", "Renta variable": "g-rv" }, GN = { "Renta fija": "Renta fija", "Renta variable": "Renta variable" };
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><header class="phero"><h1>Construir cartera</h1>' +
-      '<p class="sub">Cuatro pasos: datos y perfil, reparto por categoría, fondos de cada categoría y resultado. La zona marcada en cada barra es la horquilla recomendada para el perfil.</p></header>' +
+      '</header>' +
       '<p class="bstep"><i>1</i>Datos y perfil</p><div class="bhead"><label class="fld"><span class="muted">Nombre de la cartera</span><input class="inp" id="bname" maxlength="80" placeholder="Por ejemplo, Cartera cliente" value="' + esc(bld.name) + '"></label>' +
       '<label class="fld"><span class="muted">Importe (€)</span><input class="inp amt" id="bamt" type="number" min="0" step="1000" placeholder="Opcional" value="' + (bld.amount || "") + '"></label>' +
       '<div class="fld"><span class="muted">Perfil</span><div class="seg" role="group" aria-label="Perfil">' + Object.keys(BPROF).map(function (k) {
