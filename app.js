@@ -3703,7 +3703,7 @@
     var ab = list.map(function (f) { return isNum(f.ret && f.ret[P[0]]) ? Math.abs(f.ret[P[0]]) : null; }).filter(isNum).sort(function (a, b) { return a - b; }), RM = Math.max(ab[Math.floor(ab.length * 0.9)] || 0, 0.3);
     var groups = {};
     list.forEach(function (f) {
-      var m = pnum(String(f.aum || "").replace(/,/g, "")), v = 1 + Math.min(2, Math.log(Math.max(isNum(m) ? m : 100, 10)) / Math.LN10 / 2); // tamaño suave: el mayor no pasa de 3 veces el menor, para que todos los nombres quepan
+      var v = 1; // tamaño suave: el mayor no pasa de 3 veces el menor, para que todos los nombres quepan
       var gk = (list.some(function (z) { return z.t === "etf"; }) && list.some(function (z) { return z.t !== "etf"; }) && f.t === "etf" ? "ETF · " : "") + (f.c || "Otros"); (groups[gk] = groups[gk] || []).push({ v: v, f: f, s: esSig(f, P) });
     });
     var G = Object.keys(groups).map(function (k) { return { v: groups[k].reduce(function (a, b) { return a + b.v; }, 0), k: k, items: groups[k] }; });
@@ -3720,7 +3720,7 @@
     });
     el.style.height = H + "px"; el.innerHTML = html;
     var th = document.getElementById("smth");
-    if (th) th.textContent = (byR ? "Casi igual: entre " + nf(-RM / 6, 1) + "% y +" + nf(RM / 6, 1) + "%. Fuerte: más de " + nf(RM * 2 / 3, 1) + "% arriba o abajo. " : "Casi igual: entre -0,5 y +0,5 sigmas. Fuerte: más de 2 sigmas. ") + "Rojo es caída y verde es subida; cuanto más oscuro, más fuerte. Cada recuadro es un fondo o ETF agrupado por categoría y su tamaño depende del patrimonio. Pulsa en uno para abrir su ficha.";
+    if (th) th.textContent = (byR ? "Casi igual: entre " + nf(-RM / 6, 1) + "% y +" + nf(RM / 6, 1) + "%. Fuerte: más de " + nf(RM * 2 / 3, 1) + "% arriba o abajo. " : "Casi igual: entre -0,5 y +0,5 sigmas. Fuerte: más de 2 sigmas. ") + "Rojo es caída y verde es subida; cuanto más oscuro, más fuerte. Cada recuadro es un fondo o ETF agrupado por categoría y todos tienen el mismo tamaño. Pulsa en uno para abrir su ficha.";
   }
   function viewEstado() {
     setTitle("Estado de fondos");
