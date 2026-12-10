@@ -4616,6 +4616,7 @@
       try { history.replaceState(st, ""); } catch (e) { /* sin historial */ }
     }
     cur = st.k; curHash = location.hash || "#/";
+    app.classList.toggle("compacto", /^#\/acci/.test(curHash));
     route();
     if (saved) {
       var back = function () {
