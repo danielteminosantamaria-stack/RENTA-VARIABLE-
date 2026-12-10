@@ -619,3 +619,13 @@ html .site .logo .lmark path, html.dark .site .logo .lmark path { stroke: #fff !
 #app .heat td, #app .heat td.best { font-weight: 400 !important; }
 #app .heat td.best { background: rgba(10,10,10,.06) !important; }
 #app .heat td:not(.best) { background: transparent !important; }
+
+/* Selector de vista del comparador: más compacto y sin negrita */
+#app .cmpf-top { padding: 4px 8px !important; gap: 6px !important; min-height: 0 !important; }
+#app .cmpf-t { font-weight: 400 !important; font-size: 11.5px !important; color: #6e6a76 !important; }
+#app .cmpf-pre { gap: 2px !important; }
+#app .cmpf-pre button { font-weight: 400 !important; font-size: 11.5px !important; padding: 3px 9px !important; min-height: 0 !important; height: auto !important; line-height: 1.3 !important; }
+#app .cmpf-pre button.on, #app .cmpf-pre button[aria-pressed="true"], #app .cmpf-pre button.act { font-weight: 500 !important; }
+#app .cmpf-more { font-weight: 400 !important; font-size: 11.5px !important; padding: 3px 9px !important; min-height: 0 !important; height: auto !important; line-height: 1.3 !important; }
+#app .cmpf-more b, #app .cmpf-h, #app .cf { font-weight: 400 !important; }
+#app .cmpf-more b { font-size: 10.5px !important; color: #6e6a76 !important; }
