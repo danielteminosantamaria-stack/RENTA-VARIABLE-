@@ -492,3 +492,19 @@ html:not(.dark) #app .fundpg .bar .fill.neg { background: linear-gradient(90deg,
 #app .fundpg details.how { display: none !important; }
 
 #app .fundpg dl.facts dt.fsep, #app .fundpg dl.facts dd.fsep { padding: 0 !important; height: 14px; border-bottom: 1px solid #111114 !important; }
+
+/* Ampliar paneles a pantalla completa */
+#app .xp-host { position: relative; }
+#app .xpbtn { position: absolute; top: 10px; right: 10px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 1px solid rgba(10,10,10,.16); border-radius: 8px; background: #fff; color: #111114; font: 600 12px/1 var(--body, inherit); cursor: pointer; opacity: .55; transition: opacity .15s; }
+#app .xp-host:hover > .xpbtn, #app .xpbtn:focus-visible, #app .xp-full > .xpbtn { opacity: 1; }
+#app .xpbtn:hover { border-color: #111114; }
+@media (hover: none) { #app .xpbtn { opacity: 1; } }
+#app .xp-full { position: fixed !important; inset: 0 !important; z-index: 1000 !important; width: auto !important; max-width: none !important; margin: 0 !important; border-radius: 0 !important; border: 0 !important; background: #fff !important; padding: 56px 5vw 40px !important; overflow: auto !important; box-sizing: border-box; }
+#app .xp-full > .xpbtn { position: fixed; top: 14px; right: 16px; }
+#app .xp-full svg[viewBox] { max-width: none !important; max-height: none !important; width: 100% !important; height: auto !important; }
+body.xp-lock { overflow: hidden; }
+@media print { #app .xpbtn { display: none !important; } }
+body.xp-lock main#app, body.xp-lock #app { transform: none !important; animation: none !important; filter: none !important; will-change: auto !important; contain: none !important; }
+body.xp-lock main#app { z-index: 1000; position: relative; }
+.xp-nt { transform: none !important; animation: none !important; filter: none !important; will-change: auto !important; contain: none !important; perspective: none !important; }
+#app .xp-full .scat-plot { height: min(60vh, 620px) !important; aspect-ratio: auto !important; }

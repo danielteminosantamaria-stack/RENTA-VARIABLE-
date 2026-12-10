@@ -4569,6 +4569,38 @@
     new MutationObserver(sched).observe(app, { childList: true, subtree: true });
     window.addEventListener("resize", function () { clearTimeout(tm); tm = setTimeout(sched, 120); });
   })();
+  // botón para ampliar cualquier panel con gráfico o tabla a pantalla completa
+  (function () {
+    var open = -1, busy = false, pend = false;
+    var IC_O = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+    var IC_C = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    function panels() { return [].slice.call(app.querySelectorAll(".chart-card, section.block")).filter(function (p) { return p.querySelector("svg[viewBox], table, .scat-plot") && !p.parentNode.closest(".chart-card, section.block"); }); }
+    function setBtn(p, on) { var b = p.querySelector(":scope > .xpbtn"); if (b) { b.innerHTML = on ? IC_C + "<span>Cerrar</span>" : IC_O; b.setAttribute("aria-label", on ? "Cerrar pantalla completa" : "Ver a pantalla completa"); b.title = b.getAttribute("aria-label"); } }
+    function free(p) { for (var n = p.parentElement; n && n !== document.body; n = n.parentElement) { var s = getComputedStyle(n); if (s.transform !== "none" || s.filter !== "none" || s.contain !== "none" || s.perspective !== "none" || /transform|filter/.test(s.willChange)) n.classList.add("xp-nt"); } }
+    function relayout() { window.dispatchEvent(new Event("resize")); }
+    function close() { open = -1; document.body.classList.remove("xp-lock"); [].slice.call(app.querySelectorAll(".xp-full")).forEach(function (p) { p.classList.remove("xp-full"); setBtn(p, false); }); [].slice.call(document.querySelectorAll(".xp-nt")).forEach(function (n) { n.classList.remove("xp-nt"); }); relayout(); }
+    function scan() {
+      pend = false; busy = true;
+      var ps = panels();
+      ps.forEach(function (p, i) {
+        if (!p.querySelector(":scope > .xpbtn")) {
+          var b = document.createElement("button"); b.type = "button"; b.className = "xpbtn"; p.insertBefore(b, p.firstChild); p.classList.add("xp-host"); setBtn(p, false);
+        }
+        if (open === i && !p.classList.contains("xp-full")) { free(p); p.classList.add("xp-full"); setBtn(p, true); document.body.classList.add("xp-lock"); relayout(); }
+      });
+      if (open >= ps.length) close();
+      busy = false;
+    }
+    app.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest(".xpbtn"); if (!b) return;
+      var p = b.parentNode, ps = panels(), i = ps.indexOf(p);
+      if (p.classList.contains("xp-full")) { close(); return; }
+      close(); open = i; free(p); p.classList.add("xp-full"); setBtn(p, true); document.body.classList.add("xp-lock"); relayout();
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && open !== -1) close(); });
+    window.addEventListener("hashchange", function () { open = -1; document.body.classList.remove("xp-lock"); });
+    new MutationObserver(function () { if (busy || pend) return; pend = true; requestAnimationFrame(scan); }).observe(app, { childList: true, subtree: true });
+  })();
   window.addEventListener("hashchange", navigate);
   navigate();
 })();
