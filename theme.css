@@ -998,3 +998,6 @@ html.dark #app :is(.bpage, .pfpg) .fundpg .legv li[style*="#111114"]::before { b
 #app .cmpx .csect .chev { width: 8px; height: 8px; margin-right: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
 #app .cmpx .csec.shut .chev { transform: rotate(-45deg); }
 #app .cmpx .csec.shut tr:not(.grp) { display: none; }
+
+/* comparador: tabla sin negritas */
+#app .cmpx table *, #app .cmpx table th, #app .cmpx table td { font-weight: 400 !important; }
