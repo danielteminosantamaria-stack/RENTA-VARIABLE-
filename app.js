@@ -1527,7 +1527,22 @@
       h += '<div class="search tight">' + icon() + '<input id="cq" type="search" autocomplete="off" placeholder="Añadir fondo por nombre o ISIN" aria-label="Añadir fondo"></div><div class="results cmpres" id="cres"></div>';
     }
     function topSh(list, k) { return list.filter(function (x) { return x.sharpe && isNum(x.sharpe[1]); }).sort(function (a, b) { return b.sharpe[1] - a.sharpe[1]; }).slice(0, k).map(function (x) { return x.id; }); }
-    var QS = [["Los 4 mejores de renta variable por Sharpe", topSh(FUNDS.filter(function (x) { return x.t === "rv" && !x.idx; }), 4)], ["Los 4 mejores de renta fija por Sharpe", topSh(FUNDS.filter(function (x) { return x.t === "rf"; }), 4)], ["Los 4 mejores ETF por Sharpe", topSh(ETFF, 4)]];
+    function topBy(list, val, k, asc) { return list.filter(function (x) { return isNum(val(x)); }).sort(function (a, b) { return asc ? val(a) - val(b) : val(b) - val(a); }).slice(0, k).map(function (x) { return x.id; }); }
+    var RVN = FUNDS.filter(function (x) { return x.t === "rv" && !x.idx; }), RFN = FUNDS.filter(function (x) { return x.t === "rf"; });
+    var QS = [
+      ["Los 4 mejores de renta variable por Sharpe", topSh(RVN, 4)],
+      ["Los 4 mejores de renta fija por Sharpe", topSh(RFN, 4)],
+      ["Los 4 mejores ETF por Sharpe", topSh(ETFF, 4)],
+      ["Los 4 de renta variable que más rentan a 3 años", topBy(RVN, function (x) { return x.ret && x.ret.y3; }, 4)],
+      ["Los 4 de renta variable con menos volatilidad", topBy(RVN, function (x) { return x.vol && x.vol[1]; }, 4, true)],
+      ["Los 4 de renta variable que menos han caído", topBy(RVN, function (x) { return x.dd && x.dd[1]; }, 4)],
+      ["Los 4 de renta variable con mejor alpha", topBy(RVN, function (x) { return x.alpha; }, 4)],
+      ["Los 4 de renta variable más fuertes este mes", topBy(RVN, function (x) { return x.ret && x.ret.m1; }, 4)],
+      ["Los 4 de renta fija con mayor TIR", topBy(RFN, function (x) { return x.tir; }, 4)],
+      ["Los 4 de renta fija con menor duración", topBy(RFN, function (x) { return isNum(x.dur) && x.dur > 0 ? x.dur : null; }, 4, true)],
+      ["Los 4 ETF que más suben en el año", topBy(ETFF, function (x) { return x.ret && x.ret.ytd; }, 4)],
+      ["Los 4 fondos con 5 estrellas y mejor Sharpe", topSh(FUNDS.filter(function (x) { return x.stars === 5 && !x.idx; }), 4)]
+    ].filter(function (q) { return q[1].length >= 2; });
     h += fs.length >= 2 ? cmpPicker(fs) + '<div id="cmpbody">' + cmpBody(fs) + "</div>" : '<p class="muted" style="margin-top:20px">Añade al menos 2 fondos para compararlos, o empieza por un ejemplo:</p><div class="cmpqs">' + QS.map(function (q) { return '<a class="btn ghost" href="' + hashFor(q[1]) + '">' + esc(q[0]) + "</a>"; }).join("") + "</div>";
     app.innerHTML = h + footer("rv");
     if (fs.length >= 2) cmpWire(fs);
@@ -3534,6 +3549,7 @@
   }
   // Sigmas calculadas en vivo con los datos de la web: rentabilidad del periodo entre la volatilidad normal del fondo para ese periodo
   var ESP = [["d1", "Día", 252, "D"], ["w1", "Semana", 52, "S"], ["m1", "Mes", 12, "M"], ["m3", "3 meses", 4, "3M"]];
+  var ESP_ALL = ESP.concat([["m6", "6 meses", 2, "6M"], ["y1", "1 año", 1, "1A"], ["y3", "3 años", 1, "3A"], ["y5", "5 años", 1, "5A"], ["y10", "10 años", 1, "10A"]]);
   function esPer(k) { for (var i = 0; i < ESP.length; i++) if (ESP[i][0] === k) return ESP[i]; return ESP[1]; }
   function esVol(f) { var v = f.vol && (isNum(f.vol[1]) ? f.vol[1] : f.vol[0]); return isNum(v) && v > 0 ? v : null; }
   function esSig(f, p) { var r = f.ret && f.ret[p[0]], v = esVol(f); return isNum(r) && v !== null ? r / (v / Math.sqrt(p[2])) : null; }
@@ -3736,7 +3752,7 @@
       var items = rows.filter(function (x) { return x.f.t === g[0] && (!ESS2.f || (x.s !== null && (ESS2.f === "dn" ? x.s <= -SIG_MIN : x.s >= SIG_MIN))); });
       function cval(x) {
         if (ESS2.c === "s") return x.s; if (ESS2.c === "r") return x.r;
-        var q = null; ESP.forEach(function (p) { if (p[0] === ESS2.c) q = p; }); return q ? esSig(x.f, q) : null;
+        var q = null; ESP_ALL.forEach(function (p) { if (p[0] === ESS2.c) q = p; }); return q ? esSig(x.f, q) : null;
       }
       items.sort(function (a, b) {
         if (ESS2.c) {
@@ -3749,15 +3765,16 @@
         if (x === null && y === null) return 0; if (x === null) return 1; if (y === null) return -1;
         return ESS2.o === "up" ? y - x : x - y;
       });
-      h += '<h2 class="sec">' + g[1] + ' <small class="muted">' + items.length + (g[0] === "etf" ? " ETF" : " fondos") + '</small></h2><div class="table-wrap"><table class="es2t2"><thead><tr><th scope="col">Fondo</th>' + sth("s", "Sigma " + P[1].toLowerCase()) + sth("r", P[1]) + ESP.map(function (p) { return sth(p[0], p[1]); }).join("") + '</tr></thead><tbody>' +
+      h += '<details class="es2grp" data-g="' + g[0] + '"' + (ESS2.open && ESS2.open[g[0]] ? " open" : "") + '><summary><h2 class="sec">' + g[1] + ' <small class="muted">' + items.length + (g[0] === "etf" ? " ETF" : " fondos") + ' · sigmas de todos los plazos</small><i class="nchev" aria-hidden="true"></i></h2></summary><div class="table-wrap"><table class="es2t2"><thead><tr class="es2gh"><th scope="col"></th><th scope="col"></th><th scope="col" colspan="' + ESP_ALL.length + '">Sigmas por plazo</th></tr><tr><th scope="col">Fondo</th>' + sth("r", "Rent. " + P[1].toLowerCase()) + ESP_ALL.map(function (p) { return sth(p[0], p[1]); }).join("") + '</tr></thead><tbody>' +
         items.map(function (x) {
           var f = x.f;
           return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><div class="fw"><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ftxt"><b>' + esc(f.n) + "</b><small>" + gLine(f) + (gLine(f) ? " · " : "") + vlTag(f).replace(/^\s*·\s*/, "") + "</small></span></div></td>" +
-            "<td>" + sg(x.s) + "</td><td>" + ret(x.r) + "</td>" +
-            ESP.map(function (p) { return "<td>" + sg(esSig(f, p)) + "</td>"; }).join("") + "</tr>";
-        }).join("") + "</tbody></table></div>";
+            "<td>" + ret(x.r) + "</td>" +
+            ESP_ALL.map(function (p) { return "<td>" + sg(esSig(f, p)) + "</td>"; }).join("") + "</tr>";
+        }).join("") + "</tbody></table></div></details>";
     });
     app.innerHTML = h + footer("rv");
+    Array.prototype.forEach.call(document.querySelectorAll("details.es2grp"), function (d) { d.addEventListener("toggle", function () { ESS2.open = ESS2.open || {}; ESS2.open[d.getAttribute("data-g")] = d.open; }); });
     Array.prototype.forEach.call(document.querySelectorAll(".smm"), function (b) { b.addEventListener("click", function () { ESS2.m = b.getAttribute("data-m"); viewEstado(); }); });
     var smEl = document.getElementById("smap");
     if (smEl) { sigMap(smEl, shown, P); var smW = smEl.clientWidth; window.onresize = function () { var e = document.getElementById("smap"); if (e && Math.abs(e.clientWidth - smW) > 20) { smW = e.clientWidth; sigMap(e, shown, P); } }; }
