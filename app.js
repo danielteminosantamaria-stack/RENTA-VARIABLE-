@@ -2026,7 +2026,7 @@
   function viewPortfolios() {
     setTitle("Carteras");
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Carteras</h1>' +
-      '<p class="sub">Crea carteras con fondos de la web y sigue su rentabilidad y riesgo. Las carteras se guardan solo en este navegador, no se envían a ningún sitio. Usa Exportar carteras para guardar una copia.</p>';
+      '';
     h += '<div class="pf-grid">' + (PF.length ? PF.map(function (p) {
       var a = wAvg(p, function (f) { return f.ret.ytd; });
       return '<a class="pfcard" href="#/cartera/' + encodeURIComponent(p.id) + '"><b>' + esc(p.name) + "</b><small>" + p.lines.length +
