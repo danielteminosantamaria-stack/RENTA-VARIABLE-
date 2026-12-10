@@ -549,3 +549,32 @@ body.xp-lock main#app { z-index: 1000; position: relative; }
 #app .es2t2 td.fund { text-align: left; }
 #app .es2t2 td, #app .es2t2 th { padding-left: 9px !important; padding-right: 9px !important; }
 #app .es2t2 td.fund { min-width: 230px; max-width: 260px; }
+
+/* Comparador más limpio: sin colores de cabecera, sin barras, menos ruido */
+#app .cmpc { border: 1px solid rgba(10,10,10,.14) !important; border-top: 1px solid rgba(10,10,10,.14) !important; box-shadow: none !important; padding: 18px 20px !important; }
+#app .cmpc .cmpc-i { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 4px; }
+#app .cmpc .cat { border: 0 !important; background: none !important; padding: 0 !important; font-size: 12px; color: #111114; opacity: .75; }
+#app .cmpc .cst { font-size: 11px; opacity: .8; }
+#app .cmpc .cmpc-big { margin: 14px 0 10px; text-align: left; }
+#app .cmpc .cmpc-big b { font-size: 28px !important; font-weight: 700; letter-spacing: -.02em; }
+#app .cmpc .cmpc-big span { display: block; font-size: 12px; color: #111114; opacity: .7; margin-top: 2px; }
+#app .cmpc dl { border: 0 !important; border-top: 1px solid rgba(10,10,10,.1) !important; padding-top: 10px; }
+#app .cmpc dl > div { border: 0 !important; text-align: left; }
+#app .cmpc dl dt { font-size: 11px; opacity: .7; }
+#app .cmpc dl dd { font-size: 14.5px; font-weight: 600; }
+#app .cmpc .cmpc-b { display: none !important; }
+#app .cmpx table th.ch { border-top: 0 !important; box-shadow: none !important; }
+#app .cmpx table { border-top: 0 !important; }
+#app .cmpx table thead tr { background: transparent !important; }
+#app .cmpx .cbar, #app .cmpx .msplit { display: none !important; }
+#app .cmpx table td.best { background: rgba(10,10,10,.045) !important; }
+#app .cmpx table tbody td:not(.lb) { padding: 13px 16px !important; border-top: 1px solid rgba(10,10,10,.07) !important; }
+#app .cmpx table td.lb { border-top: 1px solid rgba(10,10,10,.07) !important; font-weight: 500; }
+#app .cmpx table tr.sec td, #app .cmpx table tr.sec th { padding: 22px 4px 8px !important; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; opacity: .75; }
+#app .cmpx table tr.sec svg { display: none; }
+#app .cmpx .cmpkey { display: none; }
+#app .cmpx table th.ch .cq { opacity: .45; }
+#app .cmpx table .cv .num { font-size: 14px; }
+#app .cmpx table th.lb, #app .cmpx table thead th { border-top: 0 !important; box-shadow: none !important; background-image: none !important; }
+#app .cmpx table td[colspan] svg, #app .cmpx table th[colspan] svg { display: none !important; }
+#app .cmpx table, #app .cmpx { border-top: 0 !important; }
