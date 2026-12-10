@@ -252,6 +252,7 @@
     P("tir", "TIR", "Cartera", function (f) { return f.tir; }, { u: "%", d: 2, only: "rf" }),
     P("dur", "Duración", "Cartera", function (f) { return f.dur; }, { d: 2, only: "rf" }),
     P("cal", "Calidad", "Cartera", function (f) { return f.cal; }, { txt: 1, only: "rf" }),
+    P("d1", "1 día", "Rentabilidad", function (f) { return f.ret.d1; }, RET),
     P("w1", "1 semana", "Rentabilidad", function (f) { return f.ret.w1; }, RET),
     P("m1", "1 mes", "Rentabilidad", function (f) { return f.ret.m1; }, RET),
     P("m3", "3 meses", "Rentabilidad", function (f) { return f.ret.m3; }, RET),
@@ -292,9 +293,9 @@
   ];
   var GROUPS = ["Rentabilidad", "Ratios", "Riesgo", "Distribución", "Cartera", "Otros"];
   var DEFAULTS = {
-    rf: ["dur", "cal", "ytd", "y1", "y3", "y5", "y10", "vol1"],
-    rv: ["m1", "ytd", "y3", "sh3", "mar3", "alpha", "vol3"],
-    etf: ["m1", "ytd", "y3", "sh3", "mar3", "alpha", "vol3"]
+    rf: ["d1", "dur", "cal", "ytd", "y1", "y3", "y5", "y10", "vol1"],
+    rv: ["d1", "m1", "ytd", "y3", "sh3", "mar3", "alpha", "vol3"],
+    etf: ["d1", "m1", "ytd", "y3", "sh3", "mar3", "alpha", "vol3"]
   };
   function metricsFor(t) { if (t === "etf") t = "rv"; return METRICS.filter(function (m) { return !m.only || m.only === t; }); }
   function metric(k) { for (var i = 0; i < METRICS.length; i++) if (METRICS[i].k === k) return METRICS[i]; return null; }
