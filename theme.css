@@ -975,3 +975,6 @@ html.dark #app :is(.bpage, .pfpg) .fundpg .legv li[style*="#111114"]::before { b
 #app :is(.bpage, .pfpg) .fundpg .donut i { font-size: 14px; line-height: 1.1; inset: 18px; }
 #app :is(.bpage, .pfpg) .fundpg .donut i small { font-size: 9.5px; display: block; }
 #app :is(.bpage, .pfpg) .fundpg .grid2 { align-items: start; }
+
+/* Construir cartera: reparto renta fija / renta variable editable */
+#app .bpage .btl .bpct { font: inherit; color: inherit; width: 4.2ch; box-sizing: content-box; padding: 0 6px; margin-right: 4px; text-align: right; background: transparent; border: 1px solid var(--line, rgba(10,10,10,.16)); border-radius: 6px; }

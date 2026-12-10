@@ -2874,9 +2874,49 @@
       var pr = BPROF[bld.profile], rv = RVB.reduce(function (a, k) { return a + (bld.w[k] || 0); }, 0);
       var rf = ["corto", "corp", "hy"].reduce(function (a, k) { return a + (bld.w[k] || 0); }, 0);
       var ok = rv >= pr.rv[0] && rv <= pr.rv[1];
-      function tile(c, n, w) { return '<div class="btl ' + c + '"><small>' + n + "</small><b>" + nf(w, 0) + "%</b>" + (bld.amount ? "<span>" + nf(bld.amount * w / 100, 0) + " €</span>" : "") + "</div>"; }
-      document.getElementById("bbands").innerHTML = '<div class="bband"><div class="btls">' + tile("g-rf", "Renta fija", rf) + tile("g-rv", "Renta variable", rv) + '</div><div class="stack"><i class="g-rf" style="width:' + rf + '%"></i><i class="g-rv" style="width:' + rv + '%"></i></div>' +
-        '<p class="' + (ok ? "okt" : "badt") + '">Renta variable recomendada para el perfil ' + BPROF[bld.profile].n.toLowerCase() + ": " + pr.rv[0] + " a " + pr.rv[1] + "%. " + (ok ? "Dentro de la horquilla." : "Ahora está fuera.") + "</p></div>";
+      var host = document.getElementById("bbands");
+      if (!host.firstChild) {
+        var tile = function (c, n, g) { return '<div class="btl ' + c + '"><small>' + n + '</small><b><input type="number" class="bpct" min="0" max="100" step="1" inputmode="numeric" data-g="' + g + '" aria-label="Porcentaje de ' + n.toLowerCase() + '">%</b><span data-gm="' + g + '"></span></div>'; };
+        host.innerHTML = '<div class="bband"><div class="btls">' + tile("g-rf", "Renta fija", "rf") + tile("g-rv", "Renta variable", "rv") + '</div><div class="stack"><i class="g-rf"></i><i class="g-rv"></i></div><p></p></div>';
+        host.querySelectorAll("[data-g]").forEach(function (inp) {
+          var base = null;
+          function snap() { base = { w: {}, sel: {} }; BUCKETS.forEach(function (b) { base.w[b.k] = bld.w[b.k] || 0; base.sel[b.k] = bld.sel[b.k].slice(); }); }
+          inp.addEventListener("focus", function () { snap(); inp.select(); });
+          inp.addEventListener("input", function () {
+            var v = parseFloat(inp.value);
+            if (!isFinite(v)) return;
+            if (!base) snap();
+            setSplit(inp.getAttribute("data-g"), Math.max(0, Math.min(100, Math.round(v))), base);
+          });
+          inp.addEventListener("blur", function () { base = null; drawBands(); });
+        });
+      }
+      var val = { rf: rf, rv: rv };
+      host.querySelectorAll("[data-g]").forEach(function (inp) {
+        var g = inp.getAttribute("data-g");
+        if (inp !== document.activeElement) inp.value = Math.round(val[g]);
+        host.querySelector('[data-gm="' + g + '"]').textContent = bld.amount ? nf(bld.amount * val[g] / 100, 0) + " €" : "";
+      });
+      host.querySelector(".stack .g-rf").style.width = rf + "%";
+      host.querySelector(".stack .g-rv").style.width = rv + "%";
+      var msg = host.querySelector("p");
+      msg.className = ok ? "okt" : "badt";
+      msg.textContent = "Renta variable recomendada para el perfil " + BPROF[bld.profile].n.toLowerCase() + ": " + pr.rv[0] + " a " + pr.rv[1] + "%. " + (ok ? "Dentro de la horquilla." : "Ahora está fuera.");
+    }
+    // reparte un porcentaje entre las categorías de un bloque, en la proporción que tenían (o la del perfil si estaban a cero)
+    function spread(keys, total, base) {
+      var src = base.w, sum = keys.reduce(function (a, k) { return a + src[k]; }, 0);
+      if (!sum) { src = BPROF[bld.profile].w; sum = keys.reduce(function (a, k) { return a + (src[k] || 0); }, 0); }
+      var parts = keys.map(function (k) { var x = total * (src[k] || 0) / sum; return { k: k, n: Math.floor(x), r: x - Math.floor(x) }; });
+      var left = total - parts.reduce(function (a, p) { return a + p.n; }, 0);
+      parts.slice().sort(function (a, b) { return b.r - a.r; }).slice(0, left).forEach(function (p) { p.n++; });
+      parts.forEach(function (p) { bld.w[p.k] = p.n; bld.sel[p.k] = base.sel[p.k].slice(); });
+    }
+    function setSplit(g, v, base) {
+      var rfk = BUCKETS.map(function (b) { return b.k; }).filter(function (k) { return RVB.indexOf(k) === -1; });
+      spread(rfk, g === "rf" ? v : 100 - v, base);
+      spread(RVB, g === "rv" ? v : 100 - v, base);
+      drawAll();
     }
     function drawBucket(b) {
       var r = BPROF[bld.profile].r[b.k], w = bld.w[b.k] || 0, el = document.getElementById("bk-" + b.k);
