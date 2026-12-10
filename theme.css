@@ -533,3 +533,6 @@ body.xp-lock main#app { z-index: 1000; position: relative; }
 #app .cmpx table .cbar.two u { border-radius: 0 3px 3px 0 !important; }
 #app .cmpx table .cbar.two u.dn { border-radius: 3px 0 0 3px !important; }
 #app .cmpx table .cbar:not(.two) u { position: static; }
+
+/* Sin desplegables "Cómo se calcula" en ninguna página */
+#app details.how { display: none !important; }
