@@ -1143,3 +1143,11 @@ html.dark #app .nnum { background: linear-gradient(135deg,#d9506a,#7d1c30) !impo
 #app .amp-grid .amp-card { padding: 18px 22px !important; }
 #app .amp-card h3 { padding-bottom: 10px; margin-bottom: 12px; font-size: 14px; }
 #app .amp-card .amp-ex { font-size: 12.5px; margin-bottom: 12px; }
+
+/* Informe de volatilidad: bloques simplificados (título arriba, una frase por línea) */
+#app .vrow { grid-template-columns: minmax(0, 1fr) !important; gap: 5px !important; padding: 12px 0 !important; }
+#app .vrow:first-child { padding-top: 2px !important; }
+#app .vrow .vrl { font-size: 11px !important; font-weight: 500 !important; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+#app .vrow ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+#app .vrow li { position: relative; padding-left: 12px; font-size: 12.5px; line-height: 1.5; color: var(--ink, #111114); }
+#app .vrow li::before { content: ""; position: absolute; left: 0; top: .62em; width: 4px; height: 4px; border-radius: 50%; background: linear-gradient(135deg,#a3263c,#4e0f1c); }

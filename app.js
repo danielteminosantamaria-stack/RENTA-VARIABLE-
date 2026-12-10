@@ -4236,7 +4236,7 @@
     }
     var txt = "";
     function vSent(t) {
-      return String(t).replace(/EE\. UU\./g, "EE. UU.").replace(/\b(p|ej|aprox|etc)\.\s/gi, "$1. ").split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/).map(function (x) { return x.replace(/ /g, " ").trim(); }).filter(Boolean);
+      return String(t).replace(/EE\. ?UU\./g, "EE.\u0001UU.").replace(/\b(p|ej|aprox|etc)\.\s/gi, "$1.\u0001").split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/).map(function (x) { return x.replace(/\u0001/g, " ").trim(); }).filter(Boolean);
     }
     function vGroups(sents, rules, first) {
       var g = {}, order = [];
@@ -4251,7 +4251,7 @@
     }
     function vRows(sents, rules, first, pref) {
       var r = vGroups(sents, rules, first), ord = pref.filter(function (k) { return r.g[k]; }).concat(r.order.filter(function (k) { return pref.indexOf(k) < 0; }));
-      return '<div class="vrows">' + ord.map(function (k) { return '<div class="vrow"><span class="vrl">' + esc(k) + '</span><p>' + esc(r.g[k].join(" ")) + "</p></div>"; }).join("") + "</div>";
+      return '<div class="vrows">' + ord.map(function (k) { return '<div class="vrow"><span class="vrl">' + esc(k) + '</span><ul>' + r.g[k].map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>"; }).join("") + "</div>";
     }
     var VR1 = [["Volatilidad", /\bVVIX\b|\bVIX\b|futuro de|futuros/], ["Catalizador del día", /catalizador|se publica|\bIPC\b|\bNFP\b|agenda|resultados de|reunión del/i],
       ["Gamma y flip", /^(?!Por (arriba|abajo))(?=.*(gamma|G-Flip|Flip))/], ["Resistencias", /^Por arriba|resistencia|Call Wall/i], ["Soportes", /^Por abajo|soporte|Put Wall/i], ["Movimiento esperado", /straddle|movimiento|rango impl/i]];
