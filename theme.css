@@ -908,7 +908,8 @@ html.dark #app .bpage { --bc-rf: #d9d9de; --bc-alt: #7d828c; --bc-rv: #6f8ff0; -
 #app :is(.bpage, .pfpg) .fundpg .bar .fill { height: 100%; border-radius: 4px; background: var(--bc-rv, #2f5bea) !important; }
 #app :is(.bpage, .pfpg) .fundpg .bar .v { text-align: right; font-weight: 500; }
 /* gráfico y métricas */
-#app :is(.bpage, .pfpg) .fundpg svg[viewBox] rect[fill="#3aa070"] { fill: var(--bc-rv, #2f5bea); }
+#app :is(.bpage, .pfpg) .fundpg svg[viewBox] rect[fill="#3aa070"] { fill: #3aa070; }
+#app :is(.bpage, .pfpg) .fundpg svg[viewBox] rect[fill="#b4b4bb"] { fill: #b4b4bb; }
 #app :is(.bpage, .pfpg) .fundpg .xp-host svg[viewBox] { max-height: 230px !important; }
 #app :is(.bpage, .pfpg) .fundpg .note { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
 #app :is(.bpage, .pfpg) .fundpg .mcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
