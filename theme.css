@@ -780,3 +780,9 @@ html.dark #app .medempty { border-color: #2f3239; }
 /* Mapa de resultados: icono pequeño de la gestora */
 #app .smt .smlg { flex: none; margin: 0 0 3px; width: 16px; height: 16px; border-radius: 4px; background: #fff; border: 1px solid rgba(10,10,10,.15); display: grid; place-items: center; overflow: hidden; font-size: 7px; font-weight: 500; color: #0a0a0a !important; line-height: 1; }
 #app .smt .smlg img { width: 12px; height: 12px; object-fit: contain; }
+
+/* Estado: flecha del desplegable junto al título */
+#app details.es2grp > summary h2.sec { display: flex; align-items: center; gap: 8px; }
+#app details.es2grp > summary .nchev { order: 1 !important; margin-left: 2px !important; margin-top: -3px; }
+#app details.es2grp[open] > summary .nchev { margin-top: 3px; }
+#app details.es2grp > summary h2.sec small { order: 2; }
