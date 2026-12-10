@@ -582,3 +582,34 @@ body.xp-lock main#app { z-index: 1000; position: relative; }
 /* Icono de la web en granate degradado (el de la portada) */
 html .site .logo .lmark rect, html.dark .site .logo .lmark rect { fill: url(#lgm) !important; }
 html .site .logo .lmark path, html.dark .site .logo .lmark path { stroke: #fff !important; }
+
+/* Comparador: más compacto y contenido algo más pequeño */
+#app .cmpcards { gap: 10px !important; }
+#app .cmpc { padding: 12px 14px !important; border-radius: 12px !important; }
+#app .cmpc .cmpc-h { gap: 8px; }
+#app .cmpc .cmpc-n { font-size: 13px !important; line-height: 1.3; }
+#app .cmpc .cmpc-h small { font-size: 11px; }
+#app .cmpc .flogo { width: 28px !important; height: 28px !important; flex-basis: 28px !important; font-size: 9px !important; }
+#app .cmpc .cmpc-i { margin: 6px 0 2px; }
+#app .cmpc .cat, #app .cmpc .cst { font-size: 10.5px !important; }
+#app .cmpc .cmpc-big { margin: 8px 0 6px; }
+#app .cmpc .cmpc-big b { font-size: 22px !important; }
+#app .cmpc .cmpc-big span { font-size: 10.5px; margin-top: 0; }
+#app .cmpc dl { padding-top: 6px; gap: 4px; }
+#app .cmpc dl dt { font-size: 10px; }
+#app .cmpc dl dd { font-size: 12.5px; }
+#app .cmpx table th.lb, #app .cmpx table td.lb { font-size: 12px; padding: 7px 8px 7px 4px; }
+#app .cmpx table th.ch { padding: 9px 12px 8px; }
+#app .cmpx table th.ch .cn { font-size: 12px; line-height: 1.25; }
+#app .cmpx table th.ch small { font-size: 10.5px; }
+#app .cmpx table th.ch .flogo { width: 24px !important; height: 24px !important; flex-basis: 24px !important; font-size: 8px !important; }
+#app .cmpx table tbody td:not(.lb) { padding: 7px 12px !important; }
+#app .cmpx table .cv .num, #app .cmpx table td .num { font-size: 12.5px; }
+#app .cmpx table tr.sec td, #app .cmpx table tr.sec th { padding: 12px 4px 4px !important; font-size: 10.5px; }
+#app .cmpx .cmpbar, #app .cmpbar, #app .cmpx .cmpsel { padding: 8px 12px; }
+#app .chart-card.cmpg { padding: 12px 14px; }
+#app .chart-card.cmpg .cmpg-h .label, #app .cmpg-h p { font-size: 12px; }
+#app:has(.cmpx) h1 { font-size: 24px; }
+#app:has(.cmpx) > .sub, #app:has(.cmpx) > p.sub { font-size: 12.5px; margin-bottom: 8px; }
+#app:has(.cmpx) .cmpvw, #app:has(.cmpx) .cmpbar { padding: 6px 12px !important; }
+#app:has(.cmpx) .cmpvw .chip, #app:has(.cmpx) .cmpbar .chip { font-size: 12px; padding: 4px 10px; }
