@@ -69,7 +69,7 @@
       rows += "<tr><td>" + m[1] + "</td><td>" + esc(RLAB[x[0]]) + '</td><td class="num">' + f(x[1], 2) + ' $</td><td class="num ' + (pot >= 0 ? "pos" : "") + '">' + pc(pot) + '</td><td class="muted">' + x[2] + "</td></tr>";
     });
     var media = sum / MODS.length;
-    return '<section class="block" style="margin-top:22px"><h3>Analistas IA</h3><p class="sub">Precio de referencia ' + f(a.p, 2) + " $. Objetivo medio de los modelos " + f(media, 2) + " $ (" + pc((media / a.p - 1) * 100) + "). Compra " + k.c + " · Mantener " + k.m + " · Venta " + k.v + ".</p>" +
+    return '<section class="block" style="margin-top:10px"><h3>Analistas IA</h3><p class="sub">Precio de referencia ' + f(a.p, 2) + " $. Objetivo medio de los modelos " + f(media, 2) + " $ (" + pc((media / a.p - 1) * 100) + "). Compra " + k.c + " · Mantener " + k.m + " · Venta " + k.v + ".</p>" +
       '<table class="rtable"><thead><tr><th scope="col">Modelo</th><th scope="col">Rating</th><th scope="col">Objetivo</th><th scope="col">Potencial</th><th scope="col">Publicado</th></tr></thead><tbody>' + rows + "</tbody></table>" +
       '<p class="note">Ratings de modelos de IA publicados en Rallies, consulta del ' + esc(a.fecha) + ". No son recomendaciones personalizadas.</p></section>";
   }
@@ -82,18 +82,18 @@
 
   function resumen(n) {
     var potencial = (n.objetivo / n.precio - 1) * 100;
-    return '<section class="block" style="margin-top:22px"><h3>Resumen</h3>' +
-      '<p class="stxt"><b>' + esc(n.modelo) + ": " + esc(n.rating) + "</b>. Objetivo " + f(n.objetivo, 2) + " $ frente a " + f(n.precio, 2) + " $ en la fecha de la nota (" + pc(potencial) + "). Nota publicada el " + esc(n.fecha) + ".</p>" +
-      '<p class="stxt">' + esc(n.titular) + ".</p></section>";
+    return '<section class="block" style="margin-top:10px"><h3>Resumen</h3>' +
+      '<p class="stxt"><b>' + esc(n.modelo) + ": " + esc(n.rating) + "</b>. Objetivo " + f(n.objetivo, 2) + " $ frente a " + f(n.precio, 2) + " $ el " + esc(n.fecha) + " (" + pc(potencial) + "). " + esc(n.titular) + ".</p>" +
+      '</p></section>';
   }
 
   function bloque(n) {
-    var h = '<section class="block" style="margin-top:18px"><h3>Puntos clave</h3><ul>' + n.puntos.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></section>";
-    h += '<section class="block" style="margin-top:22px"><h3>La llamada</h3><p class="stxt">' + esc(n.llamada) + "</p></section>";
-    h += '<div class="grid2" style="margin-top:22px"><section class="block"><h3>Valoración</h3>' + tabla(n.valoracion, ["Paso", "Cifra"]) + '</section><section class="block"><h3>Escenarios a 12 meses</h3>' + tabla(n.escenarios, ["Escenario", "Valor por acción"]) + "</section></div>";
-    h += '<section class="block" style="margin-top:22px"><h3>Riesgos</h3><ul>' + n.riesgos.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul></section>";
-    h += '<section class="block" style="margin-top:22px"><h3>Qué cambiaría la opinión</h3><p class="stxt">' + esc(n.cambiaria) + "</p></section>";
-    h += '<details class="how" style="margin-top:18px"><summary>Qué cambió respecto a la nota anterior</summary><p>' + esc(n.cambio) + "</p></details>";
+    var h = '<section class="block" style="margin-top:8px"><h3>Puntos clave</h3><ul>' + n.puntos.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></section>";
+    h += '<section class="block" style="margin-top:10px"><h3>La llamada</h3><p class="stxt">' + esc(n.llamada) + "</p></section>";
+    h += '<div class="grid2" style="margin-top:10px"><section class="block"><h3>Valoración</h3>' + tabla(n.valoracion, ["Paso", "Cifra"]) + '</section><section class="block"><h3>Escenarios a 12 meses</h3>' + tabla(n.escenarios, ["Escenario", "Valor por acción"]) + "</section></div>";
+    h += '<section class="block" style="margin-top:10px"><h3>Riesgos</h3><ul>' + n.riesgos.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul></section>";
+    h += '<section class="block" style="margin-top:10px"><h3>Qué cambiaría la opinión</h3><p class="stxt">' + esc(n.cambiaria) + "</p></section>";
+    h += '<details class="how" style="margin-top:8px"><summary>Qué cambió respecto a la nota anterior</summary><p>' + esc(n.cambio) + "</p></details>";
     h += '<details class="how"><summary>Réplica a otros modelos</summary><p>' + esc(n.rebuttal) + "</p></details>";
     h += '<details class="how"><summary>Invalidación</summary><p>' + esc(n.invalidacion) + "</p></details>";
     h += '<p class="note">Nota de un modelo de IA publicada en Rallies, traducida al español. No es una recomendación personalizada de inversión. Rentabilidades y previsiones pasadas no garantizan resultados futuros.</p>';
@@ -104,7 +104,7 @@
     nota: function (ticker) {
       var n = null;
       NOTAS.forEach(function (x) { if (x.ticker === ticker) n = x; });
-      return n ? resumen(n) + analistas(ticker) + '<h2 class="sec" style="margin-top:26px">Nota de Claude</h2>' + bloque(n) : "";
+      return n ? resumen(n) + analistas(ticker) + '<h2 class="sec" style="margin-top:14px">Nota de Claude</h2>' + bloque(n) : "";
     },
     route: function (p) { if (p[0] !== "notas") return false; location.replace("#/accion/AMZN"); return true; }
   };
