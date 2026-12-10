@@ -1104,3 +1104,6 @@ html.dark body .site nav .menu a:hover { background: #181d27 !important; }
 #app .cmpclose:hover { background: #f3f3f6; }
 html.dark #app .cmpclose { background: #151a22; color: #e6e8ec; border-color: rgba(255,255,255,.16); }
 html.dark #app .cmpclose:hover { background: #1b2029; }
+
+/* Comparador: cifra grande de las tarjetas sin negrita */
+#app .cmpc .cmpc-big b { font-weight: 400 !important; }
