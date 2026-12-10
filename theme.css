@@ -739,3 +739,7 @@ html.dark #app .medempty { border-color: #2f3239; }
 #app .smap { margin-top: 12px !important; }
 #app .es2sum, #app .es2sub + .box { padding: 18px 20px !important; }
 #app .es2sub + .box p { line-height: 1.6 !important; }
+#app .smpanel { position: relative; }
+#app .smpanel.xp-full { background: var(--panel, #fff) !important; }
+#app .smpanel .xpbtn { top: -34px; right: 0; }
+#app .smpanel.xp-full .xpbtn { top: 14px; right: 16px; }
