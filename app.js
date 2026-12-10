@@ -895,6 +895,7 @@
       [["1 día", r.d1], ["1 semana", r.w1], ["1 mes", r.m1], ["3 meses", r.m3], ["6 meses", r.m6]].map(function (x) {
         return fact(x[0], ret(x[1]));
       }).join("") +
+      '<dt class="fsep" aria-hidden="true"></dt><dd class="fsep" aria-hidden="true"></dd>' +
       (f.cre ? fact("Fecha de creación", esc(f.cre)) : "") +
       (f.aum ? fact("Patrimonio del fondo", money(f.aum)) : "") +
       (f.nav ? fact("Valor liquidativo", money2(f.nav) + ' <span class="muted">(' + esc(f.nd) + ")</span>") : "") + "</dl></section>";

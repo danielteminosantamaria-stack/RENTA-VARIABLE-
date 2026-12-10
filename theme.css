@@ -490,3 +490,5 @@ html:not(.dark) #app .fundpg .bar .fill.neg { background: linear-gradient(90deg,
 
 /* Sin el desplegable "Cómo se calcula" en la ficha */
 #app .fundpg details.how { display: none !important; }
+
+#app .fundpg dl.facts dt.fsep, #app .fundpg dl.facts dd.fsep { padding: 0 !important; height: 14px; border-bottom: 1px solid #111114 !important; }
