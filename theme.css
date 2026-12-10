@@ -424,3 +424,12 @@ html:not(.dark) body, html:not(.dark) { background: #fff !important; }
 html:not(.dark) main#app { border: 1px solid rgba(10,10,10,.14); }
 html:not(.dark) .site nav a:hover { background: rgba(10,10,10,.06) !important; }
 #app .smt { border: 1px solid rgba(10,10,10,.2) !important; box-sizing: border-box; }
+
+/* Barras finas con degradado */
+html:not(.dark) #app .bar .track { height: 6px !important; background: rgba(10,10,10,.07) !important; border-radius: 3px !important; }
+html:not(.dark) #app .bar .fill, html:not(.dark) #app .bar .fill.pos { height: 100% !important; border-radius: 3px !important; background: linear-gradient(90deg, #a9bdf5 0%, #2f5bea 100%) !important; }
+html:not(.dark) #app .bar .fill.neg { background: linear-gradient(90deg, #d9d9de 0%, #111114 100%) !important; }
+html:not(.dark) #app .mvbar i.pos, html:not(.dark) #app .nsb i, html:not(.dark) #app .estrack i, html:not(.dark) #app .es2tr i { background: linear-gradient(90deg, #a9bdf5 0%, #2f5bea 100%) !important; border-radius: 3px !important; }
+html:not(.dark) #app .mvbar i.neg, html:not(.dark) #app .nsb i.dn, html:not(.dark) #app .es2tr i.dn, html:not(.dark) #app .estrack i.dn.big { background: linear-gradient(90deg, #d9d9de 0%, #111114 100%) !important; }
+html:not(.dark) #app .fundpg .bar .fill, html:not(.dark) #app .fundpg .bar .fill.pos { background: linear-gradient(90deg, #a9bdf5 0%, #2f5bea 100%) !important; height: 100% !important; border-radius: 3px !important; }
+html:not(.dark) #app .fundpg .bar .fill.neg { background: linear-gradient(90deg, #d9d9de 0%, #111114 100%) !important; }
