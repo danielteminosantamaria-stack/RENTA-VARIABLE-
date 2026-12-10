@@ -4033,8 +4033,8 @@
   function viewNota() {
     setTitle("Nota diaria y macro");
     var N = window.NOTA || {}, a = N.actual;
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Nota diaria y macro</h1>';
-    if (!a) { app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay nota publicada. Aparecerá tras la próxima ejecución diaria.</div>' + macroBlock() + footer("rv"); macroBind(); return; }
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Nota diaria y macro</h1>' + macroBlock() + '<h2 class="sec">Nota diaria</h2>';
+    if (!a) { app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay nota publicada. Aparecerá tras la próxima ejecución diaria.</div>' + footer("rv"); macroBind(); return; }
     h += '<p class="sub">' + esc(a.titulo || "") + (a.fecha ? " (" + esc(a.fecha) + ")" : "") + ". Material de análisis, no una recomendación.</p>";
     function vixVar() {
       var V = window.VOLAT; if (!V || !isNum(V.vix)) return null;
@@ -4101,7 +4101,7 @@
           (d.temas || []).map(function (t) { return '<p class="stxt" style="margin:8px 0 0"><b>' + esc(t.t) + ".</b> " + esc(t.r) + "</p>"; }).join("") + "</details>";
       }).join("");
     }
-    app.innerHTML = h + macroBlock() + footer("rv");
+    app.innerHTML = h + footer("rv");
     macroBind();
     (function () {
       var bt = document.getElementById("ntall"), ds = [].slice.call(app.querySelectorAll(".ntema details"));
