@@ -664,10 +664,12 @@
     var mx = metric(state.cx) || metric("vol1"), my = metric(state.cy) || metric("y1");
     var pts = list.filter(function (f) { return isNum(mx.v(f)) && isNum(my.v(f)); });
     if (!pts.length) return '<div class="table-wrap"><div class="empty">No hay datos suficientes para este gráfico</div></div>';
-    var W = 820, H = 440, L = 58, R = 18, T = 18, B = 46;
+    var narrow = window.innerWidth < 760, W = narrow ? 520 : 1100, H = narrow ? 640 : 760, L = 58, R = 24, T = 24, B = 46;
     var xs = pts.map(mx.v), ys = pts.map(my.v);
-    function lo(a) { var m = Math.min.apply(null, a); return m < 0 ? m * 1.1 : 0; }
-    function hi(a) { var m = Math.max.apply(null, a); return m > 0 ? m * 1.08 : 0.1; }
+    // los ejes se ajustan a los datos para aprovechar todo el espacio
+    function span(a) { return (Math.max.apply(null, a) - Math.min.apply(null, a)) || 1; }
+    function lo(a) { var m = Math.min.apply(null, a), v = m - span(a) * 0.07; return m >= 0 ? Math.max(0, v) : v; }
+    function hi(a) { return Math.max.apply(null, a) + span(a) * 0.07; }
     var x0 = lo(xs), x1 = hi(xs), y0 = lo(ys), y1 = hi(ys);
     function X(v) { return L + (v - x0) / (x1 - x0) * (W - L - R); }
     function Y(v) { return H - B - (v - y0) / (y1 - y0) * (H - T - B); }
@@ -698,13 +700,31 @@
     }
     var efIds = {}; fr.forEach(function (f) { efIds[f.id] = 1; });
     g += '<defs><clipPath id="lgclip"><circle r="11"/></clipPath></defs>';
+    // separa las bolas que se pisan; una línea fina señala el dato exacto de las que se mueven
+    var pos = {};
+    pts.forEach(function (f, i) { var x = X(mx.v(f)), y = Y(my.v(f)); pos[f.id] = { x0: x, y0: y, x: x + Math.cos(i * 2.4) * 0.5, y: y + Math.sin(i * 2.4) * 0.5 }; });
+    var P = pts.map(function (f) { return pos[f.id]; }), GAP = 27;
+    for (var it = 0; it < 300; it++) {
+      var moved = false;
+      for (var i = 0; i < P.length; i++) for (var j = i + 1; j < P.length; j++) {
+        var ax = P[j].x - P[i].x, ay = P[j].y - P[i].y, d = Math.sqrt(ax * ax + ay * ay) || 0.01;
+        if (d >= GAP) continue;
+        var push = (GAP - d) / 2 / d; moved = true;
+        P[i].x -= ax * push; P[i].y -= ay * push; P[j].x += ax * push; P[j].y += ay * push;
+      }
+      P.forEach(function (p) { p.x = Math.max(L + 12, Math.min(W - R - 12, p.x)); p.y = Math.max(T, Math.min(H - B - 12, p.y)); });
+      if (!moved) break;
+    }
+    P.forEach(function (p) {
+      if (Math.abs(p.x - p.x0) + Math.abs(p.y - p.y0) > 5) g += '<line x1="' + p.x0.toFixed(1) + '" y1="' + p.y0.toFixed(1) + '" x2="' + p.x.toFixed(1) + '" y2="' + p.y.toFixed(1) + '" stroke="#8a8f98" stroke-width="1"/><circle cx="' + p.x0.toFixed(1) + '" cy="' + p.y0.toFixed(1) + '" r="2" fill="#8a8f98"/>';
+    });
     pts.slice().sort(function (p, q) { return (efIds[p.id] ? 1 : 0) - (efIds[q.id] ? 1 : 0); }).forEach(function (f) {
       var src = logoSrc(f.g), ef = !!efIds[f.id];
-      g += '<g class="dot' + (ef ? " ef" : "") + '" tabindex="0" role="link" aria-label="' + esc(f.n) + '" data-id="' + esc(f.id) + '" transform="translate(' + X(mx.v(f)).toFixed(1) + " " + Y(my.v(f)).toFixed(1) + ')">' +
+      g += '<g class="dot' + (ef ? " ef" : "") + '" tabindex="0" role="link" aria-label="' + esc(f.n) + '" data-id="' + esc(f.id) + '" transform="translate(' + pos[f.id].x.toFixed(1) + " " + pos[f.id].y.toFixed(1) + ')">' +
         (ef ? '<circle class="dhalo" r="17"/>' : "") + '<circle class="dbg" r="11"/><text class="dini" y="3" text-anchor="middle">' + esc(initials(f.g)) + "</text>" +
         (src ? '<image href="' + esc(src) + '" x="-11" y="-11" width="22" height="22" clip-path="url(#lgclip)" preserveAspectRatio="xMidYMid slice" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'"/>' : "") + '<circle class="dring" r="11"/></g>';
     });
-    return '<div class="chart-card"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(my.l) + " frente a " + esc(mx.l) + '">' + g + "</svg>" +
+    return '<div class="chart-card"><svg class="disp" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(my.l) + " frente a " + esc(mx.l) + '">' + g + "</svg>" +
       '<div class="tip" id="tip"></div>' +
       '<div class="legend"><span>Cada punto lleva el icono de su gestora</span><span>' + pts.length + " de " + list.length + " fondos con datos</span>" + (fr.length ? '<span><i class="efi"></i>Frontera eficiente</span><span><i class="efring"></i>Fondo en la frontera</span>' : "") + "</div>" +
       (fr.length ? '<div class="eflist"><b>Fondos en la frontera (menos riesgo a más riesgo):</b> ' + fr.map(function (f) { return '<a href="#/fondo/' + encodeURIComponent(f.id) + '">' + esc(f.n) + "</a> (" + nf(mx.v(f), 1) + "%, " + nf(my.v(f), 1) + "%)"; }).join(" · ") +
