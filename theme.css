@@ -578,3 +578,7 @@ body.xp-lock main#app { z-index: 1000; position: relative; }
 #app .cmpx table th.lb, #app .cmpx table thead th { border-top: 0 !important; box-shadow: none !important; background-image: none !important; }
 #app .cmpx table td[colspan] svg, #app .cmpx table th[colspan] svg { display: none !important; }
 #app .cmpx table, #app .cmpx { border-top: 0 !important; }
+
+/* Icono de la web en granate degradado (el de la portada) */
+html .site .logo .lmark rect, html.dark .site .logo .lmark rect { fill: url(#lgm) !important; }
+html .site .logo .lmark path, html.dark .site .logo .lmark path { stroke: #fff !important; }
