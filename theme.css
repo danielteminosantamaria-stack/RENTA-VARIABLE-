@@ -613,3 +613,4 @@ html .site .logo .lmark path, html.dark .site .logo .lmark path { stroke: #fff !
 #app:has(.cmpx) > .sub, #app:has(.cmpx) > p.sub { font-size: 12.5px; margin-bottom: 8px; }
 #app:has(.cmpx) .cmpvw, #app:has(.cmpx) .cmpbar { padding: 6px 12px !important; }
 #app:has(.cmpx) .cmpvw .chip, #app:has(.cmpx) .cmpbar .chip { font-size: 12px; padding: 4px 10px; }
+#app .cmpqs .btn, #app .cmpqs a { font-weight: 400 !important; }
