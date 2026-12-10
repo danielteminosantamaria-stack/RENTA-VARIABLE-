@@ -4543,6 +4543,32 @@
       pend = true; requestAnimationFrame(fold);
     }).observe(app, { childList: true, subtree: true });
   })();
+  // cifras y rótulos de todos los gráficos con el mismo tamaño real en pantalla (nítidos, sin depender del escalado del SVG)
+  (function () {
+    var busy = false, pend = false, tm = 0;
+    function norm() {
+      pend = false; busy = true;
+      var sv = app.querySelectorAll("svg[viewBox]");
+      for (var i = 0; i < sv.length; i++) {
+        var s = sv[i], vb = s.viewBox && s.viewBox.baseVal, r;
+        if (!vb || !vb.width || s.closest("button, a, .logo, .site, nav")) continue;
+        r = s.getBoundingClientRect();
+        if (!r.width) continue;
+        var k = r.width / vb.width, ts = s.querySelectorAll("text");
+        if (!ts.length || k <= 0) continue;
+        for (var j = 0; j < ts.length; j++) {
+          var t = ts[j], f0 = parseFloat(t.getAttribute("data-fs0"));
+          if (!f0) { f0 = parseFloat(getComputedStyle(t).fontSize) || 10; t.setAttribute("data-fs0", f0); }
+          var target = f0 * k >= 12 ? 12 : 11;
+          t.style.fontSize = Math.min(target / k, f0 * 1.7).toFixed(2) + "px";
+        }
+      }
+      busy = false;
+    }
+    function sched() { if (busy || pend) return; pend = true; requestAnimationFrame(norm); }
+    new MutationObserver(sched).observe(app, { childList: true, subtree: true });
+    window.addEventListener("resize", function () { clearTimeout(tm); tm = setTimeout(sched, 120); });
+  })();
   window.addEventListener("hashchange", navigate);
   navigate();
 })();

@@ -381,7 +381,7 @@ main#app, #app, #app > *, #app .table-wrap, #app .wrap, #app .page, #app .list {
 #app section svg[viewBox], #app .block svg[viewBox], #app .box svg[viewBox], #app .chart-card svg[viewBox] { display: block; margin-left: auto; margin-right: auto; }
 
 /* Sin grises: textos y trazos en negro */
-html:not(.dark) #app svg text { fill: #111114 !important; }
+html:not(.dark) #app svg text:not([fill="#fff"]):not([fill="#ffffff"]):not([fill="white"]) { fill: #111114 !important; }
 html:not(.dark) #app .muted, html:not(.dark) #app small, html:not(.dark) #app .sub, html:not(.dark) #app .note { color: #111114 !important; }
 html:not(.dark) .site nav a, html:not(.dark) .site .ngt { color: #0a0a0a !important; }
 html:not(.dark) .site .ngt { opacity: .75; }
