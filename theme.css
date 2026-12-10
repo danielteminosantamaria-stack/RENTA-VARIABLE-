@@ -855,3 +855,12 @@ html.dark #app .bpage { --bc-rf: #d9d9de; --bc-alt: #7d828c; --bc-rv: #6f8ff0; -
 #app .bpage .table-wrap::-webkit-scrollbar { height: 8px; } #app .bpage .table-wrap::-webkit-scrollbar-thumb { background: var(--line-strong, #c9cbd2); border-radius: 4px; }
 #app .bpage table.bfr td.bfw { width: 66px !important; min-width: 66px !important; max-width: 66px !important; }
 #app .bpage table.bfr { min-width: 0 !important; }
+/* sin alternativos: dos tarjetas de reparto y más aire entre pasos */
+#app .bpage .btls { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+#app .bpage .bstep { margin-top: 46px; }
+#app .bpage .bstep:first-of-type { margin-top: 26px; }
+#app .bpage .bk .cands { margin-top: 20px; }
+#app .bpage .bkm { margin-top: 2px; }
+#app .bpage .bk + .bk { margin-top: 18px !important; }
+#app .bpage .bgh { margin-top: 40px !important; }
+#app .bpage .tools2 { margin-top: 34px; }

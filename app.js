@@ -2732,7 +2732,6 @@
     { k: "corto", n: "RF corto plazo", g: "Renta fija", d: "Liquidez y baja volatilidad" },
     { k: "corp", n: "RF corporativa y flexible", g: "Renta fija", d: "Crédito de calidad y gestión flexible" },
     { k: "hy", n: "RF high yield y emergente", g: "Renta fija", d: "Más rentabilidad y más riesgo de crédito" },
-    { k: "alt", n: "Alternativos y mixtos", g: "Otros", d: "Macro y mixtos flexibles" },
     { k: "eur", n: "RV Europa y zona euro", g: "Renta variable", d: "" },
     { k: "usa", n: "RV Estados Unidos", g: "Renta variable", d: "" },
     { k: "glob", n: "RV Global", g: "Renta variable", d: "Global, dividendo, pequeñas y medianas" },
@@ -2740,14 +2739,14 @@
     { k: "sec", n: "RV sectorial y temática", g: "Renta variable", d: "Tecnología, salud, industria, recursos" }
   ];
   var BPROF = {
-    conservador: { n: "Conservador", rv: [15, 30], r: { corto: [15, 40], corp: [20, 45], hy: [0, 10], alt: [0, 10], eur: [0, 10], usa: [0, 10], glob: [5, 20], em: [0, 5], sec: [0, 5] }, w: { corto: 25, corp: 35, hy: 5, alt: 5, eur: 5, usa: 5, glob: 20, em: 0, sec: 0 } },
-    moderado: { n: "Moderado", rv: [35, 55], r: { corto: [5, 20], corp: [15, 30], hy: [0, 10], alt: [0, 10], eur: [5, 15], usa: [5, 20], glob: [10, 25], em: [0, 10], sec: [0, 10] }, w: { corto: 15, corp: 25, hy: 5, alt: 5, eur: 10, usa: 10, glob: 20, em: 5, sec: 5 } },
-    dinamico: { n: "Dinámico", rv: [65, 90], r: { corto: [0, 10], corp: [5, 15], hy: [0, 10], alt: [0, 10], eur: [5, 20], usa: [10, 25], glob: [15, 35], em: [0, 15], sec: [0, 15] }, w: { corto: 5, corp: 10, hy: 5, alt: 0, eur: 15, usa: 20, glob: 30, em: 10, sec: 5 } }
+    conservador: { n: "Conservador", rv: [15, 30], r: { corto: [15, 40], corp: [20, 45], hy: [0, 10], eur: [0, 10], usa: [0, 10], glob: [5, 20], em: [0, 5], sec: [0, 5] }, w: { corto: 25, corp: 40, hy: 5, eur: 5, usa: 5, glob: 20, em: 0, sec: 0 } },
+    moderado: { n: "Moderado", rv: [35, 55], r: { corto: [5, 20], corp: [15, 30], hy: [0, 10], eur: [5, 15], usa: [5, 20], glob: [10, 25], em: [0, 10], sec: [0, 10] }, w: { corto: 15, corp: 30, hy: 5, eur: 10, usa: 10, glob: 20, em: 5, sec: 5 } },
+    dinamico: { n: "Dinámico", rv: [65, 90], r: { corto: [0, 10], corp: [5, 15], hy: [0, 10], eur: [5, 20], usa: [10, 25], glob: [15, 35], em: [0, 15], sec: [0, 15] }, w: { corto: 5, corp: 10, hy: 5, alt: 0, eur: 15, usa: 20, glob: 30, em: 10, sec: 5 } }
   };
   var RVB = ["eur", "usa", "glob", "em", "sec"];
   function bucketOf(f) {
-    if (f.t === "rf") return /Corto Plazo/.test(f.c) ? "corto" : /High Yield|Emergente/.test(f.c) ? "hy" : /Alt -/.test(f.c) ? "alt" : "corp";
-    if (/Mixtos/.test(f.c)) return "alt";
+    if (f.t === "rf") return /Corto Plazo/.test(f.c) ? "corto" : /High Yield|Emergente/.test(f.c) ? "hy" : "corp";
+    if (/Mixtos/.test(f.c)) return "corp";
     if (/Emergente|Asia/.test(f.c)) return "em";
     if (/Sector/.test(f.c)) return "sec";
     if (/USA/.test(f.c)) return "usa";
@@ -2790,11 +2789,11 @@
     var q = { lines: lines }, amt = amount > 0 ? amount : 0, tw = lines.reduce(function (a, l) { return a + l.w; }, 0), partial = false;
     function money0(v) { return nf(v, 0) + " €"; }
     function wcell(w) { return '<td class="num bfw"><b>' + nf(w, 1) + '%</b><i><u style="width:' + Math.min(100, w) + '%"></u></i></td>'; }
-    var groups = ["Renta fija", "Otros", "Renta variable"].map(function (g) {
+    var groups = ["Renta fija", "Renta variable"].map(function (g) {
       var rows = lines.map(function (l) { var f = byId(l.id); return { l: l, f: f, k: bucketOf(f) }; })
         .filter(function (x) { return BUCKETS.some(function (b) { return b.k === x.k && b.g === g; }); })
         .sort(function (a, b) { return b.l.w - a.l.w; });
-      return { n: g === "Otros" ? "Alternativos y mixtos" : g, c: g === "Renta fija" ? "g-rf" : g === "Otros" ? "g-alt" : "g-rv", rows: rows, w: rows.reduce(function (a, x) { return a + x.l.w; }, 0) };
+      return { n: g, c: g === "Renta fija" ? "g-rf" : "g-rv", rows: rows, w: rows.reduce(function (a, x) { return a + x.l.w; }, 0) };
     }).filter(function (g) { return g.rows.length; });
     function name(x, extra) { return '<td class="fund"><div class="bfn"><span class="flogo" aria-hidden="true">' + logoOrInit(x.f.g) + '</span><span class="ftxt"><b><a href="#/fondo/' + encodeURIComponent(x.f.id) + '">' + esc(x.f.n) + "</a></b><small>" + extra + "</small></span></div></td>"; }
     // 2. rentabilidad y riesgo
@@ -2841,7 +2840,7 @@
   function viewBuild() {
     setTitle("Construir cartera");
     if (!bld) bldReset("moderado", false);
-    var GC = { "Renta fija": "g-rf", "Otros": "g-alt", "Renta variable": "g-rv" }, GN = { "Renta fija": "Renta fija", "Otros": "Alternativos y mixtos", "Renta variable": "Renta variable" };
+    var GC = { "Renta fija": "g-rf", "Renta variable": "g-rv" }, GN = { "Renta fija": "Renta fija", "Renta variable": "Renta variable" };
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><header class="phero"><h1>Construir cartera</h1>' +
       '<p class="sub">Cuatro pasos: datos y perfil, reparto por categoría, fondos de cada categoría y resultado. La zona marcada en cada barra es la horquilla recomendada para el perfil.</p></header>' +
       '<p class="bstep"><i>1</i>Datos y perfil</p><div class="bhead"><label class="fld"><span class="muted">Nombre de la cartera</span><input class="inp" id="bname" maxlength="80" placeholder="Por ejemplo, Cartera cliente" value="' + esc(bld.name) + '"></label>' +
@@ -2873,10 +2872,10 @@
     }
     function drawBands() {
       var pr = BPROF[bld.profile], rv = RVB.reduce(function (a, k) { return a + (bld.w[k] || 0); }, 0);
-      var rf = ["corto", "corp", "hy"].reduce(function (a, k) { return a + (bld.w[k] || 0); }, 0), ot = bld.w.alt || 0;
+      var rf = ["corto", "corp", "hy"].reduce(function (a, k) { return a + (bld.w[k] || 0); }, 0);
       var ok = rv >= pr.rv[0] && rv <= pr.rv[1];
       function tile(c, n, w) { return '<div class="btl ' + c + '"><small>' + n + "</small><b>" + nf(w, 0) + "%</b>" + (bld.amount ? "<span>" + nf(bld.amount * w / 100, 0) + " €</span>" : "") + "</div>"; }
-      document.getElementById("bbands").innerHTML = '<div class="bband"><div class="btls">' + tile("g-rf", "Renta fija", rf) + tile("g-alt", "Alternativos y mixtos", ot) + tile("g-rv", "Renta variable", rv) + '</div><div class="stack"><i class="g-rf" style="width:' + rf + '%"></i><i class="g-alt" style="width:' + ot + '%"></i><i class="g-rv" style="width:' + rv + '%"></i></div>' +
+      document.getElementById("bbands").innerHTML = '<div class="bband"><div class="btls">' + tile("g-rf", "Renta fija", rf) + tile("g-rv", "Renta variable", rv) + '</div><div class="stack"><i class="g-rf" style="width:' + rf + '%"></i><i class="g-rv" style="width:' + rv + '%"></i></div>' +
         '<p class="' + (ok ? "okt" : "badt") + '">Renta variable recomendada para el perfil ' + BPROF[bld.profile].n.toLowerCase() + ": " + pr.rv[0] + " a " + pr.rv[1] + "%. " + (ok ? "Dentro de la horquilla." : "Ahora está fuera.") + "</p></div>";
     }
     function drawBucket(b) {
@@ -2961,7 +2960,7 @@
 
   // ---------- gestión de carteras (análisis de la cartera actual del cliente) ----------
   var gc = { name: "", profile: "moderado", lines: [] };
-  function bname(k) { return BUCKETS.filter(function (b) { return b.k === k; })[0].n; }
+  function bname(k) { var b = BUCKETS.filter(function (b) { return b.k === k; })[0]; return b ? b.n : "RF corporativa y flexible"; }
   function sumOf(o) { return Object.keys(o).reduce(function (a, k) { return a + o[k]; }, 0); }
   function gcTotal() { return gc.lines.reduce(function (a, l) { return a + gcEff(l); }, 0); }
   function gcLines() {
@@ -3210,10 +3209,10 @@
     return c ? s / c : null;
   }
   var SCEN = [
-    { k: "bolsa", n: "Caída de las bolsas", d: "Renta variable −20%, high yield −6%, renta fija corporativa −2%, alternativos −5%", s: { rv: -20, hy: -6, corp: -2, corto: 0, alt: -5 } },
-    { k: "credito", n: "Crisis de crédito", d: "Renta variable −15%, high yield −10%, corporativa −5%, corto plazo −1%, alternativos −6%", s: { rv: -15, hy: -10, corp: -5, corto: -1, alt: -6 } },
-    { k: "tipos", n: "Subida de tipos de 1 punto", d: "Renta fija: pérdida igual a su duración por 1%; renta variable −3%; alternativos −2%", s: {} },
-    { k: "rally", n: "Rally bursátil", d: "Renta variable +15%, high yield +4%, corporativa +1%, corto plazo +0,3%, alternativos +3%", s: { rv: 15, hy: 4, corp: 1, corto: 0.3, alt: 3 } }
+    { k: "bolsa", n: "Caída de las bolsas", d: "Renta variable −20%, high yield −6%, renta fija corporativa −2%", s: { rv: -20, hy: -6, corp: -2, corto: 0 } },
+    { k: "credito", n: "Crisis de crédito", d: "Renta variable −15%, high yield −10%, corporativa −5%, corto plazo −1%", s: { rv: -15, hy: -10, corp: -5, corto: -1 } },
+    { k: "tipos", n: "Subida de tipos de 1 punto", d: "Renta fija: pérdida igual a su duración por 1%; renta variable −3%", s: {} },
+    { k: "rally", n: "Rally bursátil", d: "Renta variable +15%, high yield +4%, corporativa +1%, corto plazo +0,3%", s: { rv: 15, hy: 4, corp: 1, corto: 0.3 } }
   ];
   function shockOf(l, sc) {
     var f = l.id ? byId(l.id) : null, k = l.bucket, isRv = RVB.indexOf(k) !== -1;
