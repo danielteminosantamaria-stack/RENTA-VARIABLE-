@@ -1538,8 +1538,6 @@
       ["Los 4 de renta variable que menos han caído", topBy(RVN, function (x) { return x.dd && x.dd[1]; }, 4)],
       ["Los 4 de renta variable con mejor alpha", topBy(RVN, function (x) { return x.alpha; }, 4)],
       ["Los 4 de renta variable más fuertes este mes", topBy(RVN, function (x) { return x.ret && x.ret.m1; }, 4)],
-      ["Los 4 de renta fija con mayor TIR", topBy(RFN, function (x) { return x.tir; }, 4)],
-      ["Los 4 de renta fija con menor duración", topBy(RFN, function (x) { return isNum(x.dur) && x.dur > 0 ? x.dur : null; }, 4, true)],
       ["Los 4 ETF que más suben en el año", topBy(ETFF, function (x) { return x.ret && x.ret.ytd; }, 4)],
       ["Los 4 fondos con 5 estrellas y mejor Sharpe", topSh(FUNDS.filter(function (x) { return x.stars === 5 && !x.idx; }), 4)]
     ].filter(function (q) { return q[1].length >= 2; });
