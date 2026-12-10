@@ -982,3 +982,6 @@ html.dark #app :is(.bpage, .pfpg) .fundpg .legv li[style*="#111114"]::before { b
 /* icono del menú junto al título de Estado de fondos */
 #app h1.h1ico { display: flex; align-items: center; gap: 12px; }
 #app h1.h1ico svg { width: 1em; height: 1em; flex: none; }
+
+/* iconos del menú en azul */
+.site nav .menu a::before, html.dark .site nav .menu a::before, .site nav .menu a[aria-current]::before { background: #2f5bea !important; opacity: 1 !important; }
