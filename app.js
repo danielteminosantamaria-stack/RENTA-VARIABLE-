@@ -1741,7 +1741,8 @@
       .map(function (x) { return [x[0], x[1].filter(function (it) { return cmpOn(it.k); }).map(function (it) { return it.m; })]; });
     secs.forEach(function (sec) {
       if (!sec[1].length) return;
-      rows += '<tr class="grp"><th colspan="' + (n + 1) + '" scope="colgroup"><span>' + cmpIcon(sec[0]) + sec[0] + "</span></th></tr>";
+      var shut = !!cmpShut[sec[0]];
+      rows += '</tbody><tbody class="csec' + (shut ? " shut" : "") + '"><tr class="grp"><th colspan="' + (n + 1) + '" scope="colgroup"><button type="button" class="csect" data-sec="' + esc(sec[0]) + '" aria-expanded="' + !shut + '"><span>' + cmpIcon(sec[0]) + sec[0] + '</span><i class="chev" aria-hidden="true"></i></button></th></tr>';
       sec[1].forEach(function (m) {
         var vals = fs.map(function (f) { return m.v(f); });
         var dir = BETTER.hi.indexOf(m.k) !== -1 ? 1 : BETTER.lo.indexOf(m.k) !== -1 ? -1 : 0;
@@ -1768,6 +1769,14 @@
     return '<div class="cmpx" style="--n:' + n + '"><table><colgroup><col class="lbc">' + fs.map(function () { return "<col>"; }).join("") + "</colgroup><thead>" + head + "</thead><tbody>" + rows + "</tbody></table></div>";
   }
 
+  // cada bloque de la tabla se puede plegar y desplegar
+  var cmpShut = {};
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".csect") : null;
+    if (!b) return;
+    var k = b.getAttribute("data-sec"), shut = !cmpShut[k];
+    cmpShut[k] = shut; b.setAttribute("aria-expanded", String(!shut)); b.closest("tbody").classList.toggle("shut", shut);
+  });
   function cmpIcon(t) {
     var P = { "Rentabilidad": "M3 17l6-6 4 4 8-8M15 7h6v6", "Ratios": "M12 3v18M5 21h14M4 7h16M7 7l-3 7h6zM17 7l-3 7h6z", "Riesgo": "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", "Comportamiento mensual": "M4 6h16v15H4zM4 10h16M8 3v5M16 3v5", "Cartera": "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5" };
     return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (P[t] || "M5 12h.01M12 12h.01M19 12h.01") + '"/></svg>';

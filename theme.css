@@ -991,3 +991,10 @@ html.dark #app :is(.bpage, .pfpg) .fundpg .legv li[style*="#111114"]::before { b
 
 /* comparador: lista bajo el gráfico sin negritas */
 #app .cmpg .scat-l b, #app .cmpg .scat-ax, #app .cmpg .scat-ay, #app .cmpg .scat-l span { font-weight: 400 !important; }
+
+/* comparador: bloques desplegables */
+#app .cmpx .csect { display: flex; align-items: center; justify-content: space-between; width: 100%; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; text-transform: inherit; letter-spacing: inherit; }
+#app .cmpx .csect span { display: inline-flex; align-items: center; gap: 8px; }
+#app .cmpx .csect .chev { width: 8px; height: 8px; margin-right: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+#app .cmpx .csec.shut .chev { transform: rotate(-45deg); }
+#app .cmpx .csec.shut tr:not(.grp) { display: none; }
