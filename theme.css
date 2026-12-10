@@ -1001,3 +1001,9 @@ html.dark #app :is(.bpage, .pfpg) .fundpg .legv li[style*="#111114"]::before { b
 
 /* comparador: tabla sin negritas */
 #app .cmpx table *, #app .cmpx table th, #app .cmpx table td { font-weight: 400 !important; }
+
+/* comparador: botón para ver toda la tabla a pantalla completa (en la esquina libre de la cabecera) */
+#app .cmpx > .xpbtn { left: 10px; right: auto; opacity: 1; z-index: 8; }
+#app .cmpx.xp-full { padding: 56px 24px 40px !important; }
+#app .cmpx.xp-full > .xpbtn { left: auto; right: 16px; }
+#app .cmpx.xp-full .csec.shut tr:not(.grp) { display: table-row; }

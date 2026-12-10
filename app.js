@@ -4698,7 +4698,7 @@
     var open = -1, busy = false, pend = false;
     var IC_O = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
     var IC_C = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
-    function panels() { return [].slice.call(app.querySelectorAll(".chart-card, section.block, section.smpanel")).filter(function (p) { return p.querySelector("svg[viewBox], table, .scat-plot, .smap") && !p.parentNode.closest(".chart-card, section.block"); }); }
+    function panels() { return [].slice.call(app.querySelectorAll(".chart-card, section.block, section.smpanel, .cmpx")).filter(function (p) { return p.querySelector("svg[viewBox], table, .scat-plot, .smap") && !p.parentNode.closest(".chart-card, section.block"); }); }
     function setBtn(p, on) { var b = p.querySelector(":scope > .xpbtn"); if (b) { b.innerHTML = on ? IC_C + "<span>Cerrar</span>" : IC_O; b.setAttribute("aria-label", on ? "Cerrar pantalla completa" : "Ver a pantalla completa"); b.title = b.getAttribute("aria-label"); } }
     function free(p) { for (var n = p.parentElement; n && n !== document.body; n = n.parentElement) { var s = getComputedStyle(n); if (s.transform !== "none" || s.filter !== "none" || s.contain !== "none" || s.perspective !== "none" || /transform|filter/.test(s.willChange)) n.classList.add("xp-nt"); } }
     function relayout() { window.dispatchEvent(new Event("resize")); }
