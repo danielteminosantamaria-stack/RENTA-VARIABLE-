@@ -226,7 +226,7 @@
   function viewHome() {
     setTitle("");
     app.innerHTML =
-      heroHtml() + searchHtml() + quickHtml() + hoyHtml() + alertsHtml() +
+      heroHtml() + searchHtml() + quickHtml() +
       '<h2 class="sec">Movimientos de la semana</h2><div class="movers">' + moversPanel("rf") + moversPanel("rv") + "</div>" +
       '<div class="tops">' + topList("rf") + topList("rv") + "</div>" + wkNote() +
       footer("rf");

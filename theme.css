@@ -1259,3 +1259,7 @@ html body #app:has(.hv-main) h2.sec:not(#z):not(#z):not(#z):not(#z) { font-weigh
 #app .smgh .smgn { font-weight: 400 !important; opacity: .7; margin-left: 2px; }
 #app .es2kp .kpi:first-child { min-width: 250px; }
 #app .es2kp .kpi select { min-width: 220px; }
+
+/* Marca lateral como título */
+html body .site .logo b:not(#z):not(#z):not(#z):not(#z) { font-size: 17px !important; font-weight: 700 !important; letter-spacing: -.015em !important; color: #111114 !important; }
+html body .site .logo .lmark { width: 30px !important; height: 30px !important; }
