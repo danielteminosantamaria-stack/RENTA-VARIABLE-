@@ -1273,3 +1273,19 @@ html body .site nav .menu a:not(#z):not(#z):not(#z):not(#z) { position: relative
 html body .site nav .menu a:hover:not(#z):not(#z):not(#z):not(#z) { background: #f5f5f7 !important; color: #111114 !important; }
 html body .site nav .menu a.on:not(#z):not(#z):not(#z):not(#z), html body .site nav .menu a.act:not(#z):not(#z):not(#z):not(#z), html body .site nav .menu a[aria-current]:not(#z):not(#z):not(#z):not(#z) { background: #f1f1f4 !important; color: #111114 !important; }
 html body .site nav .menu a svg:not(#z):not(#z):not(#z):not(#z) { width: 16px !important; height: 16px !important; stroke-width: 1.6 !important; }
+
+/* Construir cartera: sin negro, granate y gris pizarra */
+html body #app { --bc-rf: #5b6170; }
+html body #app .bstep i:not(#z):not(#z):not(#z) { background: linear-gradient(135deg,#a3263c,#851a2e 45%,#4e0f1c) !important; color: #fff !important; width: 22px !important; height: 22px !important; font-size: 11.5px !important; }
+html body #app .bstep:not(#z):not(#z):not(#z) { font-size: 15px !important; font-weight: 600 !important; letter-spacing: -.005em; }
+html body #app .bpage .bhead:not(#z):not(#z):not(#z) { border-top-color: var(--line, #e3e3e8) !important; border-top-width: 1px !important; }
+html body #app .bpage .bhead .seg button[aria-pressed="true"]:not(#z):not(#z):not(#z) { background: #851a2e !important; color: #fff !important; }
+html body #app .bgh.g-rf:not(#z):not(#z):not(#z) { border-bottom-color: #d9d9de !important; }
+html body #app .candh:not(#z):not(#z):not(#z), html body #app .apc:not(#z):not(#z):not(#z) { border-color: #e3e3e8 !important; }
+html body #app .bpage u:not(#z):not(#z):not(#z) { background: #5b6170 !important; }
+html body #app .bpage u.g-rv:not(#z):not(#z):not(#z), html body #app .bpage u:last-child:not(#z):not(#z):not(#z) { background: #851a2e !important; }
+html body #app .bpage input[type=checkbox], html body #app .bpage input[type=range] { accent-color: #851a2e; }
+html body #app .bpage:not(#z):not(#z):not(#z) { --bc-rf: #5b6170 !important; }
+html body #app .bpage .g-rf:not(#z):not(#z):not(#z) { --gc: #5b6170 !important; }
+html body #app .bpage i.g-rf:not(#z):not(#z):not(#z) { background: #5b6170 !important; }
+html body #app .bpage .bsplit > *:first-child:not(#z):not(#z):not(#z), html body #app .bpage .bbar > *:first-child:not(#z):not(#z):not(#z) { background: #5b6170 !important; }
