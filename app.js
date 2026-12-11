@@ -841,8 +841,12 @@
       .map(function (d) { return '<a class="doc" href="' + esc(f[d[0]]) + '" target="_blank" rel="noopener noreferrer">' + d[1] + "<small>" + d[2] + "</small></a>"; });
     (function () {
       var pool = f.t === "etf" ? ETFF : FUNDS.filter(function (x) { return x.t === f.t; });
+      var L0 = pool.filter(function (x) { return x.c === f.c; });
+      function rk0(fn) { var v = fn(f); if (!isNum(v)) return null; var c = 0, t = 0; L0.forEach(function (x) { var w = fn(x); if (isNum(w)) { t++; if (w > v) c++; } }); return c + 1 + " de " + t; }
+      var r1 = L0.length >= 3 ? rk0(function (x) { return x.ret && x.ret.y1; }) : null, r3 = L0.length >= 3 ? rk0(function (x) { return x.sharpe && x.sharpe[1]; }) : null;
+      var resumenCat = (r1 || r3) ? [r1 ? "Rentabilidad 1 año: " + r1 : "", r3 ? "Sharpe 3 años: " + r3 : ""].filter(Boolean).join(" · ") : "Morningstar";
       var top = pool.filter(function (x) { return x !== f && x.c === f.c && x.sharpe && isNum(x.sharpe[1]); }).sort(function (a, b) { return b.sharpe[1] - a.sharpe[1]; }).slice(0, CMP_MAX - 1);
-      docs.push('<a class="doc" href="' + (top.length ? hashFor([f.id].concat(top.map(function (x) { return x.id; }))) : "#/comparar/" + encodeURIComponent(f.id)) + '">Comparar con su categoría<small>' + (top.length ? "Morningstar: " + top.length + " de mejor Sharpe" : "Morningstar") + "</small></a>");
+      docs.push('<a class="doc" href="' + (top.length ? hashFor([f.id].concat(top.map(function (x) { return x.id; }))) : "#/comparar/" + encodeURIComponent(f.id)) + '">Comparar con su categoría<small>' + resumenCat + "</small></a>");
     })();
     if (false && PF.length) docs.push('<span class="doc addpf">Añadir a cartera<small><select id="addpf" aria-label="Cartera">' + PF.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + "</option>"; }).join("") + '</select> <button type="button" id="addpfBtn" class="btn sm">Añadir</button></small></span>');
     html += '<div class="docs">' + docs.join("") + "</div>";

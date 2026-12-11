@@ -1204,3 +1204,10 @@ html.dark #app .nnum { background: linear-gradient(135deg,#d9506a,#7d1c30) !impo
 #app .fundpg .fchip, #app .fundpg .fchip.alt, #app .fundpg .fchip.star, #app .fundpg .fsg, #app .fundpg .fsg em, #app .fundpg .doc, #app .fundpg .doc small { font-weight: 400 !important; }
 #app .fundpg .sgbox, #app .fundpg .tabs button, #app .fundpg .tabs button.on, #app .fundpg button.on { font-weight: 500 !important; }
 #app .fundpg .kpis .kpi span, #app .fundpg .kpi span, #app .fundpg .kpi b, #app .fundpg .kpi .num, #app .fundpg .num, #app .fundpg td .num { font-weight: 400 !important; }
+
+/* Sin negritas en toda la web: todo en peso normal. En las comparativas, lo destacado va con sombreado gris. */
+html body *:not(#z):not(#z):not(#z), html body *:not(#z):not(#z):not(#z)::before, html body *:not(#z):not(#z):not(#z)::after { font-weight: 400 !important; }
+html body .fundpg .isin:not(#z):not(#z):not(#z) { font-weight: 300 !important; }
+html body #app .cmpx table td.best:not(#z):not(#z), html body #app .heat td.best:not(#z):not(#z) { background: rgba(10,10,10,.06) !important; box-shadow: none !important; }
+html body #app .cmpx table td.best .cv:not(#z):not(#z) { background: none !important; border: 0 !important; box-shadow: none !important; }
+html body #app tfoot td:not(#z):not(#z) { background: rgba(10,10,10,.06) !important; }
