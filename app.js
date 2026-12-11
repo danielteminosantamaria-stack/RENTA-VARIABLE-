@@ -221,7 +221,7 @@
   }
   function quickHtml() {
     var q = [["#/construir", "Construir cartera"], ["#/comparar", "Comparar fondos"], ["#/carteras", "Xray de cartera"], ["#/estado", "Estado de fondos"]];
-    return '<nav class="qa" aria-label="Accesos rápidos"><span class="qal">Empezar</span>' + q.map(function (x) { return '<a href="' + x[0] + '">' + x[1] + ' <i aria-hidden="true">→</i></a>'; }).join("") + "</nav>";
+    return '<nav class="qa" aria-label="Accesos rápidos">' + q.map(function (x) { return '<a href="' + x[0] + '">' + x[1] + ' <i aria-hidden="true">→</i></a>'; }).join("") + "</nav>";
   }
   function viewHome() {
     setTitle("");
