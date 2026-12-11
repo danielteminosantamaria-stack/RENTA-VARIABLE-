@@ -1289,3 +1289,9 @@ html body #app .bpage:not(#z):not(#z):not(#z) { --bc-rf: #5b6170 !important; }
 html body #app .bpage .g-rf:not(#z):not(#z):not(#z) { --gc: #5b6170 !important; }
 html body #app .bpage i.g-rf:not(#z):not(#z):not(#z) { background: #5b6170 !important; }
 html body #app .bpage .bsplit > *:first-child:not(#z):not(#z):not(#z), html body #app .bpage .bbar > *:first-child:not(#z):not(#z):not(#z) { background: #5b6170 !important; }
+
+/* Ficha de fondo: tablas limpias, sin rayas horizontales entre filas */
+html body #app .fundpg dl.facts dt:not(#z):not(#z):not(#z):not(#z), html body #app .fundpg dl.facts dd:not(#z):not(#z):not(#z):not(#z) { border-bottom: 0 !important; border-top: 0 !important; padding: 7px 0 !important; }
+html body #app .fundpg dl.facts dt.fsep:not(#z):not(#z):not(#z):not(#z), html body #app .fundpg dl.facts dd.fsep:not(#z):not(#z):not(#z):not(#z) { height: 10px !important; border-bottom: 1px solid #ececf0 !important; }
+html body #app .fundpg .rtable tbody td:not(#z):not(#z):not(#z):not(#z), html body #app .fundpg .rtable tbody th:not(#z):not(#z):not(#z):not(#z) { border-bottom: 0 !important; border-top: 0 !important; padding: 8px 8px !important; }
+html body #app .fundpg .rtable thead th:not(#z):not(#z):not(#z):not(#z) { border-bottom: 1px solid #ececf0 !important; font-weight: 400 !important; color: #6f6f78 !important; }
