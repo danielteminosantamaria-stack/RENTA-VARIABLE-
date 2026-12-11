@@ -377,8 +377,7 @@
       '<div class="page-head"><h1>' + esc(CATS[t].title) + '</h1><div class="tools">' +
       '<div class="seg" role="group" aria-label="Vista">' +
       '<button type="button" data-view="list" aria-pressed="' + (s.view === "list") + '">Lista</button>' +
-      '<button type="button" data-view="chart" aria-pressed="' + (s.view === "chart") + '">Gráfico</button></div>' +
-      '<a class="link" href="#/' + t + '/resumen">Visión general</a></div></div>' +
+      '<button type="button" data-view="chart" aria-pressed="' + (s.view === "chart") + '">Gráfico</button></div></div></div>' +
       '<label class="catsel"><span class="muted">Categoría</span><select id="catsel"><option value="">Todas (' + ofType(t).length + ")</option>" + cats.map(function (c) {
         return '<option value="' + esc(c) + '"' + (s.cat === c ? " selected" : "") + ">" + esc(c) + " (" + cc[c] + ")</option>";
       }).join("") + "</select></label>" +
