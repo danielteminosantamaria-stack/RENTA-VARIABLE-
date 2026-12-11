@@ -1197,3 +1197,10 @@ html.dark #app .nnum { background: linear-gradient(135deg,#d9506a,#7d1c30) !impo
 #app .bpage .bkh b { font-size: 15px !important; font-weight: 500 !important; }
 #app .bpage .bkh small { font-size: 11.5px !important; }
 #app .bpage .bk .bkw input, #app .bpage .cwi { font-size: 13px !important; font-weight: 400 !important; }
+
+/* Ficha de fondo y ETF: sin negritas en cabecera, cifras y tarjetas */
+#app .fundpg h1.h1star, #app .fundpg h3 { font-weight: 500 !important; }
+#app .fundpg .flogo.big { font-weight: 600 !important; }
+#app .fundpg .fchip, #app .fundpg .fchip.alt, #app .fundpg .fchip.star, #app .fundpg .fsg, #app .fundpg .fsg em, #app .fundpg .doc, #app .fundpg .doc small { font-weight: 400 !important; }
+#app .fundpg .sgbox, #app .fundpg .tabs button, #app .fundpg .tabs button.on, #app .fundpg button.on { font-weight: 500 !important; }
+#app .fundpg .kpis .kpi span, #app .fundpg .kpi span, #app .fundpg .kpi b, #app .fundpg .kpi .num, #app .fundpg .num, #app .fundpg td .num { font-weight: 400 !important; }
