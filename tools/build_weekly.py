@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Mantiene weekly.js: foto semanal fija de cada fondo.
 
-Para cada fondo se guarda su ultimo valor liquidativo de cada semana (lunes a viernes): el del viernes
-o, si aun no ha publicado ese, el ultimo anterior. Con ese valor se fija la rentabilidad de la semana (w1)
-y del año (ytd). La foto de una semana se cierra cuando aparece un valor de una semana posterior
-o cuando el valor es de un viernes, y no cambia hasta la semana siguiente.
+La foto semanal (rentabilidad de la semana w1 y del año ytd) se publica solo cuando todos los fondos
+tienen el valor liquidativo del viernes que cierra la semana, y no cambia hasta que ocurra lo mismo
+la semana siguiente.
 Uso:  python3 tools/build_weekly.py data.js weekly.js [fecha_de_ejecucion AAAA-MM-DD]
 """
 import datetime, json, re, sys
@@ -25,23 +24,30 @@ def wk(d):
 
 
 def update(state, data, today):
+    """La foto semanal solo cambia cuando TODOS los fondos tienen el VL de cierre de la semana
+    (el del viernes, o el ultimo de la semana si ya empezo la siguiente), todos con la misma fecha."""
     snap, pend = state["f"], state["p"]
+    ids = []
     for f in data["funds"]:
         d = dmy(f.get("nd"))
         r = f.get("ret") or {}
         if not d or r.get("w1") is None:
             continue
         i = f["id"]
+        ids.append(i)
         e = {"d": f["nd"], "w1": r.get("w1"), "ytd": r.get("ytd")}
         p = pend.get(i)
-        if p and wk(dmy(p["d"])) < wk(d):
-            promote(snap, i, p)
-            p = None
         if p is None or d >= dmy(p["d"]):
-            pend[i] = p = e
-        pd = dmy(p["d"])
-        if pd.weekday() == 4 or wk(today) > wk(pd):
-            promote(snap, i, p)
+            pend[i] = e
+    if not ids:
+        return state
+    ds = set(pend[i]["d"] for i in ids if i in pend)
+    if len(ds) != 1 or any(i not in pend for i in ids):
+        return state
+    d = dmy(next(iter(ds)))
+    if d.weekday() == 4 or wk(today) > wk(d):
+        for i in ids:
+            promote(snap, i, pend[i])
     return state
 
 

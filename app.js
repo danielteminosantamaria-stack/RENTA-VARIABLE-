@@ -99,16 +99,17 @@
     return { f: W, d: bs, w: bw };
   }
   function wkRows(t, key) {
-    return ofType(t).filter(function (f) { return f.ret && isNum(f.ret[key]); }).map(function (f) { return { f: f, v: f.ret[key] }; });
+    var S = wkSnap();
+    return ofType(t).filter(function (f) { var e = S.f[f.id], d = e && dmy(e.d); return d && monOf(d) === S.w && isNum(e[key]); }).map(function (f) { return { f: f, v: S.f[f.id][key] }; });
   }
   function wkNote() {
-    return '<details class="how wknote"><summary>Cómo se calculan estos datos</summary><p>Estos datos se actualizan cada día con el último valor liquidativo disponible de cada fondo (hoy, VL a ' + esc(esLast()) + '). La rentabilidad de la semana cubre los 7 días naturales hasta ese valor liquidativo y la del año es la acumulada desde el 1 de enero. Si un fondo aún no ha publicado el valor del día, se usa el último que tenga.</p></details>';
+    return '<details class="how wknote"><summary>Cómo se calculan estos datos</summary><p>Esta foto se publica solo cuando todos los fondos tienen el valor liquidativo del viernes que cierra la semana (hoy, VL a ' + esc(wkSnap().d) + '), y no cambia hasta el siguiente viernes completo. La rentabilidad de la semana cubre los 7 días naturales hasta ese valor liquidativo y la del año es la acumulada desde el 1 de enero.</p></details>';
   }
   function topFive(t) {
     return wkRows(t, "ytd").sort(function (a, b) { return b.v - a.v; }).slice(0, 5);
   }
   function topList(t) {
-    return '<div><p class="label">Top 5 en el año · ' + esc(CATS[t].top) + ' · VL a ' + esc(esLast()) + '</p><div class="list">' +
+    return '<div><p class="label">Top 5 en el año · ' + esc(CATS[t].top) + ' · VL a ' + esc(wkSnap().d) + '</p><div class="list">' +
       topFive(t).map(function (x) {
         var f = x.f;
         return '<a href="#/fondo/' + encodeURIComponent(f.id) + '"><span class="tln">' + fLogo(f.g) + '<em>' + esc(f.n) + '</em></span>' + ret(x.v) + "</a>";
@@ -214,7 +215,7 @@
     if (!pick.length) return "";
     var mx = Math.max.apply(null, pick.map(function (x) { return Math.abs(x.v); })) || 1;
     var nb = Math.min(5, l.length);
-    return '<section class="mv"><h3>' + esc(CATS[t].top) + '</h3><p class="label">5 mejores y 5 peores de la semana · VL a ' + esc(esLast()) + ' · ' + l.length + ' fondos</p>' + pick.map(function (x, i) {
+    return '<section class="mv"><h3>' + esc(CATS[t].top) + '</h3><p class="label">5 mejores y 5 peores de la semana · VL a ' + esc(wkSnap().d) + ' · ' + l.length + ' fondos</p>' + pick.map(function (x, i) {
       var f = x.f, w = Math.max(2, Math.abs(x.v) / mx * 100).toFixed(0);
       return (i === 0 ? '<p class="mvsub">Mejores</p>' : i === nb ? '<p class="mvsub mvsub2">Peores</p>' : "") + '<a class="mvrow" href="#/fondo/' + encodeURIComponent(f.id) + '" title="' + esc(f.n + " · " + f.g) + '"><span class="mvn">' + fLogo(f.g) + '<em>' + esc(f.n) + '</em></span><span class="mvbar"><i class="' + (x.v < 0 ? "neg" : "pos") + '" style="width:' + w + '%"></i></span>' + ret(x.v) + "</a>";
     }).join("") + "</section>";
