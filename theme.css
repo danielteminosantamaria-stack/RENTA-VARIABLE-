@@ -1214,3 +1214,20 @@ html body #app tfoot td:not(#z):not(#z) { background: rgba(10,10,10,.06) !import
 
 /* Estado de fondos: selector de categoría dentro de la tarjeta de la mediana */
 #app .es2kp .kpi select { margin-top: 8px; width: 100%; max-width: 100%; font-size: 12px; padding: 4px 6px; }
+
+/* Negrita: nombre del fondo o ETF (listas, ficha, portada) y menú lateral; el resto de la ficha sin negrita */
+#app .fundpg b, #app .fundpg strong, #app .fundpg td, #app .fundpg th { font-weight: 400; }
+#app .fundpg h1.h1star { font-weight: 700 !important; }
+#app table td.fnc b, #app table tbody td:first-child b, #app table td .fn b { font-weight: 600 !important; }
+#app .hlist a span, #app .tln em, #app .toplist a span:not(.num), #app .mvl a span:first-child, #app .mvrow span.n, #app .alc strong { font-weight: 600; }
+#app .cmpx table td.best b, #app .cmpx table td.best { font-weight: 400 !important; }
+.site nav .menu a, html .site nav .menu a span { font-weight: 600 !important; }
+html body .site nav .menu a, html body .site nav .menu a span { font-weight: 600 !important; }
+#app .ftxt b, #app .ftxt b a { font-weight: 600 !important; }
+#app .fundpg .ftxt b { font-weight: 600 !important; }
+
+/* Negrita solo en: nombre del fondo o ETF (listas, portada y ficha) y menú lateral (índice de la izquierda) */
+html body .site nav .menu a:not(#z):not(#z):not(#z):not(#z), html body .site nav .menu a span:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !important; }
+html body #app .ftxt b:not(#z):not(#z):not(#z):not(#z), html body #app .ftxt b a:not(#z):not(#z):not(#z):not(#z), html body #app .tln em:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !important; }
+html body #app .fundpg h1.h1star:not(#z):not(#z):not(#z):not(#z) { font-weight: 700 !important; }
+html body #app table.bft td.fund b:not(#z):not(#z):not(#z):not(#z), html body #app table.bft td.fund b a:not(#z):not(#z):not(#z):not(#z), html body #app .cand .ct b:not(#z):not(#z):not(#z):not(#z), html body #app .cmpx .ftxt b:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !important; }
