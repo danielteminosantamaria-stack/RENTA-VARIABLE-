@@ -3803,10 +3803,10 @@
     if (E.resumen) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:1.05rem">Resumen del informe semanal (' + esc(E.fecha || "") + ")</h2><p class=\"stxt clamp\">" + esc(E.resumen) + '</p><button type="button" class="moretx">Ver más</button></div>';
     h += '<details class="how"><summary>Cómo se calcula</summary><p>La sigma divide la rentabilidad del periodo entre la volatilidad a 3 años del fondo ajustada a ese periodo. Menos de 1,5 es normal, de 1,5 a ' + nf(SIG_MIN, 1) + ' es notable y ' + nf(SIG_MIN, 1) + ' o más es poco común. Se recalcula con cada actualización de datos.</p></details>';
     var rows = shown.map(function (f) { return { f: f, s: esSig(f, P), r: f.ret[P[0]] }; });
-    var tot = 0, dn = 0, up = 0;
-    rows.forEach(function (x) { if (x.s === null) return; tot++; if (x.s <= -SIG_MIN) dn++; else if (x.s >= SIG_MIN) up++; });
     var cats = []; rows.forEach(function (x) { if (x.f.c && cats.indexOf(x.f.c) < 0) cats.push(x.f.c); }); cats.sort(function (a, b) { return a.localeCompare(b, "es"); });
     if (ESS2.cat && cats.indexOf(ESS2.cat) < 0) ESS2.cat = "";
+    var tot = 0, dn = 0, up = 0;
+    rows.forEach(function (x) { if (ESS2.cat && x.f.c !== ESS2.cat) return; if (x.s === null) return; tot++; if (x.s <= -SIG_MIN) dn++; else if (x.s >= SIG_MIN) up++; });
     var med = esMed(rows.filter(function (x) { return !ESS2.cat || x.f.c === ESS2.cat; }).map(function (x) { return x.r; })), gen = tot && Math.max(dn, up) / tot >= 0.4;
     var ctx = !tot ? "" : gen
       ? "Movimiento generalizado: " + Math.max(dn, up) + " de " + tot + " " + NN + " se mueven a la vez, así que la señal es de mercado más que de cada fondo."
@@ -3831,7 +3831,7 @@
       return '<span class="num ' + (n < 0 ? "neg" : n > 0 ? "pos" : "") + (big ? " sgx sgb " + (n < 0 ? "dn" : "up") : "") + '">' + (big ? '<i class="sga">' + (n < 0 ? "▼" : "▲") + "</i>" : "") + esSg(n) + "</span>";
     }
     [["rv", "Renta variable"], ["rf", "Renta fija"], ["etf", "ETF"]].filter(function (g) { return ESS2.t === "all" || ESS2.t === g[0]; }).forEach(function (g) {
-      var items = rows.filter(function (x) { return x.f.t === g[0] && (!ESS2.f || (x.s !== null && (ESS2.f === "dn" ? x.s <= -SIG_MIN : x.s >= SIG_MIN))); });
+      var items = rows.filter(function (x) { return x.f.t === g[0] && (!ESS2.f || !ESS2.cat || x.f.c === ESS2.cat) && (!ESS2.f || (x.s !== null && (ESS2.f === "dn" ? x.s <= -SIG_MIN : x.s >= SIG_MIN))); });
       function cval(x) {
         if (ESS2.c === "s") return x.s; if (ESS2.c === "r") return x.r;
         if (/^r:/.test(ESS2.c)) { var rv = x.f.ret && x.f.ret[ESS2.c.slice(2)]; return isNum(rv) ? rv : null; }
