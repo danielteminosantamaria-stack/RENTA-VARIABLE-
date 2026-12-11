@@ -1211,3 +1211,6 @@ html body .fundpg .isin:not(#z):not(#z):not(#z) { font-weight: 300 !important; }
 html body #app .cmpx table td.best:not(#z):not(#z), html body #app .heat td.best:not(#z):not(#z) { background: rgba(10,10,10,.06) !important; box-shadow: none !important; }
 html body #app .cmpx table td.best .cv:not(#z):not(#z) { background: none !important; border: 0 !important; box-shadow: none !important; }
 html body #app tfoot td:not(#z):not(#z) { background: rgba(10,10,10,.06) !important; }
+
+/* Estado de fondos: selector de categoría dentro de la tarjeta de la mediana */
+#app .es2kp .kpi select { margin-top: 8px; width: 100%; max-width: 100%; font-size: 12px; padding: 4px 6px; }

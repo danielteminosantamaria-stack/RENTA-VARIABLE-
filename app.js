@@ -3816,7 +3816,9 @@
     var rows = shown.map(function (f) { return { f: f, s: esSig(f, P), r: f.ret[P[0]] }; });
     var tot = 0, dn = 0, up = 0;
     rows.forEach(function (x) { if (x.s === null) return; tot++; if (x.s <= -SIG_MIN) dn++; else if (x.s >= SIG_MIN) up++; });
-    var med = esMed(rows.map(function (x) { return x.r; })), gen = tot && Math.max(dn, up) / tot >= 0.4;
+    var cats = []; rows.forEach(function (x) { if (x.f.c && cats.indexOf(x.f.c) < 0) cats.push(x.f.c); }); cats.sort(function (a, b) { return a.localeCompare(b, "es"); });
+    if (ESS2.cat && cats.indexOf(ESS2.cat) < 0) ESS2.cat = "";
+    var med = esMed(rows.filter(function (x) { return !ESS2.cat || x.f.c === ESS2.cat; }).map(function (x) { return x.r; })), gen = tot && Math.max(dn, up) / tot >= 0.4;
     var ctx = !tot ? "" : gen
       ? "Movimiento generalizado: " + Math.max(dn, up) + " de " + tot + " " + NN + " se mueven a la vez, así que la señal es de mercado más que de cada fondo."
       : (dn + up ? "Movimiento selectivo: solo " + (dn + up) + " de " + tot + " " + NN + " se salen de lo normal, y merecen revisión individual." : "Sin movimientos fuera de lo normal en este periodo.");
@@ -3824,7 +3826,7 @@
       '</div><div class="row es2sel"><label for="estipo">Tipo</label><select id="estipo" class="inp">' + [["rv", "Renta variable"], ["rf", "Renta fija"], ["etf", "ETF"], ["all", "Todos"]].map(function (o) { return '<option value="' + o[0] + '"' + (ESS2.t === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
       '<label for="esord">Ordenar</label><select id="esord" class="inp">' + [["dn", "Mayores caídas"], ["up", "Mayores subidas"], ["n", "Nombre"]].map(function (o) { return '<option value="' + o[0] + '"' + (ESS2.o === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>";
     function kpiF(k, l, v) { return '<button type="button" class="kpi kpil' + (ESS2.f === k ? " on" : "") + '" data-flt="' + k + '" aria-pressed="' + (ESS2.f === k ? "true" : "false") + '" title="Ver esos fondos"><small>' + l + "</small><span>" + v + "</span></button>"; }
-    h += '<div class="kpis es2kp">' + kpi("Mediana de " + (ESS2.t === "etf" ? "los ETF" : ESS2.t === "all" ? "todos" : "los fondos") + " (" + P[1].toLowerCase() + ")", ret(med)) + kpiF("dn", "Caídas poco comunes", dn + " de " + tot) + kpiF("up", "Subidas poco comunes", up + " de " + tot) + kpi(ESS2.t === "etf" ? "ETF analizados" : ESS2.t === "all" ? "Analizados" : "Fondos analizados", String(tot)) + "</div>" +
+    h += '<div class="kpis es2kp">' + '<div class="kpi"><small>Mediana de ' + (ESS2.cat ? "la categoría" : ESS2.t === "etf" ? "los ETF" : ESS2.t === "all" ? "todos" : "los fondos") + " (" + P[1].toLowerCase() + ")</small><span>" + ret(med) + '</span><select id="escat" class="inp" aria-label="Categoría de la mediana"><option value="">Todas las categorías</option>' + cats.map(function (c) { return '<option value="' + esc(c) + '"' + (ESS2.cat === c ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select></div>" + kpiF("dn", "Caídas poco comunes", dn + " de " + tot) + kpiF("up", "Subidas poco comunes", up + " de " + tot) + "</div>" +
       (ESS2.f ? '<p class="note es2flt">Mostrando solo los ' + NN + ' con ' + (ESS2.f === "dn" ? "caídas" : "subidas") + ' poco comunes. <a href="#" id="esflt0">Ver todos</a></p>' : "");
     h += '<p class="note">' + esc(ctx) + '</p>';
     h += '<h2 class="sec">Mapa de ' + (ESS2.m === "r" ? "resultados" : "sigmas") + ' <small class="muted">' + esc(P[1].toLowerCase()) + '</small></h2><div class="chips cats es2chips" role="group" aria-label="Color del mapa">' + [["r", "Color por rentabilidad"], ["s", "Color por sigmas"]].map(function (o) { return '<button type="button" class="chip smm" aria-pressed="' + (o[0] === ESS2.m ? "true" : "false") + '" data-m="' + o[0] + '">' + o[1] + "</button>"; }).join("") + '</div><section class="smpanel"><div class="smap" id="smap" role="img" aria-label="Mapa de sigmas por categoría"></div><div class="smleg2"><span>Cae fuerte</span><i class="smbar" style="background:linear-gradient(90deg,' + sigCol(-3) + ',' + sigCol(-1.2) + ',#fff,' + sigCol(1.2) + ',' + sigCol(3) + ')"></i><span>Sube fuerte</span></div><p class="note smleg" id="smth"></p></section>';
@@ -3875,7 +3877,8 @@
       });
     });
     var f0 = document.getElementById("esflt0"); if (f0) f0.addEventListener("click", function (e) { e.preventDefault(); ESS2.f = ""; viewEstado(); });
-    document.getElementById("estipo").addEventListener("change", function (e) { ESS2.t = e.target.value; viewEstado(); });
+    document.getElementById("estipo").addEventListener("change", function (e) { ESS2.t = e.target.value; ESS2.cat = ""; viewEstado(); });
+    document.getElementById("escat").addEventListener("change", function (e) { ESS2.cat = e.target.value; viewEstado(); });
     document.getElementById("esord").addEventListener("change", function (e) { ESS2.o = e.target.value; ESS2.c = ""; viewEstado(); });
     Array.prototype.forEach.call(document.querySelectorAll(".sbtn"), function (b) {
       b.addEventListener("click", function (e) { e.stopPropagation(); var k = b.getAttribute("data-sc"); if (ESS2.c === k) ESS2.d = -ESS2.d; else { ESS2.c = k; ESS2.d = -1; } viewEstado(); });
