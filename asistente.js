@@ -442,7 +442,7 @@
     [/estado de los datos|datos al dia|actualizad|frescura de los datos/, "#/datos", "Estado de los datos"],
     [/momentum|con base|etf base|\betf\b/, "#/etf", "ETF"],
     [/amplitud/, "#/amplitud", "Amplitud de mercado"], [/renta fija|\brf\b/, "#/rf", "Renta fija"], [/renta variable|\brv\b/, "#/rv", "Renta variable"],
-    [/volatilidad|\bvix\b|gamma/, "#/volatilidad", "Volatilidad"], [/tecnico/, "#/tecnico", "Técnico del mes"], [/\bmedia\b|grabacion|zoom/, "#/media", "Media"],
+    [/volatilidad|\bvix\b|gamma/, "#/volatilidad", "Volatilidad"], [/tecnico/, "#/tecnico", "Técnico MES"], [/\bmedia\b|grabacion|zoom/, "#/media", "Media"],
     [/stocks|acciones|stock/, "#/acciones", "Stocks"], [/xray|x-ray/, "#/carteras", "Xray"], [/carteras?\b/, "#/carteras", "Carteras"], [/comparador/, "#/comparar", "Comparador"],
     [/construir/, "#/construir", "Construir cartera"], [/estado/, "#/estado", "Estado de fondos"],
     [/macro/, "#/macro", "Macro"], [/nota/, "#/nota", "Nota diaria"], [/agenda|calendario/, "#/nota", "Nota diaria (agenda del día)"], [/gestion/, "#/gestion", "Gestión"], [/inicio|principal|home/, "#/", "Inicio"]

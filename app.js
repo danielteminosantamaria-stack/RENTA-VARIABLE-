@@ -3963,9 +3963,9 @@
       (ot.length ? '<section class="medsec"><h2 class="sec" style="margin-top:0">Otras grabaciones</h2><div class="medlist">' + ot.map(item).join("") + "</div></section>" : "") + footer("rv");
   }
   function viewTecnico() {
-    setTitle("Técnico del mes");
+    setTitle("Técnico MES");
     var T = window.TECNICO || {};
-    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Técnico del mes</h1><p class="sub">' + (T.fecha ? esc(T.fecha) : "") + "</p>" +
+    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Técnico MES</h1><p class="sub">' + (T.fecha ? esc(T.fecha) : "") + "</p>" +
       (T.texto ? '<p class="note" style="margin-top:0">' + esc(T.texto) + "</p>" : "") +
       ((T.imagenes || []).length ? T.imagenes.map(function (x) { return '<details class="block gdet tecdet" open><summary>' + esc(x.titulo || "") + '</summary><a class="tecimg" href="' + esc(x.src) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img src="' + esc(x.src) + '" alt="Gráfico: ' + esc(x.titulo || "análisis técnico") + '" loading="lazy"></a></details>'; }).join("") : '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay análisis técnico publicado.</div>') +
       '<p class="note">Lectura de datos, no constituye asesoramiento personalizado.</p>' + footer("rv");
@@ -4301,7 +4301,7 @@
       { n: "Amplitud del NYSE", d: anyDate(A.actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
       { n: "Cotizaciones de stocks", d: maxDate(Object.keys(Q).map(function (k) { return Q[k].f; })), f: "Cada sesión", o: "Con datos de IBKR", lag: 2, h: "#/acciones" },
       { n: "Diferencial high yield (cinta de la nota)", d: anyDate(CI.hy_us && CI.hy_us.d), f: "Cada sesión", o: "Se actualiza aparte de la nota", lag: 2, h: "#/nota" },
-      { n: "Técnico del mes", d: anyDate(T.fecha), f: "Cada mes", o: "Imágenes subidas a mano", days: 35, h: "#/tecnico" },
+      { n: "Técnico MES", d: anyDate(T.fecha), f: "Cada mes", o: "Imágenes subidas a mano", days: 35, h: "#/tecnico" },
       { n: "Fichas de stocks", d: maxDate((window.STOCKS || []).map(function (s) { return s.f; })), f: "Cuando hay fichas nuevas", o: "A mano", info: true, h: "#/acciones" },
       { n: "Comentarios de las gestoras", d: maxDate(comm), f: "Cuando llegan informes", o: "A mano", info: true, month: true, h: "#/rv" }
     ].map(function (x) {
