@@ -1241,3 +1241,18 @@ html body #app .alp:not(#z):not(#z):not(#z):not(#z), html body #app .mv p.label:
 /* Portada limpia: negrita solo en títulos (principal, secciones, tarjetas); el resto normal */
 html body #app .alpill:not(#z):not(#z):not(#z):not(#z), html body #app .alc b:not(#z):not(#z):not(#z):not(#z), html body #app .alsg:not(#z):not(#z):not(#z):not(#z), html body #app .alsg small:not(#z):not(#z):not(#z):not(#z), html body #app .alc small:not(#z):not(#z):not(#z):not(#z), html body #app .tt small:not(#z):not(#z):not(#z):not(#z), html body #app .tile .arrow:not(#z):not(#z):not(#z):not(#z), html body #app .mv p.mvsub:not(#z):not(#z):not(#z):not(#z), html body #app .mvn .flogo:not(#z):not(#z):not(#z):not(#z), html body #app .tln .flogo:not(#z):not(#z):not(#z):not(#z), html body #app .alh a.alm:not(#z):not(#z):not(#z):not(#z), html body #app .tln em:not(#z):not(#z):not(#z):not(#z), html body #app .mvn em:not(#z):not(#z):not(#z):not(#z), html body #app .alp:not(#z):not(#z):not(#z):not(#z), html body #app .mv p.label:not(#z):not(#z):not(#z):not(#z), html body #app .how.wknote summary:not(#z):not(#z):not(#z):not(#z), html body #app .hv-main h1 em:not(#z):not(#z):not(#z):not(#z) { font-weight: 400 !important; }
 html body #app .hv-main h1:not(#z):not(#z):not(#z):not(#z), html body #app .alh h3:not(#z):not(#z):not(#z):not(#z), html body #app:has(.tiles) h2.sec:not(#z):not(#z):not(#z):not(#z), html body #app .tt b:not(#z):not(#z):not(#z):not(#z), html body #app .mv h3:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !important; }
+
+/* Portada compacta: cabecera, accesos rápidos, hoy, alertas, movimientos */
+html body #app .hero.vis.hv2.hnew { padding-top: 26px !important; padding-bottom: 22px !important; min-height: 0 !important; margin-bottom: 12px !important; }
+html body #app .hero.vis.hv2.hnew h1 { font-size: 28px !important; }
+html body #app .hero.vis.hv2.hnew .lead { margin-top: 4px !important; font-size: 13.5px !important; }
+#app .search.big { margin-bottom: 10px; }
+#app .qa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 22px; }
+#app .qa .qal { font-size: 12px; color: #7a7a82; margin-right: 4px; }
+#app .qa a { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border: 1px solid rgba(10,10,10,.16); border-radius: 999px; background: #fff; color: #111114; font-size: 13px; text-decoration: none; }
+#app .qa a i { font-style: normal; color: #851a2e; }
+#app .qa a:hover { background: #f6f6f8; border-color: #851a2e; }
+#app .alrt { margin-bottom: 14px; }
+#app .alrt.hoy .alrow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#app .movers { margin-top: 6px; }
+html body #app:has(.hv-main) h2.sec:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !important; }

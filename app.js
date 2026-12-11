@@ -176,13 +176,13 @@
       var ag = (M.agenda || [])[0];
       cards.push(card("#/macro", "Macro", head, ag ? "Próxima cita: " + ag.f + ", " + ag.t : "", M.fecha));
     }
-    var E = window.ESTADO && window.ESTADO.fondos;
+    var E = null;
     if (E) {
       var rs = String(window.ESTADO.resumen || "").split(". ")[0];
       cards.push(card("#/estado", "Estado de fondos", "Sigmas de día, semana y mes", rs ? rs.replace(/\.$/, "") + "." : "", window.ESTADO.fecha));
     }
     var eye = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-    return cards.length ? '<section class="alrt hoy"><div class="alh"><span class="alb">' + eye + '</span><h3>Hoy en un vistazo</h3><span class="alpill">' + cards.length + " bloques</span>" + '<a class="alm" href="#/nota">Ver Nota diaria y macro →</a></div><div class="alrow">' + cards.join("") + "</div></section>" : "";
+    return cards.length ? '<section class="alrt hoy"><div class="alh"><span class="alb">' + eye + '</span><h3>Hoy en un vistazo</h3>' + '<a class="alm" href="#/nota">Ver Nota diaria y macro →</a></div><div class="alrow">' + cards.join("") + "</div></section>" : "";
   }
   function heroHtml() {
     var gest = {}; FUNDS.forEach(function (f) { gest[f.g] = 1; });
@@ -207,26 +207,14 @@
       return (i === 0 ? '<p class="mvsub">Mejores</p>' : i === nb ? '<p class="mvsub mvsub2">Peores</p>' : "") + '<a class="mvrow" href="#/fondo/' + encodeURIComponent(f.id) + '" title="' + esc(f.n + " · " + f.g) + '"><span class="mvn">' + fLogo(f.g) + '<em>' + esc(f.n) + '</em></span><span class="mvbar"><i class="' + (x.v < 0 ? "neg" : "pos") + '" style="width:' + w + '%"></i></span>' + ret(x.v) + "</a>";
     }).join("") + "</section>";
   }
+  function quickHtml() {
+    var q = [["#/construir", "Construir cartera"], ["#/comparar", "Comparar fondos"], ["#/carteras", "Xray de cartera"], ["#/estado", "Estado de fondos"]];
+    return '<nav class="qa" aria-label="Accesos rápidos"><span class="qal">Empezar</span>' + q.map(function (x) { return '<a href="' + x[0] + '">' + x[1] + ' <i aria-hidden="true">→</i></a>'; }).join("") + "</nav>";
+  }
   function viewHome() {
     setTitle("");
     app.innerHTML =
-      heroHtml() + searchHtml() + alertsHtml() +
-      homeSection("Fondos Selección 50", [
-        tile("#/rf", "chart", "Fondos", CATS.rf.card, ofType("rf").length + " fondos"),
-        tile("#/rv", "trend", "Fondos", CATS.rv.card, ofType("rv").length + " fondos"),
-        tile("#/etf", "pie", "Fondos", "ETF", ETFF.length + " ETF")
-      ]) +
-      homeSection("Herramientas y mercado", [
-        tile("#/construir", "pie", "Carteras", "Construir cartera", "con el cliente"),
-        tile("#/comparar", "swap", "Carteras", "Comparador de fondos", "hasta " + CMP_MAX + " fondos"),
-        tile("#/carteras", "brief", "Carteras", "Xray", PF.length + (PF.length === 1 ? " cartera" : " carteras")),
-        tile("#/estado", "alert", "Seguimiento", "Estado de fondos", "sigmas de día, semana y mes"),
-        tile("#/amplitud", "trend", "Mercado", "Amplitud de mercado", "NYSE y gráficos"),
-        tile("#/acciones", "bolt", "Mercado", "Stocks", stocks().length + (stocks().length === 1 ? " ficha" : " fichas")),
-        tile("#/tecnico", "trend", "Mercado", "Análisis técnico del mes", "S&P 500 y señales"),
-        tile("#/volatilidad", "bolt", "Mercado", "Informe de volatilidad", "SPX, cada día"),
-        tile("#/nota", "doc", "Cada día", "Nota diaria y macro", "mercados, macro y PDF")
-      ]) +
+      heroHtml() + searchHtml() + quickHtml() + hoyHtml() + alertsHtml() +
       '<h2 class="sec">Movimientos de la semana</h2><div class="movers">' + moversPanel("rf") + moversPanel("rv") + "</div>" +
       '<div class="tops">' + topList("rf") + topList("rv") + "</div>" + wkNote() +
       footer("rf");
