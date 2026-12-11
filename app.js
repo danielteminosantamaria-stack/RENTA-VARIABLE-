@@ -4303,11 +4303,8 @@
       { n: "Volatilidad", d: anyDate(window.VOLAT && window.VOLAT.fecha), f: "Cada día laborable", o: "Automática, con datos de IBKR", lag: 1, h: "#/volatilidad" },
       { n: "Estado de fondos (resumen semanal)", d: anyDate(window.ESTADO && window.ESTADO.fecha), f: "Cada lunes", o: "Automática, semanal", days: 8, h: "#/estado" },
       { n: "Amplitud del NYSE", d: anyDate(A.actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
-      { n: "Cotizaciones de stocks", d: maxDate(Object.keys(Q).map(function (k) { return Q[k].f; })), f: "Cada sesión", o: "Con datos de IBKR", lag: 2, h: "#/acciones" },
       { n: "Diferencial high yield (cinta de la nota)", d: anyDate(CI.hy_us && CI.hy_us.d), f: "Cada sesión", o: "Se actualiza aparte de la nota", lag: 2, h: "#/nota" },
-      { n: "Técnico MES", d: anyDate(T.fecha), f: "Cada mes", o: "Imágenes subidas a mano", days: 35, h: "#/tecnico" },
-      { n: "Fichas de stocks", d: maxDate((window.STOCKS || []).map(function (s) { return s.f; })), f: "Cuando hay fichas nuevas", o: "A mano", info: true, h: "#/acciones" },
-      { n: "Comentarios de las gestoras", d: maxDate(comm), f: "Cuando llegan informes", o: "A mano", info: true, month: true, h: "#/rv" }
+      { n: "Técnico MES", d: anyDate(T.fecha), f: "Cada mes", o: "Imágenes subidas a mano", days: 35, h: "#/tecnico" }
     ].map(function (x) {
       var st = "ok", why = "";
       if (x.info) st = "info";
@@ -4327,25 +4324,30 @@
       return '<tr><td class="fund"><a href="' + x.h + '"><b>' + esc(x.n) + "</b></a><small>" + esc(x.f) + " · " + esc(x.o) + "</small></td>" +
         '<td class="num">' + (x.month && x.d ? esc(MESES[x.d.getMonth()] + " " + x.d.getFullYear()) : esc(fmtD(x.d))) + '</td><td><span class="dst ' + x.st + '">' + lab[x.st] + "</span>" + (x.why ? "<small>" + esc(x.why) + "</small>" : "") + "</td></tr>";
     }
-    // calidad: fondos y ETF cuyo VL va por detrás del resto, sin rentabilidades o sin historial de 3 años
-    function lagging(list) {
-      var newest = maxDate(list.map(function (f) { return f.nd; }));
-      return list.filter(function (f) { var d = anyDate(f.nd); return !d || (newest && bizLag(d, newest) > 2); });
-    }
-    var all = FUNDS.concat(ETFF), lagF = lagging(FUNDS).concat(lagging(ETFF));
+    // VL esperado: el último día laborable anterior a hoy; se marca todo fondo o ETF cuyo VL va por detrás
+    var expD = day0(new Date()); do { expD.setDate(expD.getDate() - 1); } while (!expD.getDay() || expD.getDay() === 6);
+    var vlRows = FUNDS.map(function (f) { return { f: f, k: f.t === "rf" ? "RF" : "RV" }; }).concat(ETFF.map(function (f) { return { f: f, k: "ETF" }; }));
+    vlRows.forEach(function (r) { var d = anyDate(r.f.nd); r.d = d; r.lag = d ? bizLag(d, expD) : 99; });
+    var vlLate = vlRows.filter(function (r) { return r.lag > 0; }).sort(function (a, b) { return b.lag - a.lag || String(a.f.n).localeCompare(String(b.f.n)); });
+    var all = FUNDS.concat(ETFF), lagF = vlLate;
     var noRet = all.filter(function (f) { var r = f.ret || {}; return !isNum(r.m1) && !isNum(r.ytd) && !isNum(r.y1); });
     var no3 = all.filter(function (f) { return f.ret && !isNum(f.ret.y3); });
-    var noPx = (window.STOCKS || []).filter(function (s) { return !(window.COT || {})[s.t]; });
     function names(l, withNd) { return l.length ? l.slice(0, 12).map(function (f) { return '<a href="#/fondo/' + encodeURIComponent(f.id) + '">' + esc(f.n) + "</a>" + (withNd ? " (VL " + esc(f.nd || "sin fecha") + ")" : ""); }).join(", ") + (l.length > 12 ? " y " + (l.length - 12) + " más" : "") + "." : "Ninguno."; }
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Estado de los datos</h1><p class="sub">Cuándo se actualizó por última vez cada bloque de la web y si llega al día. Sirve para detectar a tiempo una actualización que no ha corrido.</p>';
-    h += '<div class="kpis">' + kpi("Bloques al día", ok + " de " + chk.length, true) + kpi("Atrasados o por revisar", String(H.late.length)) + kpi("Último dato de fondos", esc(META.rv || META.rf || "–")) + kpi("Fondos y ETF con VL rezagado", String(lagF.length)) + "</div>";
+    h += '<div class="kpis">' + kpi("Bloques al día", ok + " de " + chk.length, true) + kpi("Atrasados o por revisar", String(H.late.length)) + kpi("Último dato de fondos", esc(META.rv || META.rf || "–")) + kpi("Fondos y ETF con VL atrasado", String(lagF.length)) + "</div>";
+    var vlTot = vlRows.length, vlOk = vlTot - vlLate.length, vlBy = function (k) { return vlRows.filter(function (r) { return r.k === k; }); };
+    h += '<h2 class="sec">Valor liquidativo de fondos y ETF</h2><div class="box dvl">';
+    h += "<p>" + (vlLate.length ? "<b>" + vlLate.length + " de " + vlTot + "</b> con el VL atrasado. El resto (" + vlOk + ") está al día." : "<b>Todo al día.</b> Los " + vlTot + " fondos y ETF tienen el VL del " + fmtD(expD) + " o posterior.") +
+      " Se espera el VL del " + fmtD(expD) + " (último día laborable). Fondos RV " + vlBy("RV").filter(function (r) { return r.lag > 0; }).length + " atrasados de " + vlBy("RV").length + ", RF " + vlBy("RF").filter(function (r) { return r.lag > 0; }).length + " de " + vlBy("RF").length + ", ETF " + vlBy("ETF").filter(function (r) { return r.lag > 0; }).length + " de " + vlBy("ETF").length + ".</p>";
+    if (vlLate.length) h += '<div class="table-wrap dtab"><table><thead><tr><th scope="col">Fondo o ETF</th><th scope="col">Tipo</th><th scope="col">VL desde</th><th scope="col">Retraso</th></tr></thead><tbody>' + vlLate.map(function (r) {
+      return '<tr><td class="fund"><a href="#/fondo/' + encodeURIComponent(r.f.id) + '"><b>' + esc(r.f.n) + "</b></a></td><td>" + r.k + '</td><td class="num">' + esc(r.d ? fmtD(r.d) : "sin fecha") + '</td><td class="num">' + (r.lag >= 99 ? "–" : r.lag + (r.lag === 1 ? " día laborable" : " días laborables")) + "</td></tr>";
+    }).join("") + "</tbody></table></div>";
+    h += "</div>";
     h += '<h2 class="sec">Bloques de la web</h2><div class="table-wrap dtab"><table><thead><tr><th scope="col">Bloque</th><th scope="col">Último dato</th><th scope="col">Estado</th></tr></thead><tbody>' + F.map(dRow).join("") + "</tbody></table></div>";
     h += '<h2 class="sec">Comprobaciones de calidad</h2><div class="box dchk">' +
-      "<p><b>VL rezagado</b> (más de 2 días laborables por detrás del VL más reciente de su hoja): " + names(lagF, true) + "</p>" +
       "<p><b>Sin rentabilidades</b> (la hoja no trae datos de 1 mes, año ni 1 año): " + names(noRet) + "</p>" +
-      '<div class="dl"><b>Sin historial de 3 años</b>: ' + no3.length + " de " + all.length + ". Es normal en fondos y ETF recientes; quedan fuera de las métricas a 3 años." + (no3.length ? ' <details class="dmore"><summary>Ver cuáles</summary>' + no3.map(function (f) { return '<a href="#/fondo/' + encodeURIComponent(f.id) + '">' + esc(f.n) + "</a>"; }).join(", ") + "." + "</details>" : "") + "</div>" +
-      "<p><b>Stocks sin cotización</b>: " + (noPx.length ? noPx.length + " de " + (window.STOCKS || []).length + " (" + noPx.map(function (s) { return esc(s.t); }).join(", ") + ")" : "ninguno") + ".</p></div>";
-    h += '<details class="how"><summary>Cómo se calcula</summary><p class="note">Un bloque diario está al día si su último dato no tiene más de un día laborable de antigüedad (dos en amplitud, cotizaciones y cinta, que dependen del cierre de EE. UU.). El resumen semanal admite ocho días naturales, el análisis técnico treinta y cinco, y las Carteras IA se dan por atrasadas si pasan dos días de la fecha de revisión prevista. Los fines de semana no cuentan como días laborables.</p></details>';
+      '<div class="dl"><b>Sin historial de 3 años</b>: ' + no3.length + " de " + all.length + ". Es normal en fondos y ETF recientes; quedan fuera de las métricas a 3 años." + (no3.length ? ' <details class="dmore"><summary>Ver cuáles</summary>' + no3.map(function (f) { return '<a href="#/fondo/' + encodeURIComponent(f.id) + '">' + esc(f.n) + "</a>"; }).join(", ") + "." + "</details>" : "") + "</div>" + "</div>";
+    h += '<details class="how"><summary>Cómo se calcula</summary><p class="note">Un bloque diario está al día si su último dato no tiene más de un día laborable de antigüedad (dos en amplitud, cotizaciones y cinta, que dependen del cierre de EE. UU.). El resumen semanal admite ocho días naturales, el análisis técnico treinta y cinco, y las Carteras IA se dan por atrasadas si pasan dos días de la fecha de revisión prevista. El valor liquidativo de fondos y ETF se compara con el del último día laborable anterior a hoy: el que va por detrás se considera atrasado. Los fines de semana no cuentan como días laborables.</p></details>';
     app.innerHTML = h + footer("rv");
   }
 
