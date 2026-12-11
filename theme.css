@@ -1187,3 +1187,13 @@ html.dark #app .nnum { background: linear-gradient(135deg,#d9506a,#7d1c30) !impo
 #app :is(.bpage, .pfpg) table.bft tfoot small, #app :is(.bpage, .pfpg) table.bft td small { font-size: 11.5px; }
 #app :is(.bpage, .pfpg) table.bft tr.bfg td { font-size: 13px !important; }
 #app :is(.bpage, .pfpg) table.bft .stars, #app :is(.bpage, .pfpg) table.bft .cst { font-size: 13px !important; }
+
+/* Construir cartera: lista de fondos propuestos con la misma letra que las listas de fondos */
+#app .bpage .cand .ct b { font-size: 13px !important; font-weight: 500 !important; }
+#app .bpage .cand .ct small { font-size: 11.5px !important; color: var(--muted); }
+#app .bpage .cand .cm small { font-size: 11px !important; }
+#app .bpage .cand .cm b, #app .bpage .cand .cm b .num { font-size: 13px !important; font-weight: 400 !important; }
+#app .bpage .cand .cst { font-size: 13px !important; }
+#app .bpage .bkh b { font-size: 15px !important; font-weight: 500 !important; }
+#app .bpage .bkh small { font-size: 11.5px !important; }
+#app .bpage .bk .bkw input, #app .bpage .cwi { font-size: 13px !important; font-weight: 400 !important; }
