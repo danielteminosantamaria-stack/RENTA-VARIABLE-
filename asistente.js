@@ -275,7 +275,7 @@
   }
 
   /* ---------- Respuestas ---------- */
-  var DISC = '<p class="cfnote">Datos pasados de Morningstar (' + esc(META.rv || "") + "), no una recomendación.</p>";
+  var DISC = '<p class="cfnote">Datos pasados (' + esc(META.rv || "") + "), no una recomendación.</p>";
 
   function ranking(t, fl, mt, n, peor) {
     var pool = aplicar(fl).filter(function (f) { return isNum(mt.get(f)); });
@@ -287,7 +287,7 @@
     ctx.rank = { t: t, fl: fl, mt: mt, peor: peor };
     setFund(pool[0]);
     var rows = pool.slice(0, n).map(function (f) { return "<li>" + link(f) + "<small> " + esc(f.g) + " · " + esc(f.c) + "</small><b> " + mt.fmt(mt.get(f)) + "</b></li>"; }).join("");
-    return "<p>" + (mt.neutral ? "Ranking" : peor ? "Peores" : "Mejores") + " por <b>" + esc(mt.lab.toLowerCase()) + "</b>" + (hasFilter(fl) ? " (" + esc(descFiltro(fl)) + ")" : "") + " · " + pool.length + (pool.length === 1 ? " fondo" : " fondos") + ":</p><ol>" + rows + "</ol>" + '<p class="cfnote">' + (fl.idx ? "" : "Sin fondos indexados. ") + "Datos pasados de Morningstar (" + esc(META.rv || "") + "), no una recomendación.</p>";
+    return "<p>" + (mt.neutral ? "Ranking" : peor ? "Peores" : "Mejores") + " por <b>" + esc(mt.lab.toLowerCase()) + "</b>" + (hasFilter(fl) ? " (" + esc(descFiltro(fl)) + ")" : "") + " · " + pool.length + (pool.length === 1 ? " fondo" : " fondos") + ":</p><ol>" + rows + "</ol>" + '<p class="cfnote">' + (fl.idx ? "" : "Sin fondos indexados. ") + "Datos pasados (" + esc(META.rv || "") + "), no una recomendación.</p>";
   }
 
   function resumenFondo(f) {

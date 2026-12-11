@@ -78,7 +78,7 @@
   }
   function footer(t) {
     var date = (t && META[t]) || META.rf || META.rv || "";
-    return (window.NEWSLETTER && window.NEWSLETTER.mini ? window.NEWSLETTER.mini() : "") + '<footer class="foot"><span>Datos Morningstar a ' + esc(date) + '</span>' +
+    return (window.NEWSLETTER && window.NEWSLETTER.mini ? window.NEWSLETTER.mini() : "") + '<footer class="foot"><span>Datos a ' + esc(date) + '</span>' +
       '<span>Información orientativa. Las rentabilidades pasadas no garantizan resultados futuros.</span><a class="fdat" href="#/datos">Estado de los datos</a></footer>';
   }
   function matches(f, q) {
@@ -202,7 +202,7 @@
     var stat = function (n, l, c) { return '<div class="hv-s"><b' + (c ? ' class="' + c + '"' : "") + ">" + esc(String(n)) + "</b><span>" + esc(l) + "</span></div>"; };
     var dt = esLast(), ng = Object.keys(gest).length;
     return '<header class="hero vis hv2 hnew"><svg class="hdeco" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hdg" x1="0" x2="1"><stop offset="0" stop-color="#d9a0ab" stop-opacity="0"/><stop offset="1" stop-color="#851a2e" stop-opacity=".55"/></linearGradient></defs><path d="M0 120 C40 112 70 100 105 104 S170 80 210 70 280 78 315 46 370 22 400 8" fill="none" stroke="url(#hdg)" stroke-width="2.2"/><path d="M0 132 C50 126 90 120 140 118 S230 100 280 92 350 80 400 62" fill="none" stroke="#851a2e" stroke-opacity=".12" stroke-width="2"/></svg>' +
-      '<div class="hv-main"><h1>Gestión de <em>carteras</em></h1><p class="lead">Rentabilidad, riesgo y ratios de los fondos y ETF en seguimiento, con datos de Morningstar.</p></div>' +
+      '<div class="hv-main"><h1>Gestión de <em>carteras</em></h1><p class="lead">Rentabilidad, riesgo y ratios de los fondos y ETF en seguimiento.</p></div>' +
       "</header>";
   }
   function searchHtml() {
@@ -833,7 +833,7 @@
       kpi("Vol. 1 año", pct(f.vol[0], false, 1), true) + kpi("Sharpe 1 año", dec(f.sharpe[0]), true) +
       kpi("Último mes", ret(r.m1)) + kpi("Año", ret(r.ytd)) + kpi("1 año", ret(r.y1)) +
       kpi("3 años", ret(r.y3)) + kpi("5 años", ret(r.y5)) + kpi("10 años", ret(r.y10)) + "</div>";
-    html += '<p class="note">Rentabilidad de la clase en euros. A 3, 5 y 10 años, anualizada. Fuente: Morningstar, valor liquidativo a ' + esc(f.nd) + ". La rentabilidad de la semana cubre los 7 días naturales hasta esa fecha.</p>";
+    html += '<p class="note">Rentabilidad de la clase en euros. A 3, 5 y 10 años, anualizada. Valor liquidativo a ' + esc(f.nd) + ". La rentabilidad de la semana cubre los 7 días naturales hasta esa fecha.</p>";
 
     var docs = [["xray", "X-Ray", "Morningstar"], ["ms", "Morningstar", "Ficha online"]]
       .filter(function (d) { return safeUrl(f[d[0]]); })
@@ -1043,7 +1043,7 @@
       return (i + 1) + ". " + f.n + " (" + f.g + ")\n   Peso " + nf(l.w, 1) + "%" + (amount > 0 ? ", " + nf(amount * l.w / 100, 0) + " €" : "") + ", " + f.c + ". Rentabilidad a 1 año: " + plainP(f.ret.y1) + ".";
     }).filter(Boolean).join("\n");
   }
-  var MAIL_PIE = "\n\nComo siempre, te recuerdo que la rentabilidad pasada no garantiza resultados futuros. Los datos proceden de Morningstar y esta información es orientativa, no constituye asesoramiento personalizado.";
+  var MAIL_PIE = "\n\nComo siempre, te recuerdo que la rentabilidad pasada no garantiza resultados futuros. Esta información es orientativa, no constituye asesoramiento personalizado.";
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function fundQ(f) {
     var r = f.ret, n = 0, t = 0;
@@ -1132,7 +1132,7 @@
     fs.forEach(function (x) { if (x.f.t === "rf") rfW += x.l.w; gs[x.f.g] = 1; if (x.f.idx) idx++; });
     var ng = Object.keys(gs).length;
     var pa = wAvgF(lines, function (f) { return f.ret.ytd; }), pb = wAvgF(lines, function (f) { return f.ret.y1; }), pq = isNum(pa) && isNum(pb) ? (pa > 0 && pb > 0 ? 1 : pa < 0 || pb < 0 ? -1 : 0) : 0;
-    var pi = pick(["Te hago llegar la propuesta de cartera", "Te comparto la propuesta de cartera", "Te envío la propuesta de cartera"]) + " \"" + (name || "Cartera") + "\"" + (amount > 0 ? " para un importe de " + nf(amount, 0) + " euros" : "") + ", que he preparado con datos de Morningstar a " + dlong(META && (META.rv || META.rf)) + ".";
+    var pi = pick(["Te hago llegar la propuesta de cartera", "Te comparto la propuesta de cartera", "Te envío la propuesta de cartera"]) + " \"" + (name || "Cartera") + "\"" + (amount > 0 ? " para un importe de " + nf(amount, 0) + " euros" : "") + ", que he preparado con datos a " + dlong(META && (META.rv || META.rf)) + ".";
     if (pq > 0) pi += " " + pick(["Los datos recientes acompañan a la propuesta.", "Su comportamiento reciente es positivo."]);
     if (pq < 0) pi += " " + pick(["Está pensada con un horizonte de medio y largo plazo, que es donde tiene más sentido valorarla.", "Te la presento con perspectiva, ya que su objetivo va más allá del corto plazo."]);
     L.push("Hola,", "", pi, "");
@@ -1197,7 +1197,7 @@
       g.fillStyle = p[1] < 0 ? MC.neg : MC.pos; g.font = "bold 28px Arial, sans-serif"; g.textAlign = "left"; g.fillText((p[1] > 0 ? "+" : "") + nf(p[1], 1) + "%", x0 + w + 22, yy + 36);
     });
     if (mn < 0) { g.fillStyle = MC.ink; g.fillRect(zx - 1, 162, 2, items.length * 64 + 4); }
-    mcFoot(g, H, "Datos de Morningstar a " + dlong(f.nd) + ". La rentabilidad pasada no garantiza resultados futuros.");
+    mcFoot(g, H, "Datos a " + dlong(f.nd) + ". La rentabilidad pasada no garantiza resultados futuros.");
     return c.toDataURL("image/png");
   }
   function mcPf(name, amount, fs, tw, rfW) {
@@ -1220,7 +1220,7 @@
       g.fillStyle = x.f.t === "rf" ? MC.br : MC.bl; mcRR(g, bx, yy + 24, Math.max(10, x.l.w / mx * bw), 14, 7); g.fill();
       g.fillStyle = MC.ink; g.font = "bold 24px Arial, sans-serif"; g.textAlign = "right"; g.fillText(nf(x.l.w, 1) + "%", 1150, yy + 36);
     });
-    mcFoot(g, H, "Datos de Morningstar. Información orientativa, no es asesoramiento personalizado.");
+    mcFoot(g, H, "Información orientativa, no es asesoramiento personalizado.");
     return c.toDataURL("image/png");
   }
   function mcBlock(g, y, title, rows, max, hasPrev) {
@@ -1347,7 +1347,7 @@
   function dkp(v, d) { return isNum(v) ? nf(v, d == null ? 1 : d) + "%" : "n.d."; }
   function dkv(v, d) { return '<b class="' + (isNum(v) && v < 0 ? "ng" : "") + '">' + dkp(v, d) + "</b>"; }
   function dkDate() { return new Date().toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }); }
-  function dkFoot(n) { return '<div class="dk-ft"><span>Datos de Morningstar a ' + esc(META && (META.rv || META.rf) || "") + '</span><span>' + n + "</span></div>"; }
+  function dkFoot(n) { return '<div class="dk-ft"><span>Datos a ' + esc(META && (META.rv || META.rf) || "") + '</span><span>' + n + "</span></div>"; }
   function dkSlide(title, sub, body, n) {
     return '<section class="dk-s"><div class="dk-top"><div><h2>' + esc(title) + "</h2>" + (sub ? "<p>" + esc(sub) + "</p>" : "") + '</div><span class="dk-bd">Renta 4 Banco</span></div><div class="dk-body">' + body + "</div>" + dkFoot(n) + "</section>";
   }
@@ -1385,7 +1385,7 @@
   function dkLegal(n) {
     return dkSlide("Aviso legal", "Información importante", '<div class="dk-legal"><p>Este documento tiene carácter meramente informativo y no constituye asesoramiento personalizado, recomendación de inversión ni oferta o solicitud de compra o venta de ningún instrumento financiero.</p>' +
       "<p>Las rentabilidades pasadas no garantizan resultados futuros. El valor de las inversiones puede subir o bajar y es posible recuperar un importe inferior al invertido.</p>" +
-      "<p>Los datos proceden de Morningstar y de las fuentes que se citan en cada página, pueden contener errores y corresponden a la fecha indicada. Las carteras y los fondos que aparecen son ejemplos de análisis y su idoneidad depende del perfil de riesgo, la situación financiera y los objetivos de cada cliente.</p>" +
+      "<p>Los datos proceden de las fuentes que se citan en cada página, pueden contener errores y corresponden a la fecha indicada. Las carteras y los fondos que aparecen son ejemplos de análisis y su idoneidad depende del perfil de riesgo, la situación financiera y los objetivos de cada cliente.</p>" +
       "<p>Antes de invertir, consulta la documentación legal de cada fondo (folleto y documento de datos fundamentales) y valora con tu asesor si encaja contigo.</p></div>", n);
   }
   function dkPrint(html, src) {
@@ -1526,7 +1526,7 @@
     var rh = Math.max(14, Math.min(34, Math.floor(550 / Math.max(1, rows.length))));
     var fz = rh >= 28 ? 13 : rh >= 23 ? 12 : rh >= 19 ? 11 : rh >= 17 ? 10 : 9;
     var pad = Math.max(0, Math.floor((rh - 1 - fz * 1.25) / 2 * 10) / 10);
-    S.push(dkSlide("Comparativa", "Datos de Morningstar a " + (META && (META.rv || META.rf) || ""),
+    S.push(dkSlide("Comparativa", "Datos a " + (META && (META.rv || META.rf) || ""),
       '<table class="dk-t dk-cmp" style="--fz:' + fz + "px;--pad:" + pad + 'px"><thead><tr><th></th>' + fs.map(function (f) { return '<th><div>' + fLogo(f.g, true) + "<span>" + esc(f.n) + "<small>" + esc(f.g) + "</small><small>ISIN " + esc(f.id) + "</small></span></div></th>"; }).join("") + "</tr></thead><tbody>" +
       rows.map(function (r) { return "<tr><td><b>" + r[0] + "</b></td>" + fs.map(function (f) { return '<td class="r">' + r[1](f) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>", n++).replace('class="dk-s"', 'class="dk-s dk-one-page"'));
     S.push(dkSlide("Ideas clave por fondo", "", '<div class="dk-grid dk-g' + Math.min(fs.length, 3) + '">' + fs.map(function (f) { return dkCard(f, "", true); }).join("") + "</div>", n++));
@@ -2413,7 +2413,7 @@
         var partial = (isNum(r.a.v) && r.a.cov < 0.999) || (isNum(r.b.v) && r.b.cov < 0.999);
         var fm = function (v) { return r.m.pc ? pct(v, /^(Rent|Caída)/.test(r.m.n), 2) : dec(v); };
         return "<tr><td>" + r.m.n + (partial ? " *" : "") + "</td><td>" + fm(r.a.v) + "</td><td><b>" + fm(r.b.v) + "</b></td><td>" + chDelta(r.a.v, r.b.v, r.m.s, r.m.pc ? "pp" : "") + "</td></tr>";
-      }).join("") + "<tr><td>Número de fondos</td><td>" + a.lines.filter(function (l) { return l.w > 0; }).length + "</td><td><b>" + b.lines.filter(function (l) { return l.w > 0; }).length + '</b></td><td></td></tr></tbody></table></div><p class="note">Verde mejora, rojo empeora. Medias ponderadas por peso con datos de Morningstar; la volatilidad y la caída máxima no tienen en cuenta las correlaciones. Las rentabilidades pasadas aplican los pesos a los fondos, no son la rentabilidad obtenida por el cliente. * Algún fondo no tiene ese dato.</p></section>';
+      }).join("") + "<tr><td>Número de fondos</td><td>" + a.lines.filter(function (l) { return l.w > 0; }).length + "</td><td><b>" + b.lines.filter(function (l) { return l.w > 0; }).length + '</b></td><td></td></tr></tbody></table></div><p class="note">Verde mejora, rojo empeora. Medias ponderadas por peso con datos de los fondos; la volatilidad y la caída máxima no tienen en cuenta las correlaciones. Las rentabilidades pasadas aplican los pesos a los fondos, no son la rentabilidad obtenida por el cliente. * Algún fondo no tiene ese dato.</p></section>';
 
     // lo que se vende frente a lo que se compra
     function side(title, list) {
@@ -2486,7 +2486,7 @@
     }
 
     var cart = "la cartera \"" + (name || p.name) + "\"" + (amt > 0 ? " (importe de " + nf(amt, 0) + " euros)" : "");
-    var L = ["Hola,", "", pick(["Te escribo para proponerte unos cambios en " + cart, "He revisado " + cart + " y quiero proponerte unos cambios"]) + ". Te detallo qué cambiaría y lo que supone, con datos de Morningstar a " + dlong(META && (META.rv || META.rf)) + ".", ""];
+    var L = ["Hola,", "", pick(["Te escribo para proponerte unos cambios en " + cart, "He revisado " + cart + " y quiero proponerte unos cambios"]) + ". Te detallo qué cambiaría y lo que supone, con datos a " + dlong(META && (META.rv || META.rf)) + ".", ""];
     if (sold.length) L.push("Lo que se vende", sold.map(fundLine).join("\n"), "");
     if (bought.length) L.push("Lo que se compra", bought.map(fundLine).join("\n"), "");
 
@@ -2574,7 +2574,7 @@
       });
       y += 82;
     });
-    mcFoot(g, H, "Datos de Morningstar. La rentabilidad pasada no garantiza resultados futuros.");
+    mcFoot(g, H, "La rentabilidad pasada no garantiza resultados futuros.");
     return c.toDataURL("image/png");
   }
 
@@ -2584,7 +2584,7 @@
       v = wAvg(p, function (f) { return f.vol[0]; }), s = wAvg(p, function (f) { return f.sharpe[0]; });
     var h = '<div class="kpis" style="margin-top:26px">' + kpi("Rentabilidad del año", ret(y.v), true) + kpi("Rentabilidad 1 año", ret(y1.v), true) +
       kpi("Volatilidad 1 año", pct(v.v, false, 1)) + kpi("Sharpe 1 año", dec(s.v)) + "</div>" + '<div id="aptrfrv" style="margin-top:18px">' + aportaRfRv(p) + "</div>";
-    h += '<p class="note">Medias ponderadas por el peso de cada fondo con los datos de Morningstar. Rentabilidad pasada, no garantiza resultados futuros. La volatilidad no tiene en cuenta las correlaciones entre fondos, así que la de la cartera real suele ser menor.</p>';
+    h += '<p class="note">Medias ponderadas por el peso de cada fondo. Rentabilidad pasada, no garantiza resultados futuros. La volatilidad no tiene en cuenta las correlaciones entre fondos, así que la de la cartera real suele ser menor.</p>';
 
     // Comprobaciones
     var ck = [];
@@ -3215,7 +3215,7 @@
       if (cm.length) h += '<p class="fcm-g"><b>Último comentario de la gestora (' + esc(cm[0].d || "") + "):</b> " + esc(cm[0].t || "") + "</p>";
       h += "</div>";
     });
-    return h + '<p class="note">Valoración automática a partir de los datos de Morningstar de cada fondo. No recoge la opinión de la gestora salvo que se haya cargado en la ficha del fondo, ni sustituye el análisis del equipo gestor.</p></section>';
+    return h + '<p class="note">Valoración automática a partir de los datos de cada fondo. No recoge la opinión de la gestora salvo que se haya cargado en la ficha del fondo, ni sustituye el análisis del equipo gestor.</p></section>';
   }
 
   // ---------- traspasos, pruebas de estrés y referencia ----------
@@ -3332,7 +3332,7 @@
     var volCap = { conservador: 6, moderado: 11, dinamico: 16 }[gc.profile];
 
     var h = '<div class="kpis" style="margin-top:26px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">' + kpi("Importe total", nf(tot, 0) + " €", true) + kpi("Rentabilidad del año", ret(a.y), true) + kpi("Rentabilidad 1 año", ret(a.y1)) + kpi("Volatilidad 1 año", pct(a.v, false, 1)) + kpi("Sharpe 1 año", dec(a.s)) + "</div>" +
-      '<p class="note">Medias ponderadas con datos de Morningstar' + (cov < 0.999 ? " (" + nf(cov * 100, 0) + "% del importe tiene datos)" : "") + ". La volatilidad no tiene en cuenta las correlaciones. Rentabilidad pasada, no garantiza resultados futuros.</p>";
+      '<p class="note">Medias ponderadas con datos de los fondos' + (cov < 0.999 ? " (" + nf(cov * 100, 0) + "% del importe tiene datos)" : "") + ". La volatilidad no tiene en cuenta las correlaciones. Rentabilidad pasada, no garantiza resultados futuros.</p>";
 
     // por categoría de inversión
     h += '<h2 class="gh">1. Análisis cuantitativo</h2><div class="grid2"><section class="block"><h3>Reparto frente a la horquilla del perfil ' + pr.n.toLowerCase() + "</h3><div class=\"table-wrap\"><table><thead><tr><th scope=\"col\">Categoría</th><th scope=\"col\">Actual</th><th scope=\"col\">Horquilla</th><th scope=\"col\">Estado</th></tr></thead><tbody>" +
@@ -3398,7 +3398,7 @@
       '</tbody></table></div></section><section class="block"><h3>Antes y después</h3><div class="table-wrap"><table><thead><tr><th scope="col"></th><th scope="col">Actual</th><th scope="col">Propuesta</th></tr></thead><tbody>' +
       cmpRows.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td><b>" + r[2] + "</b></td></tr>"; }).join("") + '</tbody></table></div><p class="note">Los cambios se hacen manteniendo el peso de cada categoría dentro de la horquilla del perfil y sustituyendo solo los fondos marcados. Para el traspaso, calcula las participaciones por fondo.</p></section></div>' +
       '<div class="row tools2"><button type="button" class="btn" id="gcsave">Guardar propuesta en mis carteras</button><button type="button" class="btn ghost" id="gcmail">Correo</button><button type="button" class="btn ghost" id="gcprint">Descargar informe en PDF</button></div>' +
-      '<p class="note">Análisis automático y orientativo con datos de Morningstar y reglas propias. Antes de proponer nada al cliente hay que revisar su idoneidad, su horizonte y su fiscalidad, y las plusvalías latentes que genere cada traspaso.</p>';
+      '<p class="note">Análisis automático y orientativo con datos de los fondos y reglas propias. Antes de proponer nada al cliente hay que revisar su idoneidad, su horizonte y su fiscalidad, y las plusvalías latentes que genere cada traspaso.</p>';
     h += gcTransfersHtml(L, prop, tot) + gcStressHtml(L, prop, tot, pr);
     gcLast = { prop: prop, tot: tot, acts: acts, cmp: cmpRows.map(function (r) { return [r[0], String(r[1]).replace(/<[^>]*>/g, ""), String(r[2]).replace(/<[^>]*>/g, "")]; }) };
     return h;
@@ -3448,7 +3448,7 @@
       var tt = document.getElementById("gtot"); if (tt) tt.textContent = nf(t, 0) + " €";
       document.getElementById("gout").innerHTML = gc.lines.length ? gcAnalyze() : "";
       var ph = document.getElementById("printhead");
-      if (ph) ph.innerHTML = "<h1>Informe de análisis de cartera</h1><p><b>" + esc(gc.name || "Cartera del cliente") + "</b> · Perfil " + esc(BPROF[gc.profile].n.toLowerCase()) + " · " + new Date().toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) + " · Datos Morningstar a " + esc(META.rv || META.rf || "") + "</p>";
+      if (ph) ph.innerHTML = "<h1>Informe de análisis de cartera</h1><p><b>" + esc(gc.name || "Cartera del cliente") + "</b> · Perfil " + esc(BPROF[gc.profile].n.toLowerCase()) + " · " + new Date().toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) + " · Datos a " + esc(META.rv || META.rf || "") + "</p>";
       var pb2 = document.getElementById("gcprint");
       if (pb2) pb2.addEventListener("click", function () { window.print(); });
       var mb2 = document.getElementById("gcmail");
@@ -3663,7 +3663,7 @@
     h += '<div class="box ciabox"><div class="ciatop"><div><h2 class="ciah">Cartera ' + esc(cur.nombre.toLowerCase()) + '</h2><p>' + esc(cur.obj) + '</p><p class="muted">Horizonte: ' + esc(cur.hor.charAt(0).toLowerCase() + cur.hor.slice(1)) + ". Reparto: " + esc(cur.pesos) + ". " + cur.fondos.length + ' fondos.</p></div><div class="row ciabtns"><span id="ciapdf"></span></div></div></div>';
     h += '<div class="kpis" style="margin-top:14px">' + kpi("Rentabilidad del año", ret(st.ytd), true) + kpi("3 años anualizado", ret(st.y3, 1), true) + kpi("Volatilidad 3 años", pct(st.vol, false, 1)) + kpi("Sharpe 3 años", dec(st.sh)) + "</div>" +
       '<div class="kpis" style="margin-top:10px">' + kpi("Caída máxima 3 años", pct(st.dd, false, 1)) + kpi("Coste medio", st.cost === null ? "–" : nf(st.cost, 2) + "%") + kpi("Estrellas medias", st.stars === null ? "–" : nf(st.stars, 1)) + kpi("Mayor posición", nf(st.top, 0) + "%") + "</div>";
-    h += '<p class="note">Medias ponderadas por peso con datos de Morningstar. La volatilidad no tiene en cuenta las correlaciones entre fondos, así que la de la cartera real será algo menor. Rentabilidad pasada, no garantiza resultados futuros.</p>';
+    h += '<p class="note">Medias ponderadas por peso. La volatilidad no tiene en cuenta las correlaciones entre fondos, así que la de la cartera real será algo menor. Rentabilidad pasada, no garantiza resultados futuros.</p>';
     h += '<h2 class="sec">Por qué esta cartera</h2><div class="box"><p class="ciatesis">' + esc(cur.tesis) + "</p></div>";
     h += '<h2 class="sec">Fondos y motivos</h2><div id="pftable" class="ciat"><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th><th scope="col">Peso</th><th scope="col">Año</th><th scope="col">3 años</th><th scope="col">Vol. 3a</th><th scope="col">Sharpe 3a</th><th scope="col">Caída 3a</th></tr></thead><tbody>' +
       cur.fondos.map(function (x) {
@@ -4260,7 +4260,7 @@
     if (mapa || txt) h += '<div class="grid2 vgrid">' + mapa + "<div>" + txt + "</div></div>";
     if (V.ref) h += '<details class="how"><summary>Referencia externa</summary><p class="note">' + esc(V.ref) + "</p></details>";
     h += '<p class="note">' + esc(V.notas || "Niveles de gamma y G-Flip calculados con interés abierto y gamma del mercado de opciones bajo la hipótesis estándar (mercado largo en calls y corto en puts). Son estimaciones propias y pueden diferir de las de otros proveedores.") + " Documento informativo y educativo, no constituye asesoramiento ni recomendación. Los derivados conllevan riesgo elevado.</p>";
-    app.innerHTML = h + footer("rv").replace(/<span>Datos Morningstar a [^<]*<\/span>/, "<span>Datos de mercado a " + esc(V.fecha || "") + "</span>");
+    app.innerHTML = h + footer("rv").replace(/<span>Datos a [^<]*<\/span>/, "<span>Datos de mercado a " + esc(V.fecha || "") + "</span>");
   }
 
   // ---------- estado de los datos ----------
@@ -4291,7 +4291,7 @@
     var etfMeta = (window.DATAETF && window.DATAETF.meta) || {};
     var comm = []; Object.keys(CM).forEach(function (k) { (CM[k] || []).forEach(function (x) { comm.push(x.d); }); });
     return [
-      { n: "Fondos de renta variable y renta fija", d: anyDate(META.rv || META.rf), f: "Cada día laborable", o: "Automática, desde las hojas de Morningstar", lag: 1, h: "#/rv" },
+      { n: "Fondos de renta variable y renta fija", d: anyDate(META.rv || META.rf), f: "Cada día laborable", o: "Automática, desde las hojas de datos", lag: 1, h: "#/rv" },
       { n: "ETF", d: anyDate(etfMeta.etf), f: "Cada día laborable", o: "Automática, desde la hoja de ETF", lag: 1, h: "#/etf" },
       { n: "Nota diaria", d: anyDate(N.actual && N.actual.fecha), f: "Cada día laborable", o: "Automática, antes de la apertura", lag: 1, h: "#/nota" },
       { n: "Macro", d: anyDate(window.MACRO && window.MACRO.fecha), f: "Cada día laborable, con la nota", o: "Automática, con la nota diaria", lag: 1, h: "#/macro" },
@@ -4395,7 +4395,7 @@
       '<h2 class="sec">Rentabilidad</h2><div class="table-wrap etft etfr"><table><thead><tr><th>ETF</th><th>Precio</th><th>Mes</th><th>Año</th><th>1 año</th></tr></thead><tbody>' + rt + "</tbody></table></div>" +
       '<p class="note">El porcentaje junto al nombre es el peso en la selección para aprovechar el crecimiento de EE. UU. «Si repite la peor» es lo que aún caería desde hoy hasta igualar su máxima caída histórica. Caídas calculadas con cierres semanales desde que cotiza cada ETF (S&P 500 con cierres mensuales desde 2007, por lo que no es del todo comparable). CGDV, CGGR, CGXU y AVLV no vivieron la caída de 2020 y ninguno de los diez la de 2008. La rentabilidad a 1 año se mide desde el cierre de mes más próximo a hace un año.</p>' +
       '<p class="note">ETF sin documento de datos fundamentales europeo (KID): solo para clientes profesionales. Tienen riesgo de divisa, no son traspasables y pueden tributar en EE. UU. por herencia a partir de 60.000 $. Fuente: Interactive Brokers. No es una recomendación de inversión.</p>' +
-      footer("rv").replace(/Datos Morningstar a [^<]*/, "Datos Interactive Brokers a " + esc(E.f || ""));
+      footer("rv").replace(/Datos a [^<]*/, "Datos Interactive Brokers a " + esc(E.f || ""));
   }
 
   // ---------- amplitud de mercado (datos cifrados) ----------
