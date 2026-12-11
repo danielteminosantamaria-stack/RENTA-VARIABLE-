@@ -137,6 +137,18 @@
     return '<a class="tile" style="--c:' + (TC[ic] || "#851a2e") + '" href="' + href + '"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="rgba(255,255,255,.3)" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[ic] + '</svg></span>' +
       '<span class="tt">' + (small ? "<small>" + esc(small) + "</small>" : "") + "<b>" + esc(title) + '</b></span><span class="cnt">' + esc(count) + '</span><span class="arrow" aria-hidden="true">→</span></a>';
   }
+  // Gráfico de barras por año: escala común arriba y abajo, línea cero proporcional, etiquetas sin solapes
+  function yearBars(items, W, H, fs, label) {
+    var vals = items.map(function (y) { return y[1]; }), mp = Math.max(0, Math.max.apply(null, vals)), mn = Math.max(0, -Math.min.apply(null, vals)),
+      padT = 8, padB = fs + 16, lp = mp > 0 ? fs + 8 : 0, ln = mn > 0 ? fs + 8 : 0, plot = H - padT - padB - lp - ln, sc = plot / ((mp + mn) || 1),
+      zy = padT + lp + mp * sc, slot = (W - 20) / items.length, bw = Math.min(60, slot * 0.62);
+    return '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="max-width:' + W + 'px;display:block;margin:0 auto" role="img" aria-label="' + esc(label) + '"><line x1="10" x2="' + (W - 10) + '" y1="' + zy.toFixed(1) + '" y2="' + zy.toFixed(1) + '" stroke="#111114"/>' + items.map(function (y, k) {
+      var v = y[1], hh = Math.max(2, Math.abs(v) * sc), cx = 10 + k * slot + slot / 2, up = v >= 0;
+      return '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + (up ? zy - hh : zy).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="3" fill="' + (up ? "#3aa070" : "#b4b4bb") + '"/>' +
+        '<text x="' + cx.toFixed(1) + '" y="' + (up ? zy - hh - 5 : zy + hh + fs + 3).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" fill="#222">' + nf(v, 1) + "%</text>" +
+        '<text x="' + cx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="' + fs + '" fill="#111114">' + esc(String(y[0]).replace(/ \(.*$/, "*")) + "</text>";
+    }).join("") + "</svg>";
+  }
   function homeSection(title, tiles) { return '<h2 class="sec">' + esc(title) + '</h2><div class="tiles">' + tiles.join("") + "</div>"; }
   function alertsHtml() {
     var L = [];
@@ -845,12 +857,7 @@
       f.ann.forEach(function (v, i) { years.push([i === 0 ? "2026 (" + String(f.nd || "").slice(0, 5) + ")" : String(base - (i - 1)), v]); });
       var mx = Math.max.apply(null, years.map(function (y) { return isNum(y[1]) ? Math.abs(y[1]) : 0; })) || 1;
       var yv = years.filter(function (y) { return isNum(y[1]); }).reverse(), CW = Math.max(260, Math.min(560, years.filter(function (y) { return isNum(y[1]); }).length * 70 + 20)), CH = 180, cb = 190, cmax = Math.max.apply(null, yv.map(function (y) { return Math.abs(y[1]); })) || 1, cneg = yv.some(function (y) { return y[1] < 0; }), base = cneg ? 96 : 150, ph = cneg ? 50 : 118, cwd = (CW - 20) / yv.length;
-      TB.res += '<section class="block"><h3>Rentabilidad por año</h3><svg viewBox="0 0 ' + CW + " " + (CH + 10) + '" width="100%" style="max-width:' + Math.round(CW * 1.1) + 'px;display:block;margin:0 auto" role="img" aria-label="Rentabilidad por año"><line x1="10" x2="' + (CW - 10) + '" y1="' + base + '" y2="' + base + '" stroke="#111114"/>' + yv.map(function (y, k) {
-        var h = Math.max(2, Math.abs(y[1]) / cmax * ph), x = 10 + k * cwd + cwd * 0.18, w = cwd * 0.64, up = y[1] >= 0;
-        return '<rect x="' + x.toFixed(1) + '" y="' + (up ? base - h : base).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + (up ? "#3aa070" : "#b4b4bb") + '"/>' +
-          '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (up ? base - h - 6 : base + h + 14).toFixed(1) + '" text-anchor="middle" font-size="10" fill="#222">' + nf(y[1], 1) + "%</text>" +
-          '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (CH - 2) + '" text-anchor="middle" font-size="9.5" fill="#111114">' + esc(String(y[0]).replace(/ \(.*$/, "*")) + "</text>";
-      }).join("") + '</svg><p class="note">* Año en curso hasta ' + esc(String(f.nd || "").slice(0, 5)) + ".</p></section>";
+      TB.res += '<section class="block"><h3>Rentabilidad por año</h3>' + yearBars(yv, Math.max(300, Math.min(560, yv.length * 80 + 20)), 210, 11, "Rentabilidad por año") + '<p class="note">* Año en curso hasta ' + esc(String(f.nd || "").slice(0, 5)) + ".</p></section>";
     }
 
     // Composición
@@ -2626,13 +2633,7 @@
     // Por año
     var yrs = YEARS.map(function (yy) { var a = wAvg(p, function (f) { return annOf(f, yy); }); return a.cov > 0.999 ? [yearLabel(yy), a.v] : null; }).filter(function (x) { return x && isNum(x[1]); });
     if (yrs.length) {
-      var yW = 560, yH = 250, ymax = Math.max.apply(null, yrs.map(function (x) { return Math.abs(x[1]); })) || 1, yneg = yrs.some(function (x) { return x[1] < 0; }), yb = yneg ? 120 : 190, yph = yneg ? 78 : 150, ycw = (yW - 20) / yrs.length;
-      h += '<section class="block"><h3>Rentabilidad por año</h3><svg viewBox="0 0 ' + yW + " " + yH + '" width="100%" role="img" aria-label="Rentabilidad por año de la cartera"><line x1="10" x2="' + (yW - 10) + '" y1="' + yb + '" y2="' + yb + '" stroke="#111114"/>' + yrs.map(function (y, k) {
-        var hh = Math.max(2, Math.abs(y[1]) / ymax * yph), x = 10 + k * ycw + ycw * 0.18, w = ycw * 0.64, up = y[1] >= 0;
-        return '<rect x="' + x.toFixed(1) + '" y="' + (up ? yb - hh : yb).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="3" fill="' + (up ? "#3aa070" : "#b4b4bb") + '"/>' +
-          '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (up ? yb - hh - 6 : yb + hh + 14).toFixed(1) + '" text-anchor="middle" font-size="12" fill="#222">' + nf(y[1], 1) + "%</text>" +
-          '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (yH - 6) + '" text-anchor="middle" font-size="11" fill="#111114">' + esc(String(y[0]).replace(/ \(.*$/, "*")) + "</text>";
-      }).join("") + '</svg><p class="note">Solo años en los que todos los fondos tienen dato. * Año en curso.</p></section>';
+      h += '<section class="block"><h3>Rentabilidad por año</h3>' + yearBars(yrs, 560, 250, 12, "Rentabilidad por año de la cartera") + '<p class="note">Solo años en los que todos los fondos tienen dato. * Año en curso.</p></section>';
     }
     // Métricas ponderadas
     var mw = [["Rentabilidad 3 años", "y3", true], ["Rentabilidad 5 años", "y5", true], ["Volatilidad 3 años", "vol3"], ["Sharpe 3 años", "sh3"], ["Sortino 1 año", "so1"], ["MAR 1 año", "mar1"]].map(function (x) {
