@@ -1256,3 +1256,6 @@ html body #app .hero.vis.hv2.hnew .lead { margin-top: 4px !important; font-size:
 #app .alrt.hoy .alrow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #app .movers { margin-top: 6px; }
 html body #app:has(.hv-main) h2.sec:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !important; }
+#app .smgh .smgn { font-weight: 400 !important; opacity: .7; margin-left: 2px; }
+#app .es2kp .kpi:first-child { min-width: 250px; }
+#app .es2kp .kpi select { min-width: 220px; }

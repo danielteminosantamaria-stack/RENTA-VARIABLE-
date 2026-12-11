@@ -3782,8 +3782,8 @@
     var G = Object.keys(groups).map(function (k) { return { v: groups[k].reduce(function (a, b) { return a + b.v; }, 0), k: k, items: groups[k] }; });
     var html = "", pad = 2;
     squarify(G, 0, 0, W, H).forEach(function (g) {
-      var head = g.h > 46 && g.w > 60 ? 17 : 0;
-      html += '<div class="smg" style="left:' + g.x + "px;top:" + g.y + "px;width:" + g.w + "px;height:" + g.h + 'px" title="' + esc(g.k) + '">' + (head ? '<span class="smgh">' + esc(g.k.replace(/^RV /, "")) + "</span>" : "") + "</div>";
+      var head = g.h > 34 && g.w > 50 ? 17 : 0;
+      html += '<div class="smg" style="left:' + g.x + "px;top:" + g.y + "px;width:" + g.w + "px;height:" + g.h + 'px" title="' + esc(g.k) + ' (' + g.items.length + ')">' + (head ? '<span class="smgh">' + esc(g.k.replace(/^RV /, "")) + ' <b class="smgn">' + g.items.length + "</b></span>" : "") + "</div>";
       squarify(g.items, g.x + pad, g.y + head + pad, Math.max(1, g.w - pad * 2), Math.max(1, g.h - head - pad * 2)).forEach(function (t) {
         var f = t.f, big = t.w > 64 && t.h > 52, mid = t.h > 34, fs = Math.max(9, Math.min(17, t.w / 9, t.h / 3.2));
         var nm = f.n.replace(/\(.*?\)|\b(Fund|Fondo|UCITS|ETF|Acc|acc|accumulating|Ac|Index|Stock|Investor|Active|Other|Currency|Snap|Assets|Accumulating|Accumulation|Shares|Share|Class|Clase|Hedged|Hdg|EUR|USD|FI|FIL|SICAV|Investment|Funds|Portfolio|Inc|Dis|Dist|Cap|LC|IC|R|A|A2|B|C|D|DE|E|F|H|I|N|P|Z|X|T)\b|\b[A-Z]?\d+\b|\s[-–]\s.*$/g, "").replace(/€/g, "").replace(/\bMarkets\b/g, "Mkts").replace(/\bEquities\b/g, "Eq.").replace(/\s+/g, " ").replace(/[\s\-–&]+$/, "").trim() || f.n;
@@ -3815,10 +3815,12 @@
       '</div><div class="row es2sel"><label for="estipo">Tipo</label><select id="estipo" class="inp">' + [["rv", "Renta variable"], ["rf", "Renta fija"], ["etf", "ETF"], ["all", "Todos"]].map(function (o) { return '<option value="' + o[0] + '"' + (ESS2.t === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
       '<label for="esord">Ordenar</label><select id="esord" class="inp">' + [["dn", "Mayores caídas"], ["up", "Mayores subidas"], ["n", "Nombre"]].map(function (o) { return '<option value="' + o[0] + '"' + (ESS2.o === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>";
     function kpiF(k, l, v) { return '<button type="button" class="kpi kpil' + (ESS2.f === k ? " on" : "") + '" data-flt="' + k + '" aria-pressed="' + (ESS2.f === k ? "true" : "false") + '" title="Ver esos fondos"><small>' + l + "</small><span>" + v + "</span></button>"; }
-    h += '<div class="kpis es2kp">' + '<div class="kpi"><small>Mediana de ' + (ESS2.cat ? "la categoría" : ESS2.t === "etf" ? "los ETF" : ESS2.t === "all" ? "todos" : "los fondos") + " (" + P[1].toLowerCase() + ")</small><span>" + ret(med) + '</span><select id="escat" class="inp" aria-label="Categoría de la mediana"><option value="">Todas las categorías</option>' + cats.map(function (c) { return '<option value="' + esc(c) + '"' + (ESS2.cat === c ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select></div>" + kpiF("dn", "Caídas poco comunes", dn + " de " + tot) + kpiF("up", "Subidas poco comunes", up + " de " + tot) + "</div>" +
+    h += '<div class="kpis es2kp">' + '<div class="kpi"><small>Mediana de ' + (ESS2.cat ? "la categoría" : ESS2.t === "etf" ? "los ETF" : ESS2.t === "all" ? "todos" : "los fondos") + " (" + P[1].toLowerCase() + ")" + (ESS2.cat ? " · " + rows.filter(function (x) { return x.f.c === ESS2.cat; }).length + " " + NN : "") + "</small><span>" + ret(med) + '</span><select id="escat" class="inp" aria-label="Categoría de la mediana"><option value="">Todas las categorías (' + rows.length + ')</option>' + cats.map(function (c) { var nc = rows.filter(function (x) { return x.f.c === c; }).length; return '<option value="' + esc(c) + '"' + (ESS2.cat === c ? " selected" : "") + ">" + esc(c) + " (" + nc + ")</option>"; }).join("") + "</select></div>" + kpiF("dn", "Caídas poco comunes", dn + " de " + tot) + kpiF("up", "Subidas poco comunes", up + " de " + tot) + "</div>" +
       (ESS2.f ? '<p class="note es2flt">Mostrando solo los ' + NN + ' con ' + (ESS2.f === "dn" ? "caídas" : "subidas") + ' poco comunes. <a href="#" id="esflt0">Ver todos</a></p>' : "");
     h += '<p class="note">' + esc(ctx) + '</p>';
+    var mapStart = h.length;
     h += '<h2 class="sec">Mapa de ' + (ESS2.m === "r" ? "resultados" : "sigmas") + ' <small class="muted">' + esc(P[1].toLowerCase()) + '</small></h2><div class="chips cats es2chips" role="group" aria-label="Color del mapa">' + [["r", "Color por rentabilidad"], ["s", "Color por sigmas"]].map(function (o) { return '<button type="button" class="chip smm" aria-pressed="' + (o[0] === ESS2.m ? "true" : "false") + '" data-m="' + o[0] + '">' + o[1] + "</button>"; }).join("") + '</div><section class="smpanel"><div class="smap" id="smap" role="img" aria-label="Mapa de sigmas por categoría"></div><div class="smleg2"><span>Cae fuerte</span><i class="smbar" style="background:linear-gradient(90deg,' + sigCol(-3) + ',' + sigCol(-1.2) + ',#fff,' + sigCol(1.2) + ',' + sigCol(3) + ')"></i><span>Sube fuerte</span></div><p class="note smleg" id="smth"></p></section>';
+    var tabStart = h.length;
     function sth(k, l) {
       var on = ESS2.c === k;
       return '<th scope="col" class="srt' + (on ? " on" : "") + '" aria-sort="' + (on ? (ESS2.d === -1 ? "descending" : "ascending") : "none") + '"><button type="button" class="sbtn" data-sc="' + k + '" title="Ordenar por esta columna">' + esc(l) + '<i>' + (on ? (ESS2.d === -1 ? "▼" : "▲") : "↕") + "</i></button></th>";
@@ -3846,13 +3848,14 @@
         if (x === null && y === null) return 0; if (x === null) return 1; if (y === null) return -1;
         return ESS2.o === "up" ? y - x : x - y;
       });
-      h += '<details class="es2grp" data-g="' + g[0] + '"' + (ESS2.open && ESS2.open[g[0]] ? " open" : "") + '><summary><h2 class="sec">' + g[1] + ' <small class="muted">' + items.length + (g[0] === "etf" ? " ETF" : " fondos") + ' · rentabilidad y sigma por plazo</small><i class="nchev" aria-hidden="true"></i></h2></summary><div class="table-wrap"><table class="es2t2"><thead><tr class="es2gh"><th scope="col"></th>' + ESP_ALL.map(function (p) { return '<th scope="col" class="esg" colspan="2">' + esc(p[1]) + "</th>"; }).join("") + '</tr><tr><th scope="col">Fondo</th>' + ESP_ALL.map(function (p) { return sth("r:" + p[0], "Rent.") + sth(p[0], "Sigma"); }).join("") + '</tr></thead><tbody>' +
+      h += '<details class="es2grp" data-g="' + g[0] + '"' + (ESS2.f || (ESS2.open && ESS2.open[g[0]]) ? " open" : "") + '><summary><h2 class="sec">' + g[1] + ' <small class="muted">' + items.length + (g[0] === "etf" ? " ETF" : " fondos") + ' · rentabilidad y sigma por plazo</small><i class="nchev" aria-hidden="true"></i></h2></summary><div class="table-wrap"><table class="es2t2"><thead><tr class="es2gh"><th scope="col"></th>' + ESP_ALL.map(function (p) { return '<th scope="col" class="esg" colspan="2">' + esc(p[1]) + "</th>"; }).join("") + '</tr><tr><th scope="col">Fondo</th>' + ESP_ALL.map(function (p) { return sth("r:" + p[0], "Rent.") + sth(p[0], "Sigma"); }).join("") + '</tr></thead><tbody>' +
         items.map(function (x) {
           var f = x.f;
           return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><div class="fw"><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ftxt"><b>' + esc(f.n) + "</b><small>" + gLine(f) + (gLine(f) ? " · " : "") + vlTag(f).replace(/^\s*·\s*/, "") + "</small></span></div></td>" +
             ESP_ALL.map(function (p) { var rv = f.ret && f.ret[p[0]]; return '<td class="esr">' + (isNum(rv) ? ret(rv) : "–") + "</td><td>" + sg(esSig(f, p)) + "</td>"; }).join("") + "</tr>";
         }).join("") + "</tbody></table></div></details>";
     });
+    if (ESS2.f) { var mapH = h.slice(mapStart, tabStart), tabH = h.slice(tabStart); h = h.slice(0, mapStart) + tabH + mapH; }
     app.innerHTML = h + footer("rv");
     Array.prototype.forEach.call(document.querySelectorAll("details.es2grp"), function (d) { d.addEventListener("toggle", function () { ESS2.open = ESS2.open || {}; ESS2.open[d.getAttribute("data-g")] = d.open; }); });
     Array.prototype.forEach.call(document.querySelectorAll(".smm"), function (b) { b.addEventListener("click", function () { ESS2.m = b.getAttribute("data-m"); viewEstado(); }); });
@@ -3862,7 +3865,7 @@
     Array.prototype.forEach.call(document.querySelectorAll(".kpil"), function (b) {
       b.addEventListener("click", function () {
         var k = b.getAttribute("data-flt"); ESS2.f = ESS2.f === k ? "" : k; viewEstado();
-        var t = document.querySelector(".es2t2"); if (ESS2.f && t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+        var t = document.querySelector(".es2flt") || document.querySelector(".es2grp"); if (ESS2.f && t) t.scrollIntoView({ behavior: "smooth", block: "center" });
       });
     });
     var f0 = document.getElementById("esflt0"); if (f0) f0.addEventListener("click", function (e) { e.preventDefault(); ESS2.f = ""; viewEstado(); });
