@@ -1176,3 +1176,14 @@ html.dark #app .nnum { background: linear-gradient(135deg,#d9506a,#7d1c30) !impo
 #app .mkc { display: flex; flex-direction: column; }
 #app .mkc > p { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; margin-bottom: 12px !important; }
 #app .mkc > ul { margin-top: auto !important; }
+
+/* Construir cartera: misma tipografía que las listas de fondos */
+#app :is(.bpage, .pfpg) table.bft { font-size: 13px !important; }
+#app :is(.bpage, .pfpg) table.bft th, #app :is(.bpage, .pfpg) table.bft td { font-size: 13px !important; padding-left: 6px !important; padding-right: 6px !important; }
+#app :is(.bpage, .pfpg) table.bft thead th { font-size: 12.5px !important; font-weight: 500 !important; }
+#app :is(.bpage, .pfpg) table.bft td.fund { width: 250px; max-width: 250px; }
+#app :is(.bpage, .pfpg) table.bft td.fund b, #app :is(.bpage, .pfpg) table.bft td.fund b a { font-size: 13px !important; font-weight: 500 !important; line-height: 1.3; }
+#app :is(.bpage, .pfpg) table.bft td.fund small { font-size: 11.5px !important; color: var(--muted); }
+#app :is(.bpage, .pfpg) table.bft tfoot small, #app :is(.bpage, .pfpg) table.bft td small { font-size: 11.5px; }
+#app :is(.bpage, .pfpg) table.bft tr.bfg td { font-size: 13px !important; }
+#app :is(.bpage, .pfpg) table.bft .stars, #app :is(.bpage, .pfpg) table.bft .cst { font-size: 13px !important; }
