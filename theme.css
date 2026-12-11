@@ -1295,3 +1295,7 @@ html body #app .fundpg dl.facts dt:not(#z):not(#z):not(#z):not(#z), html body #a
 html body #app .fundpg dl.facts dt.fsep:not(#z):not(#z):not(#z):not(#z), html body #app .fundpg dl.facts dd.fsep:not(#z):not(#z):not(#z):not(#z) { height: 10px !important; border-bottom: 1px solid #ececf0 !important; }
 html body #app .fundpg .rtable tbody td:not(#z):not(#z):not(#z):not(#z), html body #app .fundpg .rtable tbody th:not(#z):not(#z):not(#z):not(#z) { border-bottom: 0 !important; border-top: 0 !important; padding: 8px 8px !important; }
 html body #app .fundpg .rtable thead th:not(#z):not(#z):not(#z):not(#z) { border-bottom: 1px solid #ececf0 !important; font-weight: 400 !important; color: #6f6f78 !important; }
+
+/* Selección en gris (no negro) */
+html body #app .chip[aria-pressed="true"]:not(#z):not(#z):not(#z):not(#z), html body #app .catchip[aria-pressed="true"]:not(#z):not(#z):not(#z):not(#z), html body #app .chip.on:not(#z):not(#z):not(#z):not(#z), html body #app .catchip.on:not(#z):not(#z):not(#z):not(#z) { background: #e9e9ed !important; color: #111114 !important; border-color: #c9c9d1 !important; }
+html body #app .chip[aria-pressed="true"] *:not(#z):not(#z):not(#z):not(#z), html body #app .catchip[aria-pressed="true"] *:not(#z):not(#z):not(#z):not(#z) { color: #111114 !important; }
