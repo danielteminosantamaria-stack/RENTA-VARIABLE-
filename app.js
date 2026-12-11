@@ -194,7 +194,7 @@
       cards.push(card("#/estado", "Estado de fondos", "Sigmas de día, semana y mes", rs ? rs.replace(/\.$/, "") + "." : "", window.ESTADO.fecha));
     }
     var eye = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-    return cards.length ? '<section class="alrt hoy"><div class="alh"><span class="alb">' + eye + '</span><h3>Hoy en un vistazo</h3>' + '<a class="alm" href="#/nota">Ver Nota diaria y macro →</a></div><div class="alrow">' + cards.join("") + "</div></section>" : "";
+    return cards.length ? '<section class="alrt hoy"><div class="alh"><span class="alb">' + eye + '</span><h3>Hoy en un vistazo</h3>' + '<a class="alm" href="#/nota">Ver Macro →</a></div><div class="alrow">' + cards.join("") + "</div></section>" : "";
   }
   function heroHtml() {
     var gest = {}; FUNDS.forEach(function (f) { gest[f.g] = 1; });
@@ -967,7 +967,7 @@
     setTitle("No encontrado");
     var msg = { fondo: "Este fondo no está en la web. Puede que haya salido de la selección o que el enlace esté incompleto.", cartera: "Esta cartera no está guardada en este navegador. Las carteras solo se guardan en el dispositivo donde se crearon.", stock: "Esta ficha de stock no está publicada." }[kind] || "Esta página no existe o el enlace no está completo.";
     app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>No encontrado</h1><p class="sub">' + esc(msg) + '</p>' +
-      '<div class="box nf"><p>Puedes buscar el fondo con el buscador (atajo /) o ir a una de estas secciones:</p><p class="nfl"><a href="#/rv">Renta variable</a><a href="#/rf">Renta fija</a><a href="#/etf">ETF</a><a href="#/nota">Nota diaria y macro</a></p></div>' + footer("rv");
+      '<div class="box nf"><p>Puedes buscar el fondo con el buscador (atajo /) o ir a una de estas secciones:</p><p class="nfl"><a href="#/rv">Renta variable</a><a href="#/rf">Renta fija</a><a href="#/etf">ETF</a><a href="#/nota">Macro</a></p></div>' + footer("rv");
   }
 
   // ---------- utilidades comunes de comparador y carteras ----------
@@ -3963,9 +3963,9 @@
       (ot.length ? '<section class="medsec"><h2 class="sec" style="margin-top:0">Otras grabaciones</h2><div class="medlist">' + ot.map(item).join("") + "</div></section>" : "") + footer("rv");
   }
   function viewTecnico() {
-    setTitle("Análisis técnico del mes");
+    setTitle("Técnico del mes");
     var T = window.TECNICO || {};
-    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Análisis técnico del mes</h1><p class="sub">' + (T.fecha ? esc(T.fecha) : "") + "</p>" +
+    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Técnico del mes</h1><p class="sub">' + (T.fecha ? esc(T.fecha) : "") + "</p>" +
       (T.texto ? '<p class="note" style="margin-top:0">' + esc(T.texto) + "</p>" : "") +
       ((T.imagenes || []).length ? T.imagenes.map(function (x) { return '<details class="block gdet tecdet" open><summary>' + esc(x.titulo || "") + '</summary><a class="tecimg" href="' + esc(x.src) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img src="' + esc(x.src) + '" alt="Gráfico: ' + esc(x.titulo || "análisis técnico") + '" loading="lazy"></a></details>'; }).join("") : '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay análisis técnico publicado.</div>') +
       '<p class="note">Lectura de datos, no constituye asesoramiento personalizado.</p>' + footer("rv");
@@ -4038,9 +4038,9 @@
   function secIcon(n) { var m = /\(([A-Z]+)\)/.exec(n || ""), p = m && SECI[m[1]]; return p ? '<span class="nsi" style="--c:' + (SECC[m[1]] || "#5b6b7b") + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg></span>" : ""; }
   var secRows = null, secMx = 1;
   function viewNota() {
-    setTitle("Nota diaria y macro");
+    setTitle("Macro");
     var N = window.NOTA || {}, a = N.actual;
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Nota diaria y macro</h1>' + macroBlock() + '<h2 class="sec">Nota diaria</h2>';
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Macro</h1>' + macroBlock() + '<h2 class="sec">Nota diaria</h2>';
     if (!a) { app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay nota publicada. Aparecerá tras la próxima ejecución diaria.</div>' + footer("rv"); macroBind(); return; }
     function vixVar() {
       var V = window.VOLAT; if (!V || !isNum(V.vix)) return null;
@@ -4136,15 +4136,15 @@
     })();
   }
 
-  // ---------- Informe de volatilidad (SPX, diario) ----------
+  // ---------- Volatilidad (SPX, diario) ----------
   function viewVolat() {
-    setTitle("Informe de volatilidad");
+    setTitle("Volatilidad");
     var V = window.VOLAT || null, top = '<div class="topbar"><a href="#/">← Inicio</a></div>';
-    if (!V || !isNum(V.spot)) { app.innerHTML = top + '<header class="phero"><h1>Informe de volatilidad</h1><p class="sub">Informe diario de volatilidad del S&amp;P 500.</p></header><div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay informe publicado. Aparecerá tras la próxima ejecución diaria (días laborables, a primera hora).</div>' + footer("rv"); return; }
+    if (!V || !isNum(V.spot)) { app.innerHTML = top + '<header class="phero"><h1>Volatilidad</h1><p class="sub">Informe diario de volatilidad del S&amp;P 500.</p></header><div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay informe publicado. Aparecerá tras la próxima ejecución diaria (días laborables, a primera hora).</div>' + footer("rv"); return; }
     function n0(v) { return isNum(v) ? nf(v, 0) : "n.d."; }
     function n2(v) { return isNum(v) ? nf(v, 2) : "n.d."; }
     function sg(v, d) { return isNum(v) ? (v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v), d == null ? 2 : d) : "n.d."; }
-    var h = top + '<header class="phero"><h1>Informe de volatilidad</h1><p class="sub">Volatilidad implícita, gamma y niveles clave del S&amp;P 500. ' + esc(V.fecha || "") + (V.hora ? " · " + esc(V.hora) : "") + (/\.$/.test(V.hora || "") ? "" : ".") + "</p></header>";
+    var h = top + '<header class="phero"><h1>Volatilidad</h1><p class="sub">Volatilidad implícita, gamma y niveles clave del S&amp;P 500. ' + esc(V.fecha || "") + (V.hora ? " · " + esc(V.hora) : "") + (/\.$/.test(V.hora || "") ? "" : ".") + "</p></header>";
     var fv = V.fvix || [], mv = V.mov || {};
     function kp(l, v, sub, tone) { return '<div class="kpi kq' + (tone ? " t-" + tone : "") + '"><small>' + esc(l) + "</small><span>" + v + "</span>" + (sub ? '<em class="ksub">' + sub + "</em>" : "") + "</div>"; }
     function fk(f) { return f ? kp("Futuro VIX " + esc(f.n || ""), n2(f.v), (isNum(f.d5) ? "5 sesiones " + sg(f.d5, 1) : "") + (isNum(f.d10) ? " · 10 sesiones " + sg(f.d10, 1) : ""), isNum(f.d5) ? (f.d5 < 0 ? "ok" : "mal") : "") : ""; }
@@ -4296,12 +4296,12 @@
       { n: "ETF", d: anyDate(etfMeta.etf), f: "Cada día laborable", o: "Automática, desde la hoja de ETF", lag: 1, h: "#/etf" },
       { n: "Nota diaria", d: anyDate(N.actual && N.actual.fecha), f: "Cada día laborable", o: "Automática, antes de la apertura", lag: 1, h: "#/nota" },
       { n: "Macro", d: anyDate(window.MACRO && window.MACRO.fecha), f: "Cada día laborable, con la nota", o: "Automática, con la nota diaria", lag: 1, h: "#/macro" },
-      { n: "Informe de volatilidad", d: anyDate(window.VOLAT && window.VOLAT.fecha), f: "Cada día laborable", o: "Automática, con datos de IBKR", lag: 1, h: "#/volatilidad" },
+      { n: "Volatilidad", d: anyDate(window.VOLAT && window.VOLAT.fecha), f: "Cada día laborable", o: "Automática, con datos de IBKR", lag: 1, h: "#/volatilidad" },
       { n: "Estado de fondos (resumen semanal)", d: anyDate(window.ESTADO && window.ESTADO.fecha), f: "Cada lunes", o: "Automática, semanal", days: 8, h: "#/estado" },
       { n: "Amplitud del NYSE", d: anyDate(A.actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
       { n: "Cotizaciones de stocks", d: maxDate(Object.keys(Q).map(function (k) { return Q[k].f; })), f: "Cada sesión", o: "Con datos de IBKR", lag: 2, h: "#/acciones" },
       { n: "Diferencial high yield (cinta de la nota)", d: anyDate(CI.hy_us && CI.hy_us.d), f: "Cada sesión", o: "Se actualiza aparte de la nota", lag: 2, h: "#/nota" },
-      { n: "Análisis técnico del mes", d: anyDate(T.fecha), f: "Cada mes", o: "Imágenes subidas a mano", days: 35, h: "#/tecnico" },
+      { n: "Técnico del mes", d: anyDate(T.fecha), f: "Cada mes", o: "Imágenes subidas a mano", days: 35, h: "#/tecnico" },
       { n: "Fichas de stocks", d: maxDate((window.STOCKS || []).map(function (s) { return s.f; })), f: "Cuando hay fichas nuevas", o: "A mano", info: true, h: "#/acciones" },
       { n: "Comentarios de las gestoras", d: maxDate(comm), f: "Cuando llegan informes", o: "A mano", info: true, month: true, h: "#/rv" }
     ].map(function (x) {
