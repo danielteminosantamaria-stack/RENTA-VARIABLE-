@@ -1121,7 +1121,7 @@
     var cm = (window.COMMENTS && window.COMMENTS[f.id]) || [];
     if (cm.length && cm[0].t) L.push("Lo que dice la gestora (" + (cm[0].d || "último comentario") + ")", cm[0].t, "");
     var d = ["ISIN " + f.id];
-    if (f.aum) d.push("patrimonio de " + String(f.aum).replace(/\s*EUR$/, "").replace(".", ",") + " millones de euros");
+    if (f.aum) d.push("patrimonio de " + String(f.aum).replace(/\s*[A-Z]{3}$/, "").replace(".", ",") + " millones de " + (/USD$/.test(f.aum) ? "dólares" : "euros"));
     if (f.cre) d.push("creado el " + dlong(f.cre));
     L.push(pick(["Si te parece bien, lo comentamos con calma y vemos qué papel podría jugar en tu cartera según tu perfil y tu horizonte de inversión. Quedo a tu disposición para cualquier duda.", "Cuando quieras lo vemos con más detalle y valoramos si encaja con tu perfil y tus objetivos. Quedo a tu disposición.", "Si te interesa, lo repasamos juntos y vemos cómo podría encajar en tu cartera. Cualquier duda, me dices."]));
     return { subject: "Información del fondo " + f.n, body: mailClean(L.join("\n")) + MAIL_PIE, chart: function () { return mcFund(f); } };
@@ -3029,7 +3029,9 @@
     var t = gcTotal();
     return gc.lines.map(function (l) {
       var f = l.id ? byId(l.id) : null, amt = gcEff(l), nav = f ? navOf(f) : null;
-      return { id: f ? f.id : null, name: f ? f.n : l.name, bucket: f ? bucketOf(f) : l.bucket, amt: amt, nav: nav, units: f && nav ? (l.part > 0 ? l.part : (amt > 0 ? amt / nav : null)) : null, w: t && amt > 0 ? amt / t * 100 : 0 };
+      // clase en otra divisa: precio en euros implícito en el importe y las participaciones introducidas
+      if (f && !nav && l.part > 0 && amt > 0) nav = amt / l.part;
+      return { id: f ? f.id : null, name: f ? f.n : l.name, bucket: f ? bucketOf(f) : l.bucket, amt: amt, nav: nav, units: f ? (l.part > 0 ? l.part : (nav && amt > 0 ? amt / nav : null)) : null, w: t && amt > 0 ? amt / t * 100 : 0 };
     }).filter(function (l) { return l.w > 0; });
   }
   function altFor(f, taken) {
@@ -3186,7 +3188,8 @@
   function fundComment(f) {
     var s = [], yrs = yearsSince(f.cre), aum = numOf(f.aumc), ps = posInCat(f);
     if (isNum(yrs)) s.push(yrs < 3 ? "Fondo joven (" + nf(yrs, 1) + " años de historia): sus ratios a varios años aún no son fiables." : "Cuenta con " + nf(yrs, 0) + " años de historia.");
-    if (isNum(aum)) s.push(aum < 50 ? "El patrimonio de la clase es pequeño (" + nf(aum, 0) + " M€), lo que puede afectar a la liquidez y a la continuidad." : aum > 1500 ? "Tiene un patrimonio de la clase muy grande (" + nf(aum, 0) + " M€), lo que da estabilidad pero puede limitar la agilidad." : "Patrimonio de la clase de " + nf(aum, 0) + " M€.");
+    var mm = /USD$/.test(f.aumc) ? " M USD" : " M€";
+    if (isNum(aum)) s.push(aum < 50 ? "El patrimonio de la clase es pequeño (" + nf(aum, 0) + mm + "), lo que puede afectar a la liquidez y a la continuidad." : aum > 1500 ? "Tiene un patrimonio de la clase muy grande (" + nf(aum, 0) + mm + "), lo que da estabilidad pero puede limitar la agilidad." : "Patrimonio de la clase de " + nf(aum, 0) + mm + ".");
     if (f.t === "rv") {
       if (isNum(f.top10)) s.push(f.top10 > 45 ? "Cartera concentrada: las 10 mayores posiciones pesan el " + nf(f.top10, 0) + "%" + (isNum(f.nEq) ? " en " + nf(f.nEq, 0) + " valores." : ".") : "Cartera diversificada: las 10 mayores posiciones suman el " + nf(f.top10, 0) + "%" + (isNum(f.nEq) ? " en " + nf(f.nEq, 0) + " valores." : "."));
       if (f.reg && f.reg[1] > 55) s.push("Sesgo geográfico a " + f.reg[0] + " (" + nf(f.reg[1], 0) + "%).");
@@ -3219,7 +3222,8 @@
   }
 
   // ---------- traspasos, pruebas de estrés y referencia ----------
-  function navOf(f) { return numOf(String(f.nav == null ? "" : f.nav).replace(/[A-Za-z\s]/g, "")); }
+  // valor liquidativo en euros; en clases en otra divisa no hay precio en euros
+  function navOf(f) { var m = /^EUR\s*([\d.,]+)/.exec(String(f.nav || "")); return m ? numOf(m[1]) : null; }
   function gcEff(l) {
     var f = l.id ? byId(l.id) : null, nav = f ? navOf(f) : null;
     return f && nav && l.part > 0 ? l.part * nav : (l.amt > 0 ? l.amt : 0);
@@ -3422,7 +3426,7 @@
       el.innerHTML = '<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th scope="col">Fondo</th><th scope="col">Participaciones</th><th scope="col">Importe (€)</th><th scope="col">Peso</th><th scope="col"><span class="sr">Quitar</span></th></tr></thead><tbody>' +
         gc.lines.map(function (l, i) {
           var f = l.id ? byId(l.id) : null;
-          return '<tr><td class="fund"><b>' + esc(f ? f.n : l.name) + "</b><small>" + (f ? esc(f.g) + " · " + esc(f.c) : "Fuera de la web · " + esc(bname(l.bucket))) + '</small></td><td><input class="inp amt" type="number" min="0" step="0.01" value="' + (l.part || "") + '" data-part="' + i + '"' + (f && navOf(f) ? "" : " disabled") + ' aria-label="Participaciones de ' + esc(f ? f.n : l.name) + '" placeholder="' + (f && navOf(f) ? "opcional" : "n.d.") + '"></td><td><input class="inp amt" type="number" min="0" step="100" value="' + (gcEff(l) ? Math.round(gcEff(l) * 100) / 100 : "") + '" data-amt="' + i + '" aria-label="Importe de ' + esc(f ? f.n : l.name) + '"></td><td class="num" data-pw="' + i + '"></td><td><button type="button" class="x" data-rm="' + i + '" aria-label="Quitar">×</button></td></tr>';
+          return '<tr><td class="fund"><b>' + esc(f ? f.n : l.name) + "</b><small>" + (f ? esc(f.g) + " · " + esc(f.c) : "Fuera de la web · " + esc(bname(l.bucket))) + '</small></td><td><input class="inp amt" type="number" min="0" step="0.01" value="' + (l.part || "") + '" data-part="' + i + '"' + (f && f.nav ? "" : " disabled") + ' aria-label="Participaciones de ' + esc(f ? f.n : l.name) + '" placeholder="' + (f && f.nav ? "opcional" : "n.d.") + '"></td><td><input class="inp amt" type="number" min="0" step="100" value="' + (gcEff(l) ? Math.round(gcEff(l) * 100) / 100 : "") + '" data-amt="' + i + '" aria-label="Importe de ' + esc(f ? f.n : l.name) + '"></td><td class="num" data-pw="' + i + '"></td><td><button type="button" class="x" data-rm="' + i + '" aria-label="Quitar">×</button></td></tr>';
         }).join("") + '</tbody><tfoot><tr><td><b>Total</b></td><td></td><td class="num" id="gtot"></td><td></td><td></td></tr></tfoot></table></div>';
       el.querySelectorAll("[data-amt]").forEach(function (inp) {
         inp.addEventListener("input", function () {
@@ -3436,7 +3440,8 @@
         inp.addEventListener("input", function () {
           var v = parseNum(inp.value), i = inp.getAttribute("data-part"), l = gc.lines[+i];
           l.part = v !== null && v > 0 ? v : null;
-          if (l.part) { l.amt = Math.round(gcEff(l) * 100) / 100; var ai = el.querySelector('[data-amt="' + i + '"]'); if (ai) ai.value = l.amt; }
+          var pf = l.id ? byId(l.id) : null;
+          if (l.part && pf && navOf(pf)) { l.amt = Math.round(gcEff(l) * 100) / 100; var ai = el.querySelector('[data-amt="' + i + '"]'); if (ai) ai.value = l.amt; }
           drawOut();
         });
       });

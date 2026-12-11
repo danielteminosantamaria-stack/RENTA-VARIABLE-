@@ -94,7 +94,8 @@ def revisar(nombre, viejo, nuevo, filas):
         if v0 and v1 and abs(v1 / v0 - 1) > 0.10:
             av.append("RARO, salto de VL: %s (%s a %s)" % (f["n"], o["nav"], f["nav"]))
         d1 = (f.get("ret") or {}).get("d1")
-        misma_divisa = str(o.get("nav"))[:3] == str(f.get("nav"))[:3]
+        # la rentabilidad del día va en euros: solo se compara con VL en euros
+        misma_divisa = str(o.get("nav"))[:3] == str(f.get("nav"))[:3] == "EUR"
         if v0 and v1 and d1 is not None and misma_divisa and nd and od == anterior_habil(nd):
             var = (v1 / v0 - 1) * 100
             if abs(var - d1) > 0.5:

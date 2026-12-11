@@ -109,10 +109,10 @@ def dmy(s):
     return f"{m.group(3)}/{m.group(2)}/{m.group(1)}" if m else s
 
 
-def eur(s):
-    """'34.58' -> '34.58 EUR' (como las hojas antiguas)"""
+def importe(s, divisa):
+    """'34.58', 'USD' -> '34.58 USD' (la hoja guarda la divisa aparte; sin dato, EUR)"""
     v = num(s)
-    return "" if v is None else f"{v:,.2f} EUR"
+    return "" if v is None else f"{v:,.2f} {divisa or 'EUR'}"
 
 
 def coma(s):
@@ -173,10 +173,11 @@ def fund(row, kind):
         "stars": int(stars.group(1)) if stars else None,
         "cost": coma(d.get("COSTE_NETO", "")),
         "cre": dmy(d.get("CREACION", "")),
-        "aum": eur(d.get("PATRIMONIO", "")),
-        "aumc": eur(d.get("PATRIMONIO_CLASE", "")),
+        "aum": importe(d.get("PATRIMONIO", ""), d.get("DIVISA_PATRIMONIO")),
+        "aumc": importe(d.get("PATRIMONIO_CLASE", ""), d.get("DIVISA_PATRIMONIO_CLASE")),
         "nd": dmy(d.get("FECHA", "")),
-        "nav": ("EUR " + d["PRECIO"]) if d.get("PRECIO") else "",
+        # el valor liquidativo va en la divisa de la clase; las rentabilidades, en euros
+        "nav": ((d.get("DIVISA") or "EUR") + " " + d["PRECIO"]) if d.get("PRECIO") else "",
         "top10": num(d.get("TOP_10")),
         "mix": [num(d.get("ACCIONES")), num(d.get("OBLIGACIONES")),
                 num(d.get("EFECTIVO")), num(d.get("OTRO"))],
@@ -295,7 +296,7 @@ def validate(funds, label):
     for f in funds:
         if not DATE.match(f.get("nd") or "") or not DATE.match(f.get("cre") or ""):
             bad.append(f"{f['n']}: fecha con formato raro (VL {f.get('nd')!r}, creacion {f.get('cre')!r})")
-        elif not re.match(r"^EUR [\d.]+$", f.get("nav") or ""):
+        elif not re.match(r"^[A-Z]{3} [\d.]+$", f.get("nav") or ""):
             bad.append(f"{f['n']}: valor liquidativo raro {f.get('nav')!r}")
         elif f.get("cost") and not re.match(r"^\d+,\d{2}%$", f["cost"]):
             bad.append(f"{f['n']}: coste raro {f['cost']!r}")
