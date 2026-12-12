@@ -1551,18 +1551,18 @@
     function topBy(list, val, k, asc) { return list.filter(function (x) { return isNum(val(x)); }).sort(function (a, b) { return asc ? val(a) - val(b) : val(b) - val(a); }).slice(0, k).map(function (x) { return x.id; }); }
     var RVN = FUNDS.filter(function (x) { return x.t === "rv" && !x.idx; }), RFN = FUNDS.filter(function (x) { return x.t === "rf"; });
     var QS = [
-      ["Los 4 mejores de renta variable por Sharpe a 3 años", topSh(RVN, 4)],
-      ["Los 4 mejores de renta fija por Sharpe a 3 años", topSh(RFN, 4)],
-      ["Los 4 mejores ETF por Sharpe a 3 años", topSh(ETFF, 4)],
-      ["Los 4 de renta variable que más rentan a 3 años", topBy(RVN, function (x) { return x.ret && x.ret.y3; }, 4)],
-      ["Los 4 de renta variable con menos volatilidad a 3 años", topBy(RVN, function (x) { return x.vol && x.vol[1]; }, 4, true)],
-      ["Los 4 de renta variable que menos han caído a 3 años", topBy(RVN, function (x) { return x.dd && x.dd[1]; }, 4)],
-      ["Los 4 de renta variable con mejor alpha a 3 años", topBy(RVN, function (x) { return x.alpha; }, 4)],
-      ["Los 4 de renta variable más fuertes a 1 mes", topBy(RVN, function (x) { return x.ret && x.ret.m1; }, 4)],
-      ["Los 4 ETF que más suben en el año " + new Date().getFullYear(), topBy(ETFF, function (x) { return x.ret && x.ret.ytd; }, 4)],
-      ["Los 4 fondos con 5 estrellas y mejor Sharpe a 3 años", topSh(FUNDS.filter(function (x) { return x.stars === 5 && !x.idx; }), 4)]
+      ["RV · mejor Sharpe 3 años", topSh(RVN, 4)],
+      ["RF · mejor Sharpe 3 años", topSh(RFN, 4)],
+      ["ETF · mejor Sharpe 3 años", topSh(ETFF, 4)],
+      ["RV · más rentables 3 años", topBy(RVN, function (x) { return x.ret && x.ret.y3; }, 4)],
+      ["RV · menos volátiles 3 años", topBy(RVN, function (x) { return x.vol && x.vol[1]; }, 4, true)],
+      ["RV · menor caída 3 años", topBy(RVN, function (x) { return x.dd && x.dd[1]; }, 4)],
+      ["RV · mejor alpha 3 años", topBy(RVN, function (x) { return x.alpha; }, 4)],
+      ["RV · más fuertes 1 mes", topBy(RVN, function (x) { return x.ret && x.ret.m1; }, 4)],
+      ["ETF · más suben en " + new Date().getFullYear(), topBy(ETFF, function (x) { return x.ret && x.ret.ytd; }, 4)],
+      ["5 estrellas · mejor Sharpe 3 años", topSh(FUNDS.filter(function (x) { return x.stars === 5 && !x.idx; }), 4)]
     ].filter(function (q) { return q[1].length >= 2; });
-    h += fs.length >= 2 ? cmpPicker(fs) + '<div id="cmpbody">' + cmpBody(fs) + "</div>" : '<p class="muted" style="margin-top:20px">Añade al menos 2 fondos para compararlos, o empieza por un ejemplo:</p><div class="cmpqs">' + QS.map(function (q) { return '<a class="btn ghost" href="' + hashFor(q[1]) + '">' + esc(q[0]) + "</a>"; }).join("") + "</div>";
+    h += fs.length >= 2 ? cmpPicker(fs) + '<div id="cmpbody">' + cmpBody(fs) + "</div>" : '<p class="muted" style="margin-top:20px">Añade al menos 2 fondos para compararlos, o prueba un ejemplo (los 4 primeros):</p><div class="cmpqs">' + QS.map(function (q) { return '<a class="btn ghost" href="' + hashFor(q[1]) + '">' + esc(q[0]) + "</a>"; }).join("") + "</div>";
     app.innerHTML = h + footer("rv");
     if (fs.length >= 2) cmpWire(fs);
     if (fs.length >= 2) {

@@ -1299,3 +1299,8 @@ html body #app .fundpg .rtable thead th:not(#z):not(#z):not(#z):not(#z) { border
 /* Selección en gris (no negro) */
 html body #app .chip[aria-pressed="true"]:not(#z):not(#z):not(#z):not(#z), html body #app .catchip[aria-pressed="true"]:not(#z):not(#z):not(#z):not(#z), html body #app .chip.on:not(#z):not(#z):not(#z):not(#z), html body #app .catchip.on:not(#z):not(#z):not(#z):not(#z) { background: #e9e9ed !important; color: #111114 !important; border-color: #c9c9d1 !important; }
 html body #app .chip[aria-pressed="true"] *:not(#z):not(#z):not(#z):not(#z), html body #app .catchip[aria-pressed="true"] *:not(#z):not(#z):not(#z):not(#z) { color: #111114 !important; }
+
+/* Comparador: ejemplos compactos */
+html body #app .cmpqs { gap: 6px !important; margin: 8px 0 !important; }
+html body #app .cmpqs a.btn { padding: 5px 11px !important; font-size: 12.5px !important; min-height: 0 !important; line-height: 1.3 !important; border-radius: 999px !important; }
+html body #app p.muted + .cmpqs { margin-top: 6px !important; }
