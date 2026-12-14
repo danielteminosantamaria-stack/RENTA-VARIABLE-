@@ -1452,3 +1452,8 @@ html body #app .md-dt b:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !impo
 #app .md-tab.xp-full tr.mdg th { padding: 6px 10px !important; }
 #app .md-tab.xp-full th.mdf a { gap: 8px; }
 #app .md-tab.xp-full th.mdf a > :first-child:not(span) { width: 20px !important; height: 20px !important; min-width: 20px !important; }
+#app .md-tab.xp-full table { font-size: 14px; }
+#app .md-tab.xp-full th, #app .md-tab.xp-full td { padding: 5.5px 12px !important; }
+#app .md-tab.xp-full tr.mdg th { padding: 7px 12px !important; }
+#app .md-tab.xp-full { padding-top: 34px !important; padding-bottom: 4px !important; }
+#app .md-tab.xp-full th.mdf a > :first-child:not(span) { width: 21px !important; height: 21px !important; min-width: 21px !important; }
