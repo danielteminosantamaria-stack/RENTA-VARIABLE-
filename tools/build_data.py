@@ -49,6 +49,7 @@ MANAGERS = [
     (r"^Allianz", "Allianz GI"),
     (r"^Echiquier", "La Financière de l'Echiquier"),
     (r"^Edmond de Rothschild", "Edmond de Rothschild"),
+    (r"BrightGate", "BrightGate"),
 ]
 
 # Prefijos de "paraguas" que se quitan del nombre (ej. "Man Funds plc - Man Euro...")
@@ -60,7 +61,7 @@ UMBRELLAS = [
     r"^Robeco Capital Growth Funds - ", r"^Fidelity Funds - ",
     r"^Allianz Global Investors Fund - ", r"^Edmond de Rothschild Fund - ",
     r"^Polar Capital Funds PLC - ", r"^Nomura Funds Ireland plc - ",
-    r"^BlackRock Global Funds - ", r"^CT \(Lux\) - ",
+    r"^BlackRock Global Funds - ", r"^CT \(Lux\) - ", r"^SIH FCP - ",
 ]
 
 INDEXED = re.compile(r"^Vanguard")
