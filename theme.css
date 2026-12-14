@@ -1447,3 +1447,8 @@ html body #app .md-dt b:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !impo
 #app .md-tab.xp-full th, #app .md-tab.xp-full td { padding: 3px 9px !important; }
 #app .md-tab.xp-full tr.mdg th { padding: 4px 9px !important; }
 #app .md-tab.xp-full th.mdf a > :first-child:not(span) { width: 17px !important; height: 17px !important; min-width: 17px !important; }
+#app .md-tab.xp-full table { font-size: 13.5px; }
+#app .md-tab.xp-full th, #app .md-tab.xp-full td { padding: 4.5px 10px !important; }
+#app .md-tab.xp-full tr.mdg th { padding: 6px 10px !important; }
+#app .md-tab.xp-full th.mdf a { gap: 8px; }
+#app .md-tab.xp-full th.mdf a > :first-child:not(span) { width: 20px !important; height: 20px !important; min-width: 20px !important; }
