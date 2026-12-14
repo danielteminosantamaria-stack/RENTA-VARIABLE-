@@ -2968,7 +2968,7 @@
     }).join("");
     h += '<h2 class="sec">Rentabilidades</h2><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Cartera</th>' + cols.map(function (c) { return '<th scope="col" class="num">' + c[0] + "</th>"; }).join("") + '</tr></thead><tbody>' + tr + "</tbody></table></div></section>" +
       '<p class="note">Media ponderada por peso, con rebalanceo constante. A 3 y 5 años, anualizada. Sin comisiones de gestión de la cartera.' + (partial ? " * Calculado con los fondos que tienen dato." : "") + " Rentabilidades pasadas no garantizan resultados futuros.</p>";
-    var MX = [["Volatilidad 3 años", "vol3"], ["Sharpe 3 años", "sh3"], ["Sortino 1 año", "so1"], ["MAR 1 año", "mar1"]], mpart = false;
+    var MX = [["Volatilidad 3 años", "vol3"], ["Sharpe 3 años", "sh3"], ["Alpha 3 años", "alpha"]], mpart = false;
     var mtr = PS.map(function (p) {
       return '<tr><th scope="row">' + esc(p.name) + "</th>" + MX.map(function (x) {
         var m = metric(x[1]), a = wAvg(p, m.v);
