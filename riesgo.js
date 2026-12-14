@@ -7,16 +7,16 @@
 
   // pareja de barras (mercado frente a gestor) en un escenario de subida y otro de bajada
   function miniBars(up, dn) {
-    var z = 80, k = 2, W = 220, H = 142;
+    var z = 66, k = 1.7, W = 184, H = 122;
     function bar(cx, v, col) {
       var h = Math.abs(v) * k, y = v >= 0 ? z - h : z;
-      return '<rect x="' + (cx - 16) + '" y="' + y.toFixed(1) + '" width="32" height="' + h.toFixed(1) + '" rx="2" fill="' + col + '"/>' +
-        '<text x="' + cx + '" y="' + (v >= 0 ? y - 6 : y + h + 14).toFixed(1) + '" text-anchor="middle" font-size="12" fill="' + INK + '">' + (v > 0 ? "+" : "") + v + '%</text>';
+      return '<rect x="' + (cx - 13) + '" y="' + y.toFixed(1) + '" width="26" height="' + h.toFixed(1) + '" rx="2" fill="' + col + '"/>' +
+        '<text x="' + cx + '" y="' + (v >= 0 ? y - 5 : y + h + 13).toFixed(1) + '" text-anchor="middle" font-size="11.5" fill="' + INK + '">' + (v > 0 ? "+" : "") + v + '%</text>';
     }
-    return '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Mercado frente a gestor: ' + esc("sube " + up + "%, baja " + Math.abs(dn) + "%") + '" style="display:block;max-width:300px;margin:4px auto 0">' +
-      '<text x="56" y="13" text-anchor="middle" font-size="12" fill="#6b6b75">Si el mercado sube</text><text x="164" y="13" text-anchor="middle" font-size="12" fill="#6b6b75">Si baja</text>' +
-      '<line x1="6" x2="108" y1="' + z + '" y2="' + z + '" stroke="#d8d8de"/><line x1="116" x2="214" y1="' + z + '" y2="' + z + '" stroke="#d8d8de"/>' +
-      bar(34, 10, M) + bar(80, up, G) + bar(142, -10, M) + bar(188, dn, D) + "</svg>";
+    return '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Mercado frente a gestor: ' + esc("sube " + up + "%, baja " + Math.abs(dn) + "%") + '" style="display:block;max-width:200px;margin:2px auto 0">' +
+      '<text x="48" y="12" text-anchor="middle" font-size="11.5" fill="#6b6b75">Si sube</text><text x="138" y="12" text-anchor="middle" font-size="11.5" fill="#6b6b75">Si baja</text>' +
+      '<line x1="6" x2="90" y1="' + z + '" y2="' + z + '" stroke="#d8d8de"/><line x1="96" x2="180" y1="' + z + '" y2="' + z + '" stroke="#d8d8de"/>' +
+      bar(28, 10, M) + bar(66, up, G) + bar(118, -10, M) + bar(156, dn, D) + "</svg>";
   }
   function managers() {
     var L = [
@@ -24,10 +24,10 @@
       [2, 20, -20, "Más agresivo", "Gana más cuando sube, pero pierde más cuando baja."],
       [3, 5, -5, "Más defensivo", "Pierde menos cuando baja, pero gana menos cuando sube."],
       [4, 15, -10, "Mejor en las subidas", "Gana más que el mercado y cae lo mismo."],
-      [5, 10, -5, "Sube igual y cae menos", "Participa en las subidas y resiste mejor las caídas. Es lo que buscamos."]
+      [5, 10, -5, "Sube igual y cae menos", "Participa en las subidas y resiste mejor las caídas."]
     ];
     return '<p class="rk-leg"><span><i style="background:' + M + '"></i>Mercado</span><span><i style="background:' + G + '"></i>Gestor, cuando sube</span><span><i style="background:' + D + '"></i>Gestor, cuando baja</span></p><div class="rk-mg">' + L.map(function (x) {
-      return '<div class="rk-card' + (x[0] === 5 ? " rk-best" : "") + '">' + (x[0] === 5 ? '<span class="rk-tag">Lo que buscamos</span>' : "") +
+      return '<div class="rk-card">' +
         '<div class="rk-ch">' + miniBars(x[1], x[2]) + '</div><div class="rk-tx"><h3>Gestor ' + x[0] + '</h3><p class="rk-sub">Sube ' + x[1] + "% y baja " + Math.abs(x[2]) + "%</p>" +
         '<p class="rk-ttl">' + esc(x[3]) + "</p><p class=\"rk-txt\">" + esc(x[4]) + "</p></div></div>";
     }).join("") + "</div>";
@@ -94,10 +94,7 @@
       '<p class="rk-lead">Quien vende en el momento de más miedo fija la pérdida y no participa en la recuperación posterior.</p><div class="rk-box">' + spChart() + '<p class="rk-note">Ilustrativo: evolución del S&amp;P 500 en 2023. No se puede invertir directamente en un índice.</p></div></section>' +
       '<section class="rk-sec"><span class="rk-n">3</span><h2>Más riesgo: más rentabilidad esperada, pero también más pérdida posible</h2><p class="rk-q">A más riesgo, mayor rentabilidad esperada, pero también <u>mayor abanico de resultados</u>, buenos y malos.</p>' +
       '<p class="rk-lead">Cada figura muestra los resultados posibles de una inversión. Al avanzar hacia más riesgo, el punto verde (lo esperado) sube, pero la figura se alarga y los peores resultados empeoran. Si estuviera garantizado el premio, no sería riesgo.</p><div class="rk-box">' + riskChart() + '<p class="rk-note">Ilustrativo. La zona gris es la parte de resultados que acaba en pérdida.</p></div></section>' +
-      '<section class="rk-sec rk-end"><h2>Cómo se gestiona</h2><div class="rk-3">' +
-      '<div class="rk-card"><h3>Continuamente</h3><p class="rk-txt">El riesgo se vigila siempre, no solo cuando hay problemas.</p></div>' +
-      '<div class="rk-card"><h3>Los que se conocen</h3><p class="rk-txt">Se asumen riesgos que se entienden y que se pueden diversificar.</p></div>' +
-      '<div class="rk-card"><h3>Con asimetría</h3><p class="rk-txt">Carteras que ganan cuando todo va como se espera y resisten cuando no.</p></div></div>' +
+      '<section class="rk-sec rk-end">' +
       '<p class="rk-q rk-final">El riesgo es algo que se controla, no que se evita.</p><p class="rk-lead">No se debe esperar ganar sin asumir riesgo, pero tampoco ganar solo por asumirlo.</p></section>' +
       '<p class="note">Basado en "How to Think About Risk", Howard Marks (Oaktree), octubre 2024. Gráficos ilustrativos, elaboración propia. Documento informativo y educativo, no constituye asesoramiento ni recomendación.</p></div>';
     app.innerHTML = h + footer("rv");
