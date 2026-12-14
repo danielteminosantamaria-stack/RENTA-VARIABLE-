@@ -1256,6 +1256,7 @@ h2.sec::before, .homesec h2::before, .sech::before { background: linear-gradient
 @media (max-width: 700px) { .apgrid { grid-template-columns: 1fr; } }
 
 /* Tabla de posiciones de la cartera: nombre sobre gestora y categoría, marca RF o RV y barra de peso */
+#app #pftable table th:not(:first-child), #app #pftable table td:not(:first-child) { padding-left: 6px !important; padding-right: 6px !important; }
 #pftable thead th { text-transform: uppercase; font-size: 11px; letter-spacing: .05em; color: var(--muted); padding-top: 12px; padding-bottom: 12px; }
 #pftable .pfrow td { padding-top: 14px; padding-bottom: 14px; vertical-align: middle; border-bottom: 1px solid var(--line); }
 #pftable .pfrow td.fund { display: table-cell !important; border-left: 4px solid var(--c); padding-left: 16px; min-width: 300px; }

@@ -2165,15 +2165,15 @@
     function renderTable() {
       var t = document.getElementById("pftable");
       if (!p.lines.length) { t.innerHTML = '<div class="table-wrap" style="margin-top:14px"><div class="empty">Busca un fondo arriba y añádelo para empezar.</div></div>'; document.getElementById("pfsum").innerHTML = ""; setCmp(); drawChanges(); return; }
-      t.innerHTML = '<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th scope="col">Fondo</th><th scope="col">Morningstar</th><th scope="col">Peso %</th><th scope="col">Importe</th><th scope="col">Año</th><th scope="col">3 años</th><th scope="col">Vol. 3a</th><th scope="col">Sharpe 3a</th><th scope="col">Alpha 3a</th><th scope="col">Caída 3a</th><th scope="col">Aporta al año</th><th scope="col"><span class="sr">Quitar</span></th></tr></thead><tbody>' +
+      t.innerHTML = '<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th scope="col">Fondo</th><th scope="col">Morningstar</th><th scope="col">Peso %</th><th scope="col">Importe</th><th scope="col">1 mes</th><th scope="col">3 meses</th><th scope="col">Año</th><th scope="col">3 años</th><th scope="col">Vol. 3a</th><th scope="col">Sharpe 3a</th><th scope="col">Alpha 3a</th><th scope="col">Caída 3a</th><th scope="col">Aporta al año</th><th scope="col"><span class="sr">Quitar</span></th></tr></thead><tbody>' +
         p.lines.map(function (l, i) {
           var f = byId(l.id);
           return '<tr data-i="' + i + '" class="pfrow" style="--c:' + (f.t === "rf" ? "#851a2e" : "#111114") + '"><td class="fund"><div class="pfn"><span class="pfl">' + logoOrInit(f.g) + '</span><div class="pft"><a href="#/fondo/' + encodeURIComponent(f.id) + '"><b>' + esc(f.n) + (f.idx ? '<span class="tag">Indexado</span>' : "") + "</b></a><small>" + esc(f.g) + " · " + esc(f.c) + vlTag(f) + "</small></div></div></td>" +
             '<td class="pfs">' + (f.stars ? '<span role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) + "</span>" : "–") + "</td>" +
             '<td class="pfw"><input class="inp w" type="number" min="0" max="100" step="0.5" value="' + (l.w || 0) + '" data-w="' + i + '" aria-label="Peso de ' + esc(f.n) + '"><span class="wbar"><i style="width:' + Math.min(100, l.w || 0) + '%"></i></span></td>' +
-            '<td class="num" data-imp="' + i + '"></td><td>' + ret(f.ret.ytd) + "</td><td>" + ret(f.ret.y3, 1) + '</td><td class="num">' + (f.vol && isNum(f.vol[1]) ? pct(f.vol[1], false, 1) : "–") + '</td><td class="num">' + (f.sharpe && isNum(f.sharpe[1]) ? dec(f.sharpe[1]) : "–") + '</td><td class="num">' + (isNum(f.alpha) ? dec(f.alpha) : "–") + '</td><td class="num">' + (f.dd && isNum(f.dd[1]) ? pct(f.dd[1], false, 1) : "–") + '</td><td class="num" data-ap="' + i + '"></td>' +
+            '<td class="num" data-imp="' + i + '"></td><td>' + ret(f.ret.m1) + "</td><td>" + ret(f.ret.m3) + "</td><td>" + ret(f.ret.ytd) + "</td><td>" + ret(f.ret.y3, 1) + '</td><td class="num">' + (f.vol && isNum(f.vol[1]) ? pct(f.vol[1], false, 1) : "–") + '</td><td class="num">' + (f.sharpe && isNum(f.sharpe[1]) ? dec(f.sharpe[1]) : "–") + '</td><td class="num">' + (isNum(f.alpha) ? dec(f.alpha) : "–") + '</td><td class="num">' + (f.dd && isNum(f.dd[1]) ? pct(f.dd[1], false, 1) : "–") + '</td><td class="num" data-ap="' + i + '"></td>' +
             '<td><button type="button" class="x" data-del="' + i + '" aria-label="Quitar ' + esc(f.n) + '">×</button></td></tr>';
-        }).join("") + '</tbody><tfoot><tr><td><b>Cartera</b></td><td></td><td class="num" id="tw"></td><td class="num" id="ti"></td><td id="ty"></td><td id="t1"></td><td class="num" id="tv"></td><td class="num" id="ts"></td><td class="num" id="tal"></td><td class="num" id="tdd"></td><td class="num" id="ta"></td><td></td></tr></tfoot></table></div>';
+        }).join("") + '</tbody><tfoot><tr><td><b>Cartera</b></td><td></td><td class="num" id="tw"></td><td class="num" id="ti"></td><td id="tm1"></td><td id="tm3"></td><td id="ty"></td><td id="t1"></td><td class="num" id="tv"></td><td class="num" id="ts"></td><td class="num" id="tal"></td><td class="num" id="tdd"></td><td class="num" id="ta"></td><td></td></tr></tfoot></table></div>';
       t.querySelectorAll("[data-w]").forEach(function (inp) {
         inp.addEventListener("input", function () {
           var w = parseNum(inp.value);
@@ -2205,7 +2205,7 @@
       if (!q("tw")) return;
       q("tw").textContent = nf(tot, 1) + "%";
       q("ti").textContent = p.amount ? nf(p.lines.reduce(function (a, l) { return a + (impOf(p, l) || 0); }, 0), 2) + " €" : "–";
-      q("ty").innerHTML = ret(y.v); q("t1").innerHTML = ret(y1.v, 1); q("tal").textContent = al.v === null ? "–" : dec(al.v); q("tdd").textContent = dd.v === null ? "–" : pct(dd.v, false, 1);
+      q("tm1").innerHTML = ret(wAvg(p, function (f) { return f.ret.m1; }).v); q("tm3").innerHTML = ret(wAvg(p, function (f) { return f.ret.m3; }).v); q("ty").innerHTML = ret(y.v); q("t1").innerHTML = ret(y1.v, 1); q("tal").textContent = al.v === null ? "–" : dec(al.v); q("tdd").textContent = dd.v === null ? "–" : pct(dd.v, false, 1);
       q("tv").textContent = pct(v.v, false, 1); q("ts").textContent = dec(s.v);
       q("ta").innerHTML = y.v === null ? "–" : ret(y.v * tot / 100);
       if (q("aptrfrv")) q("aptrfrv").innerHTML = aportaRfRv(p);
