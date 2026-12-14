@@ -2949,8 +2949,8 @@
       });
       rows += '<tr class="mdt"><th scope="row">Total ' + g[0].toLowerCase() + "</th>" + gtot[g[2]].map(function (v) { return '<td class="num">' + nf(v, 0) + "%</td>"; }).join("") + "</tr>";
     });
-    h += '<h2 class="sec">Mi elección</h2><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th>' + PS.map(function (p) { return '<th scope="col" class="num">' + esc(p.name) + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div></section>" +
-      '<p class="note">Sin fondos indexados, con un máximo de diez fondos por cartera y de dos fondos de renta fija de la misma gestora.</p>';
+    h += '<h2 class="sec">Mi elección</h2><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th>' + PS.map(function (p) { return '<th scope="col" class="num"><a class="md-th" href="#md-' + p.id + '" data-md="' + p.id + '">' + esc(p.name) + "</a></th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div></section>" +
+      '<p class="note">Pulsa el nombre de una cartera para ver solo sus fondos. Sin fondos indexados, con un máximo de diez fondos por cartera y de dos fondos de renta fija de la misma gestora.</p>';
     // 3. En detalle
     h += '<h2 class="sec" id="md-detalle">En detalle</h2><div class="md-pills" role="group" aria-label="Cartera">' + PS.map(function (p) {
       return '<button type="button" class="chip" data-mdp="' + p.id + '" aria-pressed="' + (p.id === mdSel) + '">' + esc(p.name) + "</button>";
@@ -2980,9 +2980,21 @@
     h += '<h3 class="md-sub">Otras métricas ponderadas</h3><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Cartera</th>' + MX.map(function (x) { return '<th scope="col" class="num">' + x[0] + "</th>"; }).join("") + "</tr></thead><tbody>" + mtr + "</tbody></table></div></section>" +
       '<p class="note">Medias ponderadas. La volatilidad no recoge la diversificación entre fondos.' + (mpart ? " * Calculado con los fondos que tienen dato." : "") + "</p>";
     app.innerHTML = '<div class="mdpg">' + h + "</div>" + footer("rv");
+    function fundsTable(p) {
+      var C = [["Año", function (f) { return f.ret.ytd; }, 0], ["1 año", function (f) { return f.ret.y1; }, 0], ["3 años", function (f) { return f.ret.y3; }, 0], ["Vol. 3 años", "vol3", 1], ["Sharpe 3 años", "sh3", 1]];
+      var ls = p.lines.slice().sort(function (x, y) { return y.w - x.w; });
+      var rows = ls.map(function (l) {
+        var f = byId(l.id);
+        return '<tr><th scope="row" class="mdf"><a href="#/fondo/' + encodeURIComponent(f.id) + '">' + fLogo(f.g) + "<span>" + esc(f.n) + '</span></a></th><td>' + esc(BN[l.b]) + '</td><td class="num">' + nf(l.w, 0) + "%</td>" + C.map(function (c) {
+          if (c[2]) { var m = metric(c[1]), v = m.v(f); return '<td class="num">' + (isNum(v) ? fmtMetric(m, v) : "–") + "</td>"; }
+          var v2 = c[1](f); return '<td class="num">' + (isNum(v2) ? ret(v2, 2) : "–") + "</td>";
+        }).join("") + "</tr>";
+      }).join("");
+      return '<section class="block md-tab md-ft"><div class="table-wrap"><table><thead><tr><th scope="col">Fondos de la cartera ' + esc(p.name) + '</th><th scope="col">Categoría</th><th scope="col" class="num">Peso</th>' + C.map(function (c) { return '<th scope="col" class="num">' + c[0] + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div></section>";
+    }
     function drawDetail() {
       var p = PS.filter(function (x) { return x.id === mdSel; })[0];
-      document.getElementById("mdd").innerHTML = '<p class="md-dt"><b>' + esc(p.name) + "</b> · " + esc(p.m.t) + ". " + esc(p.m.o) + "</p>" + analysisBlocks(p);
+      document.getElementById("mdd").innerHTML = '<p class="md-dt"><b>' + esc(p.name) + "</b> · " + esc(p.m.t) + ". " + esc(p.m.o) + "</p>" + fundsTable(p) + analysisBlocks(p);
       Array.prototype.forEach.call(document.querySelectorAll("#mdd section.block"), function (s) { var t = s.querySelector("h3"); if (t && /métricas/i.test(t.textContent)) s.remove(); });
       app.querySelectorAll("[data-mdp]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-mdp") === mdSel)); });
     }

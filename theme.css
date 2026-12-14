@@ -1457,3 +1457,19 @@ html body #app .md-dt b:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !impo
 #app .md-tab.xp-full tr.mdg th { padding: 7px 12px !important; }
 #app .md-tab.xp-full { padding-top: 34px !important; padding-bottom: 4px !important; }
 #app .md-tab.xp-full th.mdf a > :first-child:not(span) { width: 21px !important; height: 21px !important; min-width: 21px !important; }
+#app .md-th { color: inherit; text-decoration: none; border-bottom: 1px dotted #9a949e; }
+#app .md-th:hover { color: #851a2e; border-bottom-color: #851a2e; }
+#app .md-ft { margin: 4px 0 12px !important; }
+#app .md-ft.block { padding: 0 !important; border: 0 !important; background: transparent !important; position: relative; }
+#app .md-ft table { min-width: 640px; }
+#app .md-ft td:nth-child(2) { color: #6b6b75; }
+#app .md-ft.block:not(.xp-full) > .xpbtn { top: 4px !important; right: 4px !important; }
+#app .md-ft table { min-width: 0 !important; font-size: 12.5px; width: 100%; }
+#app .md-ft th, #app .md-ft td { padding: 5px 8px; }
+#app .md-ft td:nth-child(2) { white-space: nowrap; text-align: left; font-size: 12px; }
+#app .md-ft thead th:nth-child(2) { text-align: left; }
+#app .md-ft th.mdf { min-width: 220px; }
+#app .md-ft.block:not(.xp-full) { margin-top: 34px !important; }
+#app .md-ft.block:not(.xp-full) > .xpbtn { top: -32px !important; right: 0 !important; }
+#app .md-ft th, #app .md-ft td { padding: 5px 6px; }
+#app .md-ft th.mdf { min-width: 200px; }
