@@ -2676,7 +2676,9 @@
     // Por categoría
     var cw = {};
     p.lines.forEach(function (l) { var f = byId(l.id); cw[f.c] = (cw[f.c] || 0) + l.w; });
-    var items = Object.keys(cw).map(function (c) { return [c, cw[c]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    var ctp = {};
+    p.lines.forEach(function (l) { var f = byId(l.id); ctp[f.c] = f.t === "rf" ? 0 : 1; });
+    var items = Object.keys(cw).map(function (c) { return [c, cw[c]]; }).sort(function (a, b) { return (p.m ? ctp[a[0]] - ctp[b[0]] : 0) || b[1] - a[1]; });
     h += '<section class="block"><h3>Peso por categoría</h3>' + bars(items, Math.max.apply(null, items.map(function (x) { return x[1]; })) || 1, false) + "</section>";
     // Por año
     var yrs = YEARS.map(function (yy) { var a = wAvg(p, function (f) { return annOf(f, yy); }); return a.cov > 0.999 ? [yearLabel(yy), a.v] : null; }).filter(function (x) { return x && isNum(x[1]); });
@@ -2982,7 +2984,7 @@
     app.innerHTML = '<div class="mdpg">' + h + "</div>" + footer("rv");
     function fundsTable(p) {
       var C = [["Año", function (f) { return f.ret.ytd; }, 0], ["1 año", function (f) { return f.ret.y1; }, 0], ["3 años", function (f) { return f.ret.y3; }, 0], ["Vol. 3 años", "vol3", 1], ["Sharpe 3 años", "sh3", 1]];
-      var ls = p.lines.slice().sort(function (x, y) { return y.w - x.w; });
+      var isRV = function (l) { return RFB.indexOf(l.b) === -1 ? 1 : 0; }, ls = p.lines.slice().sort(function (x, y) { return isRV(x) - isRV(y) || y.w - x.w; });
       var rows = ls.map(function (l) {
         var f = byId(l.id);
         return '<tr><th scope="row" class="mdf"><a href="#/fondo/' + encodeURIComponent(f.id) + '">' + fLogo(f.g) + "<span>" + esc(f.n) + '</span></a></th><td>' + esc(BN[l.b]) + '</td><td class="num">' + nf(l.w, 0) + "%</td>" + C.map(function (c) {
