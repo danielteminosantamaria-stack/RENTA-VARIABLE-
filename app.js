@@ -685,7 +685,7 @@
     });
     if (x0 < 0) g += '<line y1="' + T + '" y2="' + (H - B) + '" x1="' + X(0) + '" x2="' + X(0) + '" stroke="#111114"/>';
     g += '<text x="' + (L + (W - L - R) / 2) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#111114" font-size="11">' + esc(mx.l) + "</text>";
-    g += '<text transform="translate(14 ' + (T + (H - T - B) / 2) + ') rotate(-90)" text-anchor="middle" fill="#111114" font-size="11">' + esc(my.l) + "</text>";
+    g += '<text transform="translate(10 ' + (T + (H - T - B) / 2) + ') rotate(-90)" text-anchor="middle" fill="#111114" font-size="11">' + esc(my.l) + "</text>";
     var fr = [], note = "";
     if (state.front) {
       if (!state[t].cat) note = "La frontera eficiente solo se calcula dentro de una misma categoría: elige una categoría en el desplegable de arriba.";
@@ -2579,6 +2579,54 @@
     return c.toDataURL("image/png");
   }
 
+  // Perfil de riesgo y rentabilidad de la cartera: rentabilidad anualizada y abanico de resultados a partir de los datos históricos de sus fondos
+  function riskProfile(p) {
+    function grp(sel) {
+      var ls = p.lines.filter(function (l) { var f = byId(l.id); return f && l.w > 0 && sel(f); });
+      var q = { lines: ls }, r = wAvg(q, function (f) { return f.ret && f.ret.y3; }), v = wAvg(q, function (f) { return f.vol && f.vol[1]; }), w = sumW(q);
+      return r.v !== null && v.v !== null && w > 0 && r.cov > 0.6 && v.cov > 0.6 ? { r: r.v, v: v.v, w: w } : null;
+    }
+    var P = grp(function () { return true; });
+    if (!P) return "";
+    var tot = sumW(p) || 1, rf = grp(function (f) { return f.t === "rf"; }), rv = grp(function (f) { return f.t !== "rf"; });
+    var items = [];
+    if (rf && rv) { items.push({ n: "Renta fija", g: rf, soft: true }); items.push({ n: "Cartera", g: P }); items.push({ n: "Renta variable", g: rv, soft: true }); }
+    else items.push({ n: "Cartera", g: P });
+    items.sort(function (a, b) { return a.g.v - b.g.v; });
+    // fondos sueltos
+    var dots = [];
+    p.lines.forEach(function (l) { var f = byId(l.id); if (f && l.w > 0 && f.ret && isNum(f.ret.y3) && f.vol && isNum(f.vol[1])) dots.push({ f: f, w: l.w, r: f.ret.y3, v: f.vol[1] }); });
+    var lo = 0, hi = 0;
+    items.forEach(function (it) { lo = Math.min(lo, it.g.r - 2.5 * it.g.v); hi = Math.max(hi, it.g.r + 2.5 * it.g.v); });
+    dots.forEach(function (d) { lo = Math.min(lo, d.r); hi = Math.max(hi, d.r); });
+    var span = hi - lo, st = span <= 20 ? 5 : span <= 45 ? 10 : span <= 90 ? 20 : 50;
+    lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st;
+    var W = 520, H = 400, L = 60, Rr = 508, T = 22, B = 316;
+    function X(i) { return L + (Rr - L) * (i + 0.5) / items.length; }
+    function Y(r) { return B - (r - lo) / (hi - lo) * (B - T); }
+    var svg = '<svg class="rpsvg" viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Perfil de riesgo y rentabilidad de la cartera" style="display:block;max-width:620px;margin:0 auto"><defs><clipPath id="rpLoss"><rect x="' + L + '" y="' + Y(0).toFixed(1) + '" width="' + (Rr - L) + '" height="' + Math.max(0, B - Y(0)).toFixed(1) + '"/></clipPath></defs>';
+    for (var t = lo; t <= hi + 1e-9; t += st) {
+      svg += '<line x1="' + L + '" x2="' + Rr + '" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '" stroke="' + (t === 0 ? "#b9b9c1" : "#ececf0") + '"' + (t === 0 ? ' stroke-dasharray="4 4"' : "") + '/>' +
+        '<text x="' + (L - 8) + '" y="' + (Y(t) + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#6b6b75">' + (t > 0 ? "+" : "") + t + '%</text>';
+    }
+    items.forEach(function (it, ix) {
+      var cx = X(ix), sd = it.g.v, mu = it.g.r, n = 36, a = it.soft ? 20 : 28, pts = [], i, y;
+      for (i = 0; i <= n; i++) { y = mu - 2.4 * sd + 4.8 * sd * i / n; pts.push([cx + a * Math.exp(-Math.pow((y - mu) / sd, 2) / 2), Y(y)]); }
+      var left = pts.map(function (q) { return [2 * cx - q[0], q[1]]; }).reverse(), d = "M" + pts.concat(left).map(function (q) { return q[0].toFixed(1) + " " + q[1].toFixed(1); }).join(" L") + " Z";
+      svg += '<path d="' + d + '" fill="' + (it.soft ? "rgba(133,26,46,.06)" : "rgba(133,26,46,.14)") + '" stroke="#851a2e" stroke-opacity="' + (it.soft ? ".45" : "1") + '" stroke-width="' + (it.soft ? 1.2 : 1.8) + '"/>' +
+        '<path d="' + d + '" fill="#8d8d96" fill-opacity=".5" clip-path="url(#rpLoss)"/>' +
+        '<line x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y1="' + Y(mu - 2 * sd).toFixed(1) + '" y2="' + Y(mu + 2 * sd).toFixed(1) + '" stroke="#851a2e" stroke-opacity=".45"/>' +
+        '<circle cx="' + cx.toFixed(1) + '" cy="' + Y(mu).toFixed(1) + '" r="' + (it.soft ? 4 : 6) + '" fill="#3aa070" stroke="#fff" stroke-width="1.5"/>' +
+        '<text x="' + cx.toFixed(1) + '" y="' + (B + 20) + '" text-anchor="middle" font-size="' + (it.soft ? 11.5 : 13) + '" fill="#111114">' + it.n + '</text>' +
+        '<text x="' + cx.toFixed(1) + '" y="' + (B + 36) + '" text-anchor="middle" font-size="11" fill="#6b6b75">' + (mu > 0 ? "+" : "") + nf(mu, 1) + "% anual</text>" +
+        '<text x="' + cx.toFixed(1) + '" y="' + (B + 52) + '" text-anchor="middle" font-size="11" fill="#6b6b75">volatilidad ' + nf(sd, 1) + "%</text>";
+    });
+    svg += '<text transform="translate(10 ' + ((T + B) / 2) + ') rotate(-90)" text-anchor="middle" font-size="11.5" fill="#6b6b75">Rentabilidad anual</text>' +
+      '<path d="M' + (L + 70) + ' ' + (H - 6) + 'H' + (Rr - 70) + 'm-7 -4l7 4 -7 4" fill="none" stroke="#8d8d96" stroke-width="1.4"/><text x="' + ((L + Rr) / 2) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="11.5" fill="#6b6b75">Más riesgo</text></svg>';
+    var leg = '<p class="rk-leg"><span><i style="background:#3aa070;border-radius:50%"></i>Rentabilidad anualizada a 3 años</span><span><i style="background:rgba(133,26,46,.14);border:1px solid #851a2e;border-radius:50%"></i>Abanico orientativo (media ± 2 volatilidades)</span><span><i style="background:#8d8d96;opacity:.6"></i>Zona de pérdidas</span></p>';
+    return '<section class="block rpf"><h3>Perfil de riesgo y rentabilidad</h3>' + leg + svg +
+      '<p class="note">Con los datos históricos de los fondos de la cartera, a 3 años. La rentabilidad es la media anualizada ponderada por peso y el abanico se calcula con la volatilidad media ponderada, sin contar el efecto de la diversificación, así que el riesgo real de la cartera puede ser algo menor. Es una estimación histórica, no una previsión.</p></section>';
+  }
   function summary(p) {
     var tot = sumW(p), n = p.lines.length;
     var y = wAvg(p, function (f) { return f.ret.ytd; }), y1 = wAvg(p, function (f) { return f.ret.y1; }),
@@ -2635,6 +2683,7 @@
     if (yrs.length) {
       h += '<section class="block"><h3>Rentabilidad por año</h3>' + yearBars(yrs, 560, 250, 12, "Rentabilidad por año de la cartera") + '<p class="note">Solo años en los que todos los fondos tienen dato. * Año en curso.</p></section>';
     }
+    h += riskProfile(p);
     // Métricas ponderadas
     var mw = [["Rentabilidad 3 años", "y3", true], ["Rentabilidad 5 años", "y5", true], ["Volatilidad 3 años", "vol3"], ["Sharpe 3 años", "sh3"], ["Sortino 1 año", "so1"], ["MAR 1 año", "mar1"]].map(function (x) {
       var m = metric(x[1]), a = wAvg(p, m.v);
