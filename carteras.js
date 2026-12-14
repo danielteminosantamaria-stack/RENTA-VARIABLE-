@@ -43,7 +43,7 @@ window.CARTERASIA = {
      "grupo": "RF corto plazo"
     },
     {
-     "id": "IE00008TZ2E8",
+     "id": "IE000WFG9PJ8",
      "w": 12,
      "rol": "Renta fija flexible",
      "motivo": "Gestión flexible de bonos, con libertad para ajustar duración y calidad crediticia. Cinco estrellas Morningstar, 10,0% anualizado a 3 años.",
@@ -203,7 +203,7 @@ window.CARTERASIA = {
      "grupo": "Crédito corporativo"
     },
     {
-     "id": "IE00008TZ2E8",
+     "id": "IE000WFG9PJ8",
      "w": 8,
      "rol": "Renta fija flexible",
      "motivo": "Gestión flexible de bonos, con libertad para ajustar duración y calidad crediticia. Cinco estrellas Morningstar, 10,0% anualizado a 3 años.",
@@ -353,7 +353,7 @@ window.CARTERASIA = {
      "grupo": "Crédito corporativo"
     },
     {
-     "id": "IE00008TZ2E8",
+     "id": "IE000WFG9PJ8",
      "w": 7,
      "rol": "Renta fija flexible",
      "motivo": "Gestión flexible de bonos, con libertad para ajustar duración y calidad crediticia. Cinco estrellas Morningstar, 10,0% anualizado a 3 años.",

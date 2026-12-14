@@ -1797,8 +1797,10 @@
 
   // ---------- carteras (se guardan solo en este navegador) ----------
   var PF_KEY = "cf_carteras";
+  // ISIN sustituidos: las carteras ya guardadas o exportadas pasan solas al nuevo (Man Dynamic Income: clase D H por DB H)
+  function newIsin(t) { return String(t).replace(/IE00008TZ2E8/g, "IE000WFG9PJ8"); }
   function loadPf() {
-    try { var v = JSON.parse(localStorage.getItem(PF_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    try { var v = JSON.parse(newIsin(localStorage.getItem(PF_KEY) || "[]")); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   }
   var PF = loadPf();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* sin soporte */ }
@@ -1826,6 +1828,7 @@
   }
   function cleanPf(o) {
     if (!o || typeof o.name !== "string" || !Array.isArray(o.lines)) return null;
+    o = JSON.parse(newIsin(JSON.stringify(o)));
     var lines = o.lines.filter(function (l) { return l && typeof l.id === "string" && byId(l.id); }).slice(0, 40).map(function (l) {
       var w = parseNum(l.w);
       return { id: l.id, w: w === null ? 0 : Math.max(0, Math.min(100, w)) };
