@@ -1501,3 +1501,5 @@ html body #app td.mst .muted:only-child, html body #app td.pfs { color: #8a8590 
 html body #app .mst, html body #app td.mst, html body #app .pfs, html body #app .msstars, html body #app [role="img"][aria-label*="estrellas"], html body #app .cst, html body #app .stars { color: #16161a !important; }
 html body #app .mst .muted, html body #app .pfs .muted, html body #app .msstars .muted, html body #app [role="img"][aria-label*="estrellas"] .muted, html body #app .cst .muted, html body #app .stars .muted { color: #d9d5dc !important; opacity: 1 !important; }
 html body #app td.mst > .muted:only-child { color: #8a8590 !important; }
+#app .pftop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#app .pftop .btn { padding: 6px 12px; font-size: 13px; }

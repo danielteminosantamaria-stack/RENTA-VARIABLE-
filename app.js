@@ -2118,7 +2118,7 @@
     var p = pfById(id);
     if (!p) { viewNotFound("cartera"); return; }
     setTitle(p.name);
-    var h = '<div class="topbar"><a href="#/carteras">← Carteras</a></div>' +
+    var h = '<div class="topbar pftop"><a href="#/carteras">← Carteras</a><button class="btn ghost danger" type="button" id="pfdel0">Eliminar cartera</button></div>' +
       '<div class="pfhead"><input class="inp big" id="pfname" value="' + esc(p.name) + '" maxlength="80" aria-label="Nombre de la cartera">' +
       '<label class="amtl"><span class="muted">Importe (€)</span><input class="inp amt" id="pfamt" type="number" min="0" step="1000" value="' + (p.amount || "") + '" placeholder="Opcional"></label></div>' +
       '<nav class="pftabs" role="tablist"><button type="button" role="tab" data-pt="car" class="on" aria-selected="true">Cartera</button><button type="button" role="tab" data-pt="cmb" aria-selected="false">Análisis de cambios <i id="pfnch" hidden></i></button></nav><div id="pt-car">' +
@@ -2247,10 +2247,17 @@
       var c = cleanPf({ name: p.name + " (copia)", amount: p.amount, lines: p.lines, base: p.base });
       PF.push(c); save(); location.hash = "#/cartera/" + encodeURIComponent(c.id);
     });
-    var del = document.getElementById("pfdel");
-    del.addEventListener("click", function () {
-      if (del.getAttribute("data-sure") !== "1") { del.setAttribute("data-sure", "1"); del.textContent = "Pulsa otra vez para eliminar"; return; }
-      PF = PF.filter(function (x) { return x.id !== p.id; }); savePf(); location.hash = "#/carteras";
+    ["pfdel0", "pfdel"].forEach(function (bid) {
+      var del = document.getElementById(bid);
+      if (!del) return;
+      del.addEventListener("click", function () {
+        if (del.getAttribute("data-sure") !== "1") {
+          del.setAttribute("data-sure", "1"); del.textContent = "Pulsa otra vez para eliminar";
+          setTimeout(function () { if (del.isConnected) { del.removeAttribute("data-sure"); del.textContent = "Eliminar cartera"; } }, 4000);
+          return;
+        }
+        PF = PF.filter(function (x) { return x.id !== p.id; }); savePf(); location.hash = "#/carteras";
+      });
     });
     renderTable();
   }
