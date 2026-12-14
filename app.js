@@ -1944,9 +1944,10 @@
   }
 
   // Importar posiciones pegadas desde una tabla (Nombre - ISIN, participaciones, precio, valor)
-  function esNum(t) {
-    var raw = t.replace(/\s/g, "");
-    if (/,/.test(raw)) raw = raw.replace(/\./g, "").replace(",", ".");
+  function esNum(t) { // admite 35.656,56 (espanol) y 35,656.56 (ingles); si hay los dos signos, el ultimo es el decimal
+    var raw = t.replace(/\s/g, ""), c = raw.lastIndexOf(","), d = raw.lastIndexOf(".");
+    if (c >= 0 && d >= 0) raw = c > d ? raw.replace(/\./g, "").replace(",", ".") : raw.replace(/,/g, "");
+    else if (c >= 0) raw = /^-?\d{1,3}(,\d{3}){2,}$/.test(raw) ? raw.replace(/,/g, "") : raw.replace(",", ".");
     else if (/^-?\d{1,3}(\.\d{3})+$/.test(raw)) raw = raw.replace(/\./g, "");
     var v = parseFloat(raw);
     return isFinite(v) ? v : null;
@@ -1963,7 +1964,8 @@
     PF.push(p); savePf(); viewPortfolios();
     var m = document.getElementById("pfmsg"), sum = p.lines.reduce(function (a, l) { return a + l.w; }, 0);
     m.textContent = "Cartera «" + p.name + "» creada con " + p.lines.length + (p.lines.length === 1 ? " fondo" : " fondos") + " de " + r.total + " posiciones, valor total " + nf(r.amount, 2) + " €. Pesos: " +
-      p.lines.map(function (l) { return byId(l.id).n + " " + (l.v ? nf(l.v, 2) + " € " : "") + "(" + fmtPct(l.w) + ")"; }).join("; ") + ". Comprobación: suma de importes " + nf(p.lines.reduce(function (x, l) { return x + (l.v || 0); }, 0) + 0, 2) + " €" + (r.miss.length ? " (más " + r.miss.length + " sin reconocer)" : ", coincide con el total del Excel") + "." +
+      p.lines.map(function (l) { return byId(l.id).n + " " + (l.v ? nf(l.v, 2) + " € " : "") + "(" + fmtPct(l.w) + ")"; }).join("; ") + ". Comprobación: suma de importes " + nf(p.lines.reduce(function (x, l) { return x + (l.v || 0); }, 0) + 0, 2) + " €" + (r.miss.length ? " (" + r.miss.length + " sin reconocer no entran en la suma)" : "") +
+      (!r.fileTotal ? "" : Math.abs(r.fileTotal - r.amount) < 1 ? ". El total leído coincide con la fila TOTAL del archivo" : ". OJO: la fila TOTAL del archivo dice " + nf(r.fileTotal, 2) + " € y lo leído suma " + nf(r.amount, 2) + " €, revisa las cifras") + "." +
       (r.miss.length ? " No están en la web y no se han importado: " + r.miss.join("; ") + "." : "");
     return true;
   }
@@ -1972,7 +1974,7 @@
     if (window.XLSX) return Promise.resolve(window.XLSX);
     return new Promise(function (ok, ko) {
       var sc = document.createElement("script");
-      sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.mini.min.js";
+      sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
       sc.onload = function () { ok(window.XLSX); }; sc.onerror = ko; document.head.appendChild(sc);
     });
   }
@@ -2006,6 +2008,12 @@
       }
       if (v > 0) ents.push({ isin: isin, n: nm, v: v });
     });
+    var fileTotal = null;
+    rows.forEach(function (r) {
+      if (!r || !r.some(function (c) { return /^\s*total\b/i.test(String(c == null ? "" : c)); })) return;
+      var v = col >= 0 ? cellNum(r[col]) : null;
+      if (v > 0) fileTotal = v;
+    });
     var rowsBy = {}, order = [], totAll = 0, lines = [], miss = [];
     ents.forEach(function (e) { if (!rowsBy[e.isin]) { rowsBy[e.isin] = { isin: e.isin, n: e.n, v: 0 }; order.push(e.isin); } rowsBy[e.isin].v += e.v; totAll += e.v; });
     order.forEach(function (k) {
@@ -2013,12 +2021,18 @@
       if (f) lines.push({ id: f.id, w: Math.round(r.v / totAll * 10000) / 100, v: r.v });
       else miss.push((r.n || "Sin nombre") + " (" + r.isin + ", " + nf(r.v / totAll * 100, 1) + " %)");
     });
-    return { lines: lines, amount: totAll > 0 ? Math.round(totAll * 100) / 100 : null, miss: miss, total: order.length };
+    return { lines: lines, amount: totAll > 0 ? Math.round(totAll * 100) / 100 : null, miss: miss, total: order.length, fileTotal: fileTotal };
   }
   function excelRows(file) {
     return loadXlsx().then(function (X) {
       return file.arrayBuffer().then(function (buf) {
-        var wb = X.read(buf, { type: "array" }), out = [];
+        var b = new Uint8Array(buf), bin = (b[0] === 0x50 && b[1] === 0x4b) || (b[0] === 0xd0 && b[1] === 0xcf), txt = null, wb, out = [];
+        if (!bin) {
+          if ((b[0] === 0xff && b[1] === 0xfe) || (b[0] === 0xfe && b[1] === 0xff)) txt = new TextDecoder(b[0] === 0xff ? "utf-16le" : "utf-16be").decode(b);
+          else try { txt = new TextDecoder("utf-8", { fatal: true }).decode(b); } catch (e) { txt = new TextDecoder("windows-1252").decode(b); }
+        }
+        // raw: las cifras de texto llegan tal cual y las convierte esNum (si no, 35.656,56 se leia como 35,66)
+        wb = bin ? X.read(buf, { type: "array" }) : X.read(txt, { type: "string", raw: true });
         wb.SheetNames.forEach(function (n) { out = out.concat(X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null })); });
         return out;
       });
