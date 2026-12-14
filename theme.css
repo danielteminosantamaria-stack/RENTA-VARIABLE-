@@ -1437,3 +1437,13 @@ html body #app .md-dt b:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !impo
 #app .md-tab.xp-full { padding-top: 56px !important; }
 #app .md-tab.xp-full { overflow-y: auto !important; overscroll-behavior: contain; }
 #app .md-tab.xp-full .table-wrap { overflow: visible !important; max-height: none !important; height: auto !important; }
+#app .md-tab.xp-full { padding: 40px 5vw 8px !important; }
+#app .md-tab.xp-full table { font-size: 12px; }
+#app .md-tab.xp-full th, #app .md-tab.xp-full td { padding: 1px 9px !important; line-height: 1.25; height: 0; }
+#app .md-tab.xp-full tr.mdg th { padding: 2px 9px !important; }
+#app .md-tab.xp-full th.mdf a { gap: 6px; }
+#app .md-tab.xp-full th.mdf img, #app .md-tab.xp-full th.mdf svg, #app .md-tab.xp-full th.mdf .flogo, #app .md-tab.xp-full th.mdf a > :first-child:not(span) { width: 15px !important; height: 15px !important; min-width: 15px !important; font-size: 7px !important; }
+#app .md-tab.xp-full table { font-size: 12.5px; }
+#app .md-tab.xp-full th, #app .md-tab.xp-full td { padding: 3px 9px !important; }
+#app .md-tab.xp-full tr.mdg th { padding: 4px 9px !important; }
+#app .md-tab.xp-full th.mdf a > :first-child:not(span) { width: 17px !important; height: 17px !important; min-width: 17px !important; }
