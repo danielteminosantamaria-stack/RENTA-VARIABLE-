@@ -2920,12 +2920,12 @@
     var order = ["corto", "corp", "hy", "eur", "usa", "glob", "em", "sec"], RFB = ["corto", "corp", "hy"];
     function sum(p, fn) { return p.lines.reduce(function (a, l) { return fn(l) ? a + l.w : a; }, 0); }
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Carteras modelo</h1>' +
-      '<p class="sub">Seis carteras de menos a más riesgo, construidas con los fondos en seguimiento. Los pesos están fijados y las rentabilidades y ratios se calculan con los datos de cada fondo.</p>';
+      '<p class="sub">Seis carteras de menos a más riesgo con los fondos en seguimiento. Pesos fijos; rentabilidades y ratios con datos vivos.</p>';
     // 1. Carteras
     h += '<h2 class="sec">Carteras</h2><div class="md-cards">' + PS.map(function (p, i) {
       var rv = sum(p, function (l) { return RFB.indexOf(l.b) === -1; }), rf = 100 - rv;
-      return '<a class="md-card" href="#md-' + p.id + '" data-md="' + p.id + '"><span class="md-n">' + (i + 1) + "</span><h3>" + esc(p.name) + '</h3><p class="md-t">' + esc(p.m.t) + '</p><div class="md-bar" role="img" aria-label="Renta fija ' + rf + '%, renta variable ' + rv + '%"><i class="g-rf" style="width:' + rf + '%"></i><i class="g-rv" style="width:' + rv + '%"></i></div>' +
-        '<p class="md-w"><span>Renta fija ' + rf + "%</span><span>Renta variable " + rv + "%</span></p><p class=\"md-o\">" + esc(p.m.o) + "</p><p class=\"md-f\">" + p.lines.length + " fondos</p></a>";
+      return '<a class="md-card" title="' + esc(p.m.t + ". " + p.m.o) + '" href="#md-' + p.id + '" data-md="' + p.id + '"><span class="md-n">' + (i + 1) + "</span><h3>" + esc(p.name) + '</h3><div class="md-bar" role="img" aria-label="Renta fija ' + rf + '%, renta variable ' + rv + '%"><i class="g-rf" style="width:' + rf + '%"></i><i class="g-rv" style="width:' + rv + '%"></i></div>' +
+        '<p class="md-w"><span>Renta fija ' + rf + "%</span><span>Renta variable " + rv + "%</span></p><p class=\"md-f\">" + p.lines.length + " fondos</p></a>";
     }).join("") + "</div>";
     // 2. Mi elección
     var rows = "", gtot = { rf: PS.map(function () { return 0; }), rv: PS.map(function () { return 0; }) };
@@ -2950,7 +2950,7 @@
       rows += '<tr class="mdt"><th scope="row">Total ' + g[0].toLowerCase() + "</th>" + gtot[g[2]].map(function (v) { return '<td class="num">' + nf(v, 0) + "%</td>"; }).join("") + "</tr>";
     });
     h += '<h2 class="sec">Mi elección</h2><div class="table-wrap md-tab"><table><thead><tr><th scope="col">Fondo</th>' + PS.map(function (p) { return '<th scope="col" class="num">' + esc(p.name) + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div>" +
-      '<p class="note">Un fondo por categoría y dos en las más grandes, sin fondos indexados y con un máximo de ocho fondos por cartera.</p>';
+      '<p class="note">Selección libre de fondos, sin fondos indexados y con un máximo de diez por cartera.</p>';
     // 3. En detalle
     h += '<h2 class="sec" id="md-detalle">En detalle</h2><div class="md-pills" role="group" aria-label="Cartera">' + PS.map(function (p) {
       return '<button type="button" class="chip" data-mdp="' + p.id + '" aria-pressed="' + (p.id === mdSel) + '">' + esc(p.name) + "</button>";
@@ -2967,7 +2967,7 @@
       }).join("") + "</tr>";
     }).join("");
     h += '<h2 class="sec">Rentabilidades</h2><div class="table-wrap md-tab"><table><thead><tr><th scope="col">Cartera</th>' + cols.map(function (c) { return '<th scope="col" class="num">' + c[0] + "</th>"; }).join("") + '</tr></thead><tbody>' + tr + "</tbody></table></div>" +
-      '<p class="note">Media de la rentabilidad de cada fondo ponderada por su peso, como si la cartera se rebalanceara siempre a los pesos de la tabla. A 3 y 5 años, rentabilidad anualizada. Son carteras modelo: no incluyen comisiones de gestión de la cartera, y la volatilidad no recoge el efecto de la diversificación.' + (partial ? " * Calculado con los fondos que tienen dato." : "") + " Rentabilidades pasadas no garantizan resultados futuros.</p>";
+      '<p class="note">Media ponderada por peso, con rebalanceo constante. A 3 y 5 años, anualizada. Sin comisiones de gestión de la cartera.' + (partial ? " * Calculado con los fondos que tienen dato." : "") + " Rentabilidades pasadas no garantizan resultados futuros.</p>";
     var MX = [["Volatilidad 3 años", "vol3"], ["Sharpe 3 años", "sh3"], ["Sortino 1 año", "so1"], ["MAR 1 año", "mar1"]], mpart = false;
     var mtr = PS.map(function (p) {
       return '<tr><th scope="row">' + esc(p.name) + "</th>" + MX.map(function (x) {
@@ -2978,7 +2978,7 @@
       }).join("") + "</tr>";
     }).join("");
     h += '<h3 class="md-sub">Otras métricas ponderadas</h3><div class="table-wrap md-tab"><table><thead><tr><th scope="col">Cartera</th>' + MX.map(function (x) { return '<th scope="col" class="num">' + x[0] + "</th>"; }).join("") + "</tr></thead><tbody>" + mtr + "</tbody></table></div>" +
-      '<p class="note">Medias ponderadas por el peso de cada fondo. La volatilidad no recoge el efecto de la diversificación entre fondos.' + (mpart ? " * Calculado con los fondos que tienen dato." : "") + "</p>";
+      '<p class="note">Medias ponderadas. La volatilidad no recoge la diversificación entre fondos.' + (mpart ? " * Calculado con los fondos que tienen dato." : "") + "</p>";
     app.innerHTML = '<div class="mdpg">' + h + "</div>" + footer("rv");
     function drawDetail() {
       var p = PS.filter(function (x) { return x.id === mdSel; })[0];

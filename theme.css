@@ -1383,3 +1383,23 @@ html body #app :is(.bpage, .pfpg) .fundpg .xp-host svg.rpsvg[viewBox], html body
 html body #app .mdpg h1:not(#z):not(#z):not(#z):not(#z), html body #app .mdpg h2:not(#z):not(#z):not(#z):not(#z), html body #app .mdpg h3:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !important; }
 html body #app .md-tab th.mdf a span:not(#z):not(#z):not(#z):not(#z), html body #app .md-dt b:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !important; }
 #app .md-sub { font-size: 16px; margin: 22px 0 10px; }
+
+/* Carteras modelo compactas */
+#app .mdpg .md-cards { grid-template-columns: repeat(6, 1fr); gap: 8px; }
+#app .md-card { padding: 10px 11px 9px; border-radius: 10px; }
+#app .md-card h3 { font-size: 14px; margin: 0 0 8px; padding-right: 22px; }
+#app .md-n { top: 9px; right: 9px; width: 18px; height: 18px; font-size: 10.5px; }
+#app .md-bar { height: 7px; }
+#app .md-w { font-size: 11px; margin: 5px 0 4px; flex-direction: column; gap: 1px; }
+#app .md-f { font-size: 11px; }
+#app .mdpg h2.sec { margin-top: 18px; }
+#app .mdpg .sub { margin-bottom: 10px; }
+#app .md-tab table { min-width: 560px; font-size: 12.5px; }
+#app .md-tab th, #app .md-tab td { padding: 5px 9px; }
+#app .md-tab tr.mdg th { padding: 5px 9px; font-size: 11px; }
+#app .md-tab th.mdf img, #app .md-tab th.mdf svg { width: 16px; height: 16px; }
+#app .mdpg .note { font-size: 12px; margin: 6px 0 0; }
+#app .md-sub { margin: 14px 0 6px; font-size: 14px; }
+#app .md-pills { margin: 2px 0 6px; }
+@media (max-width: 1100px) { #app .mdpg .md-cards { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 520px) { #app .mdpg .md-cards { grid-template-columns: repeat(2, 1fr); } }
