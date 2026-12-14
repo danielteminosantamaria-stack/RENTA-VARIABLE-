@@ -2950,7 +2950,7 @@
       rows += '<tr class="mdt"><th scope="row">Total ' + g[0].toLowerCase() + "</th>" + gtot[g[2]].map(function (v) { return '<td class="num">' + nf(v, 0) + "%</td>"; }).join("") + "</tr>";
     });
     h += '<h2 class="sec">Mi elección</h2><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th>' + PS.map(function (p) { return '<th scope="col" class="num">' + esc(p.name) + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div></section>" +
-      '<p class="note">Selección libre de fondos, sin fondos indexados y con un máximo de diez por cartera.</p>';
+      '<p class="note">Sin fondos indexados, con un máximo de diez fondos por cartera y de dos fondos de renta fija de la misma gestora.</p>';
     // 3. En detalle
     h += '<h2 class="sec" id="md-detalle">En detalle</h2><div class="md-pills" role="group" aria-label="Cartera">' + PS.map(function (p) {
       return '<button type="button" class="chip" data-mdp="' + p.id + '" aria-pressed="' + (p.id === mdSel) + '">' + esc(p.name) + "</button>";
