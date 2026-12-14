@@ -1435,3 +1435,5 @@ html body #app .md-dt b:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !impo
 @media (max-width: 700px) { #app .mdpg .md-cards { grid-template-columns: 1fr; } }
 #app .md-tab.block:not(.xp-full) { overflow: visible !important; }
 #app .md-tab.xp-full { padding-top: 56px !important; }
+#app .md-tab.xp-full { overflow-y: auto !important; overscroll-behavior: contain; }
+#app .md-tab.xp-full .table-wrap { overflow: visible !important; max-height: none !important; height: auto !important; }
