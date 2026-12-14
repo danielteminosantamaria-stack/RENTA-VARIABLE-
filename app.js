@@ -2909,6 +2909,78 @@
     return "background:linear-gradient(to right,var(--rb1,#fff) 0," + r[0] + "%,var(--rb2,#111114) " + r[0] + "%," + r[1] + "%,var(--rb1,#fff) " + r[1] + "%,var(--rb1,#fff) 100%)";
   }
 
+  // ---------- carteras modelo ----------
+  var mdSel = null;
+  function viewModelos() {
+    setTitle("Carteras modelo");
+    var MO = window.MODELOS;
+    if (!MO) return viewNotFound();
+    var BN = MO.buckets, PS = MO.p.map(function (m) { return { id: m.id, name: m.n, amount: null, lines: m.lines.filter(function (l) { return byId(l.id); }), m: m }; });
+    if (!mdSel || !PS.some(function (x) { return x.id === mdSel; })) mdSel = PS[Math.min(2, PS.length - 1)].id;
+    var order = ["corto", "corp", "hy", "eur", "usa", "glob", "em", "sec"], RFB = ["corto", "corp", "hy"];
+    function sum(p, fn) { return p.lines.reduce(function (a, l) { return fn(l) ? a + l.w : a; }, 0); }
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Carteras modelo</h1>' +
+      '<p class="sub">Seis carteras de menos a más riesgo, construidas con los fondos en seguimiento. Los pesos están fijados y las rentabilidades y ratios se calculan con los datos de cada fondo.</p>';
+    // 1. Carteras
+    h += '<h2 class="sec">Carteras</h2><div class="md-cards">' + PS.map(function (p, i) {
+      var rv = sum(p, function (l) { return RFB.indexOf(l.b) === -1; }), rf = 100 - rv;
+      return '<a class="md-card" href="#md-' + p.id + '" data-md="' + p.id + '"><span class="md-n">' + (i + 1) + "</span><h3>" + esc(p.name) + '</h3><p class="md-t">' + esc(p.m.t) + '</p><div class="md-bar" role="img" aria-label="Renta fija ' + rf + '%, renta variable ' + rv + '%"><i class="g-rf" style="width:' + rf + '%"></i><i class="g-rv" style="width:' + rv + '%"></i></div>' +
+        '<p class="md-w"><span>Renta fija ' + rf + "%</span><span>Renta variable " + rv + "%</span></p><p class=\"md-o\">" + esc(p.m.o) + "</p><p class=\"md-f\">" + p.lines.length + " fondos</p></a>";
+    }).join("") + "</div>";
+    // 2. Mi elección
+    var rows = "", gtot = { rf: PS.map(function () { return 0; }), rv: PS.map(function () { return 0; }) };
+    [["Renta fija", RFB, "rf"], ["Renta variable", ["eur", "usa", "glob", "em", "sec"], "rv"]].forEach(function (g) {
+      rows += '<tr class="mdg"><th scope="row" colspan="' + (PS.length + 1) + '">' + g[0] + "</th></tr>";
+      g[1].forEach(function (b) {
+        var any = PS.some(function (p) { return p.lines.some(function (l) { return l.b === b; }); });
+        if (!any) return;
+        var tots = PS.map(function (p) { return sum(p, function (l) { return l.b === b; }); });
+        tots.forEach(function (v, i) { gtot[g[2]][i] += v; });
+        rows += '<tr class="mdb"><th scope="row">' + esc(BN[b]) + "</th>" + tots.map(function (v) { return '<td class="num">' + (v ? nf(v, 0) + "%" : "") + "</td>"; }).join("") + "</tr>";
+        var ids = [];
+        PS.forEach(function (p) { p.lines.forEach(function (l) { if (l.b === b && ids.indexOf(l.id) === -1) ids.push(l.id); }); });
+        ids.forEach(function (id) {
+          var f = byId(id);
+          rows += '<tr><th scope="row" class="mdf"><a href="#/fondo/' + encodeURIComponent(id) + '">' + fLogo(f.g) + "<span>" + esc(f.n) + "</span></a></th>" + PS.map(function (p) {
+            var l = p.lines.filter(function (x) { return x.id === id; })[0];
+            return '<td class="num">' + (l ? nf(l.w, 0) + "%" : '<span class="md-no">·</span>') + "</td>";
+          }).join("") + "</tr>";
+        });
+      });
+      rows += '<tr class="mdt"><th scope="row">Total ' + g[0].toLowerCase() + "</th>" + gtot[g[2]].map(function (v) { return '<td class="num">' + nf(v, 0) + "%</td>"; }).join("") + "</tr>";
+    });
+    h += '<h2 class="sec">Mi elección</h2><div class="table-wrap md-tab"><table><thead><tr><th scope="col">Fondo</th>' + PS.map(function (p) { return '<th scope="col" class="num">' + esc(p.name) + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div>" +
+      '<p class="note">Un fondo por categoría y dos en las más grandes, sin fondos indexados y con un máximo de ocho fondos por cartera.</p>';
+    // 3. En detalle
+    h += '<h2 class="sec" id="md-detalle">En detalle</h2><div class="md-pills" role="group" aria-label="Cartera">' + PS.map(function (p) {
+      return '<button type="button" class="chip" data-mdp="' + p.id + '" aria-pressed="' + (p.id === mdSel) + '">' + esc(p.name) + "</button>";
+    }).join("") + '</div><div class="fundpg" id="mdd"></div>';
+    // 4. Rentabilidades
+    var cols = [["1 mes", function (f) { return f.ret.m1; }], ["3 meses", function (f) { return f.ret.m3; }], ["6 meses", function (f) { return f.ret.m6; }], ["Año", function (f) { return f.ret.ytd; }], ["1 año", function (f) { return f.ret.y1; }], ["3 años", function (f) { return f.ret.y3; }], ["5 años", function (f) { return f.ret.y5; }]];
+    var partial = false;
+    var tr = PS.map(function (p) {
+      return '<tr><th scope="row">' + esc(p.name) + "</th>" + cols.map(function (c) {
+        var a = wAvg(p, c[1]);
+        if (a.v === null) return '<td class="num">–</td>';
+        if (a.cov < 0.999) partial = true;
+        return '<td class="num">' + ret(a.v, 2) + (a.cov < 0.999 ? "*" : "") + "</td>";
+      }).join("") + '<td class="num">' + dec(wAvg(p, function (f) { return f.vol[1]; }).v, 1) + '%</td><td class="num">' + dec(wAvg(p, function (f) { return f.sharpe[1]; }).v, 2) + "</td></tr>";
+    }).join("");
+    h += '<h2 class="sec">Rentabilidades</h2><div class="table-wrap md-tab"><table><thead><tr><th scope="col">Cartera</th>' + cols.map(function (c) { return '<th scope="col" class="num">' + c[0] + "</th>"; }).join("") + '<th scope="col" class="num">Vol. 3 años</th><th scope="col" class="num">Sharpe 3 años</th></tr></thead><tbody>' + tr + "</tbody></table></div>" +
+      '<p class="note">Media de la rentabilidad de cada fondo ponderada por su peso, como si la cartera se rebalanceara siempre a los pesos de la tabla. A 3 y 5 años, rentabilidad anualizada. Son carteras modelo: no incluyen comisiones de gestión de la cartera, y la volatilidad no recoge el efecto de la diversificación.' + (partial ? " * Calculado con los fondos que tienen dato." : "") + " Rentabilidades pasadas no garantizan resultados futuros.</p>";
+    app.innerHTML = '<div class="mdpg">' + h + "</div>" + footer("rv");
+    function drawDetail() {
+      var p = PS.filter(function (x) { return x.id === mdSel; })[0];
+      document.getElementById("mdd").innerHTML = '<p class="md-dt"><b>' + esc(p.name) + "</b> · " + esc(p.m.t) + ". " + esc(p.m.o) + "</p>" + summary(p);
+      app.querySelectorAll("[data-mdp]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-mdp") === mdSel)); });
+    }
+    drawDetail();
+    app.querySelectorAll("[data-mdp]").forEach(function (b) { b.addEventListener("click", function () { mdSel = b.getAttribute("data-mdp"); drawDetail(); }); });
+    app.querySelectorAll("[data-md]").forEach(function (a) {
+      a.addEventListener("click", function (e) { e.preventDefault(); mdSel = a.getAttribute("data-md"); drawDetail(); var t = document.getElementById("md-detalle"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    });
+  }
+
   function viewBuild() {
     setTitle("Construir cartera");
     if (!bld) bldReset("moderado", false);
@@ -4641,6 +4713,7 @@
     if (p[0] === "acciones") return viewStocks();
     if (p[0] === "agenda") { location.hash = "#/nota"; return; }
     if (p[0] === "riesgo" && window.RIESGO) return window.RIESGO.view(app, setTitle, footer);
+    if (p[0] === "modelos") return viewModelos();
     if (p[0] === "volatilidad") return viewVolat();
     if (p[0] === "estado") return viewEstado();
     if (p[0] === "carteras-ia") { location.replace("#/"); return; }
