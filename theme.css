@@ -1512,3 +1512,8 @@ html body #app .cand .ct b:not(#z):not(#z):not(#z):not(#z):not(#z),
 html body #app .cand .ct b a:not(#z):not(#z):not(#z):not(#z):not(#z),
 html body #app .ftxt b a:not(#z):not(#z):not(#z):not(#z):not(#z),
 html body #app .cmph a.cn:not(#z):not(#z):not(#z):not(#z):not(#z) { font-weight: 400 !important; }
+
+/* Ficha, "Otros indicadores": separacion entre las dos columnas (la regla general del padding la habia anulado) */
+@media (min-width: 901px) {
+  html body #app .fundpg dl.facts.facts2 > dt:nth-child(4n+3):not(#z):not(#z):not(#z):not(#z):not(#z) { padding-left: 48px !important; }
+}
