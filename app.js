@@ -65,9 +65,8 @@
     var L = window.LOGOS || {}, D = window.LOGODOM || {}, src = L[g] ? "logos/" + L[g] : D[g] ? "https://www.google.com/s2/favicons?sz=256&domain=" + encodeURIComponent(D[g]) : null;
     return src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + esc(initials(g)) + '\'">' : esc(initials(g));
   }
-  function segG(c, a0, a1) { // tramo de gráfico circular con degradado fino
-    var L = { "#851a2e": "#d9a0ab", "#111114": "#d9d9de" }[c];
-    return L ? L + " " + a0.toFixed(2) + "%, " + c + " " + a1.toFixed(2) + "%" : c + " " + a0.toFixed(2) + "% " + a1.toFixed(2) + "%";
+  function segG(c, a0, a1) { // tramo de gráfico circular en color liso, igual que su leyenda
+    return c + " " + a0.toFixed(2) + "% " + a1.toFixed(2) + "%";
   }
   function fLogo(g, now) { // icono de la gestora; now = cargar ya (PDF)
     return '<span class="flogo">' + (now ? logoOrInit(g).replace(' loading="lazy"', "") : logoOrInit(g)) + "</span>";

@@ -1503,3 +1503,12 @@ html body #app .mst .muted, html body #app .pfs .muted, html body #app .msstars 
 html body #app td.mst > .muted:only-child { color: #8a8590 !important; }
 #app .pftop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 #app .pftop .btn { padding: 6px 12px; font-size: 13px; }
+
+/* Nombres de fondos y ETF sin negrita en listas y tablas */
+html body #app :is(.fund, .fnc, .etfn, .pfn, .ftxt, .ct) b:not(#z):not(#z):not(#z):not(#z),
+html body #app :is(.fund, .fnc, .etfn, .pfn, .ftxt, .ct) b a:not(#z):not(#z):not(#z):not(#z),
+html body #app :is(a.cmpc-n, a.cn):not(#z):not(#z):not(#z):not(#z) { font-weight: 400 !important; }
+html body #app .cand .ct b:not(#z):not(#z):not(#z):not(#z):not(#z),
+html body #app .cand .ct b a:not(#z):not(#z):not(#z):not(#z):not(#z),
+html body #app .ftxt b a:not(#z):not(#z):not(#z):not(#z):not(#z),
+html body #app .cmph a.cn:not(#z):not(#z):not(#z):not(#z):not(#z) { font-weight: 400 !important; }
