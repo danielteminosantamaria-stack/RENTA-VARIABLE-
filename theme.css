@@ -1492,3 +1492,8 @@ html body #app .md-dt b:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !impo
 /* Estrellas más suaves */
 html body #app .cst, html body #app .stars { color: #77727d !important; }
 html body #app .cst .muted, html body #app .stars .muted { color: #d6d2da !important; }
+html body #app .mst, html body #app td.mst, html body #app .pfs, html body #app .msstars, html body #app [role="img"][aria-label*="estrellas"] { color: #8a8590 !important; font-size: 12px !important; letter-spacing: 0 !important; }
+html body #app .mst .muted, html body #app .pfs .muted, html body #app .msstars .muted, html body #app [role="img"][aria-label*="estrellas"] .muted { color: #dcd8e0 !important; opacity: 1 !important; }
+html body #app .cst, html body #app .stars { font-size: 12px !important; color: #8a8590 !important; }
+html body #app .cst .muted, html body #app .stars .muted { color: #dcd8e0 !important; opacity: 1 !important; }
+html body #app td.mst .muted:only-child, html body #app td.pfs { color: #8a8590 !important; }
