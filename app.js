@@ -4591,6 +4591,7 @@
     if (p[0] === "carteras") return viewPortfolios();
     if (p[0] === "acciones") return viewStocks();
     if (p[0] === "agenda") { location.hash = "#/nota"; return; }
+    if (p[0] === "riesgo" && window.RIESGO) return window.RIESGO.view(app, setTitle, footer);
     if (p[0] === "volatilidad") return viewVolat();
     if (p[0] === "estado") return viewEstado();
     if (p[0] === "carteras-ia") { location.replace("#/"); return; }
