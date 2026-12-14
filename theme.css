@@ -1488,3 +1488,7 @@ html body #app .md-dt b:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !impo
 #app #mdd .donut i { inset: 22px !important; font-size: 16px !important; }
 #app #mdd .donutw { min-width: 0; }
 #app #mdd .donutw ul { flex: 1; min-width: 0; }
+
+/* Estrellas más suaves */
+html body #app .cst, html body #app .stars { color: #77727d !important; }
+html body #app .cst .muted, html body #app .stars .muted { color: #d6d2da !important; }
