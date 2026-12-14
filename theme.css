@@ -1382,3 +1382,4 @@ html body #app :is(.bpage, .pfpg) .fundpg .xp-host svg.rpsvg[viewBox], html body
 @media (max-width: 520px) { #app .mdpg .md-cards { grid-template-columns: 1fr; } }
 html body #app .mdpg h1:not(#z):not(#z):not(#z):not(#z), html body #app .mdpg h2:not(#z):not(#z):not(#z):not(#z), html body #app .mdpg h3:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !important; }
 html body #app .md-tab th.mdf a span:not(#z):not(#z):not(#z):not(#z), html body #app .md-dt b:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !important; }
+#app .md-sub { font-size: 16px; margin: 22px 0 10px; }

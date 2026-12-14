@@ -2964,10 +2964,21 @@
         if (a.v === null) return '<td class="num">–</td>';
         if (a.cov < 0.999) partial = true;
         return '<td class="num">' + ret(a.v, 2) + (a.cov < 0.999 ? "*" : "") + "</td>";
-      }).join("") + '<td class="num">' + dec(wAvg(p, function (f) { return f.vol[1]; }).v, 1) + '%</td><td class="num">' + dec(wAvg(p, function (f) { return f.sharpe[1]; }).v, 2) + "</td></tr>";
+      }).join("") + "</tr>";
     }).join("");
-    h += '<h2 class="sec">Rentabilidades</h2><div class="table-wrap md-tab"><table><thead><tr><th scope="col">Cartera</th>' + cols.map(function (c) { return '<th scope="col" class="num">' + c[0] + "</th>"; }).join("") + '<th scope="col" class="num">Vol. 3 años</th><th scope="col" class="num">Sharpe 3 años</th></tr></thead><tbody>' + tr + "</tbody></table></div>" +
+    h += '<h2 class="sec">Rentabilidades</h2><div class="table-wrap md-tab"><table><thead><tr><th scope="col">Cartera</th>' + cols.map(function (c) { return '<th scope="col" class="num">' + c[0] + "</th>"; }).join("") + '</tr></thead><tbody>' + tr + "</tbody></table></div>" +
       '<p class="note">Media de la rentabilidad de cada fondo ponderada por su peso, como si la cartera se rebalanceara siempre a los pesos de la tabla. A 3 y 5 años, rentabilidad anualizada. Son carteras modelo: no incluyen comisiones de gestión de la cartera, y la volatilidad no recoge el efecto de la diversificación.' + (partial ? " * Calculado con los fondos que tienen dato." : "") + " Rentabilidades pasadas no garantizan resultados futuros.</p>";
+    var MX = [["Volatilidad 3 años", "vol3"], ["Sharpe 3 años", "sh3"], ["Sortino 1 año", "so1"], ["MAR 1 año", "mar1"]], mpart = false;
+    var mtr = PS.map(function (p) {
+      return '<tr><th scope="row">' + esc(p.name) + "</th>" + MX.map(function (x) {
+        var m = metric(x[1]), a = wAvg(p, m.v);
+        if (a.v === null) return '<td class="num">–</td>';
+        if (a.cov < 0.999) mpart = true;
+        return '<td class="num">' + fmtMetric(m, a.v) + (a.cov < 0.999 ? "*" : "") + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    h += '<h3 class="md-sub">Otras métricas ponderadas</h3><div class="table-wrap md-tab"><table><thead><tr><th scope="col">Cartera</th>' + MX.map(function (x) { return '<th scope="col" class="num">' + x[0] + "</th>"; }).join("") + "</tr></thead><tbody>" + mtr + "</tbody></table></div>" +
+      '<p class="note">Medias ponderadas por el peso de cada fondo. La volatilidad no recoge el efecto de la diversificación entre fondos.' + (mpart ? " * Calculado con los fondos que tienen dato." : "") + "</p>";
     app.innerHTML = '<div class="mdpg">' + h + "</div>" + footer("rv");
     function drawDetail() {
       var p = PS.filter(function (x) { return x.id === mdSel; })[0];
