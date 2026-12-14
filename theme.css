@@ -1473,3 +1473,9 @@ html body #app .md-dt b:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !impo
 #app .md-ft.block:not(.xp-full) > .xpbtn { top: -32px !important; right: 0 !important; }
 #app .md-ft th, #app .md-ft td { padding: 5px 6px; }
 #app .md-ft th.mdf { min-width: 200px; }
+#app .mdpg h2.sec.md-fold { pointer-events: auto; }
+#app .md-fold button { display: inline-flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; }
+#app .md-fold .chev { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-135deg) translate(-2px, -2px); transition: transform .15s; }
+#app .md-fold button[aria-expanded="false"] .chev { transform: rotate(45deg) translate(-2px, -2px); }
+#app #mdmine[hidden] { display: none !important; }
+#app #mdmine { margin-top: 34px; }

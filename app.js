@@ -2910,7 +2910,7 @@
   }
 
   // ---------- carteras modelo ----------
-  var mdSel = null;
+  var mdSel = null, mdOpen = true;
   function viewModelos() {
     setTitle("Carteras modelo");
     var MO = window.MODELOS;
@@ -2949,8 +2949,8 @@
       });
       rows += '<tr class="mdt"><th scope="row">Total ' + g[0].toLowerCase() + "</th>" + gtot[g[2]].map(function (v) { return '<td class="num">' + nf(v, 0) + "%</td>"; }).join("") + "</tr>";
     });
-    h += '<h2 class="sec">Mi elección</h2><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th>' + PS.map(function (p) { return '<th scope="col" class="num"><a class="md-th" href="#md-' + p.id + '" data-md="' + p.id + '">' + esc(p.name) + "</a></th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div></section>" +
-      '<p class="note">Pulsa el nombre de una cartera para ver solo sus fondos. Sin fondos indexados, con un máximo de diez fondos por cartera y de dos fondos de renta fija de la misma gestora.</p>';
+    h += '<h2 class="sec md-fold"><button type="button" id="mdfold" aria-expanded="' + mdOpen + '" aria-controls="mdmine"><span>Mi elección</span><i class="chev" aria-hidden="true"></i></button></h2><div id="mdmine"' + (mdOpen ? "" : " hidden") + '><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th>' + PS.map(function (p) { return '<th scope="col" class="num"><a class="md-th" href="#md-' + p.id + '" data-md="' + p.id + '">' + esc(p.name) + "</a></th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div></section>" +
+      '<p class="note">Pulsa el nombre de una cartera para ver solo sus fondos. Sin fondos indexados, con un máximo de diez fondos por cartera y de dos fondos de renta fija de la misma gestora.</p>' + '</div>';
     // 3. En detalle
     h += '<h2 class="sec" id="md-detalle">En detalle</h2><div class="md-pills" role="group" aria-label="Cartera">' + PS.map(function (p) {
       return '<button type="button" class="chip" data-mdp="' + p.id + '" aria-pressed="' + (p.id === mdSel) + '">' + esc(p.name) + "</button>";
@@ -2998,6 +2998,8 @@
       Array.prototype.forEach.call(document.querySelectorAll("#mdd section.block"), function (s) { var t = s.querySelector("h3"); if (t && /métricas/i.test(t.textContent)) s.remove(); });
       app.querySelectorAll("[data-mdp]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-mdp") === mdSel)); });
     }
+    var fb = document.getElementById("mdfold");
+    fb.addEventListener("click", function () { mdOpen = !mdOpen; fb.setAttribute("aria-expanded", String(mdOpen)); document.getElementById("mdmine").hidden = !mdOpen; });
     drawDetail();
     app.querySelectorAll("[data-mdp]").forEach(function (b) { b.addEventListener("click", function () { mdSel = b.getAttribute("data-mdp"); drawDetail(); }); });
     app.querySelectorAll("[data-md]").forEach(function (a) {
