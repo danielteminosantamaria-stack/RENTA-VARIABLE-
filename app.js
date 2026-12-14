@@ -1433,10 +1433,9 @@
     (function () {
       var pp = { lines: lines.filter(function (l) { return l.w > 0 && byId(l.id); }) };
       var labs = ["Acciones", "Bonos", "Efectivo", "Otros"], cols = ["#111114", "#851a2e", "#bfc3c9", "#b7791f"];
-      var mx = mixPf(pp), mix = mx.m.slice();
+      var mix = [0, 1, 2, 3].map(function (i) { return wAvg(pp, function (f) { return f.mix && f.mix[i]; }).v; });
       var blk = "";
       if (mix.some(isNum)) {
-        if (mx.rest) { mix.push(mx.rest); labs.push("Sin asignar"); cols.push("#eceaee"); }
         var pos = mix.reduce(function (q, v) { return q + (isNum(v) && v > 0 ? v : 0); }, 0) || 1, ac = 0;
         var gr = mix.map(function (v, i) { if (!(isNum(v) && v > 0)) return null; var a0 = ac; ac += v / pos * 100; return cols[i] + " " + a0.toFixed(2) + "% " + ac.toFixed(2) + "%"; }).filter(Boolean).join(",");
         blk += '<div class="dk-qb"><h4 class="dk-h4">Composición</h4><div class="dk-qd"><div class="dk-dn dk-dns" style="background:conic-gradient(' + gr + ')"><i><b>' + nf(Math.max(mix[0] || 0, mix[1] || 0), 0) + "%</b>" + (mix[0] >= mix[1] ? "acciones" : "bonos") + '</i></div><div class="dk-lgd">' +
@@ -1808,18 +1807,6 @@
   function uid() { return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function pfById(id) { return PF.filter(function (p) { return p.id === id; })[0] || null; }
   function sumW(p) { return p.lines.reduce(function (a, l) { return a + (isNum(l.w) ? l.w : 0); }, 0); }
-  // Composición por activo sobre el 100% de la cartera: lo que falta por cubrir queda como "Sin asignar" (rest), no se reparte.
-  function mixPf(p) {
-    var t = Math.max(100, sumW(p)), m = [0, 0, 0, 0], cov = 0;
-    p.lines.forEach(function (l) {
-      var f = byId(l.id);
-      if (!f || !(l.w > 0) || !f.mix || !f.mix.some(isNum)) return;
-      cov += l.w;
-      f.mix.forEach(function (v, i) { if (i < 4 && isNum(v)) m[i] += l.w * v / t; });
-    });
-    var rest = 100 * (1 - cov / t);
-    return { m: cov ? m : [null, null, null, null], rest: cov && rest >= 0.5 ? rest : 0 };
-  }
   function wAvg(p, get) {
     var s = 0, c = 0, tot = sumW(p);
     p.lines.forEach(function (l) {
@@ -2450,8 +2437,8 @@
     if (per.length) h += '<section class="block"><h3>Rentabilidad por plazo (%)</h3>' + chColumns(per, "Rentabilidad por plazo antes y después") + "</section>";
     var yrs = YEARS.map(function (y) { var r = both(function (f) { return annOf(f, y); }); return r[0].cov > 0.999 && r[1].cov > 0.999 ? [y === 2026 ? "2026*" : String(y), r[0].v, r[1].v] : null; }).filter(Boolean);
     if (yrs.length) h += '<section class="block"><h3>Rentabilidad por año (%)</h3>' + chColumns(yrs, "Rentabilidad por año antes y después") + '<p class="note">Solo años en los que todos los fondos tienen dato. * Hasta ' + esc(String(META.annDate || "").slice(0, 5)) + ".</p></section>";
-    function mixOf(q) { var x = mixPf(q); return x.m.concat(x.rest); }
-    var m0 = mixOf(a), m1 = mixOf(b), mi = ["Acciones", "Bonos", "Efectivo", "Otros", "Sin asignar"].map(function (l, i) { return [l, m0[i] || 0, m1[i] || 0]; }).filter(function (x) { return Math.abs(x[1]) >= 0.05 || Math.abs(x[2]) >= 0.05; });
+    function mixOf(q) { return [0, 1, 2, 3].map(function (i) { return wAvg(q, function (f) { return f.mix[i]; }).v; }); }
+    var m0 = mixOf(a), m1 = mixOf(b), mi = ["Acciones", "Bonos", "Efectivo", "Otros"].map(function (l, i) { return [l, m0[i] || 0, m1[i] || 0]; }).filter(function (x) { return Math.abs(x[1]) >= 0.05 || Math.abs(x[2]) >= 0.05; });
     if (mi.length) h += '<section class="block"><h3>Composición por activo</h3>' + chPairs(mi) + "</section>";
     function group(key) {
       var o = {};
@@ -2678,14 +2665,13 @@
     h += '<div class="grid2">';
     // Composición
     var labels = ["Acciones", "Bonos", "Efectivo", "Otros"], colors = ["#851a2e", "#111114", "#d5d2d8", "#9a949e"];
-    var mx = mixPf(p), mix = mx.m.slice();
+    var mix = [0, 1, 2, 3].map(function (i) { return wAvg(p, function (f) { return f.mix[i]; }).v; });
     if (mix.some(isNum)) {
-      if (mx.rest) { mix.push(mx.rest); labels.push("Sin asignar"); colors.push("#eceaee"); }
       var pos = mix.reduce(function (a, x) { return a + (isNum(x) && x > 0 ? x : 0); }, 0) || 1, acc0 = 0;
       var grad = mix.map(function (v, i) { if (!(isNum(v) && v > 0)) return null; var a0 = acc0; acc0 += v / pos * 100; return segG(colors[i], a0, acc0); }).filter(Boolean).join(",");
       h += '<section class="block"><h3>Composición</h3><div class="donutw"><div class="donut" role="img" aria-label="Composición de la cartera" style="background:conic-gradient(' + grad + ')"><i>' + nf(Math.max(mix[0] || 0, mix[1] || 0), 0) + "%<small>" + (mix[0] >= mix[1] ? "Acciones" : "Bonos") + '</small></i></div><ul class="legv">' + mix.map(function (x, i) {
         return isNum(x) && Math.abs(x) >= 0.05 ? '<li style="--c:' + colors[i] + '"><span>' + labels[i] + "</span><b>" + pct(x, false, 1) + "</b></li>" : "";
-      }).join("") + "</ul></div>" + "</section>";
+      }).join("") + "</ul></div></section>";
     }
     // Por categoría
     var cw = {};
@@ -3508,8 +3494,7 @@
         var w = bw[bk.k] || 0, r = pr.r[bk.k], st = w < r[0] - 0.05 ? ["Por debajo", "out"] : w > r[1] + 0.05 ? ["Por encima", "out"] : ["Dentro", "in"];
         return "<tr><td>" + esc(bk.n) + '</td><td class="num">' + nf(w, 1) + '%</td><td class="num">' + r[0] + " a " + r[1] + '%</td><td><span class="bst ' + st[1] + '">' + st[0] + "</span></td></tr>";
       }).join("") + "</tbody></table></div></section>";
-    var mx = mixPf(p), mix = mx.m.slice(), labels = ["Acciones", "Bonos", "Efectivo", "Otros"], colors = ["#851a2e", "#3b3b3b", "#b9b9b9", "#f0c9b0"];
-    if (mx.rest) { mix.push(mx.rest); labels.push("Sin asignar"); colors.push("#eceaee"); }
+    var mix = [0, 1, 2, 3].map(function (i) { return wAvg(p, function (f) { return f.mix[i]; }).v; }), labels = ["Acciones", "Bonos", "Efectivo", "Otros"], colors = ["#851a2e", "#3b3b3b", "#b9b9b9", "#f0c9b0"];
     var posm = mix.reduce(function (s, x) { return s + (isNum(x) && x > 0 ? x : 0); }, 0) || 1;
     h += '<section class="block"><h3>Composición real de la cartera</h3><div class="stack">' + mix.map(function (x, i) { return isNum(x) && x > 0 ? '<i style="width:' + (x / posm * 100).toFixed(2) + "%;background:" + colors[i] + '"></i>' : ""; }).join("") +
       '</div><div class="keys">' + mix.map(function (x, i) { return isNum(x) && Math.abs(x) >= 0.05 ? '<span style="--c:' + colors[i] + '">' + labels[i] + " <b>" + pct(x, false, 1) + "</b></span>" : ""; }).join("") + "</div>" +
