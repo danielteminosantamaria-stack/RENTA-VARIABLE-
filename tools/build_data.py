@@ -137,6 +137,8 @@ def precio(s, divisa):
     m = re.match(r"^([A-Z]{3})\s+([-\d.,]+)$", s)
     if m and es_num(m.group(2)) is not None:
         return f"{m.group(1)} {es_num(m.group(2)):.2f}"
+    if re.match(r"^[A-Z]{3}\s+-?$", s) or s in ("-", "--"):
+        return ""  # la hoja no trae el VL de este producto
     return ((divisa or "EUR") + " " + s) if s else ""
 
 
@@ -321,7 +323,7 @@ def validate(funds, label):
     for f in funds:
         if not DATE.match(f.get("nd") or "") or not DATE.match(f.get("cre") or ""):
             bad.append(f"{f['n']}: fecha con formato raro (VL {f.get('nd')!r}, creacion {f.get('cre')!r})")
-        elif not re.match(r"^[A-Z]{3} [\d.]+$", f.get("nav") or ""):
+        elif f.get("nav") and not re.match(r"^[A-Z]{3} [\d.]+$", f.get("nav") or ""):
             bad.append(f"{f['n']}: valor liquidativo raro {f.get('nav')!r}")
         elif f.get("cost") and not re.match(r"^\d+,\d{2}%$", f["cost"]):
             bad.append(f"{f['n']}: coste raro {f['cost']!r}")
