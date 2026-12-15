@@ -71,7 +71,7 @@ def revisar(nombre, viejo, nuevo, filas):
     a = {f["id"]: f for f in viejo["funds"]}
     b = {f["id"]: f for f in nuevo["funds"]}
     av = []
-    if not b or len(a) - len(b) > 3:
+    if not b or (len(a) - len(b) > 3 and "--reducir" not in sys.argv):  # --reducir: cambio de hojas a propósito
         return False, ["%s NO publicable: de %d a %d" % (nombre, len(a), len(b))]
     sin_run = [n for n, d in filas.values() if d != HOY]
     if sin_run:
