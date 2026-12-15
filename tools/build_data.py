@@ -110,10 +110,34 @@ def dmy(s):
     return f"{m.group(3)}/{m.group(2)}/{m.group(1)}" if m else s
 
 
+def es_num(t):
+    """'9.576,05' -> 9576.05 (formato español de las hojas Copia); None si no es un número"""
+    t = (t or "").strip()
+    if not re.match(r"^-?[\d.]+(,\d+)?$", t):
+        return None
+    try:
+        return float(t.replace(".", "").replace(",", "."))
+    except ValueError:
+        return None
+
+
 def importe(s, divisa):
-    """'34.58', 'USD' -> '34.58 USD' (la hoja guarda la divisa aparte; sin dato, EUR)"""
+    """'34.58', 'USD' -> '34.58 USD' (la hoja guarda la divisa aparte; sin dato, EUR).
+    Las hojas Copia traen '9.576,05 EUR' (número y divisa juntos, formato español)."""
+    m = re.match(r"^\s*([-\d.,]+)\s+([A-Z]{3})\s*$", s or "")
+    if m and es_num(m.group(1)) is not None:
+        return f"{es_num(m.group(1)):,.2f} {m.group(2)}"
     v = num(s)
     return "" if v is None else f"{v:,.2f} {divisa or 'EUR'}"
+
+
+def precio(s, divisa):
+    """VL: 'EUR 15,66' (hojas Copia) o '15.79' + divisa aparte -> 'EUR 15.79'"""
+    s = (s or "").strip()
+    m = re.match(r"^([A-Z]{3})\s+([-\d.,]+)$", s)
+    if m and es_num(m.group(2)) is not None:
+        return f"{m.group(1)} {es_num(m.group(2)):.2f}"
+    return ((divisa or "EUR") + " " + s) if s else ""
 
 
 def coma(s):
@@ -178,7 +202,7 @@ def fund(row, kind):
         "aumc": importe(d.get("PATRIMONIO_CLASE", ""), d.get("DIVISA_PATRIMONIO_CLASE")),
         "nd": dmy(d.get("FECHA", "")),
         # el valor liquidativo va en la divisa de la clase; las rentabilidades, en euros
-        "nav": ((d.get("DIVISA") or "EUR") + " " + d["PRECIO"]) if d.get("PRECIO") else "",
+        "nav": precio(d.get("PRECIO"), d.get("DIVISA")),
         "top10": num(d.get("TOP_10")),
         "mix": [num(d.get("ACCIONES")), num(d.get("OBLIGACIONES")),
                 num(d.get("EFECTIVO")), num(d.get("OTRO"))],

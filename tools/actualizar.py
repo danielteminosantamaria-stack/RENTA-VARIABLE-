@@ -61,7 +61,7 @@ def fresca(path):
     """Algún LAST_RUN de hoy y algún VL del último día hábil o posterior."""
     t = Path(path).read_text(encoding="utf-8-sig")
     runs = re.findall(r"LAST_RUN\|'?(\d{4}-\d\d-\d\d)", t)
-    vls = re.findall(r"FECHA\|(\d{4}-\d\d-\d\d)", t)
+    vls = re.findall(r"FECHA\|(\d{4}-\d\d-\d\d)", t) + [m[2] + "-" + m[1] + "-" + m[0] for m in re.findall(r"FECHA\|'?(\d\d)/(\d\d)/(\d{4})", t)]
     ok = bool(runs and vls) and max(runs) == HOY.isoformat() and max(vls) >= anterior_habil(HOY).isoformat()
     return ok, "último LAST_RUN %s, último VL %s" % (max(runs, default="-"), max(vls, default="-"))
 
