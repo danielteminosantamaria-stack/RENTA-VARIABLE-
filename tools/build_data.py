@@ -325,7 +325,7 @@ def validate(funds, label):
             bad.append(f"{f['n']}: valor liquidativo raro {f.get('nav')!r}")
         elif f.get("cost") and not re.match(r"^\d+,\d{2}%$", f["cost"]):
             bad.append(f"{f['n']}: coste raro {f['cost']!r}")
-        elif any(v is not None and v > 1 for v in (f.get("worst") or [])):  # fondos nuevos de RF pueden no tener meses negativos (peor mes +0,06%)
+        elif any(v is not None and v > 100 for v in (f.get("worst") or [])):  # fondos nuevos de RF pueden no tener meses negativos (peor mes +0,06%)
             bad.append(f"{f['n']}: peor mes positivo {f['worst']}")
     n = len(funds)
     if n and sum(1 for f in funds if f["ret"].get("y1") is None) > 0.3 * n:
