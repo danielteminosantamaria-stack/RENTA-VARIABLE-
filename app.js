@@ -407,9 +407,7 @@
       '<label class="catsel"><span class="muted">Categoría</span><select id="catsel"><option value="">Todas (' + ofType(t).length + ")</option>" + cats.map(function (c) {
         return '<option value="' + esc(c) + '"' + (s.cat === c ? " selected" : "") + ">" + esc(c) + " (" + cc[c] + ")</option>";
       }).join("") + "</select></label>" +
-      (t === "etf" ? '<div class="etfsig"><span class="muted">Señal</span><div class="chips" role="group" aria-label="Señal">' + [["", "Todos (" + ofType(t).length + ")"], ["mom", "Con momentum (" + etfSigMap().nmom + ")"], ["base", "Con base (" + etfSigMap().nbase + ")"]].map(function (o) {
-        return '<button type="button" class="chip" data-sig="' + o[0] + '" aria-pressed="' + (s.sig === o[0]) + '">' + o[1] + "</button>";
-      }).join("") + "</div></div>" + (s.sig ? '<p class="note etfsignote">' + (s.sig === "mom" ? "Suben en el último mes y llevan meses de tendencia alcista: mes en positivo, 3 meses al menos +3%, 6 meses al menos +5% y 1 año al menos +10%. La puntuación combina el ranking de rentabilidad, el Sharpe y la caída máxima." : "Subieron en el último año pero llevan meses de lado, con volatilidad reciente baja: posibles bases antes de un nuevo tramo. La puntuación premia lo plano del último trimestre, el avance previo y la calma de la volatilidad.") + " Se calcula solo con rentabilidades y volatilidad, sin precios diarios ni volumen, y no es una recomendación de compra." + "</p>" : "") : "") +
+      "" +
       '<div class="filters"><div class="search">' + icon() +
       '<input id="q" type="search" placeholder="Buscar por nombre o ISIN" value="' + esc(s.q) + '" aria-label="Buscar fondo" autocomplete="off"></div>' +
       (s.view === "list" ? '<button type="button" class="chip" id="allBtn" aria-pressed="' + allCols(t) + '">Todos los campos</button><button type="button" class="chip" id="pickBtn" aria-expanded="' + s.pick + '">Columnas</button>' : "") + "</div>" +
@@ -4245,21 +4243,35 @@
     var M = mxData(), h = '<h2 class="sec" id="macro">Macro</h2>';
     if (!(M.vars || []).length) return h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay datos macro publicados.</div>';
     function dl(x) { var d = mxDelta(x); return d ? '<i class="mxd s' + d.s + '">' + mxArrow(d) + " " + esc(d.t) + "</i>" : ""; }
+    function spark(x) {
+      var q = (x.ser || []).map(function (p) { return p[1]; }).filter(isNum); if (q.length < 2) return "";
+      var mn = Math.min.apply(null, q), mx = Math.max.apply(null, q), r = (mx - mn) || 1, W = 60, H = 20, pts = q.map(function (v, i) { return (2 + i * (W - 4) / (q.length - 1)).toFixed(1) + "," + (H - 3 - (v - mn) / r * (H - 6)).toFixed(1); });
+      return '<svg class="mxsp" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" aria-hidden="true"><polyline points="' + pts.join(" ") + '" fill="none" stroke="#851a2e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + pts[pts.length - 1].split(",")[0] + '" cy="' + pts[pts.length - 1].split(",")[1] + '" r="2.2" fill="#851a2e"/></svg>';
+    }
     function line(id) {
       var x = mxV(id); if (!x) return "";
-      return '<li><span>' + esc(x.short || x.n.replace(/ \(.*\)$/, "")) + "</span><b>" + esc(mxNum(x, x.v)) + "</b>" + dl(x) + "</li>";
+      return '<li><span>' + esc(x.short || x.n.replace(/ \(.*$/, "")) + (isNum(x.p) ? "<small>Antes: " + esc(mxNum(x, x.p)) + "</small>" : "") + "</span><b>" + esc(mxNum(x, x.v)) + "</b>" + dl(x) + spark(x) + "</li>";
     }
-    var KEY = [["inf", "Inflación", "ipc_ez", "IPC zona euro", ["ipc_es", "ipc_us"]], ["tip", "Tipos de interés", "bce", "Tipo del BCE", ["fed", "eur12"]],
-      ["bon", "Bonos a 10 años", "bund", "Bono alemán", ["ust10", "pr_es"]], ["act", "Actividad", "pmi_ez", "PMI zona euro", ["paro_us"]]];
+    var AFECTA = { inf: "Si la inflación baja despacio, los bancos centrales tienen poco margen para bajar tipos. Ayuda a los activos reales y a los bonos ligados a la inflación, y penaliza a los bonos largos de tipo fijo y a las acciones más caras.",
+      tip: "Tipos altos encarecen el crédito y frenan el crecimiento, pero mejoran lo que pagan depósitos y bonos a corto plazo. Los fondos de renta fija con más duración son los más sensibles a nuevas subidas.",
+      bon: "Cuando sube la rentabilidad de un bono, su precio baja, y lo nota más quien tiene vencimientos largos. Una prima de riesgo de España estable indica que no hay tensión en la deuda del país.",
+      act: "Una actividad que aguanta sostiene los beneficios de las empresas y ayuda a la renta variable y a los bonos de empresas. Si el empleo se debilita, el mercado empieza a descontar bajadas de tipos." };
+    var KEY = [["inf", "Inflación", "ipc_ez", "IPC zona euro", ["ipc_es", "ipc_us", "pce_us"]], ["tip", "Tipos de interés", "bce", "Tipo del BCE", ["fed", "eur12", "estr"]],
+      ["bon", "Bonos a 10 años", "bund", "Bono alemán", ["es10", "ust10", "pend", "pr_es"]], ["act", "Actividad", "pmi_ez", "PMI zona euro", ["paro_us"]]];
     h += '<div class="row tools2" id="mxtools"></div><div class="mk">' + KEY.map(function (k) {
       var x = mxV(k[2]); if (!x) return "";
-      return '<section class="mkc"><h3>' + k[1] + '</h3><div class="mkh"><small>' + k[3] + "</small><b>" + esc(mxNum(x, x.v)) + "</b>" + dl(x) + '<small class="mkd">' + esc(x.d) + "</small></div>" +
-        '<p>' + esc((M.lecturas || {})[k[0]] || "") + '</p><ul>' + k[4].map(line).join("") + "</ul></section>";
+      var af = (M.afecta || {})[k[0]] || AFECTA[k[0]] || "";
+      return '<section class="mkc"><h3>' + k[1] + '</h3><div class="mkh"><small>' + k[3] + "</small><b>" + esc(mxNum(x, x.v)) + "</b>" + dl(x) + (spark(x) ? '<span class="mkdsp">' + spark(x) + "</span>" : "") + '<small class="mkd">' + esc(x.d) + (isNum(x.p) ? " · antes " + esc(mxNum(x, x.p)) : "") + "</small></div>" +
+        '<ul>' + k[4].map(line).join("") + "</ul>" +
+        '<div class="mkq"><h4>Qué dicen los datos</h4><p>' + esc((M.lecturas || {})[k[0]] || "") + "</p></div>" +
+        (af ? '<div class="mkq mkaf"><h4>Cómo afecta</h4><p>' + esc(af) + "</p></div>" : "") + "</section>";
     }).join("") + "</div>";
     var ag = M.agenda || [], ex = M.expect || [];
     if (ag.length || ex.length) {
-      h += '<h3 class="es-cat">Lo que viene</h3><div class="mka">' + ag.map(function (a) {
-        return '<div class="mkv"><b>' + esc(a.f) + "</b><span><strong>" + esc(a.t) + "</strong><small>" + esc(a.s) + "</small></span></div>";
+      h += '<h3 class="es-cat">Lo que viene y lo que se espera</h3><div class="mka">' + ag.map(function (a) {
+        var mm = { ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5, jul: 6, ago: 7, sep: 8, oct: 9, nov: 10, dic: 11 }, pm = /^(\d{1,2})\s+(\w{3})/.exec(String(a.f || "").toLowerCase()), now = new Date(), past = false;
+        if (pm && mm[pm[2]] !== undefined) { var dd = new Date(now.getFullYear(), mm[pm[2]], +pm[1]); past = dd < new Date(now.getFullYear(), now.getMonth(), now.getDate()); }
+        return '<div class="mkv' + (past ? " mkpast" : "") + '"><b>' + esc(a.f) + "</b><span><strong>" + esc(a.t) + '</strong><small><em>' + (past ? "Ya publicado. Se esperaba: " : "Se espera: ") + "</em>" + esc(String(a.s || "").replace(/^Se espera\s+/i, "")) + "</small></span></div>";
       }).join("") + "</div>" + (ex.length ? '<div class="mkp"><h4>Probabilidad de subida de tipos que descuenta el mercado</h4>' + ex.map(function (z) {
         return '<div class="mkb"><span>' + esc(z.n) + '</span><i><u style="width:' + z.v + '%"></u></i><b>' + z.v + "%</b></div>";
       }).join("") + "</div>" : "");
