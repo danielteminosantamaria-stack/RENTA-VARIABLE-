@@ -71,6 +71,46 @@ def filas_json(path):
     return raw["values"] if isinstance(raw, dict) else raw
 
 
+def pestana(wb, nombre, indices):
+    """Filas [fecha, valores...] de una pestaña, ordenadas de más antigua a más reciente."""
+    out = {}
+    for r in wb[nombre].iter_rows(min_row=2, values_only=True):
+        f = fecha(r[0]) if r and r[0] not in (None, "") else None
+        if f:
+            out[f] = [num(r[i]) if i < len(r) else None for i in indices]
+    return [[f] + out[f] for f in sorted(out)]
+
+
+def bloque(cols, rows):
+    return {"actualizado": rows[-1][0], "cols": cols, "rows": rows}
+
+
+def extras(path, data):
+    """Añade el EuroStoxx a data y escribe bonos.js y sentimiento.js (solo con la hoja .xlsx)."""
+    import openpyxl
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    eu = pestana(wb, "EUROSTOXX", (1, 2, 3, 5, 6, 7))[-FILAS:]
+    if len(eu) >= 100:
+        data["eurostoxx"] = bloque(["f", "idx", "suben", "bajan", "ad", "wma", "adn"], eu)
+    # bonos: se cruzan por fecha las pestañas; la línea AD high yield no llega por la API y no se publica
+    series = [dict((r[0], r[1]) for r in pestana(wb, n, (1,))) for n in
+              ("SP500", "Línea AD Bonos CEF", "Bonos 10 años", "Bonos 30 años", "Ratio Bonos 10 años 2 años")]
+    fechas = sorted(set(series[1]) & set(series[2]))[-470:]
+    bonos = bloque(["f", "sp", "cef", "b10", "b30", "curva"], [[f] + [x.get(f) for x in series] for f in fechas])
+    ratios = [dict((r[0], r[1]) for r in pestana(wb, n, (1,))) for n in
+              ("Ratio PUT CALL", "SMA10 Ratio PUT CALL", "Límite Superior Ratio PUT CALL", "Límite Inferior Ratio PUT CALL", "Ratio VIX VXV")]
+    fechas = sorted(ratios[1])[-FILAS:]
+    sent = {
+        "aaii": bloque(["f", "sp", "al", "ne", "ba"], pestana(wb, "AAII", (1, 2, 3, 4))[-160:]),
+        "ii": bloque(["f", "sp", "al", "ba", "co"], pestana(wb, "INVESTORS INTELLIGENCE", (1, 2, 3, 4))[-160:]),
+        "ratios": bloque(["f", "pc", "sma", "sup", "inf", "vxv"], [[f] + [x.get(f) for x in ratios] for f in fechas]),
+        "fg": pestana(wb, "FEAR GREED", (1,))[-260:],
+    }
+    for nombre, var, contenido in (("bonos.js", "BONOS_DATA", bonos), ("sentimiento.js", "SENT_DATA", sent)):
+        open(nombre, "w", encoding="utf-8").write("window." + var + " = " + json.dumps(contenido, separators=(",", ":")) + ";\n")
+        print(nombre, "escrito")
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -85,6 +125,7 @@ def main():
         nq = filas(filas_xlsx(src, "NASDAQ", 12), (1, 5, 6, 7, 8, 9, 11), 12)
         if len(nq) >= 100:
             data["nasdaq"] = {"actualizado": nq[-1][0], "cols": ["f", "idx", "nmax", "nmin", "ad", "wma", "adn", "vol"], "rows": nq}
+        extras(src, data)
     open(out, "w", encoding="utf-8").write(
         "/* Datos de amplitud del NYSE y del NASDAQ (abiertos). */\nwindow.AMPLITUD_DATA = " + json.dumps(data, separators=(",", ":")) + ";\n")
     print(out, "escrito con", len(rows), "sesiones, hasta", rows[-1][0])
