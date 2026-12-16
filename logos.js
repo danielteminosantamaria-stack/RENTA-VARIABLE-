@@ -1,5 +1,5 @@
 /* Logos de gestoras. LOGOS: archivo propio en logos/ (tiene prioridad). LOGODOM: dominio del que se carga el icono en el navegador. */
-window.LOGOS = {};
+window.LOGOS = {"BrightGate": "brightgate.png"};
 window.LOGODOM = {
  "Vanguard": "vanguard.com",
  "Man Group": "man.com",
