@@ -16,6 +16,14 @@
       if (k > key) { key = k; last = f.nd; }
     });
     if (last) META.annDate = last;
+    // las fechas "Datos a" de la web son siempre la fecha del VL (la mas reciente de cada grupo), no la hora de la descarga
+    var L = { rv: ["", ""], rf: ["", ""], etf: ["", ""] };
+    FUNDS.concat(typeof ETFF !== "undefined" ? ETFF : []).forEach(function (f) {
+      var t = L[f.t]; if (!t) return;
+      var k = String(f.nd || "").split("/").reverse().join("");
+      if (k > t[0]) { t[0] = k; t[1] = f.nd; }
+    });
+    ["rv", "rf", "etf"].forEach(function (t) { if (L[t][1]) META[t] = L[t][1]; });
   })();
   var app = document.getElementById("app");
 
