@@ -1570,3 +1570,5 @@ html body #app .kpis.kpiret { display: flex !important; flex-wrap: wrap; gap: 8p
 html body #app .kpis.kpiret > * { flex: 0 1 auto !important; min-width: 96px; padding: 8px 14px !important; }
 html body #app .kpis.kpiret > * b, html body #app .kpis.kpiret > * strong { font-size: 17px !important; }
 @media (max-width: 640px) { html body #app .kpis.kpiret > * { flex: 1 1 28% !important; min-width: 0; padding: 7px 10px !important; } }
+html body #app .ybw svg { max-height: none !important; }
+#app .fundpg .block .ybw svg, #app .ybw svg { max-height: none !important; }
