@@ -4572,6 +4572,7 @@
       { n: "Macro", d: anyDate(window.MACRO && window.MACRO.fecha), f: "Cada día laborable, con la nota", o: "Automática, con la nota diaria", lag: 1, h: "#/macro" },
       { n: "Volatilidad", d: anyDate(window.VOLAT && window.VOLAT.fecha), f: "Cada día laborable", o: "Automática, con datos de IBKR", lag: 1, h: "#/volatilidad" },
       { n: "Estado de fondos (resumen semanal)", d: anyDate(window.ESTADO && window.ESTADO.fecha), f: "Cada lunes", o: "Automática, semanal", days: 8, h: "#/estado" },
+      { n: "Bonos (amplitud)", d: anyDate((window.BONOS_DATA || {}).actualizado), f: "Cada sesión", o: "amplitudmercado.com", lag: 2, h: "#/amplitud" },
       { n: "Amplitud del NYSE y NASDAQ", d: anyDate(A.actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
       { n: "Diferencial high yield (cinta de la nota)", d: anyDate(CI.hy_us && CI.hy_us.d), f: "Cada sesión", o: "Se actualiza aparte de la nota", lag: 2, h: "#/nota" },
       { n: "Técnico MES", d: anyDate(T.fecha), f: "Cada mes", o: "Imágenes subidas a mano", days: 35, h: "#/tecnico" }
@@ -4718,8 +4719,11 @@
     app.innerHTML = head + '<div class="empty box">No hay datos de amplitud publicados todavía.</div>' + footer("rv");
   }
   function ampSwitch() {
-    if (!AMP.data.nasdaq) return "";
-    return '<div class="catbar" role="group" aria-label="Mercado">' + [["nyse", "NYSE"], ["nasdaq", "NASDAQ"]].map(function (m) { return '<button type="button" class="catchip" data-m="' + m[0] + '" aria-pressed="' + (AMP.mk === m[0]) + '">' + m[1] + "</button>"; }).join("") + "</div>";
+    var mks = [["nyse", "NYSE"]];
+    if (AMP.data.nasdaq) mks.push(["nasdaq", "NASDAQ"]);
+    if (window.BONOS_DATA) mks.push(["bonos", "Bonos"]);
+    if (mks.length < 2) return "";
+    return '<div class="catbar" role="group" aria-label="Mercado">' + mks.map(function (m) { return '<button type="button" class="catchip" data-m="' + m[0] + '" aria-pressed="' + (AMP.mk === m[0]) + '">' + m[1] + "</button>"; }).join("") + "</div>";
   }
   function ampBind(head, series) {
     app.querySelectorAll("[data-r]").forEach(function (b) { b.addEventListener("click", function () { AMP.range = +b.getAttribute("data-r"); ampRender(head); }); });
@@ -4782,7 +4786,49 @@
       '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com.</p>' + footer("rv");
     ampBind(head, { dates: dates, tips: [[["NASDAQ", col("idx")], ["Media 200", s200]], [["Línea AD", col("ad")], ["WMA150", col("wma")]], [["Máximos", col("nmax")], ["Mínimos", col("nmin")]], [["ADn", col("adn"), 1]], [["Vol. media 10", v10, 2]]] });
   }
+  function ampBonos(head) {
+    var D = window.BONOS_DATA, all = D.rows, n = Math.min(AMP.range, all.length);
+    var full = function (k) { var j = D.cols.indexOf(k); return all.map(function (r) { return r[j]; }); };
+    var col = function (k) { return full(k).slice(all.length - n); };
+    var dates = col("f"), dt = all[all.length - 1][0].split("-"), fecha = dt[2] + "/" + dt[1] + "/" + dt[0];
+    var c = function (k) { var v = full(k); return v[v.length - 1]; };
+    var ago = function (k) { var v = full(k); return v[v.length - 64]; };
+    var chg = function (k) { return (c(k) / ago(k) - 1) * 100; };
+    var pc = function (x) { return (x > 0 ? "+" : "") + nf(x, 1) + "%"; };
+    // caída desde el máximo de las 252 sesiones anteriores a cada fecha
+    function dd12(k) { var v = full(k); return v.map(function (x, i) { if (x === null) return null; var mx = 0; for (var j = Math.max(0, i - 251); j <= i; j++) if (v[j] > mx) mx = v[j]; return (x / mx - 1) * 100; }).slice(all.length - n); }
+    // base 100 al inicio del periodo, para comparar dos series con escalas distintas
+    function b100(a, b) { var i0 = 0; while (i0 < a.length && (a[i0] === null || b[i0] === null)) i0++; return [a, b].map(function (v) { return v.map(function (x, i) { return i < i0 || x === null ? null : x / v[i0] * 100; }); }); }
+    var d10 = dd12("b10"), d30 = dd12("b30"), c10 = d10[d10.length - 1], c30 = d30[d30.length - 1], cur = c("curva"), cur0 = ago("curva");
+    var sp3 = chg("sp"), hy3 = chg("hy"), cef3 = chg("cef");
+    function lec(t, est, tono, expl) { return '<div class="amp-lr r-' + tono + '"><span class="amp-ic">' + (tono === "ok" ? "✓" : tono === "mal" ? "✕" : "•") + '</span><span class="amp-st ' + tono + '">' + est + '</span><div><b>' + t + '</b><p>' + expl + '</p></div></div>'; }
+    function adl(t, x) {
+      var est = x < 0 && sp3 > 0 ? "Divergencia" : x < 0 ? "Confirma la caída" : sp3 < 0 ? "Aguanta mejor" : "Acompaña";
+      return lec(t, est, x < 0 ? "mal" : "ok", "En las últimas 63 sesiones la línea cambia un " + pc(x) + " y el S&P 500 un " + pc(sp3) + ".");
+    }
+    var lecs = [adl("Línea AD de bonos high yield", hy3), adl("Línea AD de fondos cerrados de bonos (CEF)", cef3),
+      lec("Bono a 10 años", c10 <= -10 ? "Alerta" : "Sin alerta", c10 <= -10 ? "mal" : "ok", "Está un " + nf(-c10, 1) + "% por debajo de su máximo de 12 meses. La alerta salta con un 10%."),
+      lec("Bono a 30 años", c30 <= -20 ? "Alerta" : "Sin alerta", c30 <= -20 ? "mal" : "ok", "Está un " + nf(-c30, 1) + "% por debajo de su máximo de 12 meses. La alerta salta con un 20%."),
+      lec("Curva de 10 a 2 años", cur < 0 ? "Invertida" : "Positiva", cur < 0 ? "mal" : "ok", "La diferencia es de " + nf(cur, 2) + " puntos, frente a " + nf(cur0, 2) + " hace 63 sesiones" + (cur < cur0 ? ": la curva se está aplanando." : ": la curva gana pendiente."))
+    ];
+    var c1 = "#111114", cg = "#1f7a4d", c4 = "#b7791f", cr = "#b3283d";
+    var hy = b100(col("hy"), col("sp")), cef = b100(col("cef"), col("sp")), b10 = col("b10"), b30 = col("b30"), cv = col("curva");
+    var charts = [
+      ampCard("Línea AD de bonos high yield frente al S&P 500", lineChart(dates, [{ v: hy[0], c: cg }, { v: hy[1], c: c1 }]), [[cg, "Línea AD high yield"], [c1, "S&P 500"]], "Los bonos high yield son deuda de empresas con más riesgo y suelen moverse como la bolsa. Cada día se suman los que suben y se restan los que bajan. Si la bolsa sube y esta línea cae, es una señal de aviso. Las dos series parten de 100. Esta serie empieza en junio de 2026.", ampVp("Línea AD", nf(c("hy"), 0), hy3 < 0 ? "mal" : "ok") + ampVp("63 sesiones", pc(hy3), hy3 < 0 ? "mal" : "ok")),
+      ampCard("Línea AD de bonos CEF frente al S&P 500", lineChart(dates, [{ v: cef[0], c: cg }, { v: cef[1], c: c1 }]), [[cg, "Línea AD CEF"], [c1, "S&P 500"]], "Los CEF son fondos cerrados de bonos que cotizan en el NYSE (más de 250). Su línea de avances y descensos sirve para detectar falta de liquidez, a veces antes que la amplitud de las acciones. Las dos series parten de 100.", ampVp("Línea AD", nf(c("cef"), 0), cef3 < 0 ? "mal" : "ok") + ampVp("63 sesiones", pc(cef3), cef3 < 0 ? "mal" : "ok")),
+      ampCard("Precio del bono de EE. UU. a 10 años", lineChart(dates, [{ v: b10, c: c1 }]), [[c1, "Bono 10 años"]], "Es el precio, no la rentabilidad: cuando el precio baja, la rentabilidad sube. Si los bonos pagan más, compiten con la bolsa por el dinero de los inversores.", ampVp("Precio", nf(c("b10"), 2)) + ampVp("Desde máximo", pc(c10), c10 <= -10 ? "mal" : "ok")),
+      ampCard("Precio del bono de EE. UU. a 30 años", lineChart(dates, [{ v: b30, c: c1 }]), [[c1, "Bono 30 años"]], "Al tener más plazo, su precio se mueve más que el del 10 años ante el mismo cambio de tipos. Por eso su umbral de alerta es mayor.", ampVp("Precio", nf(c("b30"), 2)) + ampVp("Desde máximo", pc(c30), c30 <= -20 ? "mal" : "ok")),
+      ampCard("Caída de los bonos desde su máximo de 12 meses (%)", lineChart(dates, [{ v: d10, c: c1 }, { v: d30, c: c4 }], { max: 0, lines: [{ y: -10, c: "#111114" }, { y: -20, c: c4 }] }), [[c1, "10 años"], [c4, "30 años"]], "Caídas del 10% en el bono a 10 años o del 20% en el de 30 han precedido en el pasado a mercados bajistas en bolsa a medio plazo. Las líneas discontinuas marcan esos dos niveles: negra para el 10 años y dorada para el 30.", ampVp("10 años", pc(c10), c10 <= -10 ? "mal" : "ok") + ampVp("30 años", pc(c30), c30 <= -20 ? "mal" : "ok")),
+      ampCard("Curva de tipos: 10 años menos 2 años", lineChart(dates, [{ v: cv, c: c1 }], { lines: [{ y: 0, c: cr, t: "curva invertida por debajo" }] }), [[c1, "Diferencia en puntos"]], "Lo normal es que el plazo largo pague más que el corto. Cuando la diferencia se acerca a cero o es negativa, el mercado espera menos crecimiento. Ha precedido a muchas recesiones, a veces con mucha antelación.", ampVp("Diferencia", nf(cur, 2), cur < 0 ? "mal" : "ok") + ampVp("Hace 63 sesiones", nf(cur0, 2)))
+    ];
+    app.innerHTML = head + ampSwitch() + '<p class="note">Datos de bonos a ' + fecha + ". Los bonos dan pistas sobre la liquidez y el riesgo que aceptan los inversores, a menudo antes que las acciones.</p>" +
+      '<section class="block amp-lec"><div class="amp-lg">' + lecs.join("") + "</div></section>" +
+      '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + ampRanges(all.length) + '</div><div class="amp-grid">' + charts.join("") + "</div>" +
+      '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com, con datos de FINRA, CME y la Reserva Federal de San Luis.</p>' + footer("rf");
+    ampBind(head, { dates: dates, tips: [[["High yield (base 100)", hy[0], 1], ["S&P 500 (base 100)", hy[1], 1]], [["CEF (base 100)", cef[0], 1], ["S&P 500 (base 100)", cef[1], 1]], [["Bono 10 años", b10, 2]], [["Bono 30 años", b30, 2]], [["10 años %", d10, 1], ["30 años %", d30, 1]], [["Diferencia", cv, 2]]] });
+  }
   function ampRender(head) {
+    if (AMP.mk === "bonos" && window.BONOS_DATA) return ampBonos(head);
     if (AMP.mk === "nasdaq" && AMP.data.nasdaq) return ampNasdaq(head);
     var D = AMP.data, all = D.rows, n = Math.min(AMP.range, all.length), sl = all.slice(all.length - n);
     var col = function (k) { var j = D.cols.indexOf(k); return sl.map(function (r) { return r[j]; }); };

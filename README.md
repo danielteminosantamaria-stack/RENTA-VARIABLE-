@@ -13,6 +13,7 @@ Web estática (sin servidor ni dependencias) publicada con GitHub Pages en https
   - `estado.js`: estado semanal de fondos, cada lunes.
   - `carteras.js`: Carteras IA, revisión mensual (`tools/carteras_ia.py` y `tools/carteras_build.py`).
   - `amplitud.js`: amplitud del NYSE y del NASDAQ, `tools/publicar_amplitud.py`.
+  - `bonos.js`: pestaña Bonos de Amplitud (líneas AD high yield y CEF, bonos a 10 y 30 años, curva). Datos de la hoja de amplitud y de amplitudmercado.com/bonos.
   - `cotizaciones.js`, `acciones.js`, `cinta.js`, `tecnico.js`, `media.js`, `comentarios.js`, `overrides.js`: datos de stocks, cinta de la nota, análisis técnico, grabaciones, comentarios de gestoras y datos manuales de renta fija.
 - La página `#/datos` (enlace "Estado de los datos" en el pie) muestra cuándo se actualizó cada bloque y avisa si alguno va atrasado.
 
