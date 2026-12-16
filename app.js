@@ -850,7 +850,7 @@
     })();
     html += '<header class="fhero"><span class="flogo big">' + logoOrInit(f.g) + '</span><div class="fhm"><h1 class="h1star">' + esc(f.n) + ' <span class="isin" data-isin="' + esc(f.id) + '" title="Copiar ISIN" role="button" tabindex="0">' + esc(f.id) + "</span></h1>" +
       '<p class="fchips"><a class="fchip" href="#/gestora/' + encodeURIComponent(f.g) + '">' + esc(f.g) + '</a><a class="fchip alt" href="#/categoria/' + encodeURIComponent(f.c) + '">' + esc(f.c) + '</a>' + (f.t === "rv" ? "" : '<span class="fchip ' + f.t + '">' + (f.t === "rf" ? "Renta fija" : "ETF") + "</span>") +
-      (f.stars ? '<span class="fchip star">' + "★".repeat(f.stars) + "</span>" : "") + (f.idx ? '<span class="fchip">Indexado</span>' : "") + (f.nd ? '<span class="fchip vl">VL ' + esc(String(f.nd).slice(0, 5)) + "</span>" : "") + "</p>" + (vd ? '<p class="fverd">' + esc(vd) + "</p>" : "") +
+      (f.stars ? '<span class="fchip star">' + "★".repeat(f.stars) + "</span>" : "") + (f.idx ? '<span class="fchip">Indexado</span>' : "") + "</p>" + (vd ? '<p class="fverd">' + esc(vd) + "</p>" : "") +
       (fsg ? '<p class="fsgs"><a class="sgbox" href="#/estado">Sigmas</a>' + fsg + "</p>" : "") + "</div></header>";
     html += '<div class="row tools2" id="fundtools"></div><div class="kpis kpiret">' +
       [["Último mes", r.m1], ["Año", r.ytd], ["1 año", r.y1], ["3 años", r.y3], ["5 años", r.y5], ["10 años", r.y10]].filter(function (x) { return isNum(x[1]); }).map(function (x) { return kpi(x[0], ret(x[1])); }).join("") + "</div>";
