@@ -4572,7 +4572,6 @@
       { n: "Macro", d: anyDate(window.MACRO && window.MACRO.fecha), f: "Cada día laborable, con la nota", o: "Automática, con la nota diaria", lag: 1, h: "#/macro" },
       { n: "Volatilidad", d: anyDate(window.VOLAT && window.VOLAT.fecha), f: "Cada día laborable", o: "Automática, con datos de IBKR", lag: 1, h: "#/volatilidad" },
       { n: "Estado de fondos (resumen semanal)", d: anyDate(window.ESTADO && window.ESTADO.fecha), f: "Cada lunes", o: "Automática, semanal", days: 8, h: "#/estado" },
-      { n: "Bonos (amplitud)", d: anyDate((window.BONOS_DATA || {}).actualizado), f: "Cada sesión", o: "amplitudmercado.com", lag: 2, h: "#/amplitud" },
       { n: "Amplitud del NYSE y NASDAQ", d: anyDate(A.actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
       { n: "Diferencial high yield (cinta de la nota)", d: anyDate(CI.hy_us && CI.hy_us.d), f: "Cada sesión", o: "Se actualiza aparte de la nota", lag: 2, h: "#/nota" },
       { n: "Técnico MES", d: anyDate(T.fecha), f: "Cada mes", o: "Imágenes subidas a mano", days: 35, h: "#/tecnico" }
