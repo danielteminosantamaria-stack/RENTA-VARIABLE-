@@ -117,14 +117,14 @@ def main():
     src, out = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "amplitud.js")
     xlsx = src.lower().endswith((".xlsx", ".xlsm"))
     vals = filas_xlsx(src) if xlsx else filas_json(src)
-    rows = filas(vals, (1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18), 19)
+    rows = filas(vals, (1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 2, 3), 19)
     if len(rows) < 100:
         sys.exit("Muy pocas filas válidas: no se escribe nada")
-    data = {"actualizado": rows[-1][0], "cols": ["f", "nyse", "nmax", "nmin", "ad", "wma", "adn", "rasi", "mcos", "sum", "p50", "p200", "cmax", "cmin", "vol"], "rows": rows}
+    data = {"actualizado": rows[-1][0], "cols": ["f", "nyse", "nmax", "nmin", "ad", "wma", "adn", "rasi", "mcos", "sum", "p50", "p200", "cmax", "cmin", "vol", "suben", "bajan"], "rows": rows}
     if xlsx:
-        nq = filas(filas_xlsx(src, "NASDAQ", 12), (1, 5, 6, 7, 8, 9, 11), 12)
+        nq = filas(filas_xlsx(src, "NASDAQ", 12), (1, 5, 6, 7, 8, 9, 11, 2, 3), 12)
         if len(nq) >= 100:
-            data["nasdaq"] = {"actualizado": nq[-1][0], "cols": ["f", "idx", "nmax", "nmin", "ad", "wma", "adn", "vol"], "rows": nq}
+            data["nasdaq"] = {"actualizado": nq[-1][0], "cols": ["f", "idx", "nmax", "nmin", "ad", "wma", "adn", "vol", "suben", "bajan"], "rows": nq}
         extras(src, data)
     open(out, "w", encoding="utf-8").write(
         "/* Datos de amplitud del NYSE y del NASDAQ (abiertos). */\nwindow.AMPLITUD_DATA = " + json.dumps(data, separators=(",", ":")) + ";\n")

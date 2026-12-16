@@ -4701,11 +4701,28 @@
     function X(i) { return L + i / Math.max(1, n - 1) * (W - L - R); }
     function Y(v) { return T + (mx - v) / (mx - mn) * (H - T - B); }
     var g = "", tk = ticks(mn, mx, 4), d = dd(tk);
+    if (o.bg) { // índice como silueta gris, con su propia escala
+      var bv = o.bg.filter(function (v) { return v !== null && v !== undefined; }), b0 = Math.min.apply(null, bv), b1 = Math.max.apply(null, bv), br = (b1 - b0) || 1, bp = [], f = -1, l = 0;
+      o.bg.forEach(function (v, i) { if (v === null || v === undefined) return; if (f < 0) f = i; l = i; bp.push("L" + X(i).toFixed(1) + " " + (H - B - 8 - (v - b0) / br * (H - T - B - 16)).toFixed(1)); });
+      if (bp.length > 1) g += '<path d="M' + X(f).toFixed(1) + " " + (H - B) + bp.join("") + "L" + X(l).toFixed(1) + " " + (H - B) + 'Z" fill="rgba(60,70,100,.13)"/>';
+    }
     tk.forEach(function (v) { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="rgba(10,10,10,.16)"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#111114">' + nf(Math.abs(v) < 1e-9 ? 0 : v, d) + "</text>"; });
     (o.lines || []).forEach(function (l) { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(l.y).toFixed(1) + '" y2="' + Y(l.y).toFixed(1) + '" stroke="' + (l.c || "#851a2e") + '" stroke-dasharray="5 4" opacity=".7"/><text x="' + (W - R - 2) + '" y="' + (Y(l.y) - 4).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="' + (l.c || "#b01030") + '">' + esc(l.t || "") + "</text>"; });
     var step = Math.max(1, Math.round(n / (window.innerWidth < 900 ? 4 : 6)));
     for (var i = 0; i < n; i += step) { var p = dates[i].split("-"); g += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#111114">' + p[2] + "/" + p[1] + "/" + p[0].slice(2) + "</text>"; }
+    var base = Math.max(mn, Math.min(mx, 0));
     series.forEach(function (s) {
+      if (s.bar) { // barras desde cero: verde arriba y rojo abajo
+        var bw = Math.max(0.8, (W - L - R) / Math.max(1, n) * 0.8).toFixed(1), up = "", dn = "";
+        s.v.forEach(function (v, i) { if (v === null || v === undefined) return; var seg = "M" + X(i).toFixed(1) + " " + Y(base).toFixed(1) + "V" + Y(v).toFixed(1); if (v >= 0) up += seg; else dn += seg; });
+        g += '<path d="' + up + '" stroke="#1f7a4d" stroke-width="' + bw + '" fill="none"/><path d="' + dn + '" stroke="#b3283d" stroke-width="' + bw + '" fill="none"/>';
+        return;
+      }
+      if (s.area) {
+        var ap = [], a0 = -1, a1 = 0;
+        s.v.forEach(function (v, i) { if (v === null || v === undefined) return; if (a0 < 0) a0 = i; a1 = i; ap.push("L" + X(i).toFixed(1) + " " + Y(v).toFixed(1)); });
+        if (ap.length > 1) g += '<path d="M' + X(a0).toFixed(1) + " " + Y(base).toFixed(1) + ap.join("") + "L" + X(a1).toFixed(1) + " " + Y(base).toFixed(1) + 'Z" fill="' + s.c + '" opacity=".3"/>';
+      }
       var pts = [], pen = "";
       s.v.forEach(function (v, i) { if (v === null || v === undefined) { pen = ""; return; } pts.push((pen ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)); pen = "1"; });
       g += '<path d="' + pts.join("") + '" fill="none" stroke="' + s.c + '" stroke-width="' + (s.w || 1.8) + '"' + (s.dash ? ' stroke-dasharray="5 4"' : "") + ' stroke-linejoin="round"/>';
@@ -4752,7 +4769,25 @@
   function ampRanges(n) {
     return [[63, "3 meses"], [126, "6 meses"], [252, "1 año"], [9999, "Todo"]].map(function (r) { return '<button type="button" class="catchip" data-r="' + r[0] + '" aria-pressed="' + (AMP.range === r[0]) + '">' + r[1] + "</button>"; }).join("");
   }
-  function ampCard(t, svg, leg, ex, vals) { return '<section class="block amp-card"><h3>' + t + '</h3>' + (vals ? '<div class="amp-vals">' + vals + "</div>" : "") + '<p class="amp-ex">' + ex + '</p><div class="amp-wrap">' + svg + '<div class="amp-tip"></div></div><div class="legend">' + leg.map(function (i) { return '<span><i style="background:' + i[0] + '"></i>' + i[1] + "</span>"; }).join("") + "</div></section>"; }
+  // textos propios a partir de la documentación de amplitudmercado.com: [resumen, cómo interpretarlo]
+  var AMPT = {
+    ad: ["Suma cada día los valores que suben menos los que bajan. Todos pesan igual, sea cual sea su tamaño.", "Un índice puede sostenerse por unas pocas compañías grandes. Si el índice sube y la línea baja hay una divergencia, que suele avisar de problemas, aunque no siempre. Si la línea marca máximos antes que el índice, es señal de que entra dinero."],
+    adn: ["Es la línea AD llevada a una escala de 0 a 100 (estocástico de 21 sesiones suavizado con una media exponencial de 7).", "Cruzar 20 hacia arriba suele anticipar un rebote de corto plazo. Perder 80, y más aún 50, apunta a una corrección. En una tendencia alcista sana puede quedarse semanas por encima de 80."],
+    mc: ["Media de 19 sesiones de los valores que suben menos los que bajan, menos la de 39. Verde: entra dinero en el corto plazo. Rojo: sale.", "Operar cada cruce de cero da muchas señales falsas. Dicen más los extremos y las divergencias: el precio marca nuevos mínimos y el oscilador ya no."],
+    rasi: ["Los dos acumulan el oscilador McClellan y miran el largo plazo. El RASI lo ajusta por el número de valores, para comparar épocas distintas.", "Con el RASI por encima de 500 la tendencia alcista tiene buena salud, y bajo cero la cosa se complica. Un salto desde menos de -700 hasta más de 700 es un arranque poco frecuente y muy positivo."],
+    nhl: ["Valores que marcan máximo (verde) o mínimo (rojo) de 52 semanas.", "Si el índice sube mientras crecen los mínimos o menguan los máximos, hay peligro. Que los mínimos se reduzcan tras una corrección es buena señal."],
+    med: ["Porcentaje de valores por encima de su media de 50 sesiones (área azul) y de 200 (línea negra). Las rayas marcan el 60% y el 40%.", "Según Gregory Morris, con un 60% o más sobre la media de 50 el mercado está fuerte, y por debajo del 40% está débil. Menos del 10% es una sobreventa extrema. Cuantas más compañías acompañan, más creíble es el movimiento."],
+    cerca: ["Porcentaje de valores a menos de un 5% de su máximo (verde) o de su mínimo (rojo). La raya marca el 30%.", "Según Miguel Larrañaga, más del 30% de valores cerca de máximos da tranquilidad y más del 40% es muy positivo. Si el índice hace máximos y este porcentaje baja, falta fuerza."],
+    vol: ["Volumen de los valores que suben dividido por el de los que bajan. Se muestra la media de 10 sesiones.", "Martin Zweig vigilaba los días con un ratio superior a 9 o 10: una entrada de dinero muy fuerte, sobre todo si llega tras una caída importante."]
+  };
+  function ampCard(t, svg, leg, ex, vals, mas) { return '<section class="block amp-card"><h3>' + t + '</h3>' + (vals ? '<div class="amp-vals">' + vals + "</div>" : "") + '<p class="amp-ex">' + ex + '</p>' + (mas ? '<details class="amp-mas"><summary>Cómo interpretarlo</summary><p class="amp-ex">' + mas + "</p></details>" : "") + '<div class="amp-wrap">' + svg + '<div class="amp-tip"></div></div><div class="legend">' + leg.map(function (i) { return '<span><i style="background:' + i[0] + '"></i>' + i[1] + "</span>"; }).join("") + "</div></section>"; }
+  var AMPBG = ["rgba(60,70,100,.3)", "Índice (fondo)"];
+  // reparto de la última sesión en una barra
+  function ampDia(sube, baja, f) {
+    if (sube === null || baja === null || sube === undefined || !(sube + baja)) return "";
+    var p = sube / (sube + baja) * 100;
+    return '<section class="block amp-dia"><h3>Última sesión, ' + f + '</h3><div class="amp-bar"><i style="width:' + p.toFixed(1) + '%"></i></div><div class="amp-bl"><span>Suben ' + nf(sube, 0) + " (" + nf(p, 0) + '%)</span><span>Bajan ' + nf(baja, 0) + " (" + nf(100 - p, 0) + "%)</span></div></section>";
+  }
   function ampVp(l, v, tone) { return '<span class="amp-vp ' + (tone || "") + '"><small>' + l + "</small><b>" + v + "</b></span>"; }
   function ampNasdaq(head) {
     var D = AMP.data.nasdaq, all = D.rows, n = Math.min(AMP.range, all.length);
@@ -4777,18 +4812,19 @@
     var c1 = "#111114", c3 = "#1f7a4d", c4 = "#b7791f", cr = "#b3283d";
     var charts = [
       ampCard("NASDAQ y media de 200 sesiones", lineChart(dates, [{ v: col("idx"), c: c1 }, { v: s200, c: c4, dash: true }]), [[c1, "NASDAQ"], [c4, "Media 200"]], "Si el índice cae bajo su media de 200 sesiones, la tendencia de fondo se deteriora.", ampVp("NASDAQ", nf(px, 0)) + ampVp("Desde máx. 12 meses", "-" + nf(caida, 1) + "%", caida > 8 ? "mal" : "ok")),
-      ampCard("Línea avance/descenso y su media ponderada de 150", lineChart(dates, [{ v: col("ad"), c: c1 }, { v: col("wma"), c: c4, dash: true }]), [[c1, "Línea AD"], [c4, "Media ponderada 150"]], "Suma diaria de valores que suben menos los que bajan. Debe acompañar al índice.", ampVp("Línea AD", nf(ad, 0), ad >= wma ? "ok" : "mal") + ampVp("Media 150", nf(wma, 0))),
-      ampCard("Nuevos máximos y mínimos de 52 semanas", lineChart(dates, [{ v: col("nmax"), c: c3 }, { v: col("nmin"), c: cr }]), [[c3, "Nuevos máximos"], [cr, "Nuevos mínimos"]], "Valores que marcan máximos o mínimos anuales. Más máximos indica fortaleza interna.", ampVp("Máximos", nf(nx, 0), "ok") + ampVp("Mínimos", nf(nn, 0), nn > nx ? "mal" : "")),
-      ampCard("ADn", lineChart(dates, [{ v: col("adn"), c: c1 }]), [[c1, "ADn"]], "Indicador suavizado de avances y descensos. Cuanto más bajo, menos valores acompañan.", ampVp("ADn", nf(adn, 1))),
-      ampCard("Volumen al alza frente a volumen a la baja", lineChart(dates, [{ v: v10, c: c1 }], { lines: [{ y: 1, c: "#111114" }] }), [[c1, "Media de 10 sesiones"]], "Por encima de 1 hay más volumen en los valores que suben. Por debajo, en los que bajan.", ampVp("Media 10 sesiones", nf(vol, 2), vol >= 1 ? "ok" : "mal"))
+      ampCard("Línea avance/descenso y su media ponderada de 150", lineChart(dates, [{ v: col("ad"), c: c1 }, { v: col("wma"), c: c4, dash: true }], { bg: col("idx") }), [[c1, "Línea AD"], [c4, "Media ponderada 150"], AMPBG], AMPT.ad[0], ampVp("Línea AD", nf(ad, 0), ad >= wma ? "ok" : "mal") + ampVp("Media 150", nf(wma, 0)), AMPT.ad[1]),
+      ampCard("Nuevos máximos y mínimos de 52 semanas", lineChart(dates, [{ v: col("nmax"), c: c3, area: true, w: 1 }, { v: col("nmin"), c: cr, area: true, w: 1 }]), [[c3, "Nuevos máximos"], [cr, "Nuevos mínimos"]], AMPT.nhl[0], ampVp("Máximos", nf(nx, 0), "ok") + ampVp("Mínimos", nf(nn, 0), nn > nx ? "mal" : ""), AMPT.nhl[1]),
+      ampCard("ADn", lineChart(dates, [{ v: col("adn"), c: c1 }], { bg: col("idx"), min: 0, max: 100, lines: AMPN }), [[c1, "ADn"], AMPBG], AMPT.adn[0], ampVp("ADn", nf(adn, 1)), AMPT.adn[1]),
+      ampCard("Volumen al alza frente a volumen a la baja", lineChart(dates, [{ v: v10, c: c1 }], { lines: [{ y: 1, c: "#111114" }] }), [[c1, "Media de 10 sesiones"]], AMPT.vol[0], ampVp("Último día", nf(c("vol"), 2)) + ampVp("Media 10 sesiones", nf(vol, 2), vol >= 1 ? "ok" : "mal"), AMPT.vol[1])
     ];
     var lag = bizLag(new Date(+dt[0], +dt[1] - 1, +dt[2]));
-    app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NASDAQ a ' + fecha + ". La hoja no incluye para este mercado los porcentajes sobre medias, el McClellan, el RASI ni el Summation." + (lag > 2 ? " Los datos llevan " + lag + " sesiones sin actualizarse." : "") + "</p>" +
+    app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NASDAQ a ' + fecha + ". La hoja no incluye para este mercado los porcentajes sobre medias, el McClellan, el RASI ni el Summation." + (lag > 2 ? " Los datos llevan " + lag + " sesiones sin actualizarse." : "") + "</p>" + ampDia(c("suben"), c("bajan"), fecha) +
       '<section class="block amp-lec"><div class="amp-score"><div class="amp-big"><b>' + pos + '</b><span>/ 3</span></div><div class="amp-sm"><strong class="v-' + ver[1] + '">' + ver[0] + '</strong><div class="amp-seg">' + seg + '</div><small>señales positivas de amplitud</small></div></div><div class="amp-lg">' + lecs.join("") + "</div></section>" + kpis +
       '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + ampRanges(all.length) + '</div><div class="amp-grid">' + charts.join("") + "</div>" +
       '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com.</p>' + footer("rv", fecha);
     ampBind(head, { dates: dates, tips: [[["NASDAQ", col("idx")], ["Media 200", s200]], [["Línea AD", col("ad")], ["Media ponderada 150", col("wma")]], [["Máximos", col("nmax")], ["Mínimos", col("nmin")]], [["ADn", col("adn"), 1]], [["Vol. media 10", v10, 2]]] });
   }
+  var AMPN = [{ y: 80, c: "#1f7a4d" }, { y: 50, c: "#6b6b70" }, { y: 20, c: "#b3283d" }];
   function ampBonos(head) {
     var D = window.BONOS_DATA, all = D.rows, n = Math.min(AMP.range, all.length, 470);
     var full = function (k) { var j = D.cols.indexOf(k); return all.map(function (r) { return r[j]; }); };
@@ -4821,7 +4857,7 @@
       ampCard("Precio del bono de EE. UU. a 10 años", lineChart(dates, [{ v: b10, c: c1 }]), [[c1, "Bono 10 años"]], "Es el precio, no la rentabilidad: cuando el precio baja, la rentabilidad sube. Si los bonos pagan más, compiten con la bolsa por el dinero de los inversores.", ampVp("Precio", nf(c("b10"), 2)) + ampVp("Desde máximo", pc(c10), c10 <= -10 ? "mal" : "ok")),
       ampCard("Precio del bono de EE. UU. a 30 años", lineChart(dates, [{ v: b30, c: c1 }]), [[c1, "Bono 30 años"]], "Al tener más plazo, su precio se mueve más que el del 10 años ante el mismo cambio de tipos. Por eso su umbral de alerta es mayor.", ampVp("Precio", nf(c("b30"), 2)) + ampVp("Desde máximo", pc(c30), c30 <= -20 ? "mal" : "ok")),
       ampCard("Caída de los bonos desde su máximo de 12 meses (%)", lineChart(dates, [{ v: d10, c: c1 }, { v: d30, c: c4 }], { max: 0, lines: [{ y: -10, c: "#111114" }, { y: -20, c: c4 }] }), [[c1, "10 años"], [c4, "30 años"]], "Según amplitudmercado.com, caídas del 10% en el bono a 10 años o del 20% en el de 30 han acabado llevando a la bolsa a mercados bajistas a medio plazo. En el histórico de la hoja (señales desde 2017) solo ha ocurrido una vez, en 2022, y el S&P 500 llegó a caer en torno a un 20%. Las líneas discontinuas marcan esos dos niveles: negra para el 10 años y dorada para el 30.", ampVp("10 años", pc(c10), c10 <= -10 ? "mal" : "ok") + ampVp("30 años", pc(c30), c30 <= -20 ? "mal" : "ok")),
-      ampCard("Curva de tipos: 10 años menos 2 años", lineChart(dates, [{ v: cv, c: c1 }], { lines: [{ y: 0, c: cr, t: "curva invertida por debajo" }] }), [[c1, "Diferencia en puntos"]], "Lo normal es que el plazo largo pague más que el corto. Cuando la diferencia se acerca a cero o es negativa, el mercado espera menos crecimiento. Ha precedido a muchas recesiones, a veces con mucha antelación.", ampVp("Diferencia", nf(cur, 2), cur < 0 ? "mal" : "ok") + ampVp("Hace 63 sesiones", nf(cur0, 2)))
+      ampCard("Curva de tipos: 10 años menos 2 años", lineChart(dates, [{ v: cv, c: c1 }], { lines: [{ y: 0, c: cr }] }), [[c1, "Diferencia en puntos"]], "Lo normal es que el plazo largo pague más que el corto. Cuando la diferencia se acerca a cero o es negativa, el mercado espera menos crecimiento. Ha precedido a muchas recesiones, a veces con mucha antelación.", ampVp("Diferencia", nf(cur, 2), cur < 0 ? "mal" : "ok") + ampVp("Hace 63 sesiones", nf(cur0, 2)))
     ];
     app.innerHTML = head + ampSwitch() + '<p class="note">Datos de bonos a ' + fecha + ". Los bonos dan pistas sobre la liquidez y el riesgo que aceptan los inversores, a menudo antes que las acciones.</p>" +
       '<section class="block amp-lec"><div class="amp-lg">' + lecs.join("") + "</div></section>" +
@@ -4831,7 +4867,8 @@
   }
   function ampFecha(f) { var x = f.split("-"); return x[2] + "/" + x[1] + "/" + x[0]; }
   function ampPage(head, nota, lecs, rangos, charts, fuente, series) {
-    app.innerHTML = head + ampSwitch() + '<p class="note">' + nota + "</p>" + (lecs.length ? '<section class="block amp-lec"><div class="amp-lg">' + lecs.join("") + "</div></section>" : "") +
+    var dia = lecs.length && lecs[0].indexOf("amp-dia") > -1 ? lecs.shift() : "";
+    app.innerHTML = head + ampSwitch() + '<p class="note">' + nota + "</p>" + dia + (lecs.length ? '<section class="block amp-lec"><div class="amp-lg">' + lecs.join("") + "</div></section>" : "") +
       '<h2 class="sec">Gráficos</h2>' + (rangos ? '<div class="catbar" role="group" aria-label="Periodo">' + ampRanges(rangos) + "</div>" : "") + '<div class="amp-grid">' + charts.join("") + "</div>" +
       '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: ' + fuente + ".</p>" + footer("rv", ampFecha(series.dates[series.dates.length - 1]));
     ampBind(head, series);
@@ -4853,10 +4890,10 @@
     var idxN = col("idx"), adN = col("ad"), wmaN = col("wma"), adnN = col("adn");
     var charts = [
       ampCard("EuroStoxx 600 y media de 200 sesiones", lineChart(dates, [{ v: idxN, c: c1 }, { v: s200, c: c4 }]), [[c1, "Índice"], [c4, "Media 200"]], "La media marca la tendencia de fondo: por encima es alcista y por debajo bajista.", ampVp("Índice", nf(px, 2)) + ampVp("Desde máximo", "-" + nf(caida, 1) + "%", caida > 8 ? "mal" : "ok")),
-      ampCard("Línea avance/descenso y su media ponderada de 150", lineChart(dates, [{ v: adN, c: cg }, { v: wmaN, c: c4 }]), [[cg, "Línea AD"], [c4, "Media ponderada 150"]], "Acumula cada día los valores que suben menos los que bajan. Confirma la tendencia cuando se mueve con el índice.", ampVp("Línea AD", nf(ad, 0), ad >= wma ? "ok" : "mal")),
-      ampCard("ADn", lineChart(dates, [{ v: adnN, c: c1 }]), [[c1, "ADn"]], "Indicador suavizado de avances y descensos. Cuanto más bajo, menos valores acompañan.", ampVp("Último", nf(adn, 1)))
+      ampCard("Línea avance/descenso y su media ponderada de 150", lineChart(dates, [{ v: adN, c: cg }, { v: wmaN, c: c4 }], { bg: idxN }), [[cg, "Línea AD"], [c4, "Media ponderada 150"], AMPBG], AMPT.ad[0], ampVp("Línea AD", nf(ad, 0), ad >= wma ? "ok" : "mal"), AMPT.ad[1]),
+      ampCard("ADn", lineChart(dates, [{ v: adnN, c: c1 }], { bg: idxN, min: 0, max: 100, lines: AMPN }), [[c1, "ADn"], AMPBG], AMPT.adn[0], ampVp("Último", nf(adn, 1)), AMPT.adn[1])
     ];
-    ampPage(head, "Datos del EuroStoxx 600 a " + ampFecha(D.actualizado) + ".", lecs, all.length, charts, "amplitudmercado.com", { dates: dates, tips: [[["EuroStoxx 600", idxN, 2], ["Media 200", s200, 0]], [["Línea AD", adN, 0], ["Media ponderada 150", wmaN, 0]], [["ADn", adnN, 1]]] });
+    ampPage(head, "Datos del EuroStoxx 600 a " + ampFecha(D.actualizado) + ".", [ampDia(c("suben"), c("bajan"), ampFecha(D.actualizado))].concat(lecs), all.length, charts, "amplitudmercado.com", { dates: dates, tips: [[["EuroStoxx 600", idxN, 2], ["Media 200", s200, 0]], [["Línea AD", adN, 0], ["Media ponderada 150", wmaN, 0]], [["ADn", adnN, 1]]] });
   }
   function ampSent(head) {
     var S = window.SENT_DATA, R = S.ratios, all = R.rows, n = Math.min(AMP.range, all.length);
@@ -4867,20 +4904,23 @@
     function sem(B, k) { var j = B.cols.indexOf(k), i = 0, v = null; return dates.map(function (d) { while (i < B.rows.length && B.rows[i][0] <= d) v = B.rows[i++][j]; return v; }); }
     function ult(B, k) { return B.rows[B.rows.length - 1][B.cols.indexOf(k)]; }
     var aAl = sem(S.aaii, "al"), aBa = sem(S.aaii, "ba"), iAl = sem(S.ii, "al"), iBa = sem(S.ii, "ba"), pc = col("pc"), sm = col("sma"), sup = col("sup"), inf = col("inf"), vx = col("vxv");
+    var dif = function (a, b) { return a.map(function (x, i) { return x === null || b[i] === null ? null : x - b[i]; }); }, aDif = dif(aAl, aBa), iDif = dif(iAl, iBa);
     var aa = ult(S.aaii, "al") - ult(S.aaii, "ba"), ii = ult(S.ii, "al") - ult(S.ii, "ba");
     var lecs = [
       ampLec("AAII (inversores particulares de EE. UU.)", aa >= 0 ? "Más alcistas" : "Más bajistas", "n", "Alcistas " + nf(ult(S.aaii, "al"), 1) + "% y bajistas " + nf(ult(S.aaii, "ba"), 1) + "%, encuesta del " + ampFecha(S.aaii.actualizado) + "."),
-      ampLec("Investors Intelligence (boletines)", ii >= 0 ? "Más alcistas" : "Más bajistas", "n", "Alcistas " + nf(ult(S.ii, "al"), 1) + "% y bajistas " + nf(ult(S.ii, "ba"), 1) + "%, encuesta del " + ampFecha(S.ii.actualizado) + "."),
+      ampLec("Investors Intelligence (asesores)", ii >= 0 ? "Más alcistas" : "Más bajistas", "n", "Alcistas " + nf(ult(S.ii, "al"), 1) + "% y bajistas " + nf(ult(S.ii, "ba"), 1) + "%, encuesta del " + ampFecha(S.ii.actualizado) + "."),
       ampLec("Ratio put/call", c("sma") > c("sup") ? "Miedo" : c("sma") < c("inf") ? "Complacencia" : "Normal", c("sma") > c("sup") || c("sma") < c("inf") ? "av" : "n", "La media de 10 sesiones está en " + nf(c("sma"), 2) + ", con banda entre " + nf(c("inf"), 2) + " y " + nf(c("sup"), 2) + "."),
       ampLec("VIX frente a VXV", c("vxv") > 1 ? "Tensión" : "Calma", c("vxv") > 1 ? "mal" : "ok", "El ratio está en " + nf(c("vxv"), 2) + ". Sobre 1, la volatilidad a un mes supera a la de tres meses.")
     ];
     var charts = [
-      ampCard("Encuesta AAII", lineChart(dates, [{ v: aAl, c: cg }, { v: aBa, c: cr }]), [[cg, "Alcistas %"], [cr, "Bajistas %"]], "Encuesta semanal a particulares. Los extremos de pesimismo suelen leerse en sentido contrario.", ampVp("Alcistas menos bajistas", nf(aa, 1))),
-      ampCard("Encuesta Investors Intelligence", lineChart(dates, [{ v: iAl, c: cg }, { v: iBa, c: cr }]), [[cg, "Alcistas %"], [cr, "Bajistas %"]], "Recoge la opinión semanal de boletines de inversión. Mucho optimismo suele ser señal de cautela.", ampVp("Alcistas menos bajistas", nf(ii, 1))),
+      ampCard("Encuesta AAII", lineChart(dates, [{ v: aAl, c: cg }, { v: aBa, c: cr }]), [[cg, "Alcistas %"], [cr, "Bajistas %"]], "Encuesta semanal a inversores particulares de EE. UU. sobre cómo ven el mercado a seis meses.", ""),
+      ampCard("AAII: alcistas menos bajistas", lineChart(dates, [{ v: aDif, c: c1, bar: true }], { lines: [{ y: -25, c: c1 }] }), [[cg, "Más alcistas"], [cr, "Más bajistas"]], "Se lee a la contra: el mucho pesimismo suele aparecer cerca de los suelos. La raya marca -25 puntos.", ampVp("Diferencial", nf(aa, 1), aa >= 0 ? "ok" : "mal"), "Cuando el diferencial cae hasta -25 puntos, amplitudmercado.com lo considera un buen momento para aportar. No recomienda usar el exceso de optimismo para apostar a la baja."),
+      ampCard("Encuesta Investors Intelligence", lineChart(dates, [{ v: iAl, c: cg }, { v: iBa, c: cr }]), [[cg, "Alcistas %"], [cr, "Bajistas %"]], "Encuesta semanal a más de cien asesores de mercado.", "", "Alexander Elder veía un posible suelo con más del 55% de bajistas, y un posible techo con menos del 15% de bajistas y más del 65% de alcistas."),
+      ampCard("Investors Intelligence: alcistas menos bajistas", lineChart(dates, [{ v: iDif, c: c1, bar: true }], { lines: [{ y: 0, c: "#6b6b70" }] }), [[cg, "Más alcistas"], [cr, "Más bajistas"]], "Pasa mucho tiempo en zona neutral. Los suelos se ven mejor en este diferencial.", ampVp("Diferencial", nf(ii, 1), ii >= 0 ? "ok" : "mal"), "La señal que más se sigue: el diferencial cae por debajo de cero y vuelve a superarlo en la siguiente lectura."),
       ampCard("Ratio put/call (media de 10) y sus bandas", lineChart(dates, [{ v: sm, c: c1 }, { v: sup, c: cr, dash: true }, { v: inf, c: cg, dash: true }]), [[c1, "Media 10"], [cr, "Banda superior"], [cg, "Banda inferior"]], "Compara opciones de venta y de compra. Alto indica miedo y bajo indica complacencia.", ampVp("Último día", nf(c("pc"), 2)) + ampVp("Media 10", nf(c("sma"), 2))),
       ampCard("Ratio VIX frente a VXV", lineChart(dates, [{ v: vx, c: c1 }], { lines: [{ y: 1, c: cr }] }), [[c1, "VIX / VXV"]], "Compara la volatilidad esperada a un mes con la de tres meses. Por encima de la línea discontinua (1) hay tensión.", ampVp("Último", nf(c("vxv"), 2), c("vxv") > 1 ? "mal" : "ok"))
     ];
-    ampPage(head, "Ánimo de los inversores. Ratios a " + ampFecha(R.actualizado) + "; las encuestas son semanales.", lecs, all.length, charts, "amplitudmercado.com, con datos de AAII e Investors Intelligence", { dates: dates, tips: [[["Alcistas %", aAl, 1], ["Bajistas %", aBa, 1]], [["Alcistas %", iAl, 1], ["Bajistas %", iBa, 1]], [["Media 10", sm, 2], ["Superior", sup, 2], ["Inferior", inf, 2]], [["VIX / VXV", vx, 2]]] });
+    ampPage(head, "Ánimo de los inversores. Ratios a " + ampFecha(R.actualizado) + "; las encuestas son semanales.", lecs, all.length, charts, "amplitudmercado.com, con datos de AAII e Investors Intelligence", { dates: dates, tips: [[["Alcistas %", aAl, 1], ["Bajistas %", aBa, 1]], [["Diferencial", aDif, 1]], [["Alcistas %", iAl, 1], ["Bajistas %", iBa, 1]], [["Diferencial", iDif, 1]], [["Media 10", sm, 2], ["Superior", sup, 2], ["Inferior", inf, 2]], [["VIX / VXV", vx, 2]]] });
   }
   function ampRender(head) {
     if (AMP.mk === "eurostoxx" && AMP.data.eurostoxx) return ampEuro(head);
@@ -4924,30 +4964,27 @@
     var lectura = '<section class="block amp-lec"><div class="amp-score"><div class="amp-big"><b>' + pos + '</b><span>/ ' + tot + '</span></div><div class="amp-sm"><strong class="v-' + veredicto[1] + '">' + veredicto[0] + '</strong><div class="amp-seg">' + seg + '</div><small>señales positivas de amplitud</small></div></div><div class="amp-lg">' + lecs.join("") + '</div></section>';
     var dates = col("f");
     var rng = [[63, "3 meses"], [126, "6 meses"], [252, "1 año"], [9999, "Todo"]].map(function (r) { return '<button type="button" class="catchip" data-r="' + r[0] + '" aria-pressed="' + (AMP.range === r[0]) + '">' + r[1] + "</button>"; }).join("");
-    var EXP = { "NYSE y media": "Si el índice cae bajo su media de 200 sesiones, la tendencia de fondo se deteriora.", "Línea avance": "Suma diaria de valores que suben menos los que bajan. Debe acompañar al índice.", "Valores sobre": "Porcentaje de valores sobre sus medias. Bajo 20 es sobreventa, sobre 80 es euforia.", "RASI y": "Los dos acumulan el oscilador McClellan. El RASI lo ajusta por el número de valores, para comparar épocas distintas. Cruzar por encima de cero marca mejora del mercado.", "Oscilador": "Impulso de corto plazo de la amplitud. Sobre cero, predominan las subidas.", "Nuevos": "Valores que marcan máximos o mínimos anuales. Más máximos indica fortaleza interna." };
     function vp(l, v, tone) { return '<span class="amp-vp ' + (tone || "") + '"><small>' + l + "</small><b>" + v + "</b></span>"; }
-    function card(t, svg, leg, ex, vals) { Object.keys(EXP).forEach(function (k) { if (!ex && t.indexOf(k) === 0) ex = EXP[k]; }); return '<section class="block amp-card"><h3>' + t + '</h3>' + (vals ? '<div class="amp-vals">' + vals + "</div>" : "") + (ex ? '<p class="amp-ex">' + ex + '</p>' : "") + '<div class="amp-wrap">' + svg + '<div class="amp-tip"></div></div><div class="legend">' + leg + "</div></section>"; }
-    function lg(items) { return items.map(function (i) { return '<span><i style="background:' + i[0] + '"></i>' + i[1] + "</span>"; }).join(""); }
     var col1 = "#111114", col2 = "#111114", col3 = "#1f7a4d", col4 = "#b7791f", colr = "#b3283d";
     var charts = [
-      card("NYSE y media de 200 sesiones", lineChart(dates, [{ v: col("nyse"), c: col1 }, { v: s200, c: col4, dash: true }]), lg([[col1, "NYSE"], [col4, "Media 200"]]), "", vp("NYSE", nf(px, 0)) + vp("Desde máx. 12 meses", "-" + nf(caida, 1) + "%", caida > 8 ? "mal" : "ok")),
-      card("Línea avance/descenso y su media ponderada de 150", lineChart(dates, [{ v: col("ad"), c: col2 }, { v: col("wma"), c: col4, dash: true }]), lg([[col2, "Línea AD"], [col4, "Media ponderada 150"]]), "", vp("Línea AD", nf(ad, 0), ad >= wma ? "ok" : "mal") + vp("Media 150", nf(wma, 0))),
-      card("Valores sobre su media de 50 y de 200 sesiones (%)", lineChart(dates, [{ v: col("p50"), c: col3 }, { v: col("p200"), c: col1 }], { min: 0, max: 100, lines: [{ y: 20, c: "#1f7a4d", t: "20 sobrevendido" }, { y: 50, c: "#111114", t: "50" }, { y: 80, c: "#b7791f", t: "80 sobrecomprado" }] }), lg([[col3, "% sobre media 50"], [col1, "% sobre media 200"]]), "", vp("Sobre media 50", p50 === null ? "–" : nf(p50, 1) + "%") + vp("Sobre media 200", p200 === null ? "–" : nf(p200, 1) + "%", p200 !== null && p200 < 50 ? "mal" : "ok")),
-      card("RASI y Summation Index", lineChart(dates, [{ v: col("rasi"), c: col1 }, { v: col("sum"), c: col4 }], { lines: [{ y: 0, c: "#111114" }] }), lg([[col1, "RASI"], [col4, "Summation"]]), "", vp("RASI", nf(rs, 0), sg(rs)) + vp("Summation", nf(sm, 0), sg(sm))),
-      card("Oscilador McClellan", lineChart(dates, [{ v: col("mcos"), c: col3 }], { lines: [{ y: 0, c: "#111114" }] }), lg([[col3, "McClellan"]]), "", vp("McClellan", nf(mc, 0), sg(mc))),
-      card("Nuevos máximos y mínimos de 52 semanas", lineChart(dates, [{ v: col("nmax"), c: col3 }, { v: col("nmin"), c: colr }]), lg([[col3, "Nuevos máximos"], [colr, "Nuevos mínimos"]]), "", vp("Máximos", nf(nx, 0), "ok") + vp("Mínimos", nf(nn, 0), nn > nx ? "mal" : ""))
+      ampCard("NYSE y media de 200 sesiones", lineChart(dates, [{ v: col("nyse"), c: col1 }, { v: s200, c: col4, dash: true }]), [[col1, "NYSE"], [col4, "Media 200"]], "Si el índice cae bajo su media de 200 sesiones, la tendencia de fondo se deteriora.", vp("NYSE", nf(px, 0)) + vp("Desde máx. 12 meses", "-" + nf(caida, 1) + "%", caida > 8 ? "mal" : "ok")),
+      ampCard("Línea avance/descenso y su media ponderada de 150", lineChart(dates, [{ v: col("ad"), c: col2 }, { v: col("wma"), c: col4, dash: true }], { bg: col("nyse") }), [[col2, "Línea AD"], [col4, "Media ponderada 150"], AMPBG], AMPT.ad[0], vp("Línea AD", nf(ad, 0), ad >= wma ? "ok" : "mal") + vp("Media 150", nf(wma, 0)), AMPT.ad[1]),
+      ampCard("Valores sobre su media de 50 y de 200 sesiones (%)", lineChart(dates, [{ v: col("p50"), c: "#2f86c8", area: true, w: 1 }, { v: col("p200"), c: col1 }], { min: 0, max: 100, lines: [{ y: 60, c: "#1f7a4d" }, { y: 40, c: "#b3283d" }] }), [["#2f86c8", "% sobre media 50"], [col1, "% sobre media 200"]], AMPT.med[0], vp("Sobre media 50", p50 === null ? "–" : nf(p50, 1) + "%") + vp("Sobre media 200", p200 === null ? "–" : nf(p200, 1) + "%", p200 !== null && p200 < 50 ? "mal" : "ok"), AMPT.med[1]),
+      ampCard("RASI y Summation Index", lineChart(dates, [{ v: col("rasi"), c: col1, w: 2.2 }, { v: col("sum"), c: col4 }], { bg: col("nyse"), lines: [{ y: 500, c: "#1f7a4d" }, { y: 0, c: "#6b6b70" }, { y: -500, c: "#b3283d" }] }), [[col1, "RASI"], [col4, "Summation"], AMPBG], AMPT.rasi[0], vp("RASI", nf(rs, 0), sg(rs)) + vp("Summation", nf(sm, 0), sg(sm)), AMPT.rasi[1]),
+      ampCard("Oscilador McClellan", lineChart(dates, [{ v: col("mcos"), c: col3, bar: true }]), [[col3, "Sobre cero"], [colr, "Bajo cero"]], AMPT.mc[0], vp("McClellan", nf(mc, 0), sg(mc)), AMPT.mc[1]),
+      ampCard("Nuevos máximos y mínimos de 52 semanas", lineChart(dates, [{ v: col("nmax"), c: col3, area: true, w: 1 }, { v: col("nmin"), c: colr, area: true, w: 1 }]), [[col3, "Nuevos máximos"], [colr, "Nuevos mínimos"]], AMPT.nhl[0], vp("Máximos", nf(nx, 0), "ok") + vp("Mínimos", nf(nn, 0), nn > nx ? "mal" : ""), AMPT.nhl[1])
     ];
     var adn = c("adn"), v10 = D.cols.indexOf("vol") > -1 ? sma(full("vol"), 10).slice(all.length - n) : null;
-    charts.push(ampCard("ADn", lineChart(dates, [{ v: col("adn"), c: col1 }]), [[col1, "ADn"]], "Indicador suavizado de avances y descensos. Cuanto más bajo, menos valores acompañan.", vp("ADn", nf(adn, 1))));
+    charts.push(ampCard("ADn", lineChart(dates, [{ v: col("adn"), c: col1 }], { bg: col("nyse"), min: 0, max: 100, lines: AMPN }), [[col1, "ADn"], AMPBG], AMPT.adn[0], vp("ADn", nf(adn, 1)), AMPT.adn[1]));
     var tips = [[["NYSE", col("nyse")], ["Media 200", s200]], [["Línea AD", col("ad")], ["Media ponderada 150", col("wma")]], [["% media 50", col("p50"), 1], ["% media 200", col("p200"), 1]], [["RASI", col("rasi")], ["Summation", col("sum")]], [["McClellan", col("mcos")]], [["Máximos", col("nmax")], ["Mínimos", col("nmin")]], [["ADn", col("adn"), 1]]];
     if (v10) {
       var vl = v10[v10.length - 1], cx = c("cmax"), cn = c("cmin");
-      charts.push(ampCard("Volumen al alza frente a volumen a la baja", lineChart(dates, [{ v: v10, c: col1 }], { lines: [{ y: 1, c: "#111114" }] }), [[col1, "Media de 10 sesiones"]], "Por encima de 1 hay más volumen en los valores que suben. Por debajo, en los que bajan.", vp("Media 10 sesiones", nf(vl, 2), vl >= 1 ? "ok" : "mal")));
-      charts.push(ampCard("Valores a menos de un 5% de su máximo o de su mínimo (%)", lineChart(dates, [{ v: col("cmax"), c: col3 }, { v: col("cmin"), c: colr }]), [[col3, "Cerca de máximos"], [colr, "Cerca de mínimos"]], "Más valores cerca de mínimos que de máximos indica debilidad extendida.", vp("Cerca de máximos", nf(cx, 1) + "%") + vp("Cerca de mínimos", nf(cn, 1) + "%" + cNote("cmin"), cn > cx ? "mal" : "ok")));
+      charts.push(ampCard("Volumen al alza frente a volumen a la baja", lineChart(dates, [{ v: v10, c: col1 }], { lines: [{ y: 1, c: "#111114" }] }), [[col1, "Media de 10 sesiones"]], AMPT.vol[0], vp("Último día", nf(c("vol"), 2)) + vp("Media 10 sesiones", nf(vl, 2), vl >= 1 ? "ok" : "mal"), AMPT.vol[1]));
+      charts.push(ampCard("Valores a menos de un 5% de su máximo o de su mínimo (%)", lineChart(dates, [{ v: col("cmax"), c: col3 }, { v: col("cmin"), c: colr }], { lines: [{ y: 30, c: "#1f7a4d" }] }), [[col3, "Cerca de máximos"], [colr, "Cerca de mínimos"]], AMPT.cerca[0], vp("Cerca de máximos", nf(cx, 1) + "%") + vp("Cerca de mínimos", nf(cn, 1) + "%" + cNote("cmin"), cn > cx ? "mal" : "ok"), AMPT.cerca[1]));
       tips.push([["Vol. media 10", v10, 2]], [["Cerca de máximos", col("cmax"), 1], ["Cerca de mínimos", col("cmin"), 1]]);
     }
     var lag = bizLag(new Date(+dt[0], +dt[1] - 1, +dt[2]));
-    app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NYSE a ' + fecha + '. Los porcentajes sobre medias pueden revisarse al alza o a la baja el día siguiente.' + (lag > 2 ? ' <b>Los datos llevan ' + lag + ' sesiones sin actualizarse.</b>' : "") + '</p>' + lectura +
+    app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NYSE a ' + fecha + '. Los porcentajes sobre medias pueden revisarse al alza o a la baja el día siguiente.' + (lag > 2 ? ' <b>Los datos llevan ' + lag + ' sesiones sin actualizarse.</b>' : "") + '</p>' + ampDia(c("suben"), c("bajan"), fecha) + lectura +
       '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + rng + '</div><div class="amp-grid">' + charts.join("") + "</div>" +
       '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com.</p>' + footer("rv", fecha);
     ampBind(head, { dates: dates, tips: tips });
