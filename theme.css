@@ -731,7 +731,7 @@ html.dark #app .medempty { border-color: #2f3239; }
 /* Estado de fondos: más aire entre bloques */
 #app .es2sub { margin-bottom: 20px !important; }
 #app .es2sub + .box { margin-bottom: 22px !important; }
-#app .es2chips { margin-top: 0 !important; margin-bottom: 18px !important; row-gap: 8px !important; }
+#app .es2chips { margin-top: 18px !important; margin-bottom: 18px !important; row-gap: 8px !important; }
 #app .es2sel { margin-top: 0 !important; margin-bottom: 18px !important; gap: 10px 14px !important; }
 #app .es2kp { margin-top: 0 !important; margin-bottom: 14px !important; gap: 12px !important; }
 #app .es2kp + .note { margin: 0 0 8px !important; }
