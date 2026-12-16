@@ -4867,14 +4867,13 @@
     function sem(B, k) { var j = B.cols.indexOf(k), i = 0, v = null; return dates.map(function (d) { while (i < B.rows.length && B.rows[i][0] <= d) v = B.rows[i++][j]; return v; }); }
     function ult(B, k) { return B.rows[B.rows.length - 1][B.cols.indexOf(k)]; }
     var aAl = sem(S.aaii, "al"), aBa = sem(S.aaii, "ba"), iAl = sem(S.ii, "al"), iBa = sem(S.ii, "ba"), pc = col("pc"), sm = col("sma"), sup = col("sup"), inf = col("inf"), vx = col("vxv");
-    var aa = ult(S.aaii, "al") - ult(S.aaii, "ba"), ii = ult(S.ii, "al") - ult(S.ii, "ba"), fg = S.fg.length ? S.fg[S.fg.length - 1] : null;
+    var aa = ult(S.aaii, "al") - ult(S.aaii, "ba"), ii = ult(S.ii, "al") - ult(S.ii, "ba");
     var lecs = [
       ampLec("AAII (inversores particulares de EE. UU.)", aa >= 0 ? "Más alcistas" : "Más bajistas", "n", "Alcistas " + nf(ult(S.aaii, "al"), 1) + "% y bajistas " + nf(ult(S.aaii, "ba"), 1) + "%, encuesta del " + ampFecha(S.aaii.actualizado) + "."),
       ampLec("Investors Intelligence (boletines)", ii >= 0 ? "Más alcistas" : "Más bajistas", "n", "Alcistas " + nf(ult(S.ii, "al"), 1) + "% y bajistas " + nf(ult(S.ii, "ba"), 1) + "%, encuesta del " + ampFecha(S.ii.actualizado) + "."),
       ampLec("Ratio put/call", c("sma") > c("sup") ? "Miedo" : c("sma") < c("inf") ? "Complacencia" : "Normal", c("sma") > c("sup") || c("sma") < c("inf") ? "av" : "n", "La media de 10 sesiones está en " + nf(c("sma"), 2) + ", con banda entre " + nf(c("inf"), 2) + " y " + nf(c("sup"), 2) + "."),
       ampLec("VIX frente a VXV", c("vxv") > 1 ? "Tensión" : "Calma", c("vxv") > 1 ? "mal" : "ok", "El ratio está en " + nf(c("vxv"), 2) + ". Sobre 1, la volatilidad a un mes supera a la de tres meses.")
     ];
-    if (fg) lecs.push(ampLec("Fear & Greed", fg[1] < 25 ? "Miedo extremo" : fg[1] < 45 ? "Miedo" : fg[1] <= 55 ? "Neutral" : fg[1] <= 75 ? "Codicia" : "Codicia extrema", fg[1] < 25 || fg[1] > 75 ? "av" : "n", "Índice en " + nf(fg[1], 0) + " sobre 100 a " + ampFecha(fg[0]) + "."));
     var charts = [
       ampCard("Encuesta AAII", lineChart(dates, [{ v: aAl, c: cg }, { v: aBa, c: cr }]), [[cg, "Alcistas %"], [cr, "Bajistas %"]], "Encuesta semanal a particulares. Los extremos de pesimismo suelen leerse en sentido contrario.", ampVp("Alcistas menos bajistas", nf(aa, 1))),
       ampCard("Encuesta Investors Intelligence", lineChart(dates, [{ v: iAl, c: cg }, { v: iBa, c: cr }]), [[cg, "Alcistas %"], [cr, "Bajistas %"]], "Recoge la opinión semanal de boletines de inversión. Mucho optimismo suele ser señal de cautela.", ampVp("Alcistas menos bajistas", nf(ii, 1))),
