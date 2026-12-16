@@ -4347,10 +4347,6 @@
     h += '<div class="ntbar"><button type="button" class="btn ghost" id="ntall">Abrir todos</button></div><div class="ntemas">';
     (a.temas || []).forEach(function (t, i) { h += '<article class="ntema"><details' + (i === 0 ? " open" : "") + '><summary><span class="nnum">' + (i + 1) + "</span><h2>" + esc(t.t) + '</h2><i class="nchev" aria-hidden="true"></i></summary><div class="nbody">' + parts(t.r) + "</div></details></article>"; });
     h += "</div>";
-    if ((a.calendario || []).length) h += '<section class="ncal"><h2>Calendario del día</h2>' + a.calendario.map(function (x) {
-      var m = /^(\d{1,2}:\d{2})\s+(.*)$/.exec(x), k = /^(Por la mañana|Publicado|Domingo \d+|Sentimiento|Mañana|Tarde)[:,]?\s*(.*)$/i.exec(x);
-      return '<div class="ncr"><b class="nct' + (m ? "" : " alt") + '">' + esc(m ? m[1] : /^Publicado/i.test(x) ? "Publicado" : /^Domingo/i.test(x) ? "Domingo" : "Hoy") + "</b><span>" + esc(m ? m[2] : /^Publicado:\s*/i.test(x) ? x.replace(/^Publicado:\s*/i, "") : /^Domingo \d+:\s*/i.test(x) ? x.replace(/^Domingo \d+:\s*/i, "") : x) + "</span></div>";
-    }).join("") + "</section>";
     function pn(t) { var n = parseFloat(String(t).replace("%", "").replace("+", "").replace(",", ".")); return isNaN(n) ? null : n; }
     function pcs(t) { var n = pn(t); return n === null ? esc(t) : '<span class="' + (n < 0 ? "dn" : "up") + '">' + esc(t) + "</span>"; }
     function tbl(title, rows, bars) {
