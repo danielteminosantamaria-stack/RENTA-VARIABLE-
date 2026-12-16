@@ -102,7 +102,7 @@
     return ofType(t).filter(function (f) { var e = S.f[f.id], d = e && dmy(e.d); return d && monOf(d) === S.w && isNum(e[key]); }).map(function (f) { return { f: f, v: S.f[f.id][key] }; });
   }
   function wkNote() {
-    return '<details class="how wknote"><summary>Cómo se calculan estos datos</summary><p>Esta foto se publica solo cuando todos los fondos tienen el valor liquidativo del viernes que cierra la semana (hoy, VL a ' + esc(wkSnap().d) + '), y no cambia hasta el siguiente viernes completo. La rentabilidad de la semana cubre los 7 días naturales hasta ese valor liquidativo y la del año es la acumulada desde el 1 de enero.</p></details>';
+    return '<details class="how wknote"><summary>Cómo se calculan estos datos</summary><p>Esta foto usa la misma fecha de valor liquidativo para todos los fondos (hoy, VL a ' + esc(wkSnap().d) + '). La rentabilidad de la semana cubre los 7 días naturales hasta ese valor liquidativo y la del año es la acumulada desde el 1 de enero.</p></details>';
   }
   function topFive(t) {
     return wkRows(t, "ytd").sort(function (a, b) { return b.v - a.v; }).slice(0, 5);
