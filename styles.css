@@ -3233,11 +3233,6 @@ html.dark .site .logo .lmark path { stroke: #fff !important; }
 #app .smleg .smk:first-child { margin-left: 0; }
 .amp-card h3 { padding-right: 40px; }
 
-.amp-dia { padding: 14px 18px; margin-bottom: 14px; }
-.amp-dia h3 { margin: 0 0 10px; font-size: 14px; }
-.amp-bar { height: 16px; border-radius: 4px; background: #b3283d; overflow: hidden; }
-.amp-bar i { display: block; height: 100%; background: #1f7a4d; border-right: 2px solid #fff; }
-.amp-bl { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-size: 12.5px; }
 .amp-card details.how { margin: 0 0 10px; }
 .amp-mas { margin: 0 0 10px; font-size: 12.5px; }
 .amp-mas summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
