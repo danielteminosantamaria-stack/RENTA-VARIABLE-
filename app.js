@@ -4813,7 +4813,7 @@
     ];
     var lag = bizLag(new Date(+dt[0], +dt[1] - 1, +dt[2]));
     app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NASDAQ a ' + fecha + ". La hoja no incluye para este mercado los porcentajes sobre medias, el McClellan, el RASI ni el Summation." + (lag > 2 ? " Los datos llevan " + lag + " sesiones sin actualizarse." : "") + "</p>" +
-      '<section class="block amp-lec"><div class="amp-score"><div class="amp-big"><b>' + pos + '</b><span>/ 3</span></div><div class="amp-sm"><strong class="v-' + ver[1] + '">' + ver[0] + '</strong><div class="amp-seg">' + seg + '</div><small>señales positivas de amplitud</small></div></div><div class="amp-lg">' + lecs.join("") + "</div></section>" + kpis +
+      '<section class="block amp-lec"><div class="amp-lg">' + lecs.join("") + "</div></section>" + kpis +
       '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + ampRanges(all.length) + '</div><div class="amp-grid">' + charts.join("") + "</div>" +
       '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com.</p>' + footer("rv", fecha);
     ampBind(head, { dates: dates, tips: [[["NASDAQ", col("idx")], ["Media 200", s200]], [["Línea AD", col("ad")], ["Media ponderada 150", col("wma")]], [["Máximos", col("nmax")], ["Mínimos", col("nmin")]], [["ADn", col("adn"), 1]], [["Vol. media 10", v10, 2]]] });
@@ -4953,7 +4953,7 @@
       kq("RASI", nf(rs, 0), "McClellan acumulado y ajustado por tamaño", "rasi", "#111114", sg(rs)) + kq("McClellan", nf(mc, 0), "Impulso de corto plazo", "mcos", "#111114", sg(mc)) + kq("Summation", nf(sm, 0), "McClellan acumulado (largo plazo)", "sum", "#b7791f", sg(sm)) + kq("Máx. / mín. 52 sem.", nf(nx, 0) + " / " + nf(nn, 0), "Nuevos máximos y mínimos", "nmax", "#1f7a4d", nx >= nn ? "ok" : "mal");
     var seg = ""; for (var si = 0; si < tot; si++) seg += '<i class="' + (si < pos ? "on" : "") + '"></i>';
     var rq = tot ? pos / tot : 0, veredicto = rq >= 0.99 ? ["Mercado sólido", "ok"] : rq >= 0.6 ? ["Mercado mixto", "av"] : rq > 0 ? ["Mercado débil", "mal"] : ["Mercado muy débil", "mal"];
-    var lectura = '<section class="block amp-lec"><div class="amp-score"><div class="amp-big"><b>' + pos + '</b><span>/ ' + tot + '</span></div><div class="amp-sm"><strong class="v-' + veredicto[1] + '">' + veredicto[0] + '</strong><div class="amp-seg">' + seg + '</div><small>señales positivas de amplitud</small></div></div><div class="amp-lg">' + lecs.join("") + '</div></section>';
+    var lectura = '<section class="block amp-lec"><div class="amp-lg">' + lecs.join("") + '</div></section>';
     var dates = col("f");
     var rng = [[63, "3 meses"], [126, "6 meses"], [252, "1 año"], [9999, "Todo"]].map(function (r) { return '<button type="button" class="catchip" data-r="' + r[0] + '" aria-pressed="' + (AMP.range === r[0]) + '">' + r[1] + "</button>"; }).join("");
     function vp(l, v, tone) { return '<span class="amp-vp ' + (tone || "") + '"><small>' + l + "</small><b>" + v + "</b></span>"; }
