@@ -1572,3 +1572,6 @@ html body #app .kpis.kpiret > * b, html body #app .kpis.kpiret > * strong { font
 @media (max-width: 640px) { html body #app .kpis.kpiret > * { flex: 1 1 28% !important; min-width: 0; padding: 7px 10px !important; } }
 html body #app .ybw svg { max-height: none !important; }
 #app .fundpg .block .ybw svg, #app .ybw svg { max-height: none !important; }
+#app :is(.bpage, .pfpg, .fundpg, .block) .xp-host .ybw svg[viewBox], #app :is(.bpage, .pfpg, .fundpg) .block .ybw svg[viewBox] { max-height: none !important; max-width: 100% !important; }
+#app #mdd .block .ybw svg, #app #mdd .xp-host .ybw svg[viewBox] { max-height: none !important; }
+@media (max-width: 760px) { #app .mdpg .grid2, #app #mdd .grid2 { grid-template-columns: minmax(0, 1fr) !important; } }
