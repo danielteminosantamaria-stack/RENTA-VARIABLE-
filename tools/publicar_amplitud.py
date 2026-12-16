@@ -95,7 +95,7 @@ def extras(path, data):
     # bonos: se cruzan por fecha las pestañas; la línea AD high yield no llega por la API y no se publica
     series = [dict((r[0], r[1]) for r in pestana(wb, n, (1,))) for n in
               ("SP500", "Línea AD Bonos CEF", "Bonos 10 años", "Bonos 30 años", "Ratio Bonos 10 años 2 años")]
-    fechas = sorted(set(series[1]) & set(series[2]))[-470:]
+    fechas = sorted(set(series[1]) & set(series[2]))[-721:]  # 470 visibles más 251 para calcular el máximo de 12 meses
     bonos = bloque(["f", "sp", "cef", "b10", "b30", "curva"], [[f] + [x.get(f) for x in series] for f in fechas])
     ratios = [dict((r[0], r[1]) for r in pestana(wb, n, (1,))) for n in
               ("Ratio PUT CALL", "SMA10 Ratio PUT CALL", "Límite Superior Ratio PUT CALL", "Límite Inferior Ratio PUT CALL", "Ratio VIX VXV")]
