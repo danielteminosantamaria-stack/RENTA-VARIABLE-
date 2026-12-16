@@ -147,9 +147,12 @@
   }
   // Gráfico de barras por año: escala común arriba y abajo, línea cero proporcional, etiquetas sin solapes
   function yearBars(items, W, H, fs, label) {
+    // tamaño adaptado: ancho segun numero de barras y pantalla, para que ni queden diminutas ni se escalen las letras
+    var avail = Math.max(260, Math.min(560, (window.innerWidth || 700) - 70));
+    W = Math.min(avail, Math.max(W, 380)); H = Math.max(H, 230); fs = Math.max(fs, 12);
     var vals = items.map(function (y) { return y[1]; }), mp = Math.max(0, Math.max.apply(null, vals)), mn = Math.max(0, -Math.min.apply(null, vals)),
       padT = 8, padB = fs + 16, lp = mp > 0 ? fs + 8 : 0, ln = mn > 0 ? fs + 8 : 0, plot = H - padT - padB - lp - ln, sc = plot / ((mp + mn) || 1),
-      zy = padT + lp + mp * sc, slot = (W - 20) / items.length, bw = Math.min(60, slot * 0.62);
+      zy = padT + lp + mp * sc, slot = (W - 20) / items.length, bw = Math.min(56, slot * 0.5);
     return '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="max-width:' + W + 'px;display:block;margin:0 auto" role="img" aria-label="' + esc(label) + '"><line x1="10" x2="' + (W - 10) + '" y1="' + zy.toFixed(1) + '" y2="' + zy.toFixed(1) + '" stroke="#111114"/>' + items.map(function (y, k) {
       var v = y[1], hh = Math.max(2, Math.abs(v) * sc), cx = 10 + k * slot + slot / 2, up = v >= 0;
       return '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + (up ? zy - hh : zy).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="3" fill="' + (up ? "#3aa070" : "#b4b4bb") + '"/>' +
