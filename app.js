@@ -1544,6 +1544,46 @@
     dkPrint(S.join(""));
   }
 
+
+  /* ---- comparador: peticion escrita libremente ("los 4 fondos con menor sharpe") ---- */
+  function cmpAsk(txt) {
+    var t = " " + String(txt || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9%., ]/g, " ") + " ";
+    var NUMW = { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8 }, k = 0, m;
+    if ((m = t.match(/\b(\d+)\b\s*(fondos?|etfs?|productos?|mejores|peores|primeros)/)) || (m = t.match(/\b(un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho)\b\s*(fondos?|etfs?|mejores|peores|primeros)/))) k = NUMW[m[1]] || parseInt(m[1], 10);
+    else if ((m = t.match(/\b(top|primeros?)\s*(\d+)/))) k = parseInt(m[2], 10);
+    var over = k > CMP_MAX; if (!k) k = CMP_MAX; k = Math.max(2, Math.min(CMP_MAX, k));
+    var asc = /\b(menor|menores|menos|peor|peores|mas bajo|mas bajos|baja|bajos|minim[oa]s?|inferior)\b/.test(t) && !/\bmenos (cae|caen|caida)/.test(t);
+    var best = /\b(mejor|mejores|top)\b/.test(t), worst = /\b(peor|peores)\b/.test(t);
+    var key = null, yr = /\b10 anos\b/.test(t) ? 10 : /\b5 anos\b/.test(t) ? 5 : /\b(1 ano|un ano|12 meses)\b/.test(t) ? 1 : /\b3 anos\b/.test(t) ? 3 : 0;
+    var mo = /\b(1 mes|un mes|mensual)\b/.test(t) ? "m1" : /\b3 meses\b/.test(t) ? "m3" : /\b6 meses\b/.test(t) ? "m6" : /\b(semana|semanal)\b/.test(t) ? "w1" : /\b(este ano|en el ano|ytd|en 20\d\d)\b/.test(t) ? "ytd" : "";
+    var lowerBetter = false;
+    if (/sharpe/.test(t)) key = "sh" + (yr || 3);
+    else if (/sortino/.test(t)) key = "so" + (yr || 3);
+    else if (/\bmar\b/.test(t)) key = "mar" + (yr || 3);
+    else if (/alpha/.test(t)) key = "alpha";
+    else if (/beta/.test(t)) key = "beta";
+    else if (/volatil|riesgo|vol\./.test(t)) { key = "vol" + (yr || 3); lowerBetter = true; }
+    else if (/caida|drawdown|perdida maxima/.test(t)) key = "ddmax";
+    else if (/peor mes/.test(t)) key = "worst" + (yr || 3);
+    else if (/\btir\b/.test(t)) key = "tir";
+    else if (/duracion/.test(t)) key = "dur";
+    else if (/\bscore\b/.test(t)) key = "score";
+    else if (/rentab|suben|sube|subido|ganan|gana|rinde|rendimiento|fuertes|retorno/.test(t)) key = mo || (yr ? "y" + yr : "ytd");
+    else if (mo) key = mo;
+    if (!key) return { err: "No he entendido qué quieres ordenar. Prueba con, por ejemplo: «los 4 fondos con mayor alpha», «los 3 ETF con menor volatilidad» o «las 4 rentabilidades más altas a 5 años»." };
+    var met = null; METRICS.forEach(function (x) { if (x.k === key) met = x; });
+    if (!met) return { err: "Esa medida no está disponible en el comparador." };
+    if (lowerBetter) asc = worst ? false : (best || asc || !/\b(mayor|mayores|mas altos?|alta)\b/.test(t));
+    var pool = FUNDS.filter(function (x) { return !x.idx; }).concat(ETFF), ty = "";
+    if (/\b(renta variable|rv|acciones)\b/.test(t)) ty = "rv"; else if (/\b(renta fija|rf|bonos)\b/.test(t)) ty = "rf"; else if (/\betfs?\b/.test(t)) ty = "etf";
+    if (ty) pool = pool.filter(function (x) { return x.t === ty; });
+    else if (!/\betf/.test(t) && !/\b(todos|todo)\b/.test(t)) pool = pool.filter(function (x) { return x.t !== "etf"; });
+    if (/\b5 estrellas\b/.test(t)) pool = pool.filter(function (x) { return x.stars === 5; });
+    else if (/\b4 estrellas\b/.test(t)) pool = pool.filter(function (x) { return x.stars === 4; });
+    var ids = pool.filter(function (x) { return isNum(met.v(x)); }).sort(function (a, b) { return asc ? met.v(a) - met.v(b) : met.v(b) - met.v(a); }).slice(0, k).map(function (x) { return x.id; });
+    if (ids.length < 2) return { err: "No hay suficientes fondos con dato de «" + met.l + "» para esa búsqueda." };
+    return { ids: ids, note: (over ? "El comparador admite hasta " + CMP_MAX + " fondos a la vez. " : "") + "Mostrando los " + ids.length + " con " + (asc ? "menor " : "mayor ") + met.l.toLowerCase() + (ty ? " en " + (ty === "rv" ? "renta variable" : ty === "rf" ? "renta fija" : "ETF") : "") + "." };
+  }
   function viewCompare(raw) {
     setTitle("Comparador de fondos");
     var ids = (raw ? raw.split(",") : []).map(function (x) { try { return decodeURIComponent(x); } catch (e) { return x; } })
@@ -1572,8 +1612,15 @@
       ["ETF · más suben en " + new Date().getFullYear(), topBy(ETFF, function (x) { return x.ret && x.ret.ytd; }, 4)],
       ["5 estrellas · mejor Sharpe 3 años", topSh(FUNDS.filter(function (x) { return x.stars === 5 && !x.idx; }), 4)]
     ].filter(function (q) { return q[1].length >= 2; });
-    h += fs.length >= 2 ? cmpPicker(fs) + '<div id="cmpbody">' + cmpBody(fs) + "</div>" : '<p class="muted" style="margin-top:20px">Añade al menos 2 fondos para compararlos, o prueba un ejemplo (los 4 primeros):</p><div class="cmpqs">' + QS.map(function (q) { return '<a class="btn ghost" href="' + hashFor(q[1]) + '">' + esc(q[0]) + "</a>"; }).join("") + "</div>";
+    h += fs.length >= 2 ? cmpPicker(fs) + '<div id="cmpbody">' + cmpBody(fs) + "</div>" : '<form id="cmpask" class="row cmpask" autocomplete="off"><input id="cmpaskq" class="inp" type="search" style="flex:1;min-width:240px" placeholder="Escribe lo que quieres comparar: los 4 fondos con menor Sharpe, con mayor alpha…" aria-label="Escribe qué fondos quieres comparar"><button class="btn" type="submit">Comparar</button></form><p class="note" id="cmpaskmsg" role="status" style="margin:6px 0 0"></p><p class="muted" style="margin-top:20px">Añade al menos 2 fondos para compararlos, o prueba un ejemplo (los 4 primeros):</p><div class="cmpqs">' + QS.map(function (q) { return '<a class="btn ghost" href="' + hashFor(q[1]) + '">' + esc(q[0]) + "</a>"; }).join("") + "</div>";
     app.innerHTML = h + footer("rv");
+    var askF = document.getElementById("cmpask");
+    if (askF) askF.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var r = cmpAsk(document.getElementById("cmpaskq").value), msg = document.getElementById("cmpaskmsg");
+      if (r.err) { msg.textContent = r.err; return; }
+      msg.textContent = r.note; location.hash = hashFor(r.ids);
+    });
     if (fs.length >= 2) cmpWire(fs);
     if (fs.length >= 2) {
       var cb = deckBtn(function () { deckCompare(fs); }); var tb = document.createElement("div"); tb.className = "row tools2"; tb.appendChild(cb);
