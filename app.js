@@ -901,17 +901,16 @@
     // un titulo de grupo sin filas debajo no se muestra
     rows = rows.filter(function (x, i, arr) { return x[1] || (arr[i + 1] && arr[i + 1][1]); });
     if (rows.length) {
-      TB.ris += '<section class="block wide"><h3>Riesgo</h3><table class="rtable rtable2"><thead><tr><th scope="col"></th><th scope="col">1 año</th><th scope="col">3 años</th><th scope="col">5 años</th></tr></thead><tbody>' +
+      TB.ris += '<section class="block wide"><h3>Riesgo</h3><div class="rkwrap"><div class="rkl"><table class="rtable rtable2"><thead><tr><th scope="col"></th><th scope="col">1 año</th><th scope="col">3 años</th><th scope="col">5 años</th></tr></thead><tbody>' +
         rows.map(function (x) {
           if (!x[1]) return '<tr class="rgrp"><th scope="rowgroup" colspan="4">' + x[0] + "</th></tr>";
           return "<tr><th scope=\"row\">" + x[0] + "</th>" + x[1].map(function (v) { return '<td class="num' + (x[3] && isNum(v) && v < 0 ? " neg" : "") + '">' + (isNum(v) ? x[2](v) : "–") + "</td>"; }).join("") + "</tr>";
         }).join("") +
-        "</tbody></table>" +
-        '<h4 class="subr">Otros indicadores</h4><dl class="facts facts2">' +
+        '</tbody></table></div><div class="rkr"><h4 class="subr">Otros indicadores</h4><dl class="facts rkfacts">' +
         (isNum(f.alpha) ? fact("Alpha 3 años", dec(f.alpha)) : "") + (isNum(f.beta) ? fact("Beta 3 años", dec(f.beta)) : "") +
         (isNum(f.r2) ? fact("R² 3 años", dec(f.r2, 1)) : "") +
         (f.score && isNum(f.score[3]) ? fact("Score (indicador interno)", dec(f.score[3]) + ' <span class="muted">(1A ' + dec(f.score[0]) + " · 3A " + dec(f.score[1]) + " · 5A " + dec(f.score[2]) + ")</span>") : "") +
-        (f.mrent ? fact("Rentabilidad Morningstar", esc(f.mrent)) : "") + (f.mris ? fact("Riesgo Morningstar", esc(f.mris)) : "") + "</dl></section>";
+        (f.mrent ? fact("Rentabilidad Morningstar", esc(f.mrent)) : "") + (f.mris ? fact("Riesgo Morningstar", esc(f.mris)) : "") + "</dl></div></div></section>";
     }
 
     // Específico por tipo
