@@ -4373,7 +4373,7 @@
     }
     var u = a.usa || {};
     if (u.sesion) h += '<p class="sub" style="margin-top:18px">Sesión americana del ' + esc(u.sesion) + " (vía ETF).</p>";
-    h += tbl("Índices y mega caps", u.indices, false) + tbl("Sectores", u.sectores, true);
+    h += tbl("Sectores", u.sectores, true);
     if (false && (a.ibex || []).length) h += '<div class="box" style="margin-top:14px;padding:16px 18px"><h2 style="margin:0 0 8px;font-size:1.05rem">Apuntes del Ibex 35</h2>' + a.ibex.map(function (x) { return '<div class="agrow"><span>' + esc(x) + "</span></div>"; }).join("") + "</div>";
     if (false) {
       h += '<h3 class="es-cat">Días anteriores</h3>' + N.historial.map(function (d) {
