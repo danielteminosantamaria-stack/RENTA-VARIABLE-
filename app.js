@@ -320,14 +320,14 @@
   }
   function loadCols(t) {
     var ok = metricsFor(t).map(function (m) { return m.k; }), saved = null;
-    try { saved = JSON.parse(localStorage.getItem(STORE + t + (t === "rv" || t === "etf" ? "2" : "")) || "null"); } catch (e) { saved = null; }
+    try { saved = JSON.parse(localStorage.getItem(STORE + t + "3") || "null"); } catch (e) { saved = null; }
     if (Array.isArray(saved)) {
       saved = saved.filter(function (k) { return ok.indexOf(k) !== -1; });
       if (saved.length) return saved;
     }
     return DEFAULTS[t].slice();
   }
-  function saveCols(t) { try { localStorage.setItem(STORE + t + (t === "rv" || t === "etf" ? "2" : ""), JSON.stringify(state[t].cols)); } catch (e) { /* sin almacenamiento */ } }
+  function saveCols(t) { try { localStorage.setItem(STORE + t + "3", JSON.stringify(state[t].cols)); } catch (e) { /* sin almacenamiento */ } }
 
   var state = {
     rf: { view: "list", g: null, cat: null, q: "", sort: "n", dir: 1, pick: false, cols: loadCols("rf") },
