@@ -222,7 +222,8 @@ def fund(row, kind):
         "ann": anual,
         "vol": trio(d, "VOLATILIDAD"),
         "dd": dd,
-        "worst": [scale(num(d.get(f"WORST_MONTH_{k}")), 100) for k in ("1", "3", "5")],
+        # la hoja puede dar el peor mes como fraccion (-0.0773) o ya en porcentaje ("-7.73%")
+        "worst": [scale(num(d.get(f"WORST_MONTH_{k}")), 1 if "%" in str(d.get(f"WORST_MONTH_{k}") or "") else 100) for k in ("1", "3", "5")],
         "pos": trio(d, "RATIO", 100.0),
         "sharpe": trio(d, "SHARPE"),
         "sortino": trio(d, "SORTINO"),
