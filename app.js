@@ -146,20 +146,35 @@
       '<span class="tt">' + (small ? "<small>" + esc(small) + "</small>" : "") + "<b>" + esc(title) + '</b></span><span class="cnt">' + esc(count) + '</span><span class="arrow" aria-hidden="true">→</span></a>';
   }
   // Gráfico de barras por año: escala común arriba y abajo, línea cero proporcional, etiquetas sin solapes
-  function yearBars(items, W, H, fs, label) {
-    // tamaño adaptado: ancho segun numero de barras y pantalla, para que ni queden diminutas ni se escalen las letras
-    var avail = Math.max(260, Math.min(560, (window.innerWidth || 700) - 70));
-    W = Math.min(avail, Math.max(W, 380)); H = Math.max(H, 230); fs = Math.max(fs, 12);
+  function yearSvg(items, W, H, fs, label) {
     var vals = items.map(function (y) { return y[1]; }), mp = Math.max(0, Math.max.apply(null, vals)), mn = Math.max(0, -Math.min.apply(null, vals)),
       padT = 8, padB = fs + 16, lp = mp > 0 ? fs + 8 : 0, ln = mn > 0 ? fs + 8 : 0, plot = H - padT - padB - lp - ln, sc = plot / ((mp + mn) || 1),
       zy = padT + lp + mp * sc, slot = (W - 20) / items.length, bw = Math.min(56, slot * 0.5);
-    return '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="max-width:' + W + 'px;display:block;margin:0 auto" role="img" aria-label="' + esc(label) + '"><line x1="10" x2="' + (W - 10) + '" y1="' + zy.toFixed(1) + '" y2="' + zy.toFixed(1) + '" stroke="#111114"/>' + items.map(function (y, k) {
+    return '<svg viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" style="max-width:100%;height:auto;display:block;margin:0 auto" role="img" aria-label="' + esc(label) + '"><line x1="10" x2="' + (W - 10) + '" y1="' + zy.toFixed(1) + '" y2="' + zy.toFixed(1) + '" stroke="#111114"/>' + items.map(function (y, k) {
       var v = y[1], hh = Math.max(2, Math.abs(v) * sc), cx = 10 + k * slot + slot / 2, up = v >= 0;
       return '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + (up ? zy - hh : zy).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="3" fill="' + (up ? "#3aa070" : "#b4b4bb") + '"/>' +
         '<text x="' + cx.toFixed(1) + '" y="' + (up ? zy - hh - 5 : zy + hh + fs + 3).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" fill="#222">' + nf(v, 1) + "%</text>" +
         '<text x="' + cx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="' + fs + '" fill="#111114">' + esc(String(y[0]).replace(/ \(.*$/, "*")) + "</text>";
     }).join("") + "</svg>";
   }
+  // el grafico se dibuja al ancho real de su hueco (sin escalar las letras); fixYB lo rehace al medir
+  function yearBars(items, W, H, fs, label) {
+    var W0 = Math.max(300, Math.min(560, W));
+    return '<div class="ybw" data-yb="' + esc(JSON.stringify(items)) + '" data-fs="' + Math.max(fs, 12) + '" data-l="' + esc(label) + '">' + yearSvg(items, W0, Math.max(H, 230), Math.max(fs, 12), label) + "</div>";
+  }
+  function fixYB() {
+    Array.prototype.forEach.call(document.querySelectorAll(".ybw"), function (d) {
+      var cw = d.clientWidth; if (!cw || String(cw) === d.getAttribute("data-w")) return;
+      var items; try { items = JSON.parse(d.getAttribute("data-yb")); } catch (e) { return; }
+      var W = Math.max(280, Math.min(760, cw)), n = items.length, H = Math.round(Math.max(230, Math.min(300, W * 0.4)));
+      d.setAttribute("data-w", String(cw)); d.innerHTML = yearSvg(items, W, H, +d.getAttribute("data-fs") || 12, d.getAttribute("data-l") || "");
+    });
+  }
+  (function () {
+    var t = 0, go = function () { if (t) return; t = requestAnimationFrame(function () { t = 0; fixYB(); }); };
+    window.addEventListener("resize", go);
+    try { new MutationObserver(go).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden", "style", "open"] }); } catch (e) { /* sin observador */ }
+  })();
   function homeSection(title, tiles) { return '<h2 class="sec">' + esc(title) + '</h2><div class="tiles">' + tiles.join("") + "</div>"; }
   function alertsHtml() {
     var L = [];
