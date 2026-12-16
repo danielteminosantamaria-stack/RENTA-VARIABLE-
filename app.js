@@ -4045,6 +4045,7 @@
         if (x === null && y === null) return 0; if (x === null) return 1; if (y === null) return -1;
         return ESS2.o === "up" ? y - x : x - y;
       });
+      if (!items.length) return;
       h += '<details class="es2grp" data-g="' + g[0] + '"' + (ESS2.f || (ESS2.open && ESS2.open[g[0]]) ? " open" : "") + '><summary><h2 class="sec">' + g[1] + ' <small class="muted">' + items.length + (g[0] === "etf" ? " ETF" : " fondos") + ' · rentabilidad y sigma por plazo</small><i class="nchev" aria-hidden="true"></i></h2></summary><div class="table-wrap"><table class="es2t2"><thead><tr class="es2gh"><th scope="col"></th>' + ESP_ALL.map(function (p) { return '<th scope="col" class="esg" colspan="2">' + esc(p[1]) + "</th>"; }).join("") + '</tr><tr><th scope="col">Fondo</th>' + ESP_ALL.map(function (p) { return sth("r:" + p[0], "Rent.") + sth(p[0], "Sigma"); }).join("") + '</tr></thead><tbody>' +
         items.map(function (x) {
           var f = x.f;
