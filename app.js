@@ -4877,8 +4877,7 @@
     var c1 = "#111114", cg = "#1f7a4d", c4 = "#b7791f";
     var lecs = [
       ampLec("Tendencia del índice", px >= m200 ? "Alcista" : "Bajista", px >= m200 ? "ok" : "mal", "El EuroStoxx 600 está " + (px >= m200 ? "por encima" : "por debajo") + " de su media de 200 sesiones (" + nf(m200, 0) + ") y un " + nf(caida, 1) + "% bajo su máximo de 12 meses."),
-      ampLec("Línea avance/descenso", ad >= wma ? "Positiva" : "Débil", ad >= wma ? "ok" : "mal", "Está " + (ad >= wma ? "sobre" : "bajo") + " su media ponderada de 150 sesiones. Si el índice sube y la línea no, hay divergencia."),
-      ampLec("Última sesión", c("suben") >= c("bajan") ? "Mayoría sube" : "Mayoría baja", c("suben") >= c("bajan") ? "ok" : "mal", "En la última sesión subieron " + nf(c("suben"), 0) + " valores y bajaron " + nf(c("bajan"), 0) + ".")
+      ampLec("Línea avance/descenso", ad >= wma ? "Positiva" : "Débil", ad >= wma ? "ok" : "mal", "Está " + (ad >= wma ? "sobre" : "bajo") + " su media ponderada de 150 sesiones. Si el índice sube y la línea no, hay divergencia.")
     ];
     var idxN = col("idx"), adN = col("ad"), wmaN = col("wma"), adnN = col("adn");
     var charts = [
