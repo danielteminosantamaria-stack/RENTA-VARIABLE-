@@ -88,8 +88,7 @@
     setTitle("Riesgo");
     var h = '<div class="rk"><div class="topbar"><a href="#/">← Inicio</a></div><h1>Riesgo: asumirlo y gestionarlo</h1>' +
       '<p class="sub">Sin riesgo no hay rentabilidad. Pero asumir demasiado, o no asumir el suficiente, o no gestionarlo bien, aleja de los objetivos. No se trata de evitarlo, sino de controlarlo.</p>' +
-      '<section class="rk-sec"><span class="rk-n">1</span><h2>La pregunta clave</h2><p class="rk-q">¿Cuánto <u>riesgo</u> se asumió para conseguir esa rentabilidad?</p>' +
-      '<p class="rk-lead">La rentabilidad por sí sola no dice si el gestor lo hizo bien. Imaginemos que el mercado sube un 10% o baja un 10%. Así se comportan cinco gestores distintos:</p>' + managers() + "</section>" +
+      '<section class="rk-sec"><span class="rk-n">1</span><h2>La pregunta clave</h2>' + managers() + "</section>" +
       '<section class="rk-sec"><span class="rk-n">2</span><h2>También es un riesgo no asumir el suficiente</h2><p class="rk-q">Perderse las oportunidades es un riesgo importante.</p>' +
       '<p class="rk-lead">Quien vende en el momento de más miedo fija la pérdida y no participa en la recuperación posterior.</p><div class="rk-box">' + spChart() + '<p class="rk-note">Ilustrativo: evolución del S&amp;P 500 en 2023.</p></div></section>' +
       '<section class="rk-sec"><span class="rk-n">3</span><h2>Más riesgo: más rentabilidad esperada, pero también más pérdida posible</h2><p class="rk-q">A más riesgo, mayor rentabilidad esperada, pero también <u>mayor abanico de resultados</u>, buenos y malos.</p>' +
