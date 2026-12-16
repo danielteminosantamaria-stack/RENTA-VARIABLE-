@@ -91,7 +91,7 @@
       '<section class="rk-sec"><span class="rk-n">1</span><h2>La pregunta clave</h2>' + managers() + "</section>" +
       '<section class="rk-sec"><span class="rk-n">2</span><h2>También es un riesgo no asumir el suficiente</h2><div class="rk-box">' + spChart() + '<p class="rk-note">Ilustrativo: evolución del S&amp;P 500 en 2023.</p></div></section>' +
       '<section class="rk-sec"><span class="rk-n">3</span><h2>Más riesgo: más rentabilidad esperada, pero también más pérdida posible</h2><p class="rk-q">A más riesgo, mayor rentabilidad esperada, pero también <u>mayor abanico de resultados</u>, buenos y malos.</p>' +
-      '<p class="rk-lead">Cada figura muestra los resultados posibles de una inversión. Al avanzar hacia más riesgo, el punto verde (lo esperado) sube, pero la figura se alarga y los peores resultados empeoran. Si estuviera garantizado el premio, no sería riesgo.</p><div class="rk-box">' + riskChart() + '<p class="rk-note">Ilustrativo. La zona gris es la parte de resultados que acaba en pérdida.</p></div></section>' +
+      '<div class="rk-box">' + riskChart() + '<p class="rk-note">Ilustrativo. La zona gris es la parte de resultados que acaba en pérdida.</p></div></section>' +
       '<p class="note">Basado en "How to Think About Risk", Howard Marks (Oaktree), octubre 2024. Gráficos ilustrativos, elaboración propia. Documento informativo y educativo, no constituye asesoramiento ni recomendación.</p></div>';
     app.innerHTML = h + footer("rv");
   }
