@@ -301,7 +301,6 @@
     P("alpha", "Alpha 3 años", "Ratios", function (f) { return f.alpha; }),
     P("beta", "Beta 3 años", "Ratios", function (f) { return f.beta; }),
     P("r2", "R² 3 años", "Ratios", function (f) { return f.r2; }, { d: 1 }),
-    P("score", "Score", "Ratios", function (f) { return f.score && f.score[3]; }),
     P("vol1", "Vol. 1 año", "Riesgo", function (f) { return f.vol[0]; }, { u: "%", d: 1 }),
     P("vol3", "Vol. 3 años", "Riesgo", function (f) { return f.vol[1]; }, { u: "%", d: 1 }),
     P("vol5", "Vol. 5 años", "Riesgo", function (f) { return f.vol[2]; }, { u: "%", d: 1 }),
@@ -920,7 +919,6 @@
         '</tbody></table></div><div class="rkr"><h4 class="subr">Otros indicadores</h4><dl class="facts rkfacts">' +
         (isNum(f.alpha) ? fact("Alpha 3 años", dec(f.alpha)) : "") + (isNum(f.beta) ? fact("Beta 3 años", dec(f.beta)) : "") +
         (isNum(f.r2) ? fact("R² 3 años", dec(f.r2, 1)) : "") +
-        (f.score && isNum(f.score[3]) ? fact("Score (indicador interno)", dec(f.score[3]) + ' <span class="muted">(1A ' + dec(f.score[0]) + " · 3A " + dec(f.score[1]) + " · 5A " + dec(f.score[2]) + ")</span>") : "") +
         (f.mrent ? fact("Rentabilidad Morningstar", esc(f.mrent)) : "") + (f.mris ? fact("Riesgo Morningstar", esc(f.mris)) : "") + "</dl></div></div></section>";
     }
 
@@ -1001,7 +999,7 @@
 
   // ---------- utilidades comunes de comparador y carteras ----------
   var BETTER = {
-    hi: "tir w1 m1 m3 m6 ytd y1 y3 y5 y10 rmed sh1 sh3 sh5 so1 so3 so5 mar1 mar3 mar5 alpha score ddmax worst1 worst3 worst5 pos1 pos3 pos5".split(" "),
+    hi: "tir w1 m1 m3 m6 ytd y1 y3 y5 y10 rmed sh1 sh3 sh5 so1 so3 so5 mar1 mar3 mar5 alpha ddmax worst1 worst3 worst5 pos1 pos3 pos5".split(" "),
     lo: "vol1 vol3 vol5 neg1 neg3 neg5".split(" ")
   };
   var CMP_MAX = 4;
@@ -1586,7 +1584,6 @@
     else if (/peor mes/.test(t)) key = "worst" + (yr || 3);
     else if (/\btir\b/.test(t)) key = "tir";
     else if (/duracion/.test(t)) key = "dur";
-    else if (/\bscore\b/.test(t)) key = "score";
     else if (/rentab|suben|sube|subido|ganan|gana|rinde|rendimiento|fuertes|retorno/.test(t)) key = mo || (yr ? "y" + yr : "ytd");
     else if (mo) key = mo;
     if (!key) return { err: "No he entendido qué quieres ordenar. Prueba con, por ejemplo: «los 4 fondos con mayor alpha», «los 3 ETF con menor volatilidad» o «las 4 rentabilidades más altas a 5 años»." };
@@ -3633,7 +3630,7 @@
     info.forEach(function (o) {
       if (o.v === "Sustituir" && o.alt) {
         var al = o.alt, f = o.f;
-        acts.push("Sustituir " + o.l.name + " por " + al.n + " (" + al.g + "). " + (f ? "Score (indicador interno) " + dec(f.score && f.score[3]) + " frente a " + dec(al.score && al.score[3]) + ", Sharpe 1 año " + dec(f.sharpe[0]) + " frente a " + dec(al.sharpe[0]) + ", 1 año " + pct(f.ret.y1, true, 1) + " frente a " + pct(al.ret.y1, true, 1) + "." : "Es el fondo mejor puntuado de " + bname(o.k) + "."));
+        acts.push("Sustituir " + o.l.name + " por " + al.n + " (" + al.g + "). " + (f ? "Sharpe 1 año " + dec(f.sharpe[0]) + " frente a " + dec(al.sharpe[0]) + ", 1 año " + pct(f.ret.y1, true, 1) + " frente a " + pct(al.ret.y1, true, 1) + "." : "Es el fondo mejor puntuado de " + bname(o.k) + "."));
       } else if (o.v === "Sustituir") acts.push(o.l.name + ": " + o.why.toLowerCase() + " y no hay alternativa disponible en su categoría.");
       else if (o.v === "Revisar") acts.push("Revisar " + o.l.name + ": " + o.why.toLowerCase() + ".");
     });
@@ -3645,7 +3642,7 @@
     h += '<h2 class="gh">3. Mejoras propuestas</h2><section class="block"><ol class="acts">' + (acts.length ? acts.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") : "<li>La cartera está bien construida para el perfil; no se proponen cambios.</li>") + "</ol></section>";
 
     // cartera propuesta
-    var pn = prop.lines.length, cmpRows = [["Rentabilidad del año", ret(a.y), ret(b.y)], ["Rentabilidad 1 año", ret(a.y1), ret(b.y1)], ["Rentabilidad 3 años", ret(a.y3), ret(b.y3)], ["Volatilidad 1 año", pct(a.v, false, 1), pct(b.v, false, 1)], ["Sharpe 1 año", dec(a.s), dec(b.s)], ["Score (indicador interno) media", dec(a.sc), dec(b.sc)], ["Número de fondos", String(n), String(pn)]];
+    var pn = prop.lines.length, cmpRows = [["Rentabilidad del año", ret(a.y), ret(b.y)], ["Rentabilidad 1 año", ret(a.y1), ret(b.y1)], ["Rentabilidad 3 años", ret(a.y3), ret(b.y3)], ["Volatilidad 1 año", pct(a.v, false, 1), pct(b.v, false, 1)], ["Sharpe 1 año", dec(a.s), dec(b.s)], ["Número de fondos", String(n), String(pn)]];
     var gone = info.filter(function (o) { return o.v === "Sustituir" && o.alt; }).map(function (o) { return o.l.name; });
     h += '<h2 class="gh">4. Cartera propuesta</h2><div class="grid2"><section class="block"><h3>Composición propuesta</h3><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th><th scope="col">Peso</th><th scope="col">Importe</th></tr></thead><tbody>' +
       prop.lines.map(function (x) { var f = byId(x.id); return '<tr><td class="fund"><a href="#/fondo/' + encodeURIComponent(f.id) + '"><b>' + esc(f.n) + "</b></a><small>" + esc(f.g) + " · " + esc(bname(bucketOf(f))) + (x.notes.length ? " · " + esc(x.notes.join("; ")) : "") + '</small></td><td class="num">' + nf(x.w, 1) + '%</td><td class="num">' + (tot ? nf(tot * x.w / 100, 0) + " €" : "–") + "</td></tr>"; }).join("") +
