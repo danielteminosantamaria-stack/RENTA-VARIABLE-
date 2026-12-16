@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Escribe amplitud.js con los datos de amplitud del NYSE (sin contraseña).
+"""Escribe amplitud.js con los datos de amplitud del NYSE y del NASDAQ (sin contraseña).
 
 Uso:  python3 tools/publicar_amplitud.py ENTRADA [amplitud.js]
+
+El NASDAQ solo se publica cuando ENTRADA es la hoja .xlsx (pestaña NASDAQ).
 
 ENTRADA puede ser:
   - hoja.xlsx: la hoja de amplitud del Drive exportada a Excel (pestaña NYSE). Es la forma más barata
@@ -35,16 +37,31 @@ def fecha(x):
     """datetime de Excel o texto dd/mm/aaaa -> aaaa-mm-dd"""
     if isinstance(x, (datetime.datetime, datetime.date)):
         return x.strftime("%Y-%m-%d")
-    d = str(x or "").strip().split("/")
+    s = str(int(x) if isinstance(x, (int, float)) else (x or "")).strip()
+    if s.isdigit() and len(s) in (7, 8):  # ddmmaaaa (pestaña NASDAQ)
+        s = s.zfill(8)
+        return f"{s[4:]}-{s[2:4]}-{s[:2]}"
+    d = s.split("/")
     if len(d) != 3 or not all(p.strip().isdigit() for p in d):
         return None
     return f"{d[2]}-{d[1].zfill(2)}-{d[0].zfill(2)}"
 
 
-def filas_xlsx(path):
+def filas_xlsx(path, hoja="NYSE", cols=19):
     import openpyxl
-    ws = openpyxl.load_workbook(path, read_only=True, data_only=True)["NYSE"]
-    return [list(r) for r in ws.iter_rows(min_row=2, max_row=FILAS + 1, max_col=15, values_only=True)]
+    ws = openpyxl.load_workbook(path, read_only=True, data_only=True)[hoja]
+    return [list(r) for r in ws.iter_rows(min_row=2, max_row=FILAS + 1, max_col=cols, values_only=True)]
+
+
+def filas(vals, indices, ancho):
+    rows = []
+    for r in vals:
+        r = list(r) + [""] * (ancho - len(r))
+        f = fecha(r[0])
+        if f:
+            rows.append([f] + [num(r[i]) for i in indices])
+    rows.sort(key=lambda x: x[0])
+    return rows[-FILAS:]
 
 
 def filas_json(path):
@@ -58,21 +75,18 @@ def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     src, out = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "amplitud.js")
-    vals = filas_xlsx(src) if src.lower().endswith((".xlsx", ".xlsm")) else filas_json(src)
-    rows = []
-    for r in vals:
-        r = list(r) + [""] * (15 - len(r))
-        f = fecha(r[0])
-        if not f:
-            continue
-        rows.append([f] + [num(r[i]) for i in (1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)])
-    rows.sort(key=lambda x: x[0])
-    rows = rows[-FILAS:]
+    xlsx = src.lower().endswith((".xlsx", ".xlsm"))
+    vals = filas_xlsx(src) if xlsx else filas_json(src)
+    rows = filas(vals, (1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18), 19)
     if len(rows) < 100:
         sys.exit("Muy pocas filas válidas: no se escribe nada")
-    data = {"actualizado": rows[-1][0], "cols": ["f", "nyse", "nmax", "nmin", "ad", "wma", "adn", "rasi", "mcos", "sum", "p50", "p200"], "rows": rows}
+    data = {"actualizado": rows[-1][0], "cols": ["f", "nyse", "nmax", "nmin", "ad", "wma", "adn", "rasi", "mcos", "sum", "p50", "p200", "cmax", "cmin", "vol"], "rows": rows}
+    if xlsx:
+        nq = filas(filas_xlsx(src, "NASDAQ", 12), (1, 5, 6, 7, 8, 9, 11), 12)
+        if len(nq) >= 100:
+            data["nasdaq"] = {"actualizado": nq[-1][0], "cols": ["f", "idx", "nmax", "nmin", "ad", "wma", "adn", "vol"], "rows": nq}
     open(out, "w", encoding="utf-8").write(
-        "/* Datos de amplitud del NYSE (abiertos). */\nwindow.AMPLITUD_DATA = " + json.dumps(data, separators=(",", ":")) + ";\n")
+        "/* Datos de amplitud del NYSE y del NASDAQ (abiertos). */\nwindow.AMPLITUD_DATA = " + json.dumps(data, separators=(",", ":")) + ";\n")
     print(out, "escrito con", len(rows), "sesiones, hasta", rows[-1][0])
 
 

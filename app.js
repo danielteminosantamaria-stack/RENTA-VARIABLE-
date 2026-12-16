@@ -4572,7 +4572,7 @@
       { n: "Macro", d: anyDate(window.MACRO && window.MACRO.fecha), f: "Cada día laborable, con la nota", o: "Automática, con la nota diaria", lag: 1, h: "#/macro" },
       { n: "Volatilidad", d: anyDate(window.VOLAT && window.VOLAT.fecha), f: "Cada día laborable", o: "Automática, con datos de IBKR", lag: 1, h: "#/volatilidad" },
       { n: "Estado de fondos (resumen semanal)", d: anyDate(window.ESTADO && window.ESTADO.fecha), f: "Cada lunes", o: "Automática, semanal", days: 8, h: "#/estado" },
-      { n: "Amplitud del NYSE", d: anyDate(A.actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
+      { n: "Amplitud del NYSE y NASDAQ", d: anyDate(A.actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
       { n: "Diferencial high yield (cinta de la nota)", d: anyDate(CI.hy_us && CI.hy_us.d), f: "Cada sesión", o: "Se actualiza aparte de la nota", lag: 2, h: "#/nota" },
       { n: "Técnico MES", d: anyDate(T.fecha), f: "Cada mes", o: "Imágenes subidas a mano", days: 35, h: "#/tecnico" }
     ].map(function (x) {
@@ -4676,7 +4676,7 @@
   }
 
   // ---------- amplitud de mercado (datos cifrados) ----------
-  var AMP = { data: null, range: 126 };
+  var AMP = { data: null, range: 126, mk: "nyse" };
   function b64(x) { var b = atob(x), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   function ampDecrypt(pw) {
     var E = window.AMPLITUD_ENC;
@@ -4699,9 +4699,9 @@
     function X(i) { return L + i / Math.max(1, n - 1) * (W - L - R); }
     function Y(v) { return T + (mx - v) / (mx - mn) * (H - T - B); }
     var g = "", tk = ticks(mn, mx, 4), d = dd(tk);
-    tk.forEach(function (v) { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="rgba(10,10,10,.16)"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#111114">' + nf(v, d) + "</text>"; });
+    tk.forEach(function (v) { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="rgba(10,10,10,.16)"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#111114">' + nf(Math.abs(v) < 1e-9 ? 0 : v, d) + "</text>"; });
     (o.lines || []).forEach(function (l) { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(l.y).toFixed(1) + '" y2="' + Y(l.y).toFixed(1) + '" stroke="' + (l.c || "#851a2e") + '" stroke-dasharray="5 4" opacity=".7"/><text x="' + (W - R - 2) + '" y="' + (Y(l.y) - 4).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="' + (l.c || "#b01030") + '">' + esc(l.t || "") + "</text>"; });
-    var step = Math.max(1, Math.round(n / 6));
+    var step = Math.max(1, Math.round(n / (window.innerWidth < 900 ? 4 : 6)));
     for (var i = 0; i < n; i += step) { var p = dates[i].split("-"); g += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#111114">' + p[2] + "/" + p[1] + "/" + p[0].slice(2) + "</text>"; }
     series.forEach(function (s) {
       var pts = [], pen = "";
@@ -4712,12 +4712,78 @@
   }
   function viewAmplitud() {
     setTitle("Amplitud");
-    var head = '<div class="topbar"><a href="#/">← Inicio</a></div><header class="phero"><h1>Amplitud de mercado</h1><p class="sub">Cuántos valores del NYSE acompañan la subida o la caída del índice. Si pocos valores sostienen el mercado, el movimiento es frágil.</p></header>';
+    var head = '<div class="topbar"><a href="#/">← Inicio</a></div><header class="phero"><h1>Amplitud de mercado</h1><p class="sub">Cuántos valores del NYSE y del NASDAQ acompañan la subida o la caída del índice. Si pocos valores sostienen el mercado, el movimiento es frágil.</p></header>';
     if (AMP.data) return ampRender(head);
     if (window.AMPLITUD_DATA) { AMP.data = window.AMPLITUD_DATA; return ampRender(head); }
     app.innerHTML = head + '<div class="empty box">No hay datos de amplitud publicados todavía.</div>' + footer("rv");
   }
+  function ampSwitch() {
+    if (!AMP.data.nasdaq) return "";
+    return '<div class="catbar" role="group" aria-label="Mercado">' + [["nyse", "NYSE"], ["nasdaq", "NASDAQ"]].map(function (m) { return '<button type="button" class="catchip" data-m="' + m[0] + '" aria-pressed="' + (AMP.mk === m[0]) + '">' + m[1] + "</button>"; }).join("") + "</div>";
+  }
+  function ampBind(head, series) {
+    app.querySelectorAll("[data-r]").forEach(function (b) { b.addEventListener("click", function () { AMP.range = +b.getAttribute("data-r"); ampRender(head); }); });
+    app.querySelectorAll("[data-m]").forEach(function (b) { b.addEventListener("click", function () { AMP.mk = b.getAttribute("data-m"); ampRender(head); }); });
+    app.querySelectorAll(".amp-wrap").forEach(function (w, ci) {
+      var svg = w.querySelector("svg"), tip = w.querySelector(".amp-tip"), xh = svg.querySelector(".xh"), dates = series.dates;
+      function move(e) {
+        var r = svg.getBoundingClientRect(), AW = svg.viewBox.baseVal.width, x = (e.clientX - r.left) / r.width * AW, i = Math.round((x - 52) / (AW - 64) * (dates.length - 1));
+        if (i < 0 || i >= dates.length) return hide();
+        var f = dates[i].split("-"), txt = "<b>" + f[2] + "/" + f[1] + "/" + f[0] + "</b>";
+        series.tips[ci].forEach(function (s) { var a = s[1][i]; txt += "<br>" + s[0] + ": " + (a === null || a === undefined ? "–" : nf(a, s[2] || 0)); });
+        tip.innerHTML = txt; tip.style.display = "block";
+        var px = L2(i, AW); xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.style.display = "";
+        var left = px / AW * r.width; tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, left + 12)) + "px"; tip.style.top = "8px";
+      }
+      function L2(i, AW) { return 52 + i / Math.max(1, dates.length - 1) * (AW - 64); }
+      function hide() { tip.style.display = "none"; xh.style.display = "none"; }
+      w.addEventListener("mousemove", move);
+      w.addEventListener("click", move);
+      w.addEventListener("mouseleave", hide);
+    });
+  }
+  function ampRanges(n) {
+    return [[63, "3 meses"], [126, "6 meses"], [252, "1 año"], [n, "Todo"]].map(function (r) { return '<button type="button" class="catchip" data-r="' + r[0] + '" aria-pressed="' + (AMP.range === r[0]) + '">' + r[1] + "</button>"; }).join("");
+  }
+  function ampCard(t, svg, leg, ex, vals) { return '<section class="block amp-card"><h3>' + t + '</h3>' + (vals ? '<div class="amp-vals">' + vals + "</div>" : "") + '<p class="amp-ex">' + ex + '</p><div class="amp-wrap">' + svg + '<div class="amp-tip"></div></div><div class="legend">' + leg.map(function (i) { return '<span><i style="background:' + i[0] + '"></i>' + i[1] + "</span>"; }).join("") + "</div></section>"; }
+  function ampVp(l, v, tone) { return '<span class="amp-vp ' + (tone || "") + '"><small>' + l + "</small><b>" + v + "</b></span>"; }
+  function ampNasdaq(head) {
+    var D = AMP.data.nasdaq, all = D.rows, n = Math.min(AMP.range, all.length);
+    var full = function (k) { var j = D.cols.indexOf(k); return all.map(function (r) { return r[j]; }); };
+    var col = function (k) { return full(k).slice(all.length - n); };
+    var c = function (k) { var v = full(k); return v[v.length - 1]; };
+    var idx = full("idx"), s200 = sma(idx, 200).slice(all.length - n), m200 = s200[s200.length - 1], v10 = sma(full("vol"), 10).slice(all.length - n);
+    var px = c("idx"), ad = c("ad"), wma = c("wma"), nx = c("nmax"), nn = c("nmin"), adn = c("adn"), vol = v10[v10.length - 1];
+    var mx12 = Math.max.apply(null, idx.slice(-252)), caida = (1 - px / mx12) * 100;
+    var dt = c("f").split("-"), fecha = dt[2] + "/" + dt[1] + "/" + dt[0], dates = col("f");
+    function lec(t, est, ok, expl) { return '<div class="amp-lr r-' + (ok ? "ok" : "mal") + '"><span class="amp-ic">' + (ok ? "✓" : "✕") + '</span><span class="amp-st ' + (ok ? "ok" : "mal") + '">' + est + '</span><div><b>' + t + '</b><p>' + expl + '</p></div></div>'; }
+    var oks = [px >= m200, ad >= wma, nx >= nn], pos = oks.filter(Boolean).length;
+    var lecs = [
+      lec("Tendencia del índice", oks[0] ? "Alcista" : "Bajista", oks[0], "El NASDAQ está " + (oks[0] ? "por encima" : "por debajo") + " de su media de 200 sesiones (" + nf(m200, 0) + ")."),
+      lec("Línea avance/descenso", oks[1] ? "Positiva" : "Débil", oks[1], "Está " + (oks[1] ? "sobre" : "bajo") + " su media de 150. Si el índice sube y la línea no, hay divergencia."),
+      lec("Máximos y mínimos de 52 semanas", oks[2] ? "Más máximos" : "Más mínimos", oks[2], nf(nx, 0) + " valores en máximos frente a " + nf(nn, 0) + " en mínimos.")
+    ];
+    var ver = pos === 3 ? ["Mercado sólido", "ok"] : pos === 2 ? ["Mercado mixto", "av"] : pos === 1 ? ["Mercado débil", "mal"] : ["Mercado muy débil", "mal"];
+    var seg = ""; for (var i = 0; i < 3; i++) seg += '<i class="' + (i < pos ? "on" : "") + '"></i>';
+    function kp(l, v, sub, tone) { return '<div class="kpi kq' + (tone ? " t-" + tone : "") + '" style="--kc:#111114"><small>' + l + "</small><span>" + v + '</span><em class="ksub">' + sub + "</em></div>"; }
+    var kpis = '<div class="kpis kp8">' + kp("NASDAQ", nf(px, 0), "a " + nf(caida, 1) + "% de su máximo de 12 meses", caida > 8 ? "mal" : "ok") + kp("Línea AD", nf(ad, 0), "Media 150: " + nf(wma, 0), ad >= wma ? "ok" : "mal") + kp("Máx. / mín. 52 sem.", nf(nx, 0) + " / " + nf(nn, 0), "Nuevos máximos y mínimos", nx >= nn ? "ok" : "mal") + kp("ADn", nf(adn, 1), "Indicador de avances y descensos", "") + "</div>";
+    var c1 = "#111114", c3 = "#1f7a4d", c4 = "#b7791f", cr = "#b3283d";
+    var charts = [
+      ampCard("NASDAQ y media de 200 sesiones", lineChart(dates, [{ v: col("idx"), c: c1 }, { v: s200, c: c4, dash: true }]), [[c1, "NASDAQ"], [c4, "Media 200"]], "Si el índice cae bajo su media de 200 sesiones, la tendencia de fondo se deteriora.", ampVp("NASDAQ", nf(px, 0)) + ampVp("Desde máx. 12 meses", "-" + nf(caida, 1) + "%", caida > 8 ? "mal" : "ok")),
+      ampCard("Línea avance/descenso y su media de 150", lineChart(dates, [{ v: col("ad"), c: c1 }, { v: col("wma"), c: c4, dash: true }]), [[c1, "Línea AD"], [c4, "WMA150"]], "Suma diaria de valores que suben menos los que bajan. Debe acompañar al índice.", ampVp("Línea AD", nf(ad, 0), ad >= wma ? "ok" : "mal") + ampVp("Media 150", nf(wma, 0))),
+      ampCard("Nuevos máximos y mínimos de 52 semanas", lineChart(dates, [{ v: col("nmax"), c: c3 }, { v: col("nmin"), c: cr }]), [[c3, "Nuevos máximos"], [cr, "Nuevos mínimos"]], "Valores que marcan máximos o mínimos anuales. Más máximos indica fortaleza interna.", ampVp("Máximos", nf(nx, 0), "ok") + ampVp("Mínimos", nf(nn, 0), nn > nx ? "mal" : "")),
+      ampCard("ADn", lineChart(dates, [{ v: col("adn"), c: c1 }]), [[c1, "ADn"]], "Indicador suavizado de avances y descensos. Cuanto más bajo, menos valores acompañan.", ampVp("ADn", nf(adn, 1))),
+      ampCard("Volumen al alza frente a volumen a la baja", lineChart(dates, [{ v: v10, c: c1 }], { lines: [{ y: 1, c: "#111114" }] }), [[c1, "Media de 10 sesiones"]], "Por encima de 1 hay más volumen en los valores que suben. Por debajo, en los que bajan.", ampVp("Media 10 sesiones", nf(vol, 2), vol >= 1 ? "ok" : "mal"))
+    ];
+    var lag = bizLag(new Date(+dt[0], +dt[1] - 1, +dt[2]));
+    app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NASDAQ a ' + fecha + ". La hoja no incluye para este mercado los porcentajes sobre medias, el McClellan, el RASI ni el Summation." + (lag > 2 ? " Los datos llevan " + lag + " sesiones sin actualizarse." : "") + "</p>" +
+      '<section class="block amp-lec"><div class="amp-score"><div class="amp-big"><b>' + pos + '</b><span>/ 3</span></div><div class="amp-sm"><strong class="v-' + ver[1] + '">' + ver[0] + '</strong><div class="amp-seg">' + seg + '</div><small>señales positivas de amplitud</small></div></div><div class="amp-lg">' + lecs.join("") + "</div></section>" + kpis +
+      '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + ampRanges(all.length) + '</div><div class="amp-grid">' + charts.join("") + "</div>" +
+      '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com.</p>' + footer("rv");
+    ampBind(head, { dates: dates, tips: [[["NASDAQ", col("idx")], ["Media 200", s200]], [["Línea AD", col("ad")], ["WMA150", col("wma")]], [["Máximos", col("nmax")], ["Mínimos", col("nmin")]], [["ADn", col("adn"), 1]], [["Vol. media 10", v10, 2]]] });
+  }
   function ampRender(head) {
+    if (AMP.mk === "nasdaq" && AMP.data.nasdaq) return ampNasdaq(head);
     var D = AMP.data, all = D.rows, n = Math.min(AMP.range, all.length), sl = all.slice(all.length - n);
     var col = function (k) { var j = D.cols.indexOf(k); return sl.map(function (r) { return r[j]; }); };
     var full = function (k) { var j = D.cols.indexOf(k); return all.map(function (r) { return r[j]; }); };
@@ -4764,30 +4830,24 @@
       card("NYSE y media de 200 sesiones", lineChart(dates, [{ v: col("nyse"), c: col1 }, { v: s200, c: col4, dash: true }]), lg([[col1, "NYSE"], [col4, "Media 200"]]), "", vp("NYSE", nf(px, 0)) + vp("Desde máx. 12 meses", "-" + nf(caida, 1) + "%", caida > 8 ? "mal" : "ok")),
       card("Línea avance/descenso y su media de 150", lineChart(dates, [{ v: col("ad"), c: col2 }, { v: col("wma"), c: col4, dash: true }]), lg([[col2, "Línea AD"], [col4, "WMA150"]]), "", vp("Línea AD", nf(ad, 0), ad >= wma ? "ok" : "mal") + vp("Media 150", nf(wma, 0))),
       card("Valores sobre su media de 50 y de 200 sesiones (%)", lineChart(dates, [{ v: col("p50"), c: col3 }, { v: col("p200"), c: col1 }], { min: 0, max: 100, lines: [{ y: 20, c: "#1f7a4d", t: "20 sobrevendido" }, { y: 50, c: "#111114", t: "50" }, { y: 80, c: "#b7791f", t: "80 sobrecomprado" }] }), lg([[col3, "% sobre media 50"], [col1, "% sobre media 200"]]), "", vp("Sobre media 50", p50 === null ? "–" : nf(p50, 1) + "%") + vp("Sobre media 200", p200 === null ? "–" : nf(p200, 1) + "%", p200 !== null && p200 < 50 ? "mal" : "ok")),
-      card("RASI y Summation Index", lineChart(dates, [{ v: col("rasi"), c: col1 }, { v: col("sum"), c: col2 }], { lines: [{ y: 0, c: "#111114" }] }), lg([[col1, "RASI"], [col2, "Summation"]]), "", vp("RASI", nf(rs, 0), sg(rs)) + vp("Summation", nf(sm, 0), sg(sm))),
+      card("RASI y Summation Index", lineChart(dates, [{ v: col("rasi"), c: col1 }, { v: col("sum"), c: col4 }], { lines: [{ y: 0, c: "#111114" }] }), lg([[col1, "RASI"], [col4, "Summation"]]), "", vp("RASI", nf(rs, 0), sg(rs)) + vp("Summation", nf(sm, 0), sg(sm))),
       card("Oscilador McClellan", lineChart(dates, [{ v: col("mcos"), c: col3 }], { lines: [{ y: 0, c: "#111114" }] }), lg([[col3, "McClellan"]]), "", vp("McClellan", nf(mc, 0), sg(mc))),
       card("Nuevos máximos y mínimos de 52 semanas", lineChart(dates, [{ v: col("nmax"), c: col3 }, { v: col("nmin"), c: colr }]), lg([[col3, "Nuevos máximos"], [colr, "Nuevos mínimos"]]), "", vp("Máximos", nf(nx, 0), "ok") + vp("Mínimos", nf(nn, 0), nn > nx ? "mal" : ""))
     ];
+    var adn = c("adn"), v10 = D.cols.indexOf("vol") > -1 ? sma(full("vol"), 10).slice(all.length - n) : null;
+    charts.push(ampCard("ADn", lineChart(dates, [{ v: col("adn"), c: col1 }]), [[col1, "ADn"]], "Indicador suavizado de avances y descensos. Cuanto más bajo, menos valores acompañan.", vp("ADn", nf(adn, 1))));
+    var tips = [[["NYSE", col("nyse")], ["Media 200", s200]], [["Línea AD", col("ad")], ["WMA150", col("wma")]], [["% media 50", col("p50"), 1], ["% media 200", col("p200"), 1]], [["RASI", col("rasi")], ["Summation", col("sum")]], [["McClellan", col("mcos")]], [["Máximos", col("nmax")], ["Mínimos", col("nmin")]], [["ADn", col("adn"), 1]]];
+    if (v10) {
+      var vl = v10[v10.length - 1], cx = c("cmax"), cn = c("cmin");
+      charts.push(ampCard("Volumen al alza frente a volumen a la baja", lineChart(dates, [{ v: v10, c: col1 }], { lines: [{ y: 1, c: "#111114" }] }), [[col1, "Media de 10 sesiones"]], "Por encima de 1 hay más volumen en los valores que suben. Por debajo, en los que bajan.", vp("Media 10 sesiones", nf(vl, 2), vl >= 1 ? "ok" : "mal")));
+      charts.push(ampCard("Valores a menos de un 5% de su máximo o de su mínimo (%)", lineChart(dates, [{ v: col("cmax"), c: col3 }, { v: col("cmin"), c: colr }]), [[col3, "Cerca de máximos"], [colr, "Cerca de mínimos"]], "Más valores cerca de mínimos que de máximos indica debilidad extendida.", vp("Cerca de máximos", nf(cx, 1) + "%") + vp("Cerca de mínimos", nf(cn, 1) + "%" + cNote("cmin"), cn > cx ? "mal" : "ok")));
+      tips.push([["Vol. media 10", v10, 2]], [["Cerca de máximos", col("cmax"), 1], ["Cerca de mínimos", col("cmin"), 1]]);
+    }
     var lag = bizLag(new Date(+dt[0], +dt[1] - 1, +dt[2]));
-    app.innerHTML = head + '<p class="note">Datos de amplitud del NYSE a ' + fecha + '. Los porcentajes sobre medias pueden revisarse al alza o a la baja el día siguiente.' + (lag > 2 ? ' <b>Los datos llevan ' + lag + ' sesiones sin actualizarse.</b>' : "") + '</p>' + lectura +
+    app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NYSE a ' + fecha + '. Los porcentajes sobre medias pueden revisarse al alza o a la baja el día siguiente.' + (lag > 2 ? ' <b>Los datos llevan ' + lag + ' sesiones sin actualizarse.</b>' : "") + '</p>' + lectura +
       '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + rng + '</div><div class="amp-grid">' + charts.join("") + "</div>" +
       '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com.</p>' + footer("rv");
-    app.querySelectorAll("[data-r]").forEach(function (b) { b.addEventListener("click", function () { AMP.range = +b.getAttribute("data-r"); ampRender(head); }); });
-    app.querySelectorAll(".amp-wrap").forEach(function (w, ci) {
-      var svg = w.querySelector("svg"), tip = w.querySelector(".amp-tip"), xh = svg.querySelector(".xh");
-      var defs = [["nyse", "NYSE", "s200"], ["ad", "Línea AD", "wma"], ["p50", "% media 50", "p200"], ["rasi", "RASI", "sum"], ["mcos", "McClellan"], ["nmax", "Máximos", "nmin"]][ci];
-      w.addEventListener("mousemove", function (e) {
-        var r = svg.getBoundingClientRect(), AW = svg.viewBox.baseVal.width, x = (e.clientX - r.left) / r.width * AW, i = Math.round((x - 52) / (AW - 64) * (dates.length - 1));
-        if (i < 0 || i >= dates.length) { tip.style.display = "none"; xh.style.display = "none"; return; }
-        var f = dates[i].split("-"), txt = "<b>" + f[2] + "/" + f[1] + "/" + f[0] + "</b>";
-        var a = col(defs[0])[i]; txt += "<br>" + defs[1] + ": " + (a === null ? "–" : nf(a, 1));
-        if (defs[2]) { var b2 = defs[2] === "s200" ? s200[i] : col(defs[2])[i], nm = { s200: "Media 200", wma: "WMA150", p200: "% media 200", sum: "Summation", nmin: "Mínimos" }[defs[2]]; txt += "<br>" + nm + ": " + (b2 === null || b2 === undefined ? "–" : nf(b2, 1)); }
-        tip.innerHTML = txt; tip.style.display = "block";
-        tip.style.left = Math.min(e.clientX - r.left + 14, r.width - 150) + "px"; tip.style.top = "8px";
-        var px = 52 + i / Math.max(1, dates.length - 1) * (AW - 64); xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.style.display = "";
-      });
-      w.addEventListener("mouseleave", function () { tip.style.display = "none"; xh.style.display = "none"; });
-    });
+    ampBind(head, { dates: dates, tips: tips });
   }
 
   // ---------- colores de la gestora ----------

@@ -528,7 +528,7 @@
     if (enc.length > 1) return "<p>Hay varios fondos que encajan, ¿cuál?</p><ul>" + enc.map(function (f) { return "<li>" + link(f) + "<small> " + esc(f.g) + "</small></li>"; }).join("") + "</ul>";
 
     if (g) return "<p><b>" + g[1] + "</b></p><p>" + g[2] + "</p>";
-    if (/amplitud|breadth/.test(t)) return '<p>Los datos de amplitud del NYSE están en el apartado Amplitud. <a href="#/amplitud">Ir a Amplitud →</a></p>';
+    if (/amplitud|breadth/.test(t)) return '<p>Los datos de amplitud del NYSE y del NASDAQ están en el apartado Amplitud. <a href="#/amplitud">Ir a Amplitud →</a></p>';
     return "<p>No he entendido bien la pregunta. Solo conozco los datos de esta web y no tengo noticias ni información externa.</p>" + AYUDA;
   }
 

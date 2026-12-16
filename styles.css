@@ -3231,3 +3231,4 @@ html.dark .site .logo .lmark path { stroke: #fff !important; }
 #app .smt small { font-size: .7em; opacity: .85; }
 #app .smleg .smk { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -2px; margin: 0 4px 0 10px; }
 #app .smleg .smk:first-child { margin-left: 0; }
+.amp-card h3 { padding-right: 40px; }
