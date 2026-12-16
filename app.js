@@ -3806,12 +3806,17 @@
   }
   // Sigmas calculadas en vivo con los datos de la web: rentabilidad del periodo entre la volatilidad normal del fondo para ese periodo
   var ESP = [["w1", "Semana", 52, "S"], ["m1", "Mes", 12, "M"], ["m3", "3 meses", 4, "3M"]];
-  // la semana solo se analiza cuando todos los fondos y ETF tienen publicado el VL de la misma fecha y sus rentabilidades
-  function weekState() {
-    var all = FUNDS.concat(ETFF), mx = "", n = 0, key = function (f) { return String(f.nd || "").split("/").reverse().join(""); };
-    all.forEach(function (f) { if (key(f) > mx) mx = key(f); });
-    all.forEach(function (f) { if (key(f) !== mx || !f.ret || !isNum(f.ret.w1)) n++; });
-    return { ok: all.length > 0 && n === 0, n: n, t: all.length, d: mx ? mx.slice(6) + "/" + mx.slice(4, 6) + "/" + mx.slice(0, 4) : "" };
+  // Semana: foto semanal fija (ultimo cierre publicado por todos), igual para fondos y ETF; mes y 3 meses con el ultimo VL
+  function esSnap(f) { var W = (window.WEEKLY && window.WEEKLY.f) || {}, X = (window.WEEKLYETF && window.WEEKLYETF.f) || {}; return W[f.id] || X[f.id] || null; }
+  function esWk(f) { var e = esSnap(f), r = {}, k; for (k in f.ret) r[k] = f.ret[k]; r.w1 = e && isNum(e.w1) ? e.w1 : null; var c = {}; for (k in f) c[k] = f[k]; c.ret = r; c.wkd = e ? e.d : ""; return c; }
+  function esAdd(d, days, months) { var x = new Date(d.getFullYear(), d.getMonth() - (months || 0), d.getDate() - (days || 0)); return x; }
+  function esFmt(d) { return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear(); }
+  function esRango(P, list) {
+    var mx = null, miss = 0;
+    list.forEach(function (f) { var d = dmy(P[0] === "w1" ? f.wkd : f.nd); if (!d) { if (P[0] === "w1") miss++; return; } if (!mx || d > mx) mx = d; });
+    if (!mx) return P[0] === "w1" ? "Todavía no hay foto semanal publicada." : "";
+    var from = P[0] === "w1" ? esAdd(mx, 7, 0) : esAdd(mx, 0, P[0] === "m1" ? 1 : 3);
+    return (P[0] === "w1" ? "Semana: último cierre publicado por todos, del " : P[1] + ": del ") + esFmt(from) + " al " + esFmt(mx) + "." + (miss ? " " + miss + " sin foto semanal todavía (se publica con el próximo cierre)." : "");
   }
   var ESP_ALL = ESP;
   function esPer(k) { for (var i = 0; i < ESP.length; i++) if (ESP[i][0] === k) return ESP[i]; return ESP[0]; }
@@ -3989,7 +3994,7 @@
   }
   function viewEstado() {
     setTitle("Estado de fondos");
-    var E = window.ESTADO || {}, WK = weekState(); if (!ESS2.init) { ESS2.init = true; if (!WK.ok) ESS2.p = "m1"; } var P = esPer(ESS2.p), blocked = P[0] === "w1" && !WK.ok, shown = blocked ? [] : FUNDS.concat(ETFF).filter(function (f) { return ESS2.t === "all" || f.t === ESS2.t; }), NN = ESS2.t === "etf" ? "ETF" : ESS2.t === "all" ? "fondos y ETF" : "fondos";
+    var E = window.ESTADO || {}, P = esPer(ESS2.p), shown = FUNDS.concat(ETFF).filter(function (f) { return ESS2.t === "all" || f.t === ESS2.t; }).map(esWk), NN = ESS2.t === "etf" ? "ETF" : ESS2.t === "all" ? "fondos y ETF" : "fondos";
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1 class="h1ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Estado de fondos</h1>' +
       '<div class="sub es2sub"><p>Cuánto se ha movido cada fondo o ETF frente a lo normal en él. Una sigma es su volatilidad habitual (a 3 años) ajustada al periodo; con ' + nf(SIG_MIN, 1) + " sigmas o más el movimiento es poco común.</p><p>Datos con VL a " + esc(esLast(ESS2.t === "etf" ? ETFF : FUNDS)) + "." + (E.generado ? " Análisis realizado el " + esc(E.generado) + ". " + esc(E.vl || "") + "." : "") + "</p></div>";
     if (E.resumen) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:1.05rem">Resumen del informe semanal (' + esc(E.fecha || "") + ")</h2><p class=\"stxt clamp\">" + esc(E.resumen) + '</p><button type="button" class="moretx">Ver más</button></div>';
@@ -4010,7 +4015,7 @@
     h += '<div class="kpis es2kp">' + '<div class="kpi"><small>Mediana de ' + (ESS2.cat ? "la categoría" : ESS2.t === "etf" ? "los ETF" : ESS2.t === "all" ? "todos" : "los fondos") + " (" + P[1].toLowerCase() + ")" + (ESS2.cat ? " · " + rows.filter(function (x) { return x.f.c === ESS2.cat; }).length + " " + NN : "") + "</small><span>" + ret(med) + '</span><select id="escat" class="inp" aria-label="Categoría de la mediana"><option value="">Todas las categorías (' + rows.length + ')</option>' + cats.map(function (c) { var nc = rows.filter(function (x) { return x.f.c === c; }).length; return '<option value="' + esc(c) + '"' + (ESS2.cat === c ? " selected" : "") + ">" + esc(c) + " (" + nc + ")</option>"; }).join("") + "</select></div>" + kpiF("dn", "Caídas poco comunes", dn + " de " + tot) + kpiF("up", "Subidas poco comunes", up + " de " + tot) + "</div>" +
       (ESS2.f ? '<p class="note es2flt">Mostrando solo los ' + NN + ' con ' + (ESS2.f === "dn" ? "caídas" : "subidas") + ' poco comunes. <a href="#" id="esflt0">Ver todos</a></p>' : "");
     h += '<p class="note">' + esc(ctx) + '</p>';
-    if (blocked) h += '<p class="note">La semana se publica cuando todos los fondos y ETF tengan el valor liquidativo y las rentabilidades de la semana. Faltan ' + WK.n + ' de ' + WK.t + ' (fecha de referencia ' + esc(WK.d) + '). Mientras tanto puedes ver el mes y los 3 meses.</p>';
+    h += '<p class="note es2rng">' + esc(esRango(P, shown)) + '</p>';
     var mapStart = h.length;
     h += '<h2 class="sec">Mapa de ' + (ESS2.m === "r" ? "resultados" : "sigmas") + ' <small class="muted">' + esc(P[1].toLowerCase()) + '</small></h2><div class="chips cats es2chips" role="group" aria-label="Color del mapa">' + [["r", "Color por rentabilidad"], ["s", "Color por sigmas"]].map(function (o) { return '<button type="button" class="chip smm" aria-pressed="' + (o[0] === ESS2.m ? "true" : "false") + '" data-m="' + o[0] + '">' + o[1] + "</button>"; }).join("") + '</div><section class="smpanel"><div class="smap" id="smap" role="img" aria-label="Mapa de sigmas por categoría"></div><div class="smleg2"><span>Cae fuerte</span><i class="smbar" style="background:linear-gradient(90deg,' + sigCol(-3) + ',' + sigCol(-1.2) + ',#fff,' + sigCol(1.2) + ',' + sigCol(3) + ')"></i><span>Sube fuerte</span></div><p class="note smleg" id="smth"></p></section>';
     var tabStart = h.length;

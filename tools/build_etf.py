@@ -34,5 +34,20 @@ kept = B.carry_static(out, B.previous(sys.argv[2], "DATAETF"))
 if kept:
     print(f"AVISO: {kept} ETF sin coste en la hoja; se mantiene el coste ya publicado")
 meta = {"etf": B.fmt(max((f["run"] for f in out), default=""))}
-open(sys.argv[2], "w", encoding="utf-8").write("window.DATAETF=" + json.dumps({"meta": meta, "funds": out}, ensure_ascii=False, separators=(",", ":")) + ";\n")
+# Foto semanal fija de los ETF (misma regla que los fondos): se guarda en el propio etfdata.js
+import datetime, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_weekly as BW
+state = {"f": {}, "p": {}}
+try:
+    for line in open(sys.argv[2], encoding="utf-8"):
+        if line.startswith("window.WEEKLYETF="):
+            st = json.loads(line[len("window.WEEKLYETF="):].strip().rstrip(";"))
+            state = {"f": st.get("f", {}), "p": st.get("p", {})}
+except OSError:
+    pass
+BW.update(state, {"funds": out}, datetime.date.today())
+with open(sys.argv[2], "w", encoding="utf-8") as fh:
+    fh.write("window.DATAETF=" + json.dumps({"meta": meta, "funds": out}, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    fh.write("window.WEEKLYETF=" + json.dumps(state, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print(len(out), "ETF ->", sys.argv[2], meta)
