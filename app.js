@@ -2516,8 +2516,8 @@
     h += '<div class="grid2 chgrid">';
     var per = [["Año", "Rentabilidad del año"], ["1 mes", "Rentabilidad 1 mes"], ["1 año", "Rentabilidad 1 año"], ["3 años", "Rentabilidad 3 años (anualizada)"], ["5 años", "Rentabilidad 5 años (anualizada)"]].map(function (x) { var r = row(x[1]); return isNum(r.a.v) && isNum(r.b.v) ? [x[0], r.a.v, r.b.v] : null; }).filter(Boolean);
     if (per.length) h += '<section class="block"><h3>Rentabilidad por plazo (%)</h3>' + chColumns(per, "Rentabilidad por plazo antes y después") + "</section>";
-    var yrs = YEARS.map(function (y) { var r = both(function (f) { return annOf(f, y); }); return r[0].cov > 0.999 && r[1].cov > 0.999 ? [y === 2026 ? "2026*" : String(y), r[0].v, r[1].v] : null; }).filter(Boolean);
-    if (yrs.length) h += '<section class="block"><h3>Rentabilidad por año (%)</h3>' + chColumns(yrs, "Rentabilidad por año antes y después") + '<p class="note">Solo años en los que todos los fondos tienen dato. * Hasta ' + esc(String(META.annDate || "").slice(0, 5)) + ".</p></section>";
+    var yrs = YEARS.map(function (y) { var r = both(function (f) { return annOf(f, y); }); return r[0].cov > 0 && r[1].cov > 0 ? [y === 2026 ? "2026*" : String(y), r[0].v, r[1].v] : null; }).filter(Boolean);
+    if (yrs.length) h += '<section class="block"><h3>Rentabilidad por año (%)</h3>' + chColumns(yrs, "Rentabilidad por año antes y después") + '<p class="note">Cada año se calcula con los fondos que tienen dato ese año. * Hasta ' + esc(String(META.annDate || "").slice(0, 5)) + ".</p></section>";
     function mixOf(q) { return [0, 1, 2, 3].map(function (i) { return wAvg(q, function (f) { return f.mix[i]; }).v; }); }
     var m0 = mixOf(a), m1 = mixOf(b), mi = ["Acciones", "Bonos", "Efectivo", "Otros"].map(function (l, i) { return [l, m0[i] || 0, m1[i] || 0]; }).filter(function (x) { return Math.abs(x[1]) >= 0.05 || Math.abs(x[2]) >= 0.05; });
     if (mi.length) h += '<section class="block"><h3>Composición por activo</h3>' + chPairs(mi) + "</section>";
@@ -2762,9 +2762,9 @@
     var items = Object.keys(cw).map(function (c) { return [c, cw[c]]; }).sort(function (a, b) { return (p.m ? ctp[a[0]] - ctp[b[0]] : 0) || b[1] - a[1]; });
     h += '<section class="block"><h3>Peso por categoría</h3>' + bars(items, Math.max.apply(null, items.map(function (x) { return x[1]; })) || 1, false) + "</section>";
     // Por año
-    var yrs = YEARS.map(function (yy) { var a = wAvg(p, function (f) { return annOf(f, yy); }); return a.cov > 0.999 ? [yearLabel(yy), a.v] : null; }).filter(function (x) { return x && isNum(x[1]); });
+    var yrs = YEARS.map(function (yy) { var a = wAvg(p, function (f) { return annOf(f, yy); }); return a.cov > 0 ? [yearLabel(yy), a.v] : null; }).filter(function (x) { return x && isNum(x[1]); });
     if (yrs.length) {
-      h += '<section class="block"><h3>Rentabilidad por año</h3>' + yearBars(yrs, 560, 250, 12, "Rentabilidad por año de la cartera") + '<p class="note">Solo años en los que todos los fondos tienen dato. * Año en curso.</p></section>';
+      h += '<section class="block"><h3>Rentabilidad por año</h3>' + yearBars(yrs, 560, 250, 12, "Rentabilidad por año de la cartera") + '<p class="note">Cada año se calcula con los fondos que tienen dato ese año. * Año en curso.</p></section>';
     }
     h += riskProfile(p);
     // Métricas ponderadas
