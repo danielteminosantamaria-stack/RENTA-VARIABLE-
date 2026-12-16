@@ -887,16 +887,25 @@
 
     // Riesgo
     var rows = [
+      ["Variabilidad", null],
       ["Volatilidad", f.vol, function (v) { return pct(v, false, 1); }],
+      ["Rentabilidad ajustada al riesgo", null],
       ["Ratio de Sharpe", f.sharpe, function (v) { return dec(v); }],
       ["Ratio MAR", f.mar, function (v) { return dec(v); }],
-      ["Peor mes", f.worst, function (v) { return pct(v, false, 1); }],
-      ["Meses en positivo", f.pos, function (v) { return pct(v, false, 0); }],
-      ["Caída máxima", [f.dd[0], f.dd[1], f.dd[2]], function (v) { return pct(v, false, 1); }]
-    ].filter(function (x) { return x[1].some(isNum); });
+      ["Pérdidas", null],
+      ["Peor mes", f.worst, function (v) { return pct(v, false, 1); }, 1],
+      ["Caída máxima", [f.dd[0], f.dd[1], f.dd[2]], function (v) { return pct(v, false, 1); }, 1],
+      ["Constancia", null],
+      ["Meses en positivo", f.pos, function (v) { return pct(v, false, 0); }]
+    ].filter(function (x, i, arr) { return x[1] ? x[1].some(isNum) : (arr[i + 1] && arr[i + 1][1] && arr[i + 1][1].some(isNum)); });
+    // un titulo de grupo sin filas debajo no se muestra
+    rows = rows.filter(function (x, i, arr) { return x[1] || (arr[i + 1] && arr[i + 1][1]); });
     if (rows.length) {
-      TB.ris += '<section class="block wide"><h3>Riesgo</h3><table class="rtable"><thead><tr><th scope="col"></th><th scope="col">1 año</th><th scope="col">3 años</th><th scope="col">5 años</th></tr></thead><tbody>' +
-        rows.map(function (x) { return "<tr><td>" + x[0] + "</td>" + x[1].map(function (v) { return '<td class="num">' + x[2](v) + "</td>"; }).join("") + "</tr>"; }).join("") +
+      TB.ris += '<section class="block wide"><h3>Riesgo</h3><table class="rtable rtable2"><thead><tr><th scope="col"></th><th scope="col">1 año</th><th scope="col">3 años</th><th scope="col">5 años</th></tr></thead><tbody>' +
+        rows.map(function (x) {
+          if (!x[1]) return '<tr class="rgrp"><th scope="rowgroup" colspan="4">' + x[0] + "</th></tr>";
+          return "<tr><th scope=\"row\">" + x[0] + "</th>" + x[1].map(function (v) { return '<td class="num' + (x[3] && isNum(v) && v < 0 ? " neg" : "") + '">' + (isNum(v) ? x[2](v) : "–") + "</td>"; }).join("") + "</tr>";
+        }).join("") +
         "</tbody></table>" +
         '<h4 class="subr">Otros indicadores</h4><dl class="facts facts2">' +
         (isNum(f.alpha) ? fact("Alpha 3 años", dec(f.alpha)) : "") + (isNum(f.beta) ? fact("Beta 3 años", dec(f.beta)) : "") +
