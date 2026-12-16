@@ -4782,12 +4782,6 @@
   };
   function ampCard(t, svg, leg, ex, vals, mas) { return '<section class="block amp-card"><h3>' + t + '</h3>' + (vals ? '<div class="amp-vals">' + vals + "</div>" : "") + '<p class="amp-ex">' + ex + '</p>' + (mas ? '<details class="amp-mas"><summary>Cómo interpretarlo</summary><p class="amp-ex">' + mas + "</p></details>" : "") + '<div class="amp-wrap">' + svg + '<div class="amp-tip"></div></div><div class="legend">' + leg.map(function (i) { return '<span><i style="background:' + i[0] + '"></i>' + i[1] + "</span>"; }).join("") + "</div></section>"; }
   var AMPBG = ["rgba(60,70,100,.3)", "Índice (fondo)"];
-  // reparto de la última sesión en una barra
-  function ampDia(sube, baja, f) {
-    if (sube === null || baja === null || sube === undefined || !(sube + baja)) return "";
-    var p = sube / (sube + baja) * 100;
-    return '<section class="block amp-dia"><h3>Última sesión, ' + f + '</h3><div class="amp-bar"><i style="width:' + p.toFixed(1) + '%"></i></div><div class="amp-bl"><span>Suben ' + nf(sube, 0) + " (" + nf(p, 0) + '%)</span><span>Bajan ' + nf(baja, 0) + " (" + nf(100 - p, 0) + "%)</span></div></section>";
-  }
   function ampVp(l, v, tone) { return '<span class="amp-vp ' + (tone || "") + '"><small>' + l + "</small><b>" + v + "</b></span>"; }
   function ampNasdaq(head) {
     var D = AMP.data.nasdaq, all = D.rows, n = Math.min(AMP.range, all.length);
@@ -4818,7 +4812,7 @@
       ampCard("Volumen al alza frente a volumen a la baja", lineChart(dates, [{ v: v10, c: c1 }], { lines: [{ y: 1, c: "#111114" }] }), [[c1, "Media de 10 sesiones"]], AMPT.vol[0], ampVp("Último día", nf(c("vol"), 2)) + ampVp("Media 10 sesiones", nf(vol, 2), vol >= 1 ? "ok" : "mal"), AMPT.vol[1])
     ];
     var lag = bizLag(new Date(+dt[0], +dt[1] - 1, +dt[2]));
-    app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NASDAQ a ' + fecha + ". La hoja no incluye para este mercado los porcentajes sobre medias, el McClellan, el RASI ni el Summation." + (lag > 2 ? " Los datos llevan " + lag + " sesiones sin actualizarse." : "") + "</p>" + ampDia(c("suben"), c("bajan"), fecha) +
+    app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NASDAQ a ' + fecha + ". La hoja no incluye para este mercado los porcentajes sobre medias, el McClellan, el RASI ni el Summation." + (lag > 2 ? " Los datos llevan " + lag + " sesiones sin actualizarse." : "") + "</p>" +
       '<section class="block amp-lec"><div class="amp-score"><div class="amp-big"><b>' + pos + '</b><span>/ 3</span></div><div class="amp-sm"><strong class="v-' + ver[1] + '">' + ver[0] + '</strong><div class="amp-seg">' + seg + '</div><small>señales positivas de amplitud</small></div></div><div class="amp-lg">' + lecs.join("") + "</div></section>" + kpis +
       '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + ampRanges(all.length) + '</div><div class="amp-grid">' + charts.join("") + "</div>" +
       '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com.</p>' + footer("rv", fecha);
@@ -4867,8 +4861,7 @@
   }
   function ampFecha(f) { var x = f.split("-"); return x[2] + "/" + x[1] + "/" + x[0]; }
   function ampPage(head, nota, lecs, rangos, charts, fuente, series) {
-    var dia = lecs.length && lecs[0].indexOf("amp-dia") > -1 ? lecs.shift() : "";
-    app.innerHTML = head + ampSwitch() + '<p class="note">' + nota + "</p>" + dia + (lecs.length ? '<section class="block amp-lec"><div class="amp-lg">' + lecs.join("") + "</div></section>" : "") +
+    app.innerHTML = head + ampSwitch() + '<p class="note">' + nota + "</p>" + (lecs.length ? '<section class="block amp-lec"><div class="amp-lg">' + lecs.join("") + "</div></section>" : "") +
       '<h2 class="sec">Gráficos</h2>' + (rangos ? '<div class="catbar" role="group" aria-label="Periodo">' + ampRanges(rangos) + "</div>" : "") + '<div class="amp-grid">' + charts.join("") + "</div>" +
       '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: ' + fuente + ".</p>" + footer("rv", ampFecha(series.dates[series.dates.length - 1]));
     ampBind(head, series);
@@ -4893,7 +4886,7 @@
       ampCard("Línea avance/descenso y su media ponderada de 150", lineChart(dates, [{ v: adN, c: cg }, { v: wmaN, c: c4 }], { bg: idxN }), [[cg, "Línea AD"], [c4, "Media ponderada 150"], AMPBG], AMPT.ad[0], ampVp("Línea AD", nf(ad, 0), ad >= wma ? "ok" : "mal"), AMPT.ad[1]),
       ampCard("ADn", lineChart(dates, [{ v: adnN, c: c1 }], { bg: idxN, min: 0, max: 100, lines: AMPN }), [[c1, "ADn"], AMPBG], AMPT.adn[0], ampVp("Último", nf(adn, 1)), AMPT.adn[1])
     ];
-    ampPage(head, "Datos del EuroStoxx 600 a " + ampFecha(D.actualizado) + ".", [ampDia(c("suben"), c("bajan"), ampFecha(D.actualizado))].concat(lecs), all.length, charts, "amplitudmercado.com", { dates: dates, tips: [[["EuroStoxx 600", idxN, 2], ["Media 200", s200, 0]], [["Línea AD", adN, 0], ["Media ponderada 150", wmaN, 0]], [["ADn", adnN, 1]]] });
+    ampPage(head, "Datos del EuroStoxx 600 a " + ampFecha(D.actualizado) + ".", lecs, all.length, charts, "amplitudmercado.com", { dates: dates, tips: [[["EuroStoxx 600", idxN, 2], ["Media 200", s200, 0]], [["Línea AD", adN, 0], ["Media ponderada 150", wmaN, 0]], [["ADn", adnN, 1]]] });
   }
   function ampSent(head) {
     var S = window.SENT_DATA, R = S.ratios, all = R.rows, n = Math.min(AMP.range, all.length);
@@ -4984,7 +4977,7 @@
       tips.push([["Vol. media 10", v10, 2]], [["Cerca de máximos", col("cmax"), 1], ["Cerca de mínimos", col("cmin"), 1]]);
     }
     var lag = bizLag(new Date(+dt[0], +dt[1] - 1, +dt[2]));
-    app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NYSE a ' + fecha + '. Los porcentajes sobre medias pueden revisarse al alza o a la baja el día siguiente.' + (lag > 2 ? ' <b>Los datos llevan ' + lag + ' sesiones sin actualizarse.</b>' : "") + '</p>' + ampDia(c("suben"), c("bajan"), fecha) + lectura +
+    app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NYSE a ' + fecha + '. Los porcentajes sobre medias pueden revisarse al alza o a la baja el día siguiente.' + (lag > 2 ? ' <b>Los datos llevan ' + lag + ' sesiones sin actualizarse.</b>' : "") + '</p>' + lectura +
       '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + rng + '</div><div class="amp-grid">' + charts.join("") + "</div>" +
       '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com.</p>' + footer("rv", fecha);
     ampBind(head, { dates: dates, tips: tips });
