@@ -1564,3 +1564,9 @@ html body #app .mkc li { padding: 8px 0 !important; align-items: center !importa
 html body #app .mkc li span { white-space: normal; }
 html body #app .mkc li b { min-width: 74px; text-align: right; }
 @media (max-width: 760px) { html body #app .mk { grid-template-columns: 1fr !important; } }
+
+/* Ficha: rentabilidades en una franja compacta */
+html body #app .kpis.kpiret { display: flex !important; flex-wrap: wrap; gap: 8px !important; margin: 10px 0 !important; }
+html body #app .kpis.kpiret > * { flex: 0 1 auto !important; min-width: 96px; padding: 8px 14px !important; }
+html body #app .kpis.kpiret > * b, html body #app .kpis.kpiret > * strong { font-size: 17px !important; }
+@media (max-width: 640px) { html body #app .kpis.kpiret > * { flex: 1 1 28% !important; min-width: 0; padding: 7px 10px !important; } }

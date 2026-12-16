@@ -853,10 +853,8 @@
       '<p class="fchips"><a class="fchip" href="#/gestora/' + encodeURIComponent(f.g) + '">' + esc(f.g) + '</a><a class="fchip alt" href="#/categoria/' + encodeURIComponent(f.c) + '">' + esc(f.c) + '</a>' + (f.t === "rv" ? "" : '<span class="fchip ' + f.t + '">' + (f.t === "rf" ? "Renta fija" : "ETF") + "</span>") +
       (f.stars ? '<span class="fchip star">' + "★".repeat(f.stars) + "</span>" : "") + (f.idx ? '<span class="fchip">Indexado</span>' : "") + (f.nd ? '<span class="fchip vl">VL ' + esc(String(f.nd).slice(0, 5)) + "</span>" : "") + "</p>" + (vd ? '<p class="fverd">' + esc(vd) + "</p>" : "") +
       (fsg ? '<p class="fsgs"><a class="sgbox" href="#/estado">Sigmas</a>' + fsg + "</p>" : "") + "</div></header>";
-    html += '<div class="row tools2" id="fundtools"></div><div class="kpis">' +
-      kpi("Vol. 1 año", pct(f.vol[0], false, 1), true) + kpi("Sharpe 1 año", dec(f.sharpe[0]), true) +
-      kpi("Último mes", ret(r.m1)) + kpi("Año", ret(r.ytd)) + kpi("1 año", ret(r.y1)) +
-      kpi("3 años", ret(r.y3)) + kpi("5 años", ret(r.y5)) + (isNum(r.y10) ? kpi("10 años", ret(r.y10)) : "") + "</div>";
+    html += '<div class="row tools2" id="fundtools"></div><div class="kpis kpiret">' +
+      [["Último mes", r.m1], ["Año", r.ytd], ["1 año", r.y1], ["3 años", r.y3], ["5 años", r.y5], ["10 años", r.y10]].filter(function (x) { return isNum(x[1]); }).map(function (x) { return kpi(x[0], ret(x[1])); }).join("") + "</div>";
     html += '<p class="note">Rentabilidad de la clase en euros. A 3, 5 y 10 años, anualizada. Valor liquidativo a ' + esc(f.nd) + ". La rentabilidad de la semana cubre los 7 días naturales hasta esa fecha.</p>";
 
     var docs = [["xray", "X-Ray", "Morningstar"], ["ms", "Morningstar", "Ficha online"]]
