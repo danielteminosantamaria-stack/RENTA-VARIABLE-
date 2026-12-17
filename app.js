@@ -409,7 +409,7 @@
       "" +
       '<div class="filters"><div class="search">' + icon() +
       '<input id="q" type="search" placeholder="Buscar por nombre o ISIN" value="' + esc(s.q) + '" aria-label="Buscar fondo" autocomplete="off"></div>' +
-      (s.view === "list" ? '<button type="button" class="chip" id="allBtn" aria-pressed="' + allCols(t) + '">Todos los campos</button><button type="button" class="chip" id="pickBtn" aria-expanded="' + s.pick + '">Columnas</button>' : "") + "</div>" +
+      (s.view === "list" ? '<button type="button" class="chip" id="allBtn" aria-pressed="' + allCols(t) + '">Todos los campos</button><button type="button" class="chip" id="pickBtn" aria-expanded="' + s.pick + '">Columnas</button><button type="button" class="chip" id="defBtn" title="Volver a las columnas predefinidas">Predefinidas</button>' : "") + "</div>" +
       '<div class="picker" id="picker"' + (s.pick && s.view === "list" ? "" : " hidden") + "></div>" +
       '<div id="body"></div>' + footer(t);
 
@@ -439,6 +439,8 @@
         saveCols(t); viewList(t);
       });
     }
+    var db = document.getElementById("defBtn");
+    if (db) db.addEventListener("click", function () { s.cols = DEFAULTS[t].slice(); s.prev = null; s.sort = "n"; s.dir = 1; saveCols(t); viewList(t); });
     var pb = document.getElementById("pickBtn");
     if (pb) {
       pb.addEventListener("click", function () {
@@ -2855,7 +2857,7 @@
       '<div class="tools"><label class="axis"><span class="muted">Ordenar por</span><select id="csel" aria-label="Ordenar por"><option value="n"' + (cs.sort === "n" ? " selected" : "") + ">Nombre</option>" +
       cl.map(function (c) { return '<option value="' + c.k + '"' + (cs.sort === c.k ? " selected" : "") + ">" + esc(c.l) + "</option>"; }).join("") + "</select></label>" +
       '<button type="button" class="chip" id="cdir" aria-label="Cambiar sentido">' + (cs.dir > 0 ? "Ascendente ↑" : "Descendente ↓") + "</button>" +
-      '<button type="button" class="chip" id="cpick" aria-expanded="' + cs.pick + '">Columnas</button></div></div>' +
+      '<button type="button" class="chip" id="cpick" aria-expanded="' + cs.pick + '">Columnas</button><button type="button" class="chip" id="cdef" title="Volver a las columnas predefinidas">Predefinidas</button></div></div>' +
       '<div class="picker" id="cpicker"' + (cs.pick ? "" : " hidden") + "></div>" +
       '<div class="table-wrap"><table><thead><tr>' + th("n", "Fondo") + cl.map(function (c) { return th(c.k, c.l); }).join("") + "</tr></thead><tbody>" +
       rows.map(function (f) {
@@ -2891,6 +2893,7 @@
     }
     if (cs.pick) drawPicker();
     pb.addEventListener("click", function () { cs.pick = !cs.pick; renderCat(); });
+    document.getElementById("cdef").addEventListener("click", function () { s.cols = DEFAULTS[t].slice(); saveCols(t); renderCat(); });
     el.querySelectorAll("tbody tr").forEach(function (tr) {
       function go() { location.hash = "#/fondo/" + encodeURIComponent(tr.getAttribute("data-id")); }
       tr.addEventListener("click", go);
