@@ -2,13 +2,13 @@
    Cada variable: g grupo, n nombre, u unidad (% | pb | idx), v valor, d periodo del dato, p valor anterior, pd periodo anterior,
    ser = serie [[etiqueta, valor], ...] (se amplía cada día; con 3 o más puntos se dibuja la línea). */
 window.MACRO = {
- "fecha": "10/12/2026",
+ "fecha": "17/12/2026",
  "fuentes": "Eurostat, INE, BCE, Reserva Federal y LSEG, recogidos en la Nota diaria",
  "lecturas": {
-  "inf": "La inflación baja en Europa (3,7% en la zona euro) pero sigue por encima del objetivo del 2%. En EE.UU. aún se mueve en torno al 3,7%.",
-  "tip": "La Reserva Federal subió tipos al rango del 4,00% a 4,25% y apunta a más subidas en 2027. En la zona euro se espera otra del BCE el 17.",
-  "bon": "Las rentabilidades siguen altas aunque aflojaron tras la Fed: EE.UU. a 10 años ronda el 4,9% y Alemania el 3,17%. La prima de España está en unos 55 pb.",
-  "act": "La zona euro sigue creciendo según su PMI (51,9). En EE.UU. se perdieron 6.000 empleos en noviembre, aunque el paro bajó al 4,0%."
+  "inf": "En la zona euro y en EE.UU. los precios suben un 3,7% al año, bastante por encima del objetivo del 2%.",
+  "tip": "La Reserva Federal subió tipos al rango del 4,00% a 4,25%. Hoy se espera que el BCE suba los suyos hasta el 2,75%.",
+  "bon": "A 10 años, EE.UU. paga cerca del 4,90%, España el 3,66% y Alemania el 3,11%. La diferencia entre España y Alemania se mantiene contenida.",
+  "act": "La zona euro sigue creciendo, pero más despacio: su indicador PMI baja a 51,3 en diciembre. El paro en EE.UU. está en el 4,0%."
  },
  "vars": [
   {
@@ -57,9 +57,9 @@ window.MACRO = {
    "n": "IPC EE.UU.",
    "u": "%",
    "v": 3.7,
-   "d": "sep 2026",
-   "p": 3.4,
-   "pd": "ago 2026",
+   "d": "nov 2026",
+   "p": 3.7,
+   "pd": "sep 2026",
    "ser": [
     [
      "ago",
@@ -67,6 +67,10 @@ window.MACRO = {
     ],
     [
      "sep",
+     3.7
+    ],
+    [
+     "nov",
      3.7
     ]
    ]
@@ -129,10 +133,10 @@ window.MACRO = {
    "g": "tip",
    "n": "Euríbor 12 meses",
    "u": "%",
-   "v": 3.303,
-   "d": "8 dic 2026",
-   "p": 3.32,
-   "pd": "1 dic 2026",
+   "v": 3.306,
+   "d": "15 dic 2026",
+   "p": 3.303,
+   "pd": "8 dic 2026",
    "dec": 2,
    "ser": [
     [
@@ -146,6 +150,10 @@ window.MACRO = {
     [
      "8 dic",
      3.303
+    ],
+    [
+     "15 dic",
+     3.306
     ]
    ]
   },
@@ -154,10 +162,10 @@ window.MACRO = {
    "g": "bon",
    "n": "Bono alemán a 10 años",
    "u": "%",
-   "v": 3.17,
-   "d": "9 dic 2026, intradía",
-   "p": 3.24,
-   "pd": "4 dic 2026, intradía",
+   "v": 3.11,
+   "d": "16 dic 2026",
+   "p": 3.17,
+   "pd": "9 dic 2026, intradía",
    "dec": 2,
    "short": "Bund 10 años",
    "ser": [
@@ -176,6 +184,10 @@ window.MACRO = {
     [
      "9 dic",
      3.17
+    ],
+    [
+     "16 dic",
+     3.11
     ]
    ]
   },
@@ -184,22 +196,22 @@ window.MACRO = {
    "g": "bon",
    "n": "Bono español a 10 años",
    "u": "%",
-   "v": 3.72,
-   "d": "9 dic 2026, intradía",
+   "v": 3.66,
+   "d": "16 dic 2026",
    "dec": 2,
    "short": "España 10 años",
-   "p": 3.81,
-   "pd": "4 dic 2026, intradía"
+   "p": 3.72,
+   "pd": "9 dic 2026, intradía"
   },
   {
    "id": "ust10",
    "g": "bon",
    "n": "Bono EE.UU. a 10 años",
    "u": "%",
-   "v": 4.94,
-   "d": "9 dic 2026",
-   "p": 5.097,
-   "pd": "3 dic 2026, intradía",
+   "v": 4.9,
+   "d": "16 dic 2026",
+   "p": 4.94,
+   "pd": "9 dic 2026",
    "dec": 2,
    "short": "EE.UU. 10 años",
    "ser": [
@@ -218,6 +230,10 @@ window.MACRO = {
     [
      "9 dic",
      4.94
+    ],
+    [
+     "16 dic",
+     4.9
     ]
    ]
   },
@@ -238,9 +254,9 @@ window.MACRO = {
    "n": "Prima de riesgo España frente a Alemania",
    "u": "pb",
    "v": 55,
-   "d": "9 dic 2026, intradía",
-   "p": 57,
-   "pd": "4 dic 2026, intradía",
+   "d": "16 dic 2026",
+   "p": 55,
+   "pd": "9 dic 2026, intradía",
    "dec": 0,
    "short": "Prima de riesgo España"
   },
@@ -249,11 +265,11 @@ window.MACRO = {
    "g": "act",
    "n": "PMI compuesto zona euro",
    "u": "idx",
-   "v": 51.9,
-   "d": "nov 2026",
+   "v": 51.3,
+   "d": "dic 2026, adelantado",
    "dec": 1,
-   "p": 51.7,
-   "pd": "oct 2026"
+   "p": 51.9,
+   "pd": "nov 2026"
   },
   {
    "id": "paro_us",
@@ -267,17 +283,27 @@ window.MACRO = {
    "dec": 1
   }
  ],
- "expect": [],
- "agenda": [
+ "expect": [
   {
-   "f": "10 dic",
-   "t": "IPC de EE.UU. (noviembre)",
-   "s": "Se espera un 3,7% interanual en la tasa general y un 2,9% en la subyacente"
-  },
+   "n": "BCE, subida el 17 dic",
+   "v": 99
+  }
+ ],
+ "agenda": [
   {
    "f": "17 dic",
    "t": "Reunión del BCE",
-   "s": "El mercado espera una subida de 25 pb, hasta el 2,75% de depósito"
+   "s": "Se espera una subida de 25 pb, hasta el 2,75% de depósito, y nuevas previsiones hasta 2029"
+  },
+  {
+   "f": "17 dic",
+   "t": "Banco de Inglaterra",
+   "s": "Saxo espera una subida de 25 pb, hasta el 4,25%"
+  },
+  {
+   "f": "17 dic",
+   "t": "IPC final zona euro",
+   "s": "Dato de noviembre; el adelantado fue del 3,7% interanual tras el 4,0% de octubre"
   }
  ]
 };
