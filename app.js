@@ -4801,8 +4801,6 @@
     ];
     var ver = pos === 3 ? ["Mercado sólido", "ok"] : pos === 2 ? ["Mercado mixto", "av"] : pos === 1 ? ["Mercado débil", "mal"] : ["Mercado muy débil", "mal"];
     var seg = ""; for (var i = 0; i < 3; i++) seg += '<i class="' + (i < pos ? "on" : "") + '"></i>';
-    function kp(l, v, sub, tone) { return '<div class="kpi kq' + (tone ? " t-" + tone : "") + '" style="--kc:#111114"><small>' + l + "</small><span>" + v + '</span><em class="ksub">' + sub + "</em></div>"; }
-    var kpis = '<div class="kpis kp8">' + kp("NASDAQ", nf(px, 0), "a " + nf(caida, 1) + "% de su máximo de 12 meses", caida > 8 ? "mal" : "ok") + kp("Línea AD", nf(ad, 0), "Media 150: " + nf(wma, 0), ad >= wma ? "ok" : "mal") + kp("Máx. / mín. 52 sem.", nf(nx, 0) + " / " + nf(nn, 0), "Nuevos máximos y mínimos", nx >= nn ? "ok" : "mal") + kp("ADn", nf(adn, 1), "Indicador de avances y descensos", "") + "</div>";
     var c1 = "#111114", c3 = "#1f7a4d", c4 = "#b7791f", cr = "#b3283d";
     var charts = [
       ampCard("NASDAQ y media de 200 sesiones", lineChart(dates, [{ v: col("idx"), c: c1 }, { v: s200, c: c4, dash: true }]), [[c1, "NASDAQ"], [c4, "Media 200"]], "Si el índice cae bajo su media de 200 sesiones, la tendencia de fondo se deteriora.", ampVp("NASDAQ", nf(px, 0)) + ampVp("Desde máx. 12 meses", "-" + nf(caida, 1) + "%", caida > 8 ? "mal" : "ok")),
@@ -4813,7 +4811,7 @@
     ];
     var lag = bizLag(new Date(+dt[0], +dt[1] - 1, +dt[2]));
     app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NASDAQ a ' + fecha + ". La hoja no incluye para este mercado los porcentajes sobre medias, el McClellan, el RASI ni el Summation." + (lag > 2 ? " Los datos llevan " + lag + " sesiones sin actualizarse." : "") + "</p>" +
-      '<section class="block amp-lec"><div class="amp-lg">' + lecs.join("") + "</div></section>" + kpis +
+      '<section class="block amp-lec"><div class="amp-lg">' + lecs.join("") + "</div></section>" +
       '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + ampRanges(all.length) + '</div><div class="amp-grid">' + charts.join("") + "</div>" +
       '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com.</p>' + footer("rv", fecha);
     ampBind(head, { dates: dates, tips: [[["NASDAQ", col("idx")], ["Media 200", s200]], [["Línea AD", col("ad")], ["Media ponderada 150", col("wma")]], [["Máximos", col("nmax")], ["Mínimos", col("nmin")]], [["ADn", col("adn"), 1]], [["Vol. media 10", v10, 2]]] });
