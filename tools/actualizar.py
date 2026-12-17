@@ -96,6 +96,15 @@ def revisar(nombre, viejo, nuevo, filas):
         od = dia(o.get("nd"))
         if nd and od and nd < od:
             av.append("RARO, la fecha de VL retrocede: %s (%s a %s)" % (f["n"], o["nd"], f["nd"]))
+        # aviso solo para mi revision (no va a la web): la variacion del VL frente a la rentabilidad de la hoja
+        v0, v1 = num(o.get("nav")), num(f.get("nav"))
+        if v0 and v1 and abs(v1 / v0 - 1) > 0.10:
+            av.append("RARO, salto de VL: %s (%s a %s)" % (f["n"], o["nav"], f["nav"]))
+        misma_divisa = str(o.get("nav"))[:3] == str(f.get("nav"))[:3] == "EUR"
+        if v0 and v1 and d1 is not None and misma_divisa and nd and od == anterior_habil(nd):
+            var = (v1 / v0 - 1) * 100
+            if abs(var - d1) > 0.5:
+                av.append("RARO, VL y rentabilidad del día no cuadran: %s (VL %.2f%%, día %.2f%%)" % (f["n"], var, d1))
     return True, av
 
 
