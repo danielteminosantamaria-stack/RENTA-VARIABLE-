@@ -1575,3 +1575,7 @@ html body #app .ybw svg { max-height: none !important; }
 #app :is(.bpage, .pfpg, .fundpg, .block) .xp-host .ybw svg[viewBox], #app :is(.bpage, .pfpg, .fundpg) .block .ybw svg[viewBox] { max-height: none !important; max-width: 100% !important; }
 #app #mdd .block .ybw svg, #app #mdd .xp-host .ybw svg[viewBox] { max-height: none !important; }
 @media (max-width: 760px) { #app .mdpg .grid2, #app #mdd .grid2 { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* Marca de la barra lateral igual que el titulo de portada: "carteras" en granate */
+html body .site .logo b em:not(#z):not(#z):not(#z):not(#z):not(#z) { font-style: normal !important; color: transparent !important; -webkit-text-fill-color: transparent !important; background-image: linear-gradient(90deg, #a3263c, #851a2e 55%, #4e0f1c) !important; background-color: transparent !important; -webkit-background-clip: text !important; background-clip: text !important; }
+html body .site .logo b:not(#z):not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !important; letter-spacing: -.025em !important; }
