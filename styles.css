@@ -3244,3 +3244,18 @@ main .nsec .nsr .nsn .nsi,html.dark main .nsec .nsr .nsn .nsi{background:#851a2e
 /* Sectores: icono circular, mismo estilo que el logo de los fondos */
 html body main .nsec .nsr .nsn .nsi, html.dark body main .nsec .nsr .nsn .nsi { width: 34px !important; height: 34px !important; border-radius: 50% !important; background: #fff !important; color: #851a2e !important; border: 1px solid rgba(10,10,10,.16) !important; box-shadow: none !important; padding: 0 !important; display: grid; place-items: center; --c: #851a2e !important; }
 html body main .nsec .nsr .nsn .nsi svg { width: 18px !important; height: 18px !important; }
+
+/* Sectores: mismo tamaño y fuente que las listas de arriba (renta fija / variable) */
+html body main .nsec { padding: 0 10px !important; }
+html body main .nsec .nsr, html body main .nsec .nsh { height: 36px; min-height: 0; padding: 0 !important; font-size: 13px !important; gap: 12px; }
+html body main .nsec .nsh { height: 30px; font-size: 11px !important; }
+html body main .nsec .nsr .nsn { gap: 10px; }
+html body main .nsec .nsr .nsn .nsi, html.dark body main .nsec .nsr .nsn .nsi { width: 22px !important; height: 22px !important; flex: 0 0 22px; }
+html body main .nsec .nsr .nsn .nsi svg { width: 12px !important; height: 12px !important; }
+html body main .nsec .nsr .nsn small { font-size: 11px; }
+html body main .nsec .nsr b, html body main .nsec .nsr em, html body main .nsec .nsr span { font-size: 13px; }
+html body main .nsec .nsb { height: 8px; }
+html body main .nsec .nsb i { border-radius: 4px; }
+html body main .sub.sesus { font-size: 13px; margin-bottom: 8px; }
+html body main .nsec { padding: 8px 18px !important; border-radius: 14px !important; }
+@media (max-width: 760px) { html body main .nsec .nsr { height: auto; min-height: 36px; padding: 4px 0 !important; } html body main .nsec { padding: 6px 14px !important; } }

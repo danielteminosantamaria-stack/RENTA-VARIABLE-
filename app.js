@@ -4330,7 +4330,7 @@
     var N = window.NOTA || {}, a = N.actual || {}, u = a.usa || {}, rows = u.sectores, h = "";
     if (!rows || !rows.length) return "";
     if (home) h += '<h2 class="sec">Sectores</h2>';
-    if (u.sesion) h += '<p class="sub" style="margin-top:' + (home ? 0 : 18) + 'px">Sesión americana del ' + esc(u.sesion) + " (vía ETF).</p>";
+    if (u.sesion) h += '<p class="sub sesus" style="margin-top:' + (home ? 0 : 18) + 'px">Sesión americana del ' + esc(u.sesion) + " (vía ETF).</p>";
     var mx = Math.max.apply(null, rows.map(function (r) { return Math.abs(secPn(r[2]) || 0); }).concat([0.5]));
     secRows = rows; secMx = mx;
     return h + (home ? "" : '<h3 class="es-cat">Sectores</h3>') + '<div class="nsec"><div class="nsh"><span></span><span></span><b class="nss" data-k="2" role="button" tabindex="0" title="Ordenar por día">Día<i></i></b><em class="nss" data-k="3" role="button" tabindex="0" title="Ordenar por año">Año<i></i></em></div><div class="nsrows">' + secRowsHtml(rows, mx) + "</div></div>";
