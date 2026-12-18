@@ -4261,8 +4261,7 @@
       var af = (M.afecta || {})[k[0]] || AFECTA[k[0]] || "";
       return '<section class="mkc"><h3>' + k[1] + '</h3><div class="mkh"><small>' + k[3] + "</small><b>" + esc(mxNum(x, x.v)) + "</b>" + dl(x) + (spark(x) ? '<span class="mkdsp">' + spark(x) + "</span>" : "") + '<small class="mkd">' + esc(x.d) + (isNum(x.p) ? " · antes " + esc(mxNum(x, x.p)) : "") + "</small></div>" +
         '<ul>' + k[4].map(line).join("") + "</ul>" +
-        '<div class="mkq"><h4>Qué dicen los datos</h4><p>' + esc((M.lecturas || {})[k[0]] || "") + "</p></div>" +
-        (af ? '<div class="mkq mkaf"><h4>Cómo afecta</h4><p>' + esc(af) + "</p></div>" : "") + "</section>";
+        '<div class="mkq"><h4>Qué dicen los datos</h4><p>' + esc(((M.lecturas || {})[k[0]] || "") + (af ? " " + af : "")) + "</p></div></section>";
     }).join("") + "</div>";
     var ag = M.agenda || [], ex = M.expect || [];
     if (ag.length || ex.length) {

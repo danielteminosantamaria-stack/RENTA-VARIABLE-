@@ -118,15 +118,6 @@ window.MACRO = {
    "vt": "4,00% a 4,25%"
   },
   {
-   "id": "estr",
-   "g": "tip",
-   "n": "€STR",
-   "u": "%",
-   "v": 2.44,
-   "d": "oct 2026",
-   "dec": 2
-  },
-  {
    "id": "eur12",
    "g": "tip",
    "n": "Euríbor 12 meses",
