@@ -1605,3 +1605,22 @@ body.xp-lock .sbar, body.xp-lock .site, body.xp-lock footer, body.xp-lock .foot 
 body.xp-lock #app > *:not(:has(.xp-full)):not(.xp-full) { visibility: hidden !important; }
 body.xp-lock #app .xp-full, body.xp-lock #app .xp-full * { visibility: visible; }
 .xp-nt { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* Carteras modelo: mas aire entre bloques */
+#app #mdd .md-dt { margin: 0 0 16px !important; }
+#app #mdd .grid2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important; gap: 22px !important; margin-top: 28px !important; align-items: stretch !important; }
+#app #mdd .grid2 > .rpf { grid-column: 1 / -1 !important; }
+#app #mdd .block { padding: 18px 20px !important; margin: 0 !important; }
+#app #mdd .block h3 { margin: 0 0 14px !important; }
+#app #mdd .bars { gap: 7px !important; }
+#app #mdd .bar { padding: 3px 0 !important; }
+#app #mdd .grid2 ul li { padding: 7px 0 !important; }
+#app #mdd .block .note { margin: 10px 0 0 !important; }
+#app #mdd .grid2 { grid-template-columns: 1fr !important; }
+@media (min-width: 900px) { #app #mdd .grid2 { grid-template-columns: 1fr 1.3fr !important; } #app #mdd .grid2 > :nth-child(3) { grid-column: 1 / -1; } }
+@media (min-width: 1500px) { #app #mdd .grid2 > :nth-child(3) { grid-column: auto; } #app #mdd .grid2 { grid-template-columns: minmax(250px, .9fr) minmax(340px, 1.5fr) minmax(280px, 1fr) !important; } }
+
+/* Comparador: el buscador de arriba con el mismo tamaño que la caja de "Escribe lo que quieres comparar" */
+#app .search.tight:has(#cq) { height: 41px; }
+#app #cq { height: 41px !important; padding: 9px 12px 9px 40px !important; border-radius: 10px !important; font-size: 13.5px !important; }
+#app .search.tight:has(#cq) svg { width: 16px; height: 16px; left: 14px; }
