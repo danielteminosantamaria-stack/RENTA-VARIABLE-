@@ -3097,7 +3097,7 @@
     }
     function drawDetail() {
       var p = PS.filter(function (x) { return x.id === mdSel; })[0];
-      document.getElementById("mdd").innerHTML = '<p class="md-dt"><b>' + esc(p.name) + "</b> · " + esc(p.m.t) + ". " + esc(p.m.o) + "</p>" + fundsTable(p) + analysisBlocks(p);
+      document.getElementById("mdd").innerHTML = '<p class="md-dt"><b>' + esc(p.name) + "</b> · " + esc(p.m.t) + ". " + esc(p.m.o) + "</p>" + fundsTable(p) + analysisBlocks(p, true);
       Array.prototype.forEach.call(document.querySelectorAll("#mdd section.block"), function (s) { var t = s.querySelector("h3"); if (t && /métricas/i.test(t.textContent)) s.remove(); });
       app.querySelectorAll("[data-mdp]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-mdp") === mdSel)); });
     }
