@@ -2,11 +2,11 @@
    Cada variable: g grupo, n nombre, u unidad (% | pb | idx), v valor, d periodo del dato, p valor anterior, pd periodo anterior,
    ser = serie [[etiqueta, valor], ...] (se amplía cada día; con 3 o más puntos se dibuja la línea). */
 window.MACRO = {
- "fecha": "17/12/2026",
+ "fecha": "18/12/2026",
  "fuentes": "Eurostat, INE, BCE, Reserva Federal y LSEG, recogidos en la Nota diaria",
  "lecturas": {
-  "inf": "En la zona euro y en EE.UU. los precios suben un 3,7% al año, bastante por encima del objetivo del 2%.",
-  "tip": "La Reserva Federal subió tipos al rango del 4,00% a 4,25%. Hoy se espera que el BCE suba los suyos hasta el 2,75%.",
+  "inf": "En la zona euro los precios suben un 3,7% al año en noviembre y en EE.UU. un 3,7%, bastante por encima del objetivo del 2%.",
+  "tip": "El BCE subió tipos hasta el 2,75% el 17 de diciembre. La Reserva Federal los tiene en el rango del 4,00% a 4,25%. El Banco de Inglaterra los mantuvo.",
   "bon": "A 10 años, EE.UU. paga cerca del 4,90%, España el 3,66% y Alemania el 3,11%. La diferencia entre España y Alemania se mantiene contenida.",
   "act": "La zona euro sigue creciendo, pero más despacio: su indicador PMI baja a 51,3 en diciembre. El paro en EE.UU. está en el 4,0%."
  },
@@ -17,7 +17,7 @@ window.MACRO = {
    "n": "IPC zona euro",
    "u": "%",
    "v": 3.7,
-   "d": "nov 2026, adelantado",
+   "d": "nov 2026",
    "p": 4.0,
    "pd": "oct 2026",
    "ser": [
@@ -100,10 +100,10 @@ window.MACRO = {
    "g": "tip",
    "n": "Tipo de depósito BCE",
    "u": "%",
-   "v": 2.5,
-   "d": "29 oct 2026",
+   "v": 2.75,
+   "d": "17 dic 2026",
    "p": 2.5,
-   "pd": "10 sep 2026",
+   "pd": "29 oct 2026",
    "dec": 2
   },
   {
@@ -283,27 +283,22 @@ window.MACRO = {
    "dec": 1
   }
  ],
- "expect": [
-  {
-   "n": "BCE, subida el 17 dic",
-   "v": 99
-  }
- ],
+ "expect": [],
  "agenda": [
   {
-   "f": "17 dic",
-   "t": "Reunión del BCE",
-   "s": "Se espera una subida de 25 pb, hasta el 2,75% de depósito, y nuevas previsiones hasta 2029"
+   "f": "18 dic",
+   "t": "Micron",
+   "s": "Presentó resultados el jueves tras el cierre; la reacción del sector de chips marca el tono de la sesión"
   },
   {
-   "f": "17 dic",
+   "f": "7 feb",
+   "t": "Relevo en el BCE",
+   "s": "Lagarde deja el cargo y Pablo Hernández de Cos asume la presidencia el 8 de febrero"
+  },
+  {
+   "f": "feb",
    "t": "Banco de Inglaterra",
-   "s": "Saxo espera una subida de 25 pb, hasta el 4,25%"
-  },
-  {
-   "f": "17 dic",
-   "t": "IPC final zona euro",
-   "s": "Dato de noviembre; el adelantado fue del 3,7% interanual tras el 4,0% de octubre"
+   "s": "Mantuvo el 4,00% (5 a 4) y deja abierta una subida en febrero; el mercado le daba cerca de un 66%"
   }
  ]
 };
