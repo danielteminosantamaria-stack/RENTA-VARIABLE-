@@ -1579,3 +1579,7 @@ html body #app .ybw svg { max-height: none !important; }
 /* Marca de la barra lateral igual que el titulo de portada: "carteras" en granate */
 html body .site .logo b em:not(#z):not(#z):not(#z):not(#z):not(#z) { font-style: normal !important; color: transparent !important; -webkit-text-fill-color: transparent !important; background-image: linear-gradient(90deg, #a3263c, #851a2e 55%, #4e0f1c) !important; background-color: transparent !important; -webkit-background-clip: text !important; background-clip: text !important; }
 html body .site .logo b:not(#z):not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !important; letter-spacing: -.025em !important; }
+
+/* Portada: rayitas decorativas tambien a la izquierda (espejo de las de la derecha) */
+#app header.hero.hero.hnew .hdeco.hdeco2 { right: auto; left: 0; top: auto; bottom: 0; width: 32%; height: 70%; }
+@media (max-width: 640px) { #app header.hero.hero.hnew .hdeco.hdeco2 { display: none !important; } }
