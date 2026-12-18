@@ -109,13 +109,13 @@ window.MACRO = {
   {
    "id": "fed",
    "g": "tip",
-   "n": "Tipos Fed (punto medio del rango 4,00% a 4,25%)",
+   "n": "Tipos Fed (rango objetivo)",
    "u": "%",
    "v": 4.125,
    "d": "9 dic 2026",
    "dec": 2,
    "short": "Tipos Fed",
-   "vt": "3,75% a 4,00%"
+   "vt": "4,00% a 4,25%"
   },
   {
    "id": "estr",

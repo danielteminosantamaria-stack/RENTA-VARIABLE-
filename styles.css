@@ -3237,3 +3237,6 @@ html.dark .site .logo .lmark path { stroke: #fff !important; }
 .amp-mas { margin: 0 0 10px; font-size: 12.5px; }
 .amp-mas summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
 .amp-mas p { margin: 8px 0 0; }
+
+/* iconos de sectores en el rojo de la web */
+main .nsec .nsr .nsn .nsi,html.dark main .nsec .nsr .nsn .nsi{background:#851a2e!important;color:#fff!important;--c:#851a2e!important}
