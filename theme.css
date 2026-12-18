@@ -1639,3 +1639,8 @@ body.xp-lock #app .xp-full, body.xp-lock #app .xp-full * { visibility: visible; 
 .rk h3.rk-ex { font-size: 14px; font-weight: 600; margin: 0 0 6px; color: #111114; }
 .rk .rk-box + .rk-box { margin-top: 14px; }
 .rk p.rk-res { margin: 0 0 4px; font-size: 13px; color: #3a3a42; }
+
+/* Macro: tarjetas mas resumidas */
+#app .mk .mkc { padding-bottom: 14px; }
+#app .mk .mkq p { font-size: 13.5px; line-height: 1.5; margin: 4px 0 0; }
+#app .mk .mkq h4 { margin-bottom: 2px; }
