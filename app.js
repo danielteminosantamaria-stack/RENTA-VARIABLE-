@@ -4315,8 +4315,8 @@
     XLV: '<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/><path d="M12 9v5M9.5 11.5h5"/>',
     XLK: '<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>'
   };
-  var SECC = { XLB: "#b7791f", XLRE: "#6d5bd0", XLC: "#9a949e", XLI: "#5b6b7b", XLE: "#b7791f", XLF: "#111114", XLU: "#b7791f", XLP: "#1f7a4d", XLY: "#111114", XLV: "#111114", XLK: "#0b4fb3" };
-  function secIcon(n) { var m = /\(([A-Z]+)\)/.exec(n || ""), p = m && SECI[m[1]]; return p ? '<span class="nsi" style="--c:' + (SECC[m[1]] || "#5b6b7b") + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg></span>" : ""; }
+  var SECC = { XLB: "#8a5a2b", XLRE: "#6d5bd0", XLC: "#7a3fb0", XLI: "#4a5a6a", XLE: "#d0620f", XLF: "#0f6b57", XLU: "#c58a12", XLP: "#1f7a4d", XLY: "#c2185b", XLV: "#c0262d", XLK: "#0b4fb3" };
+  function secIcon(n) { var m = /\(([A-Z]+)\)/.exec(n || ""), p = m && SECI[m[1]]; return p ? '<span class="nsi" style="--c:' + (SECC[m[1]] || "#5b6b7b") + ";background:" + (SECC[m[1]] || "#5b6b7b") + " !important;border-color:" + (SECC[m[1]] || "#5b6b7b") + " !important;color:#fff !important" + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg></span>" : ""; }
   var secRows = null, secMx = 1;
   function secPn(t) { var n = parseFloat(String(t).replace("%", "").replace("+", "").replace(",", ".")); return isNaN(n) ? null : n; }
   function secPcs(t) { var n = secPn(t); return n === null ? esc(t) : '<span class="' + (n < 0 ? "dn" : "up") + '">' + esc(t) + "</span>"; }
