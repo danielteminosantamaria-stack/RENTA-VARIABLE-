@@ -4422,14 +4422,6 @@
     function kp(l, v, sub, tone) { return '<div class="kpi kq' + (tone ? " t-" + tone : "") + '"><small>' + esc(l) + "</small><span>" + v + "</span>" + (sub ? '<em class="ksub">' + sub + "</em>" : "") + "</div>"; }
     function fk(f) { return f ? kp("Futuro VIX " + esc(f.n || ""), n2(f.v), (isNum(f.d5) ? "5 sesiones " + sg(f.d5, 1) : "") + (isNum(f.d10) ? " · 10 sesiones " + sg(f.d10, 1) : ""), isNum(f.d5) ? (f.d5 < 0 ? "ok" : "mal") : "") : ""; }
     var pos = V.regimen === "positiva";
-    h += '<div class="kpis kp8">' +
-      kp("S&P 500", n2(V.spot), sg(V.chg) + "% frente al cierre" + (isNum(V.cierre) ? " (" + n2(V.cierre) + ")" : ""), V.chg < 0 ? "mal" : "ok") +
-      kp("VIX", n2(V.vix), V.vixchg != null ? sg(V.vixchg) + "% frente al cierre previo" : "", V.vixchg > 0 ? "mal" : "ok") +
-      fk(fv[0]) + fk(fv[1]) +
-      kp("Movimiento implícito", isNum(mv.pts) ? "±" + n0(mv.pts) : "n.d.", isNum(mv.lo) ? "Rango " + n0(mv.lo) + " a " + n0(mv.hi) : "") +
-      kp("G-Flip", n0(V.gflip), V.regimen ? "Gamma " + esc(V.regimen) + (pos ? " (SPX por encima)" : " (SPX por debajo)") : "", V.regimen ? (pos ? "ok" : "mal") : "") +
-      kp("Call Wall", n0(V.callwall), "Primera resistencia") +
-      kp("Put Wall", n0(V.putwall), "Primer soporte") + "</div>";
     // mapa de niveles (visual: zonas de gamma, pastillas, distancias al SPX)
     var mapa = "", L = (V.niveles || []).filter(function (x) { return isNum(x.v); });
     if (L.length) {
