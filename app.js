@@ -2914,9 +2914,12 @@
     { k: "sec", n: "RV sectorial y temática", g: "Renta variable", d: "Tecnología, salud, industria, recursos" }
   ];
   var BPROF = {
+    conservadormas: { n: "Conservador+", rv: [0, 10], r: { corto: [20, 40], corp: [55, 80], hy: [0, 10], eur: [0, 0], usa: [0, 0], glob: [0, 0], em: [0, 0], sec: [0, 0] }, w: { corto: 30, corp: 70, hy: 0, eur: 0, usa: 0, glob: 0, em: 0, sec: 0 } },
     conservador: { n: "Conservador", rv: [15, 30], r: { corto: [15, 40], corp: [20, 45], hy: [0, 10], eur: [0, 10], usa: [0, 10], glob: [5, 20], em: [0, 5], sec: [0, 5] }, w: { corto: 25, corp: 40, hy: 5, eur: 5, usa: 5, glob: 20, em: 0, sec: 0 } },
     moderado: { n: "Moderado", rv: [35, 55], r: { corto: [5, 20], corp: [15, 30], hy: [0, 10], eur: [5, 15], usa: [5, 20], glob: [10, 25], em: [0, 10], sec: [0, 10] }, w: { corto: 15, corp: 30, hy: 5, eur: 10, usa: 10, glob: 20, em: 5, sec: 5 } },
-    dinamico: { n: "Dinámico", rv: [65, 90], r: { corto: [0, 10], corp: [5, 15], hy: [0, 10], eur: [5, 20], usa: [10, 25], glob: [15, 35], em: [0, 15], sec: [0, 15] }, w: { corto: 5, corp: 10, hy: 5, alt: 0, eur: 15, usa: 20, glob: 30, em: 10, sec: 5 } }
+    equilibrado: { n: "Equilibrado", rv: [55, 70], r: { corto: [0, 10], corp: [25, 50], hy: [0, 10], eur: [5, 15], usa: [5, 15], glob: [15, 30], em: [0, 10], sec: [0, 15] }, w: { corto: 0, corp: 40, hy: 0, eur: 10, usa: 8, glob: 22, em: 7, sec: 13 } },
+    dinamico: { n: "Agresivo", rv: [70, 90], r: { corto: [0, 10], corp: [5, 15], hy: [0, 10], eur: [5, 20], usa: [10, 25], glob: [15, 35], em: [0, 15], sec: [0, 15] }, w: { corto: 5, corp: 10, hy: 5, alt: 0, eur: 15, usa: 20, glob: 30, em: 10, sec: 5 } },
+    agresivomas: { n: "Agresivo+", rv: [90, 100], r: { corto: [0, 0], corp: [0, 0], hy: [0, 0], eur: [5, 20], usa: [5, 25], glob: [20, 45], em: [0, 15], sec: [0, 30] }, w: { corto: 0, corp: 0, hy: 0, eur: 14, usa: 14, glob: 38, em: 10, sec: 24 } }
   };
   var RVB = ["eur", "usa", "glob", "em", "sec"];
   function bucketOf(f) {
@@ -3584,7 +3587,7 @@
     var sorted = L.slice().sort(function (x, y) { return y.w - x.w; }), top3 = sorted.slice(0, 3).reduce(function (s, l) { return s + l.w; }, 0);
     var noData = L.filter(function (l) { return !l.id; }), idxs = info.filter(function (o) { return o.f && o.f.idx; });
     var mf = maxFunds(tot), implied = rvw < 30 ? "conservador" : rvw <= 60 ? "moderado" : "dinámico";
-    var volCap = { conservador: 6, moderado: 11, dinamico: 16 }[gc.profile];
+    var volCap = { conservadormas: 3, conservador: 6, moderado: 11, equilibrado: 14, dinamico: 18, agresivomas: 22 }[gc.profile];
 
     var h = '<div class="kpis" style="margin-top:26px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">' + kpi("Importe total", nf(tot, 0) + " €", true) + kpi("Rentabilidad del año", ret(a.y), true) + kpi("Rentabilidad 1 año", ret(a.y1)) + kpi("Volatilidad 1 año", pct(a.v, false, 1)) + kpi("Sharpe 1 año", dec(a.s)) + "</div>" +
       '<p class="note">Medias ponderadas con datos de los fondos' + (cov < 0.999 ? " (" + nf(cov * 100, 0) + "% del importe tiene datos)" : "") + ". La volatilidad no tiene en cuenta las correlaciones. Rentabilidad pasada, no garantiza resultados futuros.</p>";
