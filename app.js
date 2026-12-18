@@ -254,8 +254,9 @@
     app.innerHTML =
       heroHtml() + searchHtml() + quickHtml() +
       '<h2 class="sec">Movimientos de la semana</h2><div class="movers">' + moversPanel("rf") + moversPanel("rv") + "</div>" +
-      '<div class="tops">' + topList("rf") + topList("rv") + "</div>" + wkNote() +
+      '<div class="tops">' + topList("rf") + topList("rv") + "</div>" + wkNote() + sectoresHtml(true) +
       footer("rf");
+    sectoresBind();
     var q = document.getElementById("q"), res = document.getElementById("res");
     q.addEventListener("input", function () {
       var v = q.value.trim();
@@ -4123,9 +4124,7 @@
         }).join("") + "</tbody></table></div></details>";
     });
     if (ESS2.f) { var mapH = h.slice(mapStart, tabStart), tabH = h.slice(tabStart); h = h.slice(0, mapStart) + tabH + mapH; }
-    h += sectoresHtml();
     app.innerHTML = h + footer("rv");
-    sectoresBind();
     Array.prototype.forEach.call(document.querySelectorAll("details.es2grp"), function (d) { d.addEventListener("toggle", function () { ESS2.open = ESS2.open || {}; ESS2.open[d.getAttribute("data-g")] = d.open; }); });
     Array.prototype.forEach.call(document.querySelectorAll(".smm"), function (b) { b.addEventListener("click", function () { ESS2.m = b.getAttribute("data-m"); viewEstado(); }); });
     var smEl = document.getElementById("smap");
@@ -4327,13 +4326,14 @@
       return '<div class="nsr"><span class="nsn">' + secIcon(r[0]) + "<span>" + esc(r[0].replace(/ \([A-Z]+\)$/, "")) + ' <small>' + esc((/\(([A-Z]+)\)/.exec(r[0]) || [])[1] || "") + "</small></span></span>" + '<span class="nsb"><i class="' + (n < 0 ? "dn" : "up") + '" style="' + (n < 0 ? "right:50%" : "left:50%") + ";width:" + w.toFixed(1) + '%"></i></span><b>' + secPcs(r[2]) + '</b><em>' + secPcs(r[3]) + "</em></div>";
     }).join("");
   }
-  function sectoresHtml() {
+  function sectoresHtml(home) {
     var N = window.NOTA || {}, a = N.actual || {}, u = a.usa || {}, rows = u.sectores, h = "";
     if (!rows || !rows.length) return "";
-    if (u.sesion) h += '<p class="sub" style="margin-top:18px">Sesión americana del ' + esc(u.sesion) + " (vía ETF).</p>";
+    if (home) h += '<h2 class="sec">Sectores</h2>';
+    if (u.sesion) h += '<p class="sub" style="margin-top:' + (home ? 0 : 18) + 'px">Sesión americana del ' + esc(u.sesion) + " (vía ETF).</p>";
     var mx = Math.max.apply(null, rows.map(function (r) { return Math.abs(secPn(r[2]) || 0); }).concat([0.5]));
     secRows = rows; secMx = mx;
-    return h + '<h3 class="es-cat">Sectores</h3><div class="nsec"><div class="nsh"><span></span><span></span><b class="nss" data-k="2" role="button" tabindex="0" title="Ordenar por día">Día<i></i></b><em class="nss" data-k="3" role="button" tabindex="0" title="Ordenar por año">Año<i></i></em></div><div class="nsrows">' + secRowsHtml(rows, mx) + "</div></div>";
+    return h + (home ? "" : '<h3 class="es-cat">Sectores</h3>') + '<div class="nsec"><div class="nsh"><span></span><span></span><b class="nss" data-k="2" role="button" tabindex="0" title="Ordenar por día">Día<i></i></b><em class="nss" data-k="3" role="button" tabindex="0" title="Ordenar por año">Año<i></i></em></div><div class="nsrows">' + secRowsHtml(rows, mx) + "</div></div>";
   }
   function sectoresBind() {
     var box = app.querySelector(".nsec"); if (!box || !secRows) return;

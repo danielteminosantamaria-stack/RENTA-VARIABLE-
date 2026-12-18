@@ -3240,3 +3240,7 @@ html.dark .site .logo .lmark path { stroke: #fff !important; }
 
 /* iconos de sectores en el rojo de la web */
 main .nsec .nsr .nsn .nsi,html.dark main .nsec .nsr .nsn .nsi{background:#851a2e!important;color:#fff!important;--c:#851a2e!important}
+
+/* Sectores: icono circular, mismo estilo que el logo de los fondos */
+html body main .nsec .nsr .nsn .nsi, html.dark body main .nsec .nsr .nsn .nsi { width: 34px !important; height: 34px !important; border-radius: 50% !important; background: #fff !important; color: #851a2e !important; border: 1px solid rgba(10,10,10,.16) !important; box-shadow: none !important; padding: 0 !important; display: grid; place-items: center; --c: #851a2e !important; }
+html body main .nsec .nsr .nsn .nsi svg { width: 18px !important; height: 18px !important; }
