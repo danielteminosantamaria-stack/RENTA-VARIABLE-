@@ -3260,3 +3260,5 @@ html body main .sub.sesus { font-size: 13px; margin-bottom: 8px; }
 html body main .nsec { padding: 8px 18px !important; border-radius: 14px !important; }
 @media (max-width: 760px) { html body main .nsec .nsr { height: auto; min-height: 36px; padding: 4px 0 !important; } html body main .nsec { padding: 6px 14px !important; } }
 html body main .nsec .nsr .nsn .nsi svg { width: 13px !important; height: 13px !important; stroke-width: 2; }
+html body main .nsec .nsb { height: 6px; border-radius: 2px; }
+html body main .nsec .nsb i { border-radius: 3px; }
