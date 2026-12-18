@@ -4436,10 +4436,14 @@
       var GF = isNum(V.gflip) ? V.gflip : (L.filter(function (x) { return x.t === "flip"; })[0] || {}).v;
       if (isNum(GF)) {
         var yg = Y(GF);
-        svg += '<rect x="' + X1 + '" y="4" width="' + (X2 - X1) + '" height="' + (yg - 4).toFixed(1) + '" rx="4" fill="#12803f" opacity=".07"/>' +
-          '<rect x="' + X1 + '" y="' + yg.toFixed(1) + '" width="' + (X2 - X1) + '" height="' + (H - 4 - yg).toFixed(1) + '" rx="4" fill="#111114" opacity=".05"/>' +
-          '<text x="' + (X2 - 8) + '" y="18" text-anchor="end" font-size="9.5" letter-spacing="1" fill="#12803f">GAMMA POSITIVA</text>' +
-          '<text x="' + (X2 - 8) + '" y="' + (H - 10) + '" text-anchor="end" font-size="9.5" letter-spacing="1" fill="#6e6a76">GAMMA NEGATIVA</text>';
+        svg += '<rect x="' + X1 + '" y="4" width="' + (X2 - X1) + '" height="' + (yg - 4).toFixed(1) + '" rx="4" fill="#12803f" opacity=".20"/>' +
+          '<rect x="' + X1 + '" y="' + yg.toFixed(1) + '" width="' + (X2 - X1) + '" height="' + (H - 4 - yg).toFixed(1) + '" rx="4" fill="#b3261e" opacity=".14"/>' +
+          '<rect x="' + (X2 - 168) + '" y="10" width="160" height="22" rx="11" fill="#12803f"/>' +
+          '<text x="' + (X2 - 88) + '" y="25" text-anchor="middle" font-size="11" textLength="132" lengthAdjust="spacingAndGlyphs" fill="#fff">GAMMA POSITIVA</text>' +
+          '<text x="' + (X2 - 8) + '" y="48" text-anchor="end" font-size="10.5" textLength="130" lengthAdjust="spacingAndGlyphs" fill="#12803f">movimientos amortiguados</text>' +
+          '<rect x="' + (X2 - 168) + '" y="' + (H - 32) + '" width="160" height="22" rx="11" fill="#b3261e"/>' +
+          '<text x="' + (X2 - 88) + '" y="' + (H - 17) + '" text-anchor="middle" font-size="11" textLength="132" lengthAdjust="spacingAndGlyphs" fill="#fff">GAMMA NEGATIVA</text>' +
+          '<text x="' + (X2 - 8) + '" y="' + (H - 40) + '" text-anchor="end" font-size="10.5" textLength="124" lengthAdjust="spacingAndGlyphs" fill="#b3261e">movimientos amplificados</text>';
       }
       if (isNum(mv.lo)) {
         var yh = Y(mv.hi), yl = Y(mv.lo);
@@ -4460,7 +4464,7 @@
           '<text x="' + (X2 + 14) + '" y="' + (ty + 4.5).toFixed(1) + '" font-size="13" font-weight="600" fill="' + c + '">' + n0(x.v) + "</text>" +
           (spot ? "" : '<text x="' + (X2 + 70) + '" y="' + (ty + 4.5).toFixed(1) + '" font-size="12" fill="#6e6a76">' + (d > 0 ? "+" : "−") + nf(Math.abs(d), 0) + " pts</text>");
       });
-      var lg = '<div class="vleg"><span><i style="background:#851a2e"></i>Resistencias</span><span><i style="background:#111114"></i>Soportes</span><span><i style="background:#b7791f"></i>Flip de gamma</span><span><i style="background:#851a2e;opacity:.3"></i>Rango implícito</span></div>' +
+      var lg = '<div class="vleg"><span><i style="background:#851a2e"></i>Resistencias</span><span><i style="background:#111114"></i>Soportes</span><span><i style="background:#b7791f"></i>Flip de gamma</span><span><i style="background:#851a2e;opacity:.3"></i>Rango implícito</span><span><i style="background:#12803f;opacity:.5"></i>Gamma positiva</span><span><i style="background:#b3261e;opacity:.5"></i>Gamma negativa</span></div>' +
         '<p class="vcap">Distancia en puntos respecto al SPX. Por debajo del G-Flip los movimientos tienden a amplificarse (gamma negativa); por encima, a amortiguarse (gamma positiva).</p>';
       mapa = '<section class="block"><h3>Mapa de niveles</h3><div class="vmapw">' + svg + "</svg></div>" + lg + "</section>";
     }
