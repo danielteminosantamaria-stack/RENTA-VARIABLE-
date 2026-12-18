@@ -1636,3 +1636,6 @@ body.xp-lock #app .xp-full, body.xp-lock #app .xp-full * { visibility: visible; 
 #app #mdd .block svg { max-height: 190px !important; }
 #app #mdd .grid2 > :nth-child(3) svg { max-width: 520px !important; margin: 0 auto !important; }
 #app #mdd .md-dt { margin: 0 0 12px !important; }
+.rk h3.rk-ex { font-size: 14px; font-weight: 600; margin: 0 0 6px; color: #111114; }
+.rk .rk-box + .rk-box { margin-top: 14px; }
+.rk p.rk-res { margin: 0 0 4px; font-size: 13px; color: #3a3a42; }
