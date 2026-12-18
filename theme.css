@@ -1644,3 +1644,5 @@ body.xp-lock #app .xp-full, body.xp-lock #app .xp-full * { visibility: visible; 
 #app .mk .mkc { padding-bottom: 14px; }
 #app .mk .mkq p { font-size: 13.5px; line-height: 1.5; margin: 4px 0 0; }
 #app .mk .mkq h4 { margin-bottom: 2px; }
+html body #app .md-fold button:not(#z):not(#z) { display: inline-flex; align-items: center; gap: 10px; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; font: inherit !important; font-size: inherit !important; color: inherit !important; cursor: pointer; outline: none; }
+html body #app .md-fold button:focus-visible { outline: 2px solid #851a2e; outline-offset: 4px; border-radius: 4px !important; }
