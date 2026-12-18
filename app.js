@@ -2726,7 +2726,7 @@
     return '<section class="block rpf"><h3>Perfil de riesgo y rentabilidad</h3>' + leg + svg +
       '<p class="note">Con los datos históricos de los fondos de la cartera, a 3 años. La rentabilidad es la media anualizada ponderada por peso y el abanico se calcula con la volatilidad media ponderada, sin contar el efecto de la diversificación, así que el riesgo real de la cartera puede ser algo menor. Es una estimación histórica, no una previsión.</p></section>';
   }
-  function summary(p) {
+  function summary(p, noRisk) {
     var tot = sumW(p), n = p.lines.length;
     var y = wAvg(p, function (f) { return f.ret.ytd; }), y1 = wAvg(p, function (f) { return f.ret.y1; }),
       v = wAvg(p, function (f) { return f.vol[0]; }), s = wAvg(p, function (f) { return f.sharpe[0]; });
@@ -2757,9 +2757,9 @@
     var missing = p.lines.filter(function (l) { var f = byId(l.id); return !isNum(f.ret.y1) || !isNum(f.vol[0]); }).map(function (l) { return byId(l.id).n; });
     if (missing.length) ck.push(["warn", "Faltan datos de 1 año en: " + missing.join(", ") + ". Las medias usan solo los fondos con dato."]);
 
-    return h + analysisBlocks(p);
+    return h + analysisBlocks(p, noRisk);
   }
-  function analysisBlocks(p) {
+  function analysisBlocks(p, noRisk) {
     var h = "";
     h += '<div class="grid2">';
     // Composición
@@ -2784,7 +2784,7 @@
     if (yrs.length) {
       h += '<section class="block"><h3>Rentabilidad por año</h3>' + yearBars(yrs, 560, 250, 12, "Rentabilidad por año de la cartera") + '<p class="note">Cada año se calcula con los fondos que tienen dato ese año. * Año en curso.</p></section>';
     }
-    h += riskProfile(p);
+    if (!noRisk) h += riskProfile(p);
     // Métricas ponderadas
     var mw = [["Rentabilidad 3 años", "y3", true], ["Rentabilidad 5 años", "y5", true], ["Volatilidad 3 años", "vol3"], ["Sharpe 3 años", "sh3"], ["Sortino 1 año", "so1"], ["MAR 1 año", "mar1"]].map(function (x) {
       var m = metric(x[1]), a = wAvg(p, m.v);
@@ -3242,7 +3242,7 @@
         app.querySelector('[data-gt="' + g + '"]').textContent = nf(w, 0) + "%" + (bld.amount ? " · " + nf(bld.amount * w / 100, 0) + " €" : "");
       });
       drawLeft();
-      document.getElementById("bsum").innerHTML = n ? '<div class="fundpg">' + summary({ id: "tmp", name: bld.name, amount: bld.amount, lines: lines }) + "</div>" : "";
+      document.getElementById("bsum").innerHTML = n ? '<div class="fundpg">' + summary({ id: "tmp", name: bld.name, amount: bld.amount, lines: lines }, true) + "</div>" : "";
       document.getElementById("bfinal").innerHTML = n ? bldFinal(lines, bld.amount) : "";
     }
     function drawAll() { BUCKETS.forEach(drawBucket); drawTotals(); }
