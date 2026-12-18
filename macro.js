@@ -113,8 +113,6 @@ window.MACRO = {
    "u": "%",
    "v": 4.125,
    "d": "9 dic 2026",
-   "p": 3.875,
-   "pd": "28 oct 2026",
    "dec": 2,
    "short": "Tipos Fed",
    "vt": "3,75% a 4,00%"
