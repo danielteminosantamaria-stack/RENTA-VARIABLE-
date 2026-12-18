@@ -1580,6 +1580,8 @@ html body #app .ybw svg { max-height: none !important; }
 html body .site .logo b em:not(#z):not(#z):not(#z):not(#z):not(#z) { font-style: normal !important; color: transparent !important; -webkit-text-fill-color: transparent !important; background-image: linear-gradient(90deg, #a3263c, #851a2e 55%, #4e0f1c) !important; background-color: transparent !important; -webkit-background-clip: text !important; background-clip: text !important; }
 html body .site .logo b:not(#z):not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !important; letter-spacing: -.025em !important; }
 
-/* Portada: rayitas decorativas tambien a la izquierda (espejo de las de la derecha) */
-#app header.hero.hero.hnew .hdeco.hdeco2 { right: auto; left: 0; top: auto; bottom: 0; width: 32%; height: 70%; }
-@media (max-width: 640px) { #app header.hero.hero.hnew .hdeco.hdeco2 { display: none !important; } }
+/* Menu lateral: rayitas decorativas bajo "Gestion de carteras" (como las de la cabecera de la portada) */
+.sbar .logo { position: relative; }
+.sbar .logo::after { content: ""; position: absolute; left: -6px; right: -6px; bottom: -14px; height: 22px; pointer-events: none; opacity: .9;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23d9a0ab' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23851a2e' stop-opacity='.55'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 50 C50 46 90 38 140 40 S230 24 280 18 350 12 400 4' fill='none' stroke='url(%23g)' stroke-width='2.2'/%3E%3Cpath d='M0 57 C60 54 110 50 160 48 S250 40 300 36 360 28 400 22' fill='none' stroke='%23851a2e' stroke-opacity='.14' stroke-width='2'/%3E%3C/svg%3E") no-repeat center / 100% 100%; }
+@media (max-width: 900px) { .sbar .logo::after { display: none; } }
