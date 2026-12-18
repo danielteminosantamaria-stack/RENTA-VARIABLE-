@@ -4123,7 +4123,9 @@
         }).join("") + "</tbody></table></div></details>";
     });
     if (ESS2.f) { var mapH = h.slice(mapStart, tabStart), tabH = h.slice(tabStart); h = h.slice(0, mapStart) + tabH + mapH; }
+    h += sectoresHtml();
     app.innerHTML = h + footer("rv");
+    sectoresBind();
     Array.prototype.forEach.call(document.querySelectorAll("details.es2grp"), function (d) { d.addEventListener("toggle", function () { ESS2.open = ESS2.open || {}; ESS2.open[d.getAttribute("data-g")] = d.open; }); });
     Array.prototype.forEach.call(document.querySelectorAll(".smm"), function (b) { b.addEventListener("click", function () { ESS2.m = b.getAttribute("data-m"); viewEstado(); }); });
     var smEl = document.getElementById("smap");
@@ -4317,6 +4319,37 @@
   var SECC = { XLB: "#b7791f", XLRE: "#6d5bd0", XLC: "#9a949e", XLI: "#5b6b7b", XLE: "#b7791f", XLF: "#111114", XLU: "#b7791f", XLP: "#1f7a4d", XLY: "#111114", XLV: "#111114", XLK: "#0b4fb3" };
   function secIcon(n) { var m = /\(([A-Z]+)\)/.exec(n || ""), p = m && SECI[m[1]]; return p ? '<span class="nsi" style="--c:' + (SECC[m[1]] || "#5b6b7b") + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg></span>" : ""; }
   var secRows = null, secMx = 1;
+  function secPn(t) { var n = parseFloat(String(t).replace("%", "").replace("+", "").replace(",", ".")); return isNaN(n) ? null : n; }
+  function secPcs(t) { var n = secPn(t); return n === null ? esc(t) : '<span class="' + (n < 0 ? "dn" : "up") + '">' + esc(t) + "</span>"; }
+  function secRowsHtml(rows, mx) {
+    return rows.map(function (r) {
+      var n = secPn(r[2]) || 0, w = Math.abs(n) / mx * 50;
+      return '<div class="nsr"><span class="nsn">' + secIcon(r[0]) + "<span>" + esc(r[0].replace(/ \([A-Z]+\)$/, "")) + ' <small>' + esc((/\(([A-Z]+)\)/.exec(r[0]) || [])[1] || "") + "</small></span></span>" + '<span class="nsb"><i class="' + (n < 0 ? "dn" : "up") + '" style="' + (n < 0 ? "right:50%" : "left:50%") + ";width:" + w.toFixed(1) + '%"></i></span><b>' + secPcs(r[2]) + '</b><em>' + secPcs(r[3]) + "</em></div>";
+    }).join("");
+  }
+  function sectoresHtml() {
+    var N = window.NOTA || {}, a = N.actual || {}, u = a.usa || {}, rows = u.sectores, h = "";
+    if (!rows || !rows.length) return "";
+    if (u.sesion) h += '<p class="sub" style="margin-top:18px">Sesión americana del ' + esc(u.sesion) + " (vía ETF).</p>";
+    var mx = Math.max.apply(null, rows.map(function (r) { return Math.abs(secPn(r[2]) || 0); }).concat([0.5]));
+    secRows = rows; secMx = mx;
+    return h + '<h3 class="es-cat">Sectores</h3><div class="nsec"><div class="nsh"><span></span><span></span><b class="nss" data-k="2" role="button" tabindex="0" title="Ordenar por día">Día<i></i></b><em class="nss" data-k="3" role="button" tabindex="0" title="Ordenar por año">Año<i></i></em></div><div class="nsrows">' + secRowsHtml(rows, mx) + "</div></div>";
+  }
+  function sectoresBind() {
+    var box = app.querySelector(".nsec"); if (!box || !secRows) return;
+    var key = 2, dir = -1, rowsEl = box.querySelector(".nsrows");
+    function sortBy(k) {
+      if (k === key) dir = -dir; else { key = k; dir = -1; }
+      var rs = secRows.slice().sort(function (x, y) { var nx = secPn(x[k]), ny = secPn(y[k]); return dir * ((nx === null ? -Infinity : nx) - (ny === null ? -Infinity : ny)); });
+      rowsEl.innerHTML = secRowsHtml(rs, secMx);
+      [].forEach.call(box.querySelectorAll(".nss"), function (el) { el.setAttribute("aria-sort", +el.getAttribute("data-k") === key ? (dir < 0 ? "descending" : "ascending") : "none"); });
+    }
+    [].forEach.call(box.querySelectorAll(".nss"), function (el) {
+      el.addEventListener("click", function () { sortBy(+el.getAttribute("data-k")); });
+      el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sortBy(+el.getAttribute("data-k")); } });
+    });
+    box.querySelector('.nss[data-k="2"]').setAttribute("aria-sort", "descending");
+  }
   function viewNota() {
     setTitle("Macro");
     var N = window.NOTA || {}, a = N.actual;
@@ -4356,26 +4389,6 @@
     h += '<div class="ntbar"><button type="button" class="btn ghost" id="ntall">Abrir todos</button></div><div class="ntemas">';
     (a.temas || []).forEach(function (t, i) { h += '<article class="ntema"><details' + (i === 0 ? " open" : "") + '><summary><span class="nnum">' + (i + 1) + "</span><h2>" + esc(t.t) + '</h2><i class="nchev" aria-hidden="true"></i></summary><div class="nbody">' + parts(t.r) + "</div></details></article>"; });
     h += "</div>";
-    function pn(t) { var n = parseFloat(String(t).replace("%", "").replace("+", "").replace(",", ".")); return isNaN(n) ? null : n; }
-    function pcs(t) { var n = pn(t); return n === null ? esc(t) : '<span class="' + (n < 0 ? "dn" : "up") + '">' + esc(t) + "</span>"; }
-    function tbl(title, rows, bars) {
-      if (!rows || !rows.length) return "";
-      var mx = Math.max.apply(null, rows.map(function (r) { return Math.abs(pn(r[2]) || 0); }).concat([0.5]));
-      if (!bars) return '<h3 class="es-cat">' + esc(title) + '</h3><div class="ntiles">' + rows.map(function (r) {
-        var n = pn(r[2]); return '<div class="ntile ' + (n < 0 ? "dn" : "up") + '"><span>' + esc(r[0]) + "</span><b>" + esc(r[1]) + "</b><em>" + pcs(r[2]) + ' <small>día</small></em><small class="yy">' + pcs(r[3]) + " en el año</small></div>";
-      }).join("") + "</div>";
-      secRows = rows; secMx = mx;
-      return '<h3 class="es-cat">' + esc(title) + '</h3><div class="nsec"><div class="nsh"><span></span><span></span><b class="nss" data-k="2" role="button" tabindex="0" title="Ordenar por día">Día<i></i></b><em class="nss" data-k="3" role="button" tabindex="0" title="Ordenar por año">Año<i></i></em></div><div class="nsrows">' + secRowsHtml(rows, mx) + "</div></div>";
-    }
-    function secRowsHtml(rows, mx) {
-      return rows.map(function (r) {
-        var n = pn(r[2]) || 0, w = Math.abs(n) / mx * 50;
-        return '<div class="nsr"><span class="nsn">' + secIcon(r[0]) + "<span>" + esc(r[0].replace(/ \([A-Z]+\)$/, "")) + ' <small>' + esc((/\(([A-Z]+)\)/.exec(r[0]) || [])[1] || "") + "</small></span></span>" + '<span class="nsb"><i class="' + (n < 0 ? "dn" : "up") + '" style="' + (n < 0 ? "right:50%" : "left:50%") + ";width:" + w.toFixed(1) + '%"></i></span><b>' + pcs(r[2]) + '</b><em>' + pcs(r[3]) + "</em></div>";
-      }).join("");
-    }
-    var u = a.usa || {};
-    if (u.sesion) h += '<p class="sub" style="margin-top:18px">Sesión americana del ' + esc(u.sesion) + " (vía ETF).</p>";
-    h += tbl("Sectores", u.sectores, true);
     if (false && (a.ibex || []).length) h += '<div class="box" style="margin-top:14px;padding:16px 18px"><h2 style="margin:0 0 8px;font-size:1.05rem">Apuntes del Ibex 35</h2>' + a.ibex.map(function (x) { return '<div class="agrow"><span>' + esc(x) + "</span></div>"; }).join("") + "</div>";
     if (false) {
       h += '<h3 class="es-cat">Días anteriores</h3>' + N.historial.map(function (d) {
@@ -4394,22 +4407,6 @@
       bt.addEventListener("click", function () { var all = ds.every(function (d) { return d.open; }); ds.forEach(function (d) { d.open = !all; }); upd(); });
     })();
     if (/macro/.test(location.hash) || window.__goMacro) { window.__goMacro = false; var mm = document.getElementById("macro"); if (mm) mm.scrollIntoView(); }
-    (function () {
-      var box = app.querySelector(".nsec"); if (!box || !secRows) return;
-      var key = 2, dir = -1, rowsEl = box.querySelector(".nsrows");
-      function num(t) { var n = parseFloat(String(t).replace("%", "").replace("+", "").replace(",", ".")); return isNaN(n) ? -Infinity : n; }
-      function sortBy(k) {
-        if (k === key) dir = -dir; else { key = k; dir = -1; }
-        var rs = secRows.slice().sort(function (x, y) { return dir * (num(x[k]) - num(y[k])); });
-        rowsEl.innerHTML = secRowsHtml(rs, secMx);
-        [].forEach.call(box.querySelectorAll(".nss"), function (el) { el.setAttribute("aria-sort", +el.getAttribute("data-k") === key ? (dir < 0 ? "descending" : "ascending") : "none"); });
-      }
-      [].forEach.call(box.querySelectorAll(".nss"), function (el) {
-        el.addEventListener("click", function () { sortBy(+el.getAttribute("data-k")); });
-        el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sortBy(+el.getAttribute("data-k")); } });
-      });
-      box.querySelector('.nss[data-k="2"]').setAttribute("aria-sort", "descending");
-    })();
   }
 
   // ---------- Volatilidad (SPX, diario) ----------
