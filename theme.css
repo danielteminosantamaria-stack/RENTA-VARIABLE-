@@ -1599,3 +1599,9 @@ html body #app .bstep i:not(#z):not(#z):not(#z):not(#z) { width: 26px !important
   background: radial-gradient(120% 120% at 28% 18%, #c0445a 0%, #8f1f33 38%, #5a1020 72%, #3a0a15 100%) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 -2px 3px rgba(0,0,0,.28), 0 0 0 3px rgba(133,26,46,.12), 0 3px 8px -2px rgba(78,15,28,.45) !important; text-shadow: 0 1px 1px rgba(0,0,0,.3); }
 html body #app .bstep i:not(#z):not(#z):not(#z):not(#z):not(#z) { width: 20px !important; height: 20px !important; font-size: 11px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 2px rgba(0,0,0,.25), 0 0 0 2px rgba(133,26,46,.10), 0 2px 5px -2px rgba(78,15,28,.4) !important; }
+
+/* Pantalla completa: solo el panel ampliado, sin menu ni resto de contenido */
+body.xp-lock .sbar, body.xp-lock .site, body.xp-lock footer, body.xp-lock .foot { visibility: hidden !important; }
+body.xp-lock #app > *:not(:has(.xp-full)):not(.xp-full) { visibility: hidden !important; }
+body.xp-lock #app .xp-full, body.xp-lock #app .xp-full * { visibility: visible; }
+.xp-nt { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
