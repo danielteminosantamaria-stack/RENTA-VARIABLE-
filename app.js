@@ -4412,11 +4412,11 @@
     if (/macro/.test(location.hash) || window.__goMacro) { window.__goMacro = false; var mm = document.getElementById("macro"); if (mm) mm.scrollIntoView(); }
   }
 
-  // ---------- Volatilidad (SPX, diario) ----------
+  // ---------- Volatilidad (SPX, semanal) ----------
   function viewVolat() {
     setTitle("Volatilidad");
     var V = window.VOLAT || null, top = '<div class="topbar"><a href="#/">← Inicio</a></div>';
-    if (!V || !isNum(V.spot)) { app.innerHTML = top + '<header class="phero"><h1>Volatilidad</h1><p class="sub">Informe diario de volatilidad del S&amp;P 500.</p></header><div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay informe publicado. Aparecerá tras la próxima ejecución diaria (días laborables, a primera hora).</div>' + footer("rv"); return; }
+    if (!V || !isNum(V.spot)) { app.innerHTML = top + '<header class="phero"><h1>Volatilidad</h1><p class="sub">Informe semanal de volatilidad del S&amp;P 500.</p></header><div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay informe publicado. Aparecerá tras la próxima ejecución semanal (sábados por la mañana).</div>' + footer("rv"); return; }
     function n0(v) { return isNum(v) ? nf(v, 0) : "n.d."; }
     function n2(v) { return isNum(v) ? nf(v, 2) : "n.d."; }
     function sg(v, d) { return isNum(v) ? (v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v), d == null ? 2 : d) : "n.d."; }
@@ -4425,6 +4425,14 @@
     function kp(l, v, sub, tone) { return '<div class="kpi kq' + (tone ? " t-" + tone : "") + '"><small>' + esc(l) + "</small><span>" + v + "</span>" + (sub ? '<em class="ksub">' + sub + "</em>" : "") + "</div>"; }
     function fk(f) { return f ? kp("Futuro VIX " + esc(f.n || ""), n2(f.v), (isNum(f.d5) ? "5 sesiones " + sg(f.d5, 1) : "") + (isNum(f.d10) ? " · 10 sesiones " + sg(f.d10, 1) : ""), isNum(f.d5) ? (f.d5 < 0 ? "ok" : "mal") : "") : ""; }
     var pos = V.regimen === "positiva";
+    var cards = '<div class="kpis vkp">' +
+      kp("S&P 500", n0(V.spot), isNum(V.chg) ? sg(V.chg, 1).replace(".", ",") + "%" : "", isNum(V.chg) ? (V.chg >= 0 ? "ok" : "mal") : "") +
+      (isNum(V.vix) ? kp("VIX", n2(V.vix), isNum(V.vixchg) ? sg(V.vixchg, 0) + "%" : "", isNum(V.vixchg) ? (V.vixchg <= 0 ? "ok" : "mal") : "") : "") +
+      (isNum(V.vvix) ? kp("VVIX", n2(V.vvix), "") : "") +
+      (isNum(mv.pts) ? kp("Impl. semanal", "±" + n0(mv.pts), n0(mv.lo) + " a " + n0(mv.hi)) : "") +
+      (isNum(V.gflip) ? kp("G-Flip", n0(V.gflip), V.regimen ? "Gamma " + esc(V.regimen) : "") : "") +
+      (isNum(V.callwall) ? kp("Call Wall", n0(V.callwall), "Resistencia") : "") +
+      (isNum(V.putwall) ? kp("Put Wall", n0(V.putwall), "Soporte") : "") + "</div>";
     // mapa de niveles (visual: zonas de gamma, pastillas, distancias al SPX)
     var mapa = "", L = (V.niveles || []).filter(function (x) { return isNum(x.v); });
     if (L.length) {
@@ -4529,7 +4537,9 @@
       ["Gamma y flip", /^(?!Por (arriba|abajo))(?=.*(gamma|G-Flip|Flip))/], ["Resistencias", /^Por arriba|resistencia|Call Wall/i], ["Soportes", /^Por abajo|soporte|Put Wall/i], ["Movimiento esperado", /straddle|movimiento|rango impl/i]];
     var VR2 = [["Escenario bajista", /^Si .*\b(pierde|pierda|cae|rompe|rompa|perfora)/i], ["Escenario alcista", /^Si .*\b(recupera|recupere|supera|supere|sube|mantiene)/i]];
     if (V.sintesis) txt += '<section class="block"><h3>En síntesis</h3>' + vRows(vSent(V.sintesis), VR1, "Cierre y apertura", ["Cierre y apertura", "Catalizador del día", "Volatilidad", "Movimiento esperado", "Gamma y flip", "Resistencias", "Soportes"]) + "</section>";
+    if (V.lecturas && V.lecturas.length) txt += '<section class="block" style="margin-top:22px"><h3>Lecturas clave</h3><div class="vrows">' + V.lecturas.map(function (x) { return '<div class="vrow"><span class="vrl">' + esc(x.k || "") + "</span><ul><li>" + esc(x.v || "") + "</li></ul></div>"; }).join("") + "</div></section>";
     if (V.conclusion) { var cs = vSent(V.conclusion); txt += '<section class="block" style="margin-top:22px"><h3>Conclusión</h3>' + vRows(cs, VR2, "Clave del día", ["Clave del día", "Escenario bajista", "Escenario alcista"]) + "</section>"; }
+    h += cards;
     if (mapa || txt) h += '<div class="grid2 vgrid">' + mapa + "<div>" + txt + "</div></div>";
     if (V.ref) h += '<details class="how"><summary>Referencia externa</summary><p class="note">' + esc(V.ref) + "</p></details>";
     h += '<p class="note">' + esc(V.notas || "Niveles de gamma y G-Flip calculados con interés abierto y gamma del mercado de opciones bajo la hipótesis estándar (mercado largo en calls y corto en puts). Son estimaciones propias y pueden diferir de las de otros proveedores.") + " Documento informativo y educativo, no constituye asesoramiento ni recomendación. Los derivados conllevan riesgo elevado.</p>";
