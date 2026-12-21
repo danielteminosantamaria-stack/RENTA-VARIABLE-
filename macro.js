@@ -2,12 +2,12 @@
    Cada variable: g grupo, n nombre, u unidad (% | pb | idx), v valor, d periodo del dato, p valor anterior, pd periodo anterior,
    ser = serie [[etiqueta, valor], ...] (se amplía cada día; con 3 o más puntos se dibuja la línea). */
 window.MACRO = {
- "fecha": "18/12/2026",
+ "fecha": "21/12/2026",
  "fuentes": "Eurostat, INE, BCE, Reserva Federal y LSEG, recogidos en la Nota diaria",
  "lecturas": {
   "inf": "En la zona euro los precios suben un 3,7% al año en noviembre y en EE.UU. un 3,7%, bastante por encima del objetivo del 2%.",
   "tip": "El BCE subió tipos hasta el 2,75% el 17 de diciembre. La Reserva Federal los tiene en el rango del 4,00% a 4,25%. El Banco de Inglaterra los mantuvo.",
-  "bon": "A 10 años, EE.UU. paga cerca del 4,90%, España el 3,66% y Alemania el 3,11%. La diferencia entre España y Alemania se mantiene contenida.",
+  "bon": "A 10 años, EE.UU. paga cerca del 5%, España el 3,72% y Alemania el 3,18%. La diferencia entre España y Alemania sigue contenida, en unos 54 puntos básicos.",
   "act": "La zona euro sigue creciendo, pero más despacio: su indicador PMI baja a 51,3 en diciembre. El paro en EE.UU. está en el 4,0%."
  },
  "vars": [
@@ -122,10 +122,10 @@ window.MACRO = {
    "g": "tip",
    "n": "Euríbor 12 meses",
    "u": "%",
-   "v": 3.306,
-   "d": "15 dic 2026",
-   "p": 3.303,
-   "pd": "8 dic 2026",
+   "v": 3.348,
+   "d": "18 dic 2026",
+   "p": 3.306,
+   "pd": "15 dic 2026",
    "dec": 2,
    "ser": [
     [
@@ -143,6 +143,10 @@ window.MACRO = {
     [
      "15 dic",
      3.306
+    ],
+    [
+     "18 dic",
+     3.348
     ]
    ]
   },
@@ -151,10 +155,10 @@ window.MACRO = {
    "g": "bon",
    "n": "Bono alemán a 10 años",
    "u": "%",
-   "v": 3.11,
-   "d": "16 dic 2026",
-   "p": 3.17,
-   "pd": "9 dic 2026, intradía",
+   "v": 3.18,
+   "d": "18 dic 2026",
+   "p": 3.11,
+   "pd": "16 dic 2026",
    "dec": 2,
    "short": "Bund 10 años",
    "ser": [
@@ -177,6 +181,10 @@ window.MACRO = {
     [
      "16 dic",
      3.11
+    ],
+    [
+     "18 dic",
+     3.18
     ]
    ]
   },
@@ -185,12 +193,12 @@ window.MACRO = {
    "g": "bon",
    "n": "Bono español a 10 años",
    "u": "%",
-   "v": 3.66,
-   "d": "16 dic 2026",
+   "v": 3.72,
+   "d": "18 dic 2026",
    "dec": 2,
    "short": "España 10 años",
-   "p": 3.72,
-   "pd": "9 dic 2026, intradía"
+   "p": 3.66,
+   "pd": "16 dic 2026"
   },
   {
    "id": "ust10",
@@ -242,10 +250,10 @@ window.MACRO = {
    "g": "bon",
    "n": "Prima de riesgo España frente a Alemania",
    "u": "pb",
-   "v": 55,
-   "d": "16 dic 2026",
+   "v": 54,
+   "d": "18 dic 2026",
    "p": 55,
-   "pd": "9 dic 2026, intradía",
+   "pd": "16 dic 2026",
    "dec": 0,
    "short": "Prima de riesgo España"
   },
@@ -272,22 +280,27 @@ window.MACRO = {
    "dec": 1
   }
  ],
- "expect": [],
+ "expect": [
+  {
+   "n": "Fed, subida el 27 ene",
+   "v": 80
+  }
+ ],
  "agenda": [
   {
-   "f": "18 dic",
-   "t": "Micron",
-   "s": "Presentó resultados el jueves tras el cierre; la reacción del sector de chips marca el tono de la sesión"
+   "f": "23 dic",
+   "t": "PCE de EE.UU. (noviembre)",
+   "s": "Se espera un subyacente de +0,2% mensual; Oxford Economics apunta a un 3,3% interanual."
   },
   {
-   "f": "7 feb",
-   "t": "Relevo en el BCE",
-   "s": "Lagarde deja el cargo y Pablo Hernández de Cos asume la presidencia el 8 de febrero"
+   "f": "23 dic",
+   "t": "PIB final de EE.UU. (T3)",
+   "s": "Previsión de 4,3% anualizado, según Trading Economics."
   },
   {
-   "f": "feb",
-   "t": "Banco de Inglaterra",
-   "s": "Mantuvo el 4,00% (5 a 4) y deja abierta una subida en febrero; el mercado le daba cerca de un 66%"
+   "f": "24 dic",
+   "t": "Nochebuena y Navidad",
+   "s": "Cierran Alemania, Italia y Suiza el 24 y todos los mercados el 25; poca liquidez."
   }
  ]
 };
