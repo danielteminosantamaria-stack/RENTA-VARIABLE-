@@ -143,8 +143,11 @@ def precio(s, divisa):
 
 
 def coma(s):
-    """'1.67%' -> '1,67%'"""
-    v = num(s)
+    """'1.67%' o '1,67%' -> '1,67%' (la coma del coste es decimal, no de miles)"""
+    t = str(s or "").replace("%", "").strip()
+    if "," in t:
+        t = t.replace(".", "").replace(",", ".")
+    v = num(t)
     return "" if v is None else f"{v:.2f}".replace(".", ",") + "%"
 
 
