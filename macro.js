@@ -2,12 +2,12 @@
    Cada variable: g grupo, n nombre, u unidad (% | pb | idx), v valor, d periodo del dato, p valor anterior, pd periodo anterior,
    ser = serie [[etiqueta, valor], ...] (se amplía cada día; con 3 o más puntos se dibuja la línea). */
 window.MACRO = {
- "fecha": "21/12/2026",
+ "fecha": "22/12/2026",
  "fuentes": "Eurostat, INE, BCE, Reserva Federal y LSEG, recogidos en la Nota diaria",
  "lecturas": {
   "inf": "En la zona euro los precios suben un 3,7% al año en noviembre y en EE.UU. un 3,7%, bastante por encima del objetivo del 2%.",
   "tip": "El BCE subió tipos hasta el 2,75% el 17 de diciembre. La Reserva Federal los tiene en el rango del 4,00% a 4,25%. El Banco de Inglaterra los mantuvo.",
-  "bon": "A 10 años, EE.UU. paga cerca del 5%, España el 3,72% y Alemania el 3,18%. La diferencia entre España y Alemania sigue contenida, en unos 54 puntos básicos.",
+  "bon": "A 10 años, EE.UU. vuelve a pagar algo más del 5%, España el 3,72% y Alemania el 3,18% (cierres del 18 de diciembre). La diferencia entre España y Alemania sigue contenida, en unos 54 puntos básicos.",
   "act": "La zona euro sigue creciendo, pero más despacio: su indicador PMI baja a 51,3 en diciembre. El paro en EE.UU. está en el 4,0%."
  },
  "vars": [
@@ -205,10 +205,10 @@ window.MACRO = {
    "g": "bon",
    "n": "Bono EE.UU. a 10 años",
    "u": "%",
-   "v": 4.9,
-   "d": "16 dic 2026",
-   "p": 4.94,
-   "pd": "9 dic 2026",
+   "v": 5.01,
+   "d": "21 dic 2026, cierre aproximado",
+   "p": 4.9,
+   "pd": "16 dic 2026",
    "dec": 2,
    "short": "EE.UU. 10 años",
    "ser": [
@@ -231,6 +231,10 @@ window.MACRO = {
     [
      "16 dic",
      4.9
+    ],
+    [
+     "21 dic",
+     5.01
     ]
    ]
   },
