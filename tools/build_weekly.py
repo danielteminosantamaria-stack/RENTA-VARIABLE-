@@ -24,9 +24,14 @@ def wk(d):
 
 
 def update(state, data, today):
-    """La foto semanal solo cambia cuando TODOS los fondos tienen el VL de cierre de la semana
-    (el del viernes, o el ultimo de la semana si ya empezo la siguiente), todos con la misma fecha."""
+    """Guarda, para cada fondo y cada semana, su ultimo valor liquidativo visto (el del viernes si ya
+    esta). Asi el VL del viernes no se pierde cuando llega el del lunes. La foto semanal de una semana
+    se publica cuando TODOS los fondos tienen su ultimo VL de esa semana con la misma fecha y esa fecha
+    es viernes (o la semana ya termino). Se publica la semana mas reciente que cumple la regla."""
     snap, pend = state["f"], state["p"]
+    for i, v in list(pend.items()):  # migra el formato antiguo {id: entrada} a {id: {semana: entrada}}
+        if isinstance(v, dict) and "d" in v:
+            pend[i] = {wk(dmy(v["d"])).isoformat(): v} if dmy(v["d"]) else {}
     ids = []
     for f in data["funds"]:
         d = dmy(f.get("nd"))
@@ -36,18 +41,23 @@ def update(state, data, today):
         i = f["id"]
         ids.append(i)
         e = {"d": f["nd"], "w1": r.get("w1"), "ytd": r.get("ytd")}
-        p = pend.get(i)
-        if p is None or d >= dmy(p["d"]):
-            pend[i] = e
+        weeks = pend.setdefault(i, {})
+        k = wk(d).isoformat()
+        if k not in weeks or d >= dmy(weeks[k]["d"]):
+            weeks[k] = e
+        for old in sorted(weeks)[:-3]:  # solo se conservan las 3 ultimas semanas
+            del weeks[old]
     if not ids:
         return state
-    ds = set(pend[i]["d"] for i in ids if i in pend)
-    if len(ds) != 1 or any(i not in pend for i in ids):
-        return state
-    d = dmy(next(iter(ds)))
-    if d.weekday() == 4 or wk(today) > wk(d):
-        for i in ids:
-            promote(snap, i, pend[i])
+    for k in sorted({k for i in ids for k in pend.get(i, {})}, reverse=True):
+        es = [pend.get(i, {}).get(k) for i in ids]
+        if any(e is None for e in es) or len({e["d"] for e in es}) != 1:
+            continue
+        d = dmy(es[0]["d"])
+        if d.weekday() == 4 or wk(today) > wk(d):
+            for i, e in zip(ids, es):
+                promote(snap, i, e)
+            break
     return state
 
 
