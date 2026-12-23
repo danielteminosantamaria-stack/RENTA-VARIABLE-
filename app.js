@@ -305,7 +305,10 @@
     P("vol1", "Vol. 1 año", "Riesgo", function (f) { return f.vol[0]; }, { u: "%", d: 1 }),
     P("vol3", "Vol. 3 años", "Riesgo", function (f) { return f.vol[1]; }, { u: "%", d: 1 }),
     P("vol5", "Vol. 5 años", "Riesgo", function (f) { return f.vol[2]; }, { u: "%", d: 1 }),
-    P("ddmax", "Caída máxima", "Riesgo", function (f) { return f.dd[4]; }, { u: "%", d: 1 }),
+    P("ddmax", "Caída máxima histórica", "Riesgo", function (f) { return f.dd[4]; }, { u: "%", d: 1 }),
+    P("dd1", "Caída máxima 1 año", "Riesgo", function (f) { return f.dd[0]; }, { u: "%", d: 1 }),
+    P("dd3", "Caída máxima 3 años", "Riesgo", function (f) { return f.dd[1]; }, { u: "%", d: 1 }),
+    P("dd5", "Caída máxima 5 años", "Riesgo", function (f) { return f.dd[2]; }, { u: "%", d: 1 }),
     P("worst1", "Peor mes 1 año", "Riesgo", function (f) { return f.worst && f.worst[0]; }, { u: "%", d: 1 }),
     P("worst3", "Peor mes 3 años", "Riesgo", function (f) { return f.worst && f.worst[1]; }, { u: "%", d: 1 }),
     P("worst5", "Peor mes 5 años", "Riesgo", function (f) { return f.worst && f.worst[2]; }, { u: "%", d: 1 }),
@@ -1002,11 +1005,16 @@
 
   // ---------- utilidades comunes de comparador y carteras ----------
   var BETTER = {
-    hi: "tir w1 m1 m3 m6 ytd y1 y3 y5 y10 rmed sh1 sh3 sh5 so1 so3 so5 mar1 mar3 mar5 alpha ddmax worst1 worst3 worst5 pos1 pos3 pos5".split(" "),
+    hi: "tir w1 m1 m3 m6 ytd y1 y3 y5 y10 rmed sh1 sh3 sh5 so1 so3 so5 mar1 mar3 mar5 alpha ddmax dd1 dd3 dd5 worst1 worst3 worst5 pos1 pos3 pos5".split(" "),
     lo: "vol1 vol3 vol5 neg1 neg3 neg5".split(" ")
   };
   var CMP_MAX = 4;
-  var CMP_HIDE = "so1 so3 so5 rmed sh5 mar5 worst1 pos1 neg1 neg3 neg5".split(" "); // métricas que no salen en el comparador
+  var CMP_HIDE = "ddmax so1 so3 so5 rmed sh5 mar5 worst1 pos1 neg1 neg3 neg5".split(" "); // métricas que no salen en el comparador
+  // Plazo común para la caída máxima: 3 años si todos los fondos lo tienen; si no, 1 año. Nunca se mezclan plazos distintos
+  function cmpDd(fs) {
+    var i = fs.every(function (f) { return f.dd && isNum(f.dd[1]); }) ? 1 : 0;
+    return { l: "Caída máxima " + (i ? "3 años" : "1 año"), v: function (f) { return f.dd && isNum(f.dd[i]) ? f.dd[i] : null; } };
+  }
   var CMP_MONTH = "worst3 pos3 worst5 pos5".split(" "); // van juntas en "Comportamiento mensual"
   var CMP_NOBAR = "beta r2 dur top10".split(" ");
   var CMP_COLORS = ["#851a2e", "#3b3b3b", "#1e7a4a", "#c27c0e"];
@@ -1533,12 +1541,12 @@
     dkPrint(S.join(""));
   }
   function deckCompare(fs) {
-    var S = [], n = 2;
+    var S = [], n = 2, DD = cmpDd(fs);
     S.push(dkCover("Comparativa de fondos", fs.length + " fondos", fs.map(function (f) { return f.n + " (" + f.id + ")"; }).join("\n")));
     var rows = [["Categoría", function (f) { return esc(f.c); }],
       ["En el año", function (f) { return dkv(f.ret.ytd); }], ["1 año", function (f) { return dkv(f.ret.y1); }], ["3 años anual", function (f) { return dkv(f.ret.y3); }], ["5 años anual", function (f) { return dkv(f.ret.y5); }],
       ["Volatilidad", function (f) { return dkp(f.vol && f.vol[0]); }], ["Sharpe", function (f) { return f.sharpe && isNum(f.sharpe[0]) ? nf(f.sharpe[0], 2) : "n.d."; }],
-      ["Caída máxima", function (f) { return dkp(f.dd && isNum(f.dd[4]) ? Math.abs(f.dd[4]) : null); }],
+      [DD.l, function (f) { var v = DD.v(f); return dkp(v === null ? null : Math.abs(v)); }],
       ["Morningstar", function (f) { return f.stars ? f.stars + " estrellas" : "n.d."; }]];
     var avail = [];
     cmpSections(fs).forEach(function (x) { x[1].forEach(function (it) { if (x[0] !== CMP_VIS_T) avail.push(it); }); });
@@ -1583,7 +1591,7 @@
     else if (/alpha/.test(t)) key = "alpha";
     else if (/beta/.test(t)) key = "beta";
     else if (/volatil|riesgo|vol\./.test(t)) { key = "vol" + (yr || 3); lowerBetter = true; }
-    else if (/caida|drawdown|perdida maxima/.test(t)) key = "ddmax";
+    else if (/caida|drawdown|perdida maxima/.test(t)) key = "dd" + (yr === 1 || yr === 5 ? yr : 3);
     else if (/peor mes/.test(t)) key = "worst" + (yr || 3);
     else if (/\btir\b/.test(t)) key = "tir";
     else if (/duracion/.test(t)) key = "dur";
@@ -1678,9 +1686,9 @@
   /* ---- campos elegidos en el comparador (se recuerdan en este navegador) ---- */
   var CMP_STORE = "cf_cmp_off", CMP_VIS_T = "Resumen y gráficos", cmpOpen = false, cmpScatY = 3;
   var CMP_PRE = [["Todo", null],
-    ["Esencial", "info cards scat chart ytd y1 y3 y5 sh3 vol3 ddmax".split(" ")],
-    ["3 y 5 años", "info cards scat chart y3 y5 sh3 mar3 alpha beta r2 vol3 vol5 ddmax worst3 pos3 worst5 pos5".split(" ")],
-    ["Riesgo", "info cards scat sh1 sh3 mar3 beta vol1 vol3 vol5 ddmax worst3 pos3 worst5 pos5".split(" ")]];
+    ["Esencial", "info cards scat chart ytd y1 y3 y5 sh3 vol3 dd3".split(" ")],
+    ["3 y 5 años", "info cards scat chart y3 y5 sh3 mar3 alpha beta r2 vol3 vol5 dd3 dd5 worst3 pos3 worst5 pos5".split(" ")],
+    ["Riesgo", "info cards scat sh1 sh3 mar3 beta vol1 vol3 vol5 dd1 dd3 dd5 worst3 pos3 worst5 pos5".split(" ")]];
   var cmpOff = (function () { try { var v = JSON.parse(localStorage.getItem(CMP_STORE) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
   function cmpOn(k) { return cmpOff.indexOf(k) === -1; }
   function cmpSections(fs) {
@@ -1757,19 +1765,19 @@
       var v = fs.map(fn).filter(isNum);
       return v.length > 1 ? (dir > 0 ? Math.max.apply(null, v) : Math.min.apply(null, v)) : null;
     }
-    var gy3 = function (f) { return f.ret.y3; }, gv = function (f) { return f.vol && f.vol[1]; }, gd = function (f) { return f.dd && f.dd[4]; };
+    var gy3 = function (f) { return f.ret.y3; }, gv = function (f) { return f.vol && f.vol[1]; }, DD = cmpDd(fs), gd = DD.v;
     var by = top(gy3, 1), bv = top(gv, -1), bd = top(gd, 1);
     return '<div class="cmpcards" style="--n:' + fs.length + '">' + fs.map(function (f, i) {
       var rest = ids.filter(function (x) { return x !== f.id; }), has3 = isNum(f.ret.y3), big = has3 ? f.ret.y3 : f.ret.y1, badges = [];
       if (by !== null && gy3(f) === by) badges.push("Más rentable a 3 años");
       if (bv !== null && gv(f) === bv) badges.push("Menor volatilidad");
-      if (bd !== null && gd(f) === bd) badges.push("Menor caída");
+      if (bd !== null && gd(f) === bd) badges.push("Menor " + DD.l.charAt(0).toLowerCase() + DD.l.slice(1));
       function stat(l, v, c) { return "<div><dt>" + l + '</dt><dd class="' + (c || "") + '">' + v + "</dd></div>"; }
       return '<article class="cmpc" style="--c:' + CMP_COLORS[i] + '"><a class="cmpc-x" href="' + hashFor(rest) + '" title="Quitar de la comparación" aria-label="Quitar ' + esc(f.n) + '">×</a>' +
         '<div class="cmpc-h">' + fLogo(f.g) + '<div><a class="cmpc-n" href="#/fondo/' + encodeURIComponent(f.id) + '">' + esc(f.n) + "</a><small>" + esc(f.g) + "</small></div></div>" +
         (cmpOn("info") ? '<div class="cmpc-i"><span class="cat">' + esc(f.c) + '</span><span class="cst">' + (f.stars ? stars(f.stars) : '<span class="muted">Sin rating</span>') + "</span></div>" : "") +
         '<div class="cmpc-big"><b class="' + (isNum(big) ? cls(big) : "") + '">' + pct(big, true, 2) + "</b><span>" + (has3 ? "Rentabilidad anual a 3 años" : "Rentabilidad a 1 año") + "</span></div>" +
-        "<dl>" + stat("5 años anual", pct(f.ret.y5, true, 2), isNum(f.ret.y5) ? cls(f.ret.y5) : "") + stat("Volatilidad 3 años", pct(gv(f), false, 1)) + stat("Caída máxima", pct(gd(f), false, 1)) + "</dl>" +
+        "<dl>" + stat("5 años anual", pct(f.ret.y5, true, 1), isNum(f.ret.y5) ? cls(f.ret.y5) : "") + stat("Volatilidad 3 años", pct(gv(f), false, 1)) + stat(DD.l, pct(gd(f), false, 1)) + "</dl>" +
         '<div class="cmpc-b">' + badges.map(function (b) { return "<span>" + b + "</span>"; }).join("") + "</div></article>";
     }).join("") + "</div>";
   }
@@ -3896,6 +3904,27 @@
   function esVol(f) { var v = f.vol && (isNum(f.vol[1]) ? f.vol[1] : f.vol[0]); return isNum(v) && v > 0 ? v : null; }
   function esSig(f, p) { var r = f.ret && f.ret[p[0]], v = esVol(f); return isNum(r) && v !== null ? r / (v / Math.sqrt(p[2])) : null; }
   function esMed(a) { a = a.filter(isNum).sort(function (x, y) { return x - y; }); var n = a.length; return !n ? null : n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; }
+  // Resumen semanal: se redacta con la foto del cierre semanal (WEEKLY), que solo cambia cuando todos los fondos tienen el VL de ese viernes
+  function weekSummary() {
+    var S = wkSnap(); if (!S.d) return null;
+    var P = ESP[0], to = dmy(S.d), pc = function (v) { return (v > 0 ? "+" : "") + nf(v, 2) + "%"; };
+    function set(list) { return list.map(esWk).filter(function (f) { return f.wkd === S.d && isNum(f.ret.w1); }).sort(function (a, b) { return b.ret.w1 - a.ret.w1; }); }
+    function names(l) { return l.map(function (f) { return f.n + " (" + pc(f.ret.w1) + ")"; }).join(", "); }
+    var rv = set(ofType("rv")), rf = set(ofType("rf")), et = set(ETFF), o = [];
+    function med(l) { return esMed(l.map(function (f) { return f.ret.w1; })); }
+    if (rv.length) {
+      var m = med(rv), up = rv.filter(function (f) { return f.ret.w1 > 0; }).length, sg = rv.map(function (f) { return esSig(f, P); }).filter(isNum);
+      var hi = sg.filter(function (x) { return x >= SIG_MIN; }).length, lo = sg.filter(function (x) { return x <= -SIG_MIN; }).length;
+      o.push("Semana " + (Math.abs(m) < 0.25 ? "plana" : m > 0 ? "de subidas" : "de caídas") + " en renta variable: la mediana de los fondos es " + pc(m) + " y " + up + " de " + rv.length + " acaban en positivo.");
+      o.push("Los mejores son " + names(rv.slice(0, 3)) + ".");
+      o.push((rv[rv.length - 1].ret.w1 < 0 ? "Los que más caen son " : "Los más rezagados son ") + names(rv.slice(-3).reverse()) + ".");
+      o.push(hi + lo ? "Movimientos poco comunes (" + nf(SIG_MIN, 1) + " sigmas o más): " + hi + " al alza y " + lo + " a la baja." : "Ningún fondo se sale de lo normal por sigmas.");
+    }
+    if (rf.length) o.push("En renta fija la mediana es " + pc(med(rf)) + ", con " + names(rf.slice(0, 1)) + " como mejor y " + names(rf.slice(-1)) + " como peor.");
+    if (et.length) o.push("En ETF la mediana es " + pc(med(et)) + ", entre " + names(et.slice(0, 1)) + " y " + names(et.slice(-1)) + ".");
+    return { d: S.d, dia: to.getDay() === 5 ? "cierre del viernes " : "cierre del ", t: o.join(" ") };
+  }
+  window.CF_SEMANA = function (f) { var w = esWk(f), a = esSig(w, ESP[0]), b = esSig(w, ESP[1]); return { d: w.wkd, sw: a === null ? null : esSg(a), sm: b === null ? null : esSg(b) }; };
   function esSg(n) { return n === null ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "") + nf(Math.abs(n), 1); }
   function esPc(n) { return n === null || n === undefined ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "") + nf(Math.abs(n), 1) + "%"; }
   function esLvl(n) { return n === null ? "" : Math.abs(n) >= SIG_MIN ? " l2" : Math.abs(n) >= 1.5 ? " l1" : ""; }
@@ -4067,9 +4096,10 @@
   }
   function viewEstado() {
     setTitle("Estado de fondos");
-    var E = window.ESTADO || {}, P = esPer(ESS2.p), shown = FUNDS.concat(ETFF).filter(function (f) { return ESS2.t === "all" || f.t === ESS2.t; }).map(esWk), NN = ESS2.t === "etf" ? "ETF" : ESS2.t === "all" ? "fondos y ETF" : "fondos";
+    var P = esPer(ESS2.p), shown = FUNDS.concat(ETFF).filter(function (f) { return ESS2.t === "all" || f.t === ESS2.t; }).map(esWk), NN = ESS2.t === "etf" ? "ETF" : ESS2.t === "all" ? "fondos y ETF" : "fondos";
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1 class="h1ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Estado de fondos</h1>';
-    if (E.resumen) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:1.05rem">Resumen del informe semanal (' + (E.resumenVl ? "cierre del " + esc(E.resumenVl) : esc(E.fecha || "")) + ")</h2><p class=\"stxt clamp\">" + esc(E.resumen) + '</p><button type="button" class="moretx">Ver más</button></div>';
+    var WS = weekSummary();
+    if (WS) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:1.05rem">Resumen de la semana (' + WS.dia + esc(WS.d) + ")</h2><p class=\"stxt clamp\">" + esc(WS.t) + '</p><button type="button" class="moretx">Ver más</button></div>';
     h += '<details class="how"><summary>Cómo se calcula</summary><p>La sigma divide la rentabilidad del periodo entre la volatilidad a 3 años del fondo ajustada a ese periodo. Menos de 1,5 es normal, de 1,5 a ' + nf(SIG_MIN, 1) + ' es notable y ' + nf(SIG_MIN, 1) + ' o más es poco común. Se recalcula con cada actualización de datos.</p></details>';
     var rows = shown.map(function (f) { return { f: f, s: esSig(f, P), r: f.ret[P[0]] }; });
     var cats = []; rows.forEach(function (x) { if (x.f.c && cats.indexOf(x.f.c) < 0) cats.push(x.f.c); }); cats.sort(function (a, b) { return a.localeCompare(b, "es"); });
@@ -4579,7 +4609,7 @@
       { n: "Nota diaria", d: anyDate(N.actual && N.actual.fecha), f: "Cada día laborable", o: "Automática, antes de la apertura", lag: 1, h: "#/nota" },
       { n: "Macro", d: anyDate(window.MACRO && window.MACRO.fecha), f: "Cada día laborable, con la nota", o: "Automática, con la nota diaria", lag: 1, h: "#/macro" },
       { n: "Volatilidad", d: anyDate(window.VOLAT && window.VOLAT.fecha), f: "Cada día laborable", o: "Automática, con datos de IBKR", lag: 1, h: "#/volatilidad" },
-      { n: "Estado de fondos (resumen semanal)", d: anyDate(window.ESTADO && window.ESTADO.fecha), f: "Cada lunes", o: "Automática, semanal", days: 8, h: "#/estado" },
+      { n: "Estado de fondos (resumen semanal)", d: anyDate(wkSnap().d), f: "Cada semana", o: "Automática, cuando todos los fondos tienen el VL del viernes", days: 12, h: "#/estado" },
       { n: "Bonos (amplitud)", d: anyDate((window.BONOS_DATA || {}).actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
       { n: "Sentimiento (amplitud)", d: anyDate(((window.SENT_DATA || {}).ratios || {}).actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
       { n: "Amplitud del NYSE y NASDAQ", d: anyDate(A.actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },

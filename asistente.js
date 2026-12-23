@@ -256,9 +256,9 @@
       if (!cm.length) return "Todavía no hay comentarios de la gestora cargados para este fondo.";
       return cm.slice(0, 2).map(function (c) { return "<p><small>" + esc(c.d || "") + " · " + esc(c.s || "") + "</small><br>" + esc(c.t || "") + "</p>"; }).join(""); }],
     [/estado semanal|novedad|que ha cambiado|alerta/, function (f) {
-      var e = window.ESTADO && window.ESTADO.fondos && window.ESTADO.fondos[f.id];
-      if (!e) return "No hay estado semanal registrado para este fondo.";
-      return "Estado semanal (" + esc(window.ESTADO.fecha || "") + "): sigma semanal <b>" + esc(e.sw == null ? "–" : e.sw) + "</b> y sigma mensual <b>" + esc(e.sm == null ? "–" : e.sm) + "</b>."; }],
+      var e = window.CF_SEMANA && window.CF_SEMANA(f);
+      if (!e || !e.d) return "No hay estado semanal registrado para este fondo.";
+      return "Estado semanal (" + esc(e.d) + "): sigma semanal <b>" + esc(e.sw == null ? "–" : e.sw) + "</b> y sigma mensual <b>" + esc(e.sm == null ? "–" : e.sm) + "</b>."; }],
     [/ficha|informe|enlace|morningstar|documento|x-?ray|kid/, function (f) {
       var a = []; if (f.ms) a.push('<a href="' + esc(f.ms) + '" target="_blank" rel="noopener">Morningstar</a>'); if (f.ficha) a.push('<a href="' + esc(f.ficha) + '" target="_blank" rel="noopener">Ficha (KID)</a>'); if (f.informe) a.push('<a href="' + esc(f.informe) + '" target="_blank" rel="noopener">Informe periódico</a>'); return a.length ? "Enlaces: " + a.join(" · ") : "No hay enlaces para este fondo."; }]
   ];
@@ -414,7 +414,8 @@
       var vals = typeof n === "string" ? [n] : Object.keys(n).filter(function (k) { return typeof n[k] === "string"; }).map(function (k) { return n[k]; });
       return "<p><b>Nota diaria</b></p>" + vals.slice(0, 4).map(function (v) { return "<p>" + esc(v) + "</p>"; }).join("") + '<p><a href="#/nota">Ver completa →</a></p>';
     }
-    var e = window.ESTADO; if (!e || !e.fondos) return '<p>Todavía no hay estado semanal publicado. <a href="#/estado">Ir a Estado →</a></p>';
+    var W = (window.WEEKLY && window.WEEKLY.f) || {}, e = { fecha: Object.keys(W).map(function (k) { return W[k].d; }).sort(function (a, b) { return a.split("/").reverse().join("") < b.split("/").reverse().join("") ? 1 : -1; })[0] };
+    if (!e.fecha) return '<p>Todavía no hay estado semanal publicado. <a href="#/estado">Ir a Estado →</a></p>';
     return "<p><b>Estado semanal</b> (" + esc(e.fecha || "") + "): sigma semanal y mensual de cada fondo, con los movimientos importantes resaltados.</p>" + '<p><a href="#/estado">Ver tabla →</a></p>';
   }
   function acciones(t) {

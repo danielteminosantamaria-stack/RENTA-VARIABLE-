@@ -95,12 +95,12 @@ def num(s):
 
 
 def split_num(s):
-    """'Estados Unidos 74.46' o 'Canadá65.73' -> ['Estados Unidos', 74.46]"""
+    """'Estados Unidos 74.46', 'Zona Euro 66,82' o 'Canadá65.73' -> ['Estados Unidos', 74.46] (decimal con punto o con coma)"""
     s = (s or "").strip()
-    m = re.match(r"^(.*?)\s*(\d+(?:\.\d+)?)$", s)
+    m = re.match(r"^(.*?)\s*(\d+(?:[.,]\d+)?)$", s)
     if not m:
         return None
-    return [m.group(1).strip(), float(m.group(2))]
+    return [m.group(1).strip(), float(m.group(2).replace(",", "."))]
 
 
 def dmy(s):
@@ -153,8 +153,8 @@ def coma(s):
 
 def reg_col(s):
     """'Canada (65.7%)' (columna visible) -> ['Canada', 65.7]"""
-    m = re.match(r"^(.*?)\s*\((\d+(?:\.\d+)?)%\)\s*$", (s or "").strip())
-    return [m.group(1).strip(), float(m.group(2))] if m else None
+    m = re.match(r"^(.*?)\s*\((\d+(?:[.,]\d+)?)%\)\s*$", (s or "").strip())
+    return [m.group(1).strip(), float(m.group(2).replace(",", "."))] if m else None
 
 
 def scale(v, k):
@@ -331,6 +331,8 @@ def validate(funds, label):
             bad.append(f"{f['n']}: valor liquidativo raro {f.get('nav')!r}")
         elif f.get("cost") and not re.match(r"^\d+,\d{2}%$", f["cost"]):
             bad.append(f"{f['n']}: coste raro {f['cost']!r}")
+        elif any(x and (re.search(r"[\d,.]$", x[0]) or not 0 <= x[1] <= 101) for x in (f.get("reg"), f.get("sec"))):
+            bad.append(f"{f['n']}: región o sector mal leído {f.get('reg')!r} {f.get('sec')!r}")
         elif any(v is not None and v > 100 for v in (f.get("worst") or [])):  # fondos nuevos de RF pueden no tener meses negativos (peor mes +0,06%)
             bad.append(f"{f['n']}: peor mes positivo {f['worst']}")
     n = len(funds)
