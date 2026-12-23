@@ -1646,3 +1646,11 @@ body.xp-lock #app .xp-full, body.xp-lock #app .xp-full * { visibility: visible; 
 #app .mk .mkq h4 { margin-bottom: 2px; }
 html body #app .md-fold button:not(#z):not(#z) { display: inline-flex; align-items: center; gap: 10px; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; font: inherit !important; font-size: inherit !important; color: inherit !important; cursor: pointer; outline: none; }
 html body #app .md-fold button:focus-visible { outline: 2px solid #851a2e; outline-offset: 4px; border-radius: 4px !important; }
+
+/* Mapa de Estado de fondos: nombres enteros, sin partir palabras */
+#app .smt b { line-height: 1.15 !important; -webkit-line-clamp: 6; overflow-wrap: normal; hyphens: manual; }
+#app .smt em { font-size: 13px !important; line-height: 1.2; }
+#app .smt small { font-size: 10.5px !important; line-height: 1.2; opacity: 1; }
+/* Ficha: comentarios de la gestora a todo el ancho */
+#app .grid2 > .block.fwide { grid-column: 1 / -1; }
+@media (max-width: 600px) { #app .smgh { font-size: 9.5px !important; } }
