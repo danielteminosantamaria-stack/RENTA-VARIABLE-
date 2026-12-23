@@ -33,6 +33,28 @@ def hoja(path):
     return filas
 
 
+def isins_hoja(*paths):
+    """Todos los ISIN que siguen en la hoja, aunque su fila venga con Error y sin nombre."""
+    return {r[0].strip() for p in paths for r in csv.reader(open(p, encoding="utf-8-sig")) if r and ISIN.match(r[0].strip())}
+
+
+def conservar(viejo, nuevo, en_hoja, destino):
+    """Si un fondo sigue en la hoja pero llega sin datos (fila con Error), mantiene su ficha anterior
+    (con su fecha de VL) en vez de borrarlo de la web. Si Daniel lo quita de la hoja, sí desaparece."""
+    ids = {f["id"] for f in nuevo["funds"]}
+    perdidos = [(k, f) for k, f in enumerate(viejo["funds"]) if f["id"] not in ids and f["id"] in en_hoja]
+    if not perdidos:
+        return []
+    for k, f in perdidos:
+        nuevo["funds"].insert(min(k, len(nuevo["funds"])), f)
+    t = destino.read_text(encoding="utf-8")
+    ini = t.index("{")
+    fin = json.JSONDecoder().raw_decode(t, ini)[1]
+    cuerpo = json.dumps(nuevo, ensure_ascii=False, separators=(",", ":"))
+    destino.write_text(t[:ini] + cuerpo + t[fin:], encoding="utf-8")
+    return ["Conservada la ficha anterior (fila con Error en la hoja): %s (VL del %s)" % (f["n"], f.get("nd")) for k, f in perdidos]
+
+
 def leer(path):
     t = Path(path).read_text(encoding="utf-8")
     return json.JSONDecoder().raw_decode(t, t.index("{"))[0]
@@ -127,11 +149,17 @@ def main():
         ("data.js", ["tools/build_data.py", rf, rv], {**hoja(rv), **hoja(rf)}),
         ("etfdata.js", ["tools/build_etf.py", etf], hoja(etf)),
     ]
+    en_hoja = {"data.js": isins_hoja(rv, rf), "etfdata.js": isins_hoja(etf)}
     for nombre, cmd, filas in trabajos:
         shutil.copy(REPO / nombre, tmp / nombre)  # el builder conserva datos del anterior
         sh(sys.executable, "-B", *cmd, str(tmp / nombre))
         sh("node", "--check", str(tmp / nombre))
         viejo, nuevo = leer(REPO / nombre), leer(tmp / nombre)
+        extra = conservar(viejo, nuevo, en_hoja[nombre], tmp / nombre)
+        if extra:
+            sh("node", "--check", str(tmp / nombre))
+            nuevo = leer(tmp / nombre)
+        avisos += extra
         ok, av = revisar(nombre, viejo, nuevo, filas)
         avisos += av
         n = sum(1 for f in nuevo["funds"] if f not in viejo["funds"])
