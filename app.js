@@ -1470,8 +1470,8 @@
     // Análisis de la cartera: composición, peso por categoría, rentabilidad por año y métricas ponderadas (siempre en la presentación)
     (function () {
       var pp = { lines: lines.filter(function (l) { return l.w > 0 && byId(l.id); }) };
-      var labs = ["Acciones", "Bonos", "Efectivo", "Otros"], cols = ["#111114", "#851a2e", "#bfc3c9", "#b7791f"];
-      var mix = [0, 1, 2, 3].map(function (i) { return wAvg(pp, function (f) { return f.mix && f.mix[i]; }).v; });
+      var labs = MIXL, cols = ["#111114", "#851a2e", "#bfc3c9", "#b7791f", "#ececef"];
+      var mix = mixAll(pp);
       var blk = "";
       if (mix.some(isNum)) {
         var pos = mix.reduce(function (q, v) { return q + (isNum(v) && v > 0 ? v : 0); }, 0) || 1, ac = 0;
@@ -1893,6 +1893,19 @@
   function uid() { return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function pfById(id) { return PF.filter(function (p) { return p.id === id; })[0] || null; }
   function sumW(p) { return p.lines.reduce(function (a, l) { return a + (isNum(l.w) ? l.w : 0); }, 0); }
+  // Composición de una cartera sobre el 100% del peso. Si algún fondo no trae su reparto de activos, su peso va aparte como "Sin datos"
+  var MIXL = ["Acciones", "Bonos", "Efectivo", "Otros", "Sin datos"];
+  function mixAll(p) {
+    var tot = sumW(p) || 1, o = [0, 0, 0, 0, 0], any = false, miss = [];
+    p.lines.forEach(function (l) {
+      var f = byId(l.id); if (!f || !(l.w > 0)) return;
+      if (!f.mix || !f.mix.some(isNum)) { o[4] += l.w; miss.push(f.n); return; }
+      any = true; f.mix.forEach(function (v, i) { if (isNum(v)) o[i] += l.w * v / 100; });
+    });
+    var r = any ? o.map(function (v) { return v / tot * 100; }) : [null, null, null, null, null];
+    r.miss = any ? miss : []; return r;
+  }
+  function mixNote(m) { return m.miss.length ? '<p class="mixmiss">Sin datos: la hoja no trae el reparto de activos de ' + esc(m.miss.join(", ")) + ".</p>" : ""; }
   function wAvg(p, get) {
     var s = 0, c = 0, tot = sumW(p);
     p.lines.forEach(function (l) {
@@ -2545,8 +2558,7 @@
     if (per.length) h += '<section class="block"><h3>Rentabilidad por plazo (%)</h3>' + chColumns(per, "Rentabilidad por plazo antes y después") + "</section>";
     var yrs = YEARS.map(function (y) { var r = both(function (f) { return annOf(f, y); }); return r[0].cov > 0 && r[1].cov > 0 ? [y === 2026 ? "2026*" : String(y), r[0].v, r[1].v] : null; }).filter(Boolean);
     if (yrs.length) h += '<section class="block"><h3>Rentabilidad por año (%)</h3>' + chColumns(yrs, "Rentabilidad por año antes y después") + '<p class="note">Cada año se calcula con los fondos que tienen dato ese año. * Hasta ' + esc(String(META.annDate || "").slice(0, 5)) + ".</p></section>";
-    function mixOf(q) { return [0, 1, 2, 3].map(function (i) { return wAvg(q, function (f) { return f.mix[i]; }).v; }); }
-    var m0 = mixOf(a), m1 = mixOf(b), mi = ["Acciones", "Bonos", "Efectivo", "Otros"].map(function (l, i) { return [l, m0[i] || 0, m1[i] || 0]; }).filter(function (x) { return Math.abs(x[1]) >= 0.05 || Math.abs(x[2]) >= 0.05; });
+    var m0 = mixAll(a), m1 = mixAll(b), mi = MIXL.map(function (l, i) { return [l, m0[i] || 0, m1[i] || 0]; }).filter(function (x) { return Math.abs(x[1]) >= 0.05 || Math.abs(x[2]) >= 0.05; });
     if (mi.length) h += '<section class="block"><h3>Composición por activo</h3>' + chPairs(mi) + "</section>";
     function group(key) {
       var o = {};
@@ -2772,14 +2784,14 @@
     var h = "";
     h += '<div class="grid2">';
     // Composición
-    var labels = ["Acciones", "Bonos", "Efectivo", "Otros"], colors = ["#851a2e", "#d98f9f", "#d5d2d8", "#9a949e"];
-    var mix = [0, 1, 2, 3].map(function (i) { return wAvg(p, function (f) { return f.mix[i]; }).v; });
+    var labels = MIXL, colors = ["#851a2e", "#d98f9f", "#d5d2d8", "#9a949e", "#f1f1f3"];
+    var mix = mixAll(p);
     if (mix.some(isNum)) {
       var pos = mix.reduce(function (a, x) { return a + (isNum(x) && x > 0 ? x : 0); }, 0) || 1, acc0 = 0;
       var grad = mix.map(function (v, i) { if (!(isNum(v) && v > 0)) return null; var a0 = acc0; acc0 += v / pos * 100; return segG(colors[i], a0, acc0); }).filter(Boolean).join(",");
       h += '<section class="block"><h3>Composición</h3><div class="donutw"><div class="donut" role="img" aria-label="Composición de la cartera" style="background:conic-gradient(' + grad + ')"><i>' + nf(Math.max(mix[0] || 0, mix[1] || 0), 0) + "%<small>" + (mix[0] >= mix[1] ? "Acciones" : "Bonos") + '</small></i></div><ul class="legv">' + mix.map(function (x, i) {
         return isNum(x) && Math.abs(x) >= 0.05 ? '<li style="--c:' + colors[i] + '"><span>' + labels[i] + "</span><b>" + pct(x, false, 1) + "</b></li>" : "";
-      }).join("") + "</ul></div></section>";
+      }).join("") + "</ul></div>" + mixNote(mix) + "</section>";
     }
     // Por categoría
     var cw = {};
@@ -3606,7 +3618,7 @@
         var w = bw[bk.k] || 0, r = pr.r[bk.k], st = w < r[0] - 0.05 ? ["Por debajo", "out"] : w > r[1] + 0.05 ? ["Por encima", "out"] : ["Dentro", "in"];
         return "<tr><td>" + esc(bk.n) + '</td><td class="num">' + nf(w, 1) + '%</td><td class="num">' + r[0] + " a " + r[1] + '%</td><td><span class="bst ' + st[1] + '">' + st[0] + "</span></td></tr>";
       }).join("") + "</tbody></table></div></section>";
-    var mix = [0, 1, 2, 3].map(function (i) { return wAvg(p, function (f) { return f.mix[i]; }).v; }), labels = ["Acciones", "Bonos", "Efectivo", "Otros"], colors = ["#851a2e", "#3b3b3b", "#b9b9b9", "#f0c9b0"];
+    var mix = mixAll(p), labels = MIXL, colors = ["#851a2e", "#3b3b3b", "#b9b9b9", "#f0c9b0", "#ececef"];
     var posm = mix.reduce(function (s, x) { return s + (isNum(x) && x > 0 ? x : 0); }, 0) || 1;
     h += '<section class="block"><h3>Composición real de la cartera</h3><div class="stack">' + mix.map(function (x, i) { return isNum(x) && x > 0 ? '<i style="width:' + (x / posm * 100).toFixed(2) + "%;background:" + colors[i] + '"></i>' : ""; }).join("") +
       '</div><div class="keys">' + mix.map(function (x, i) { return isNum(x) && Math.abs(x) >= 0.05 ? '<span style="--c:' + colors[i] + '">' + labels[i] + " <b>" + pct(x, false, 1) + "</b></span>" : ""; }).join("") + "</div>" +
@@ -3924,7 +3936,6 @@
     if (et.length) o.push("En ETF la mediana es " + pc(med(et)) + ", entre " + names(et.slice(0, 1)) + " y " + names(et.slice(-1)) + ".");
     return { d: S.d, dia: to.getDay() === 5 ? "cierre del viernes " : "cierre del ", t: o.join(" ") };
   }
-  window.CF_SEMANA = function (f) { var w = esWk(f), a = esSig(w, ESP[0]), b = esSig(w, ESP[1]); return { d: w.wkd, sw: a === null ? null : esSg(a), sm: b === null ? null : esSg(b) }; };
   function esSg(n) { return n === null ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "") + nf(Math.abs(n), 1); }
   function esPc(n) { return n === null || n === undefined ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "") + nf(Math.abs(n), 1) + "%"; }
   function esLvl(n) { return n === null ? "" : Math.abs(n) >= SIG_MIN ? " l2" : Math.abs(n) >= 1.5 ? " l1" : ""; }
@@ -4642,7 +4653,7 @@
       { n: "ETF", d: anyDate(etfMeta.etf), f: "Cada día laborable", o: "Automática, desde la hoja de ETF", lag: 1, h: "#/etf" },
       { n: "Nota diaria", d: anyDate(N.actual && N.actual.fecha), f: "Cada día laborable", o: "Automática, antes de la apertura", lag: 1, h: "#/nota" },
       { n: "Macro", d: anyDate(window.MACRO && window.MACRO.fecha), f: "Cada día laborable, con la nota", o: "Automática, con la nota diaria", lag: 1, h: "#/macro" },
-      { n: "Volatilidad", d: anyDate(window.VOLAT && window.VOLAT.fecha), f: "Cada día laborable", o: "Automática, con datos de IBKR", lag: 1, h: "#/volatilidad" },
+      { n: "Volatilidad", d: anyDate(window.VOLAT && window.VOLAT.fecha), f: "Cada semana, los sábados", o: "Automática, con datos de IBKR", days: 9, h: "#/volatilidad" },
       { n: "Estado de fondos (resumen semanal)", d: anyDate(wkSnap().d), f: "Cada semana", o: "Automática, cuando todos los fondos tienen el VL del viernes", days: 12, h: "#/estado" },
       { n: "Bonos (amplitud)", d: anyDate((window.BONOS_DATA || {}).actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
       { n: "Sentimiento (amplitud)", d: anyDate(((window.SENT_DATA || {}).ratios || {}).actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },

@@ -5,7 +5,7 @@ Web estática (sin servidor ni dependencias) publicada con GitHub Pages en https
 ## Estructura
 
 - `index.html`, `styles.css`, `dark.css`, `app.js`: la web. `dark.css` se genera desde `styles.css` con `python3 tools/gen_dark.py`.
-- `buscador.js` (buscador global y páginas de gestora) y `asistente.js` (chat de ayuda).
+- `buscador.js` (buscador global y páginas de gestora).
 - Datos (se generan, no se editan a mano):
   - `data.js` (fondos) y `etfdata.js` (ETF): `tools/build_data.py` y `tools/build_etf.py`, cada día laborable.
   - `nota.js` y `macro.js`: tarea de la Nota diaria, cada día laborable.

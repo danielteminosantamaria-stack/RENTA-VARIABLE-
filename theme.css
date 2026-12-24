@@ -1654,3 +1654,7 @@ html body #app .md-fold button:focus-visible { outline: 2px solid #851a2e; outli
 /* Ficha: comentarios de la gestora a todo el ancho */
 #app .grid2 > .block.fwide { grid-column: 1 / -1; }
 @media (max-width: 600px) { #app .smgh { font-size: 9.5px !important; } }
+
+/* Comparador: hueco para el botón de ampliar junto a "3 años / 5 años" */
+#app .chart-card.cmpg .cmpg-h { padding-right: 44px; }
+#app .mixmiss { margin: 14px 0 0; font-size: 12px; line-height: 1.45; color: #111114; }
