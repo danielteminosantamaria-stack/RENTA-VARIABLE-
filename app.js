@@ -6,12 +6,19 @@
   (function () { var O = window.OVERRIDES || {}; FUNDS.forEach(function (f) { var o = O[f.id]; if (o) for (var k in o) f[k] = o[k]; }); })();
   var META = DATA.meta || {};
   var ETFF = (window.DATAETF && window.DATAETF.funds) || [];
-  (function () { var O = window.OVERRIDES || {}; ETFF.forEach(function (f) { var o = O[f.id]; if (o) for (var k in o) f[k] = o[k]; if (f.ann && f.ann.length && f.ret && isFinite(f.ret.ytd) && f.ret.ytd !== null) f.ann[0] = f.ret.ytd; }); META.etf = (window.DATAETF && window.DATAETF.meta && window.DATAETF.meta.etf) || ""; })();
+  // Año de la primera columna anual de la hoja. Cuando un fondo ya tiene VL del año siguiente (en enero), el año nuevo se añade delante
+  var ANN_H = +(/(\d{4})$/.exec(String(META.annDate || "")) || [0, new Date().getFullYear()])[1];
+  function annFix(f) {
+    f.y0 = +(/(\d{4})$/.exec(String(f.nd || "")) || [0, ANN_H])[1];
+    if (!f.ann || !f.ann.length || !f.ret || f.ret.ytd === null || !isFinite(f.ret.ytd)) { f.y0 = ANN_H; return; }
+    if (f.y0 > ANN_H) f.ann = [f.ret.ytd].concat(f.ann); else { f.y0 = ANN_H; f.ann[0] = f.ret.ytd; }
+  }
+  (function () { var O = window.OVERRIDES || {}; ETFF.forEach(function (f) { var o = O[f.id]; if (o) for (var k in o) f[k] = o[k]; annFix(f); }); META.etf = (window.DATAETF && window.DATAETF.meta && window.DATAETF.meta.etf) || ""; })();
   // el año en curso de los gráficos usa la rentabilidad diaria (la misma que la ficha), no el cierre del mes anterior
   (function () {
     var key = "", last = "";
     FUNDS.forEach(function (f) {
-      if (f.ann && f.ann.length && f.ret && isFinite(f.ret.ytd) && f.ret.ytd !== null) f.ann[0] = f.ret.ytd;
+      annFix(f);
       var k = String(f.nd || "").split("/").reverse().join("");
       if (k > key) { key = k; last = f.nd; }
     });
@@ -879,8 +886,8 @@
 
     // Rentabilidad por año
     if (f.ann && f.ann.some(isNum)) {
-      var years = [], base = 2025;
-      f.ann.forEach(function (v, i) { years.push([i === 0 ? "2026 (" + String(f.nd || "").slice(0, 5) + ")" : String(base - (i - 1)), v]); });
+      var years = [], base = f.y0 - 1;
+      f.ann.forEach(function (v, i) { years.push([i === 0 ? f.y0 + " (" + String(f.nd || "").slice(0, 5) + ")" : String(base - (i - 1)), v]); });
       var mx = Math.max.apply(null, years.map(function (y) { return isNum(y[1]) ? Math.abs(y[1]) : 0; })) || 1;
       var yv = years.filter(function (y) { return isNum(y[1]); }).reverse(), CW = Math.max(260, Math.min(560, years.filter(function (y) { return isNum(y[1]); }).length * 70 + 20)), CH = 180, cb = 190, cmax = Math.max.apply(null, yv.map(function (y) { return Math.abs(y[1]); })) || 1, cneg = yv.some(function (y) { return y[1] < 0; }), base = cneg ? 96 : 150, ph = cneg ? 50 : 118, cwd = (CW - 20) / yv.length;
       TB.res += '<section class="block"><h3>Rentabilidad por año</h3>' + yearBars(yv, Math.max(300, Math.min(560, yv.length * 80 + 20)), 210, 11, "Rentabilidad por año") + '<p class="note">* Año en curso hasta ' + esc(String(f.nd || "").slice(0, 5)) + ".</p></section>";
@@ -1018,10 +1025,10 @@
   var CMP_MONTH = "worst3 pos3 worst5 pos5".split(" "); // van juntas en "Comportamiento mensual"
   var CMP_NOBAR = "beta r2 dur top10".split(" ");
   var CMP_COLORS = ["#851a2e", "#3b3b3b", "#1e7a4a", "#c27c0e"];
-  var YEARS = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
+  var Y0 = FUNDS.concat(ETFF).reduce(function (a, f) { return Math.max(a, f.y0 || 0); }, 0) || new Date().getFullYear(), YEARS = [7, 6, 5, 4, 3, 2, 1, 0].map(function (k) { return Y0 - k; });
 
-  function annOf(f, y) { return f.ann && isNum(f.ann[2026 - y]) ? f.ann[2026 - y] : null; }
-  function yearLabel(y) { return y === 2026 ? "2026 (" + String(META.annDate || "").slice(0, 5) + ")" : String(y); }
+  function annOf(f, y) { var v = f.ann && f.ann[f.y0 - y]; return isNum(v) ? v : null; }
+  function yearLabel(y) { return y === Y0 ? Y0 + " (" + String(META.annDate || "").slice(0, 5) + ")" : String(y); }
   function download(name, text, type) {
     var b = new Blob([text], { type: type }), u = URL.createObjectURL(b), a = document.createElement("a");
     a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -1519,7 +1526,7 @@
       var cls = fs.length > 12 ? " dk-one-page dk-r3" : fs.length > 8 ? " dk-one-page dk-r2" : fs.length > 4 ? " dk-one-page dk-r1" : "";
       S.push(dkSlide("Rentabilidad y riesgo por fondo", "Rentabilidades a 3 y 5 años anualizadas. Total: media ponderada por peso",
         '<table class="dk-t dk-rt"><thead><tr><th rowspan="2">Fondo</th>' + h1 + "</tr><tr>" + h2 + "</tr></thead><tbody>" + body + tot + "</tbody></table>" +
-        '<p class="dk-nt">La volatilidad y la caída máxima del total son medias ponderadas y no tienen en cuenta las correlaciones entre fondos.</p>', n++)
+        '<p class="dk-nt">La volatilidad y el Sharpe del total se estiman con las correlaciones entre fondos. La caída máxima del total es una media ponderada.</p>', n++)
         .replace('class="dk-s"', 'class="dk-s' + cls + '"'));
     })();
     // ideas clave: hasta 9 fondos por página (compacto), para que la presentación tenga pocas páginas
@@ -1906,7 +1913,80 @@
     r.miss = any ? miss : []; return r;
   }
   function mixNote(m) { return m.miss.length ? '<p class="mixmiss">Sin datos: la hoja no trae el reparto de activos de ' + esc(m.miss.join(", ")) + ".</p>" : ""; }
+  // ---------- riesgo de la cartera con diversificación ----------
+  // La volatilidad de una cartera no es la media de la de sus fondos: depende de cuánto se mueven a la vez.
+  // 1) Estimada: volatilidades de la hoja y correlaciones (las de las rentabilidades anuales, suavizadas con una referencia por tipo de activo).
+  // 2) Real: con el histórico diario propio (historico.js), en cuanto hay RIE_MIN semanas seguidas.
+  var RIE_MIN = 26, CORRC = {}, RFI = {};
+  function corrFondos(a, b) {
+    if (a.id === b.id) return 1;
+    var k = a.id < b.id ? a.id + b.id : b.id + a.id; if (k in CORRC) return CORRC[k];
+    var ka = bucketOf(a), kb = bucketOf(b), oro = function (f) { return /Oro|Metales/.test(f.c); }, c0 = estCorr(ka, kb), xs = [], ys = [];
+    if (oro(a) !== oro(b)) c0 = 0.25; else if (ka === "sec" && kb === "sec" && a.c !== b.c) c0 = 0.6;
+    YEARS.forEach(function (y) { var u = annOf(a, y), v = annOf(b, y); if (u !== null && v !== null) { xs.push(u); ys.push(v); } });
+    var r = xs.length >= 5 ? pearson(xs, ys) : null, w = xs.length / (xs.length + 12);
+    return (CORRC[k] = r === null ? c0 : w * r + (1 - w) * c0);
+  }
+  function pfVol(p, i) {
+    var tot = sumW(p), L = p.lines.map(function (l) { var f = byId(l.id); return f && l.w > 0 && f.vol && isNum(f.vol[i]) ? { f: f, w: l.w, v: f.vol[i] } : null; }).filter(Boolean);
+    var c = L.reduce(function (a, x) { return a + x.w; }, 0); if (!c) return { v: null, cov: 0 };
+    var q = 0; L.forEach(function (x) { L.forEach(function (y) { q += x.w * y.w * x.v * y.v * corrFondos(x.f, y.f); }); });
+    return { v: Math.sqrt(Math.max(0, q)) / c, cov: tot ? c / tot : 0 };
+  }
+  // tipo sin riesgo que llevan implícito los Sharpe de la hoja (mediana), para que el de la cartera sea comparable
+  function rfImp(i) {
+    if (i in RFI) return RFI[i];
+    var k = ["y1", "y3", "y5"][i];
+    return (RFI[i] = medianOf(FUNDS.map(function (f) { return f.ret && isNum(f.ret[k]) && f.vol && f.vol[i] > 3 && f.vol[i] < 16 && f.sharpe && isNum(f.sharpe[i]) ? f.ret[k] - f.sharpe[i] * f.vol[i] : null; })) || 0);
+  }
+  function pfSharpe(p, i) {
+    var k = ["y1", "y3", "y5"][i], q = { lines: p.lines.filter(function (l) { var f = byId(l.id); return f && l.w > 0 && f.vol && isNum(f.vol[i]) && isNum(f.ret[k]); }) };
+    var v = pfVol(q, i), r = wAvg(q, function (f) { return f.ret[k]; }), tot = sumW(p);
+    return v.v ? { v: (r.v - rfImp(i)) / v.v, cov: tot ? sumW(q) / tot : 0 } : { v: null, cov: 0 };
+  }
+  // fondo ficticio con el que se reconoce si lo que se pide promediar es una volatilidad o un Sharpe
+  var RSV = [987654321.1, 987654322.1, 987654323.1], RSS = [987654324.1, 987654325.1, 987654326.1], RSF = { ret: {}, vol: RSV, sharpe: RSS, dd: [], mix: [], worst: [], pos: [], sortino: [], mar: [], score: [], ann: [] };
+  function riskAsk(get) { var x; try { x = get(RSF); } catch (e) { return null; } var i = RSV.indexOf(x); if (i > -1) return ["v", i]; i = RSS.indexOf(x); return i > -1 ? ["s", i] : null; }
+  // riesgo real con el histórico: rentabilidades semanales (viernes a viernes) de la cartera con pesos constantes
+  function pfReal(p) {
+    var H = window.HIST || {}, tot = sumW(p), L = p.lines.filter(function (l) { return l.w > 0 && H[l.id]; }), c = L.reduce(function (a, l) { return a + l.w; }, 0);
+    if (!tot || c / tot < 0.9) return { n: 0 };
+    function num(d) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+    function at(id, d) { // nivel del último dato entre ese viernes y los 4 días anteriores
+      var h = H[id], t = num(d), a = new Date(d); a.setDate(a.getDate() - 4); var m = num(a);
+      for (var i = h[0].length - 1; i >= 0; i--) if (h[0][i] <= t) return h[0][i] >= m ? h[1][i] : null;
+      return null;
+    }
+    var fr = new Date(); fr.setHours(12, 0, 0, 0); fr.setDate(fr.getDate() - ((fr.getDay() + 2) % 7));
+    var R = [], prev = null, ini = null, fin = null, skip = 0;
+    for (var k = 0; k < 160; k++) {
+      var lv = L.map(function (l) { return at(l.id, fr); }), ok = lv.every(function (x) { return x !== null; });
+      if (!ok) { if (prev || ++skip > 3) break; } else {
+        if (prev) R.unshift(L.reduce(function (a, l, i) { return a + l.w / c * (prev[i] / lv[i] - 1); }, 0)); else fin = new Date(fr);
+        prev = lv; ini = new Date(fr);
+      }
+      fr.setDate(fr.getDate() - 7);
+    }
+    var n = R.length, o = { n: n, ini: ini, fin: fin }; if (n < 2) return o;
+    var mu = R.reduce(function (a, x) { return a + x; }, 0) / n, sd = Math.sqrt(R.reduce(function (a, x) { return a + (x - mu) * (x - mu); }, 0) / (n - 1));
+    var lvl = 1, mx = 1, dd = 0; R.forEach(function (x) { lvl *= 1 + x; mx = Math.max(mx, lvl); dd = Math.min(dd, lvl / mx - 1); });
+    o.vol = sd * Math.sqrt(52) * 100; o.dd = dd * 100; o.ret = (lvl - 1) * 100; return o;
+  }
+  // bloque que enseña el efecto de la diversificación
+  function riskBlock(p) {
+    var i = pfVol(p, 1).cov >= 0.6 ? 1 : 0, v = pfVol(p, i); if (v.v === null || p.lines.length < 2) return "";
+    var s = 0, c = 0; p.lines.forEach(function (l) { var f = byId(l.id); if (f && l.w > 0 && f.vol && isNum(f.vol[i])) { s += l.w * f.vol[i]; c += l.w; } });
+    var m = s / c, real = pfReal(p), pl = i ? "3 años" : "1 año", ok = real.n >= RIE_MIN;
+    function fila(l, x, col) { return '<div class="rdv"><span>' + l + '</span><i><u style="width:' + (x / m * 100).toFixed(1) + "%;background:" + col + ' !important"></u></i><b>' + pct(x, false, 1) + "</b></div>"; }
+    function fe(d) { return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear(); }
+    return '<section class="block rdb"><h3>Efecto de la diversificación</h3>' + fila("Media de los fondos", m, "#9a949e") + fila("Cartera (estimada)", v.v, "#851a2e") +
+      (ok ? fila("Cartera (real, " + real.n + " semanas)", real.vol, "#3aa070") : "") +
+      '<p class="rdt">' + (m - v.v >= 0.05 ? "Volatilidad a " + pl + ": combinar estos fondos resta " + nf(m - v.v, 1) + " puntos de riesgo." : "Volatilidad a " + pl + ": estos fondos se mueven casi a la vez, así que apenas diversifican.") +
+      (ok ? " Caída máxima real desde el " + fe(real.ini) + ": " + pct(real.dd, false, 1) + "." : " El riesgo real se mostrará cuando haya " + RIE_MIN + " semanas de histórico propio" + (real.n ? " (van " + real.n + ")" : "") + ".") + "</p>" +
+      '<p class="note">La volatilidad estimada combina la de cada fondo con la correlación entre ellos. La correlación sale de sus rentabilidades anuales (pocos datos) suavizada con una referencia por tipo de activo, así que es orientativa. La real se calcula con las rentabilidades semanales guardadas en esta web.</p></section>';
+  }
   function wAvg(p, get) {
+    var ask = riskAsk(get); if (ask) return ask[0] === "v" ? pfVol(p, ask[1]) : pfSharpe(p, ask[1]);
     var s = 0, c = 0, tot = sumW(p);
     p.lines.forEach(function (l) {
       var f = byId(l.id);
@@ -2232,7 +2312,7 @@
     var p = pfById(id);
     if (!p) { viewNotFound("cartera"); return; }
     setTitle(p.name);
-    var h = '<div class="topbar pftop"><a href="#/carteras">← Carteras</a><button class="btn ghost danger" type="button" id="pfdel0">Eliminar cartera</button></div>' +
+    var h = '<div class="topbar pftop"><a href="#/carteras">← Carteras</a><span class="pfacts"><button class="btn" type="button" id="pfcli">Vista para el cliente</button> <button class="btn ghost danger" type="button" id="pfdel0">Eliminar cartera</button></span></div>' +
       '<div class="pfhead"><input class="inp big" id="pfname" value="' + esc(p.name) + '" maxlength="80" aria-label="Nombre de la cartera">' +
       '<label class="amtl"><span class="muted">Importe (€)</span><input class="inp amt" id="pfamt" type="number" min="0" step="1000" value="' + (p.amount || "") + '" placeholder="Opcional"></label></div>' +
       '<nav class="pftabs" role="tablist"><button type="button" role="tab" data-pt="car" class="on" aria-selected="true">Cartera</button><button type="button" role="tab" data-pt="cmb" aria-selected="false">Análisis de cambios <i id="pfnch" hidden></i></button></nav><div id="pt-car">' +
@@ -2250,6 +2330,7 @@
       return mailOfChange() ? chMail(name, p) : pfMail(name, am && am.value ? +am.value : 0, p.lines);
     });
     function mailOfChange() { return tab === "cmb" && !!p.base && sumW(p) > 0 && pfChanged(pfDiff(p)).length > 0; }
+    document.getElementById("pfcli").addEventListener("click", function () { window.CLIENTE.open({ lines: p.lines, amount: p.amount }); });
     var slot = document.getElementById("pfpdfslot"); slot.replaceWith(pdfb); pdfb.parentNode.insertBefore(mailb, pdfb);
     function save() { savePf(); }
     var tab = "car";
@@ -2556,7 +2637,7 @@
     h += '<div class="grid2 chgrid">';
     var per = [["Año", "Rentabilidad del año"], ["1 mes", "Rentabilidad 1 mes"], ["1 año", "Rentabilidad 1 año"], ["3 años", "Rentabilidad 3 años (anualizada)"], ["5 años", "Rentabilidad 5 años (anualizada)"]].map(function (x) { var r = row(x[1]); return isNum(r.a.v) && isNum(r.b.v) ? [x[0], r.a.v, r.b.v] : null; }).filter(Boolean);
     if (per.length) h += '<section class="block"><h3>Rentabilidad por plazo (%)</h3>' + chColumns(per, "Rentabilidad por plazo antes y después") + "</section>";
-    var yrs = YEARS.map(function (y) { var r = both(function (f) { return annOf(f, y); }); return r[0].cov > 0 && r[1].cov > 0 ? [y === 2026 ? "2026*" : String(y), r[0].v, r[1].v] : null; }).filter(Boolean);
+    var yrs = YEARS.map(function (y) { var r = both(function (f) { return annOf(f, y); }); return r[0].cov > 0 && r[1].cov > 0 ? [y === Y0 ? Y0 + "*" : String(y), r[0].v, r[1].v] : null; }).filter(Boolean);
     if (yrs.length) h += '<section class="block"><h3>Rentabilidad por año (%)</h3>' + chColumns(yrs, "Rentabilidad por año antes y después") + '<p class="note">Cada año se calcula con los fondos que tienen dato ese año. * Hasta ' + esc(String(META.annDate || "").slice(0, 5)) + ".</p></section>";
     var m0 = mixAll(a), m1 = mixAll(b), mi = MIXL.map(function (l, i) { return [l, m0[i] || 0, m1[i] || 0]; }).filter(function (x) { return Math.abs(x[1]) >= 0.05 || Math.abs(x[2]) >= 0.05; });
     if (mi.length) h += '<section class="block"><h3>Composición por activo</h3>' + chPairs(mi) + "</section>";
@@ -2745,7 +2826,7 @@
       '<path d="M' + (L + 70) + ' ' + (H - 6) + 'H' + (Rr - 70) + 'm-7 -4l7 4 -7 4" fill="none" stroke="#8d8d96" stroke-width="1.4"/><text x="' + ((L + Rr) / 2) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="11.5" fill="#6b6b75">Más riesgo</text></svg>';
     var leg = '<p class="rk-leg"><span><i style="background:#3aa070;border-radius:50%"></i>Rentabilidad anualizada a 3 años</span><span><i style="background:rgba(133,26,46,.14);border:1px solid #851a2e;border-radius:50%"></i>Abanico orientativo (media ± 2 volatilidades)</span><span><i style="background:#8d8d96;opacity:.6"></i>Zona de pérdidas</span></p>';
     return '<section class="block rpf"><h3>Perfil de riesgo y rentabilidad</h3>' + leg + svg +
-      '<p class="note">Con los datos históricos de los fondos de la cartera, a 3 años. La rentabilidad es la media anualizada ponderada por peso y el abanico se calcula con la volatilidad media ponderada, sin contar el efecto de la diversificación, así que el riesgo real de la cartera puede ser algo menor. Es una estimación histórica, no una previsión.</p></section>';
+      '<p class="note">Con los datos históricos de los fondos de la cartera, a 3 años. La rentabilidad es la media anualizada ponderada por peso y el abanico se calcula con la volatilidad estimada de la cartera, que tiene en cuenta la diversificación entre fondos. Es una estimación histórica, no una previsión.</p></section>';
   }
   function summary(p, noRisk) {
     var tot = sumW(p), n = p.lines.length;
@@ -2753,7 +2834,7 @@
       v = wAvg(p, function (f) { return f.vol[0]; }), s = wAvg(p, function (f) { return f.sharpe[0]; });
     var h = '<div class="kpis" style="margin-top:26px">' + kpi("Rentabilidad del año", ret(y.v), true) + kpi("Rentabilidad 1 año", ret(y1.v), true) +
       kpi("Volatilidad 1 año", pct(v.v, false, 1)) + kpi("Sharpe 1 año", dec(s.v)) + "</div>" + '<div id="aptrfrv" style="margin-top:18px">' + aportaRfRv(p) + "</div>";
-    h += '<p class="note">Medias ponderadas por el peso de cada fondo. Rentabilidad pasada, no garantiza resultados futuros. La volatilidad no tiene en cuenta las correlaciones entre fondos, así que la de la cartera real suele ser menor.</p>';
+    h += '<p class="note">Rentabilidades: medias ponderadas por el peso de cada fondo. Volatilidad y Sharpe: estimados con las correlaciones entre fondos, no como media. Rentabilidad pasada, no garantiza resultados futuros.</p>';
 
     // Comprobaciones
     var ck = [];
@@ -2805,6 +2886,7 @@
     if (yrs.length) {
       h += '<section class="block"><h3>Rentabilidad por año</h3>' + yearBars(yrs, 560, 250, 12, "Rentabilidad por año de la cartera") + '<p class="note">Cada año se calcula con los fondos que tienen dato ese año. * Año en curso.</p></section>';
     }
+    h += riskBlock(p);
     if (!noRisk) h += riskProfile(p);
     // Métricas ponderadas
     var mw = [["Rentabilidad 3 años", "y3", true], ["Rentabilidad 5 años", "y5", true], ["Volatilidad 3 años", "vol3"], ["Sharpe 3 años", "sh3"], ["Sortino 1 año", "so1"], ["MAR 1 año", "mar1"]].map(function (x) {
@@ -2813,7 +2895,7 @@
       var txt = x[2] ? pct(a.v, true, 2) : fmtMetric(m, a.v);
       return '<div class="mc"><small>' + x[0] + "</small><b>" + txt + "</b>" + (a.cov < 0.999 ? '<em>' + nf(a.cov * 100, 0) + "% del peso</em>" : "") + "</div>";
     }).join("");
-    if (mw) h += '<section class="block"><h3>Otras métricas ponderadas</h3><div class="mcards">' + mw + "</div></section>";
+    if (mw) h += '<section class="block' + (noRisk ? " fwide" : "") + '"><h3>Otras métricas ponderadas</h3><div class="mcards">' + mw + "</div></section>";
     return h + "</div>";
   }
 
@@ -3103,8 +3185,8 @@
         return '<td class="num">' + fmtMetric(m, a.v) + (a.cov < 0.999 ? "*" : "") + "</td>";
       }).join("") + "</tr>";
     }).join("");
-    h += '<h3 class="md-sub">Otras métricas ponderadas</h3><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Cartera</th>' + MX.map(function (x) { return '<th scope="col" class="num">' + x[0] + "</th>"; }).join("") + "</tr></thead><tbody>" + mtr + "</tbody></table></div></section>" +
-      '<p class="note">Medias ponderadas. La volatilidad no recoge la diversificación entre fondos.' + (mpart ? " * Calculado con los fondos que tienen dato." : "") + "</p>";
+    h += '<h3 class="md-sub">Riesgo de cada cartera</h3><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Cartera</th>' + MX.map(function (x) { return '<th scope="col" class="num">' + x[0] + "</th>"; }).join("") + "</tr></thead><tbody>" + mtr + "</tbody></table></div></section>" +
+      '<p class="note">Volatilidad y Sharpe estimados con las correlaciones entre fondos. Alpha, media ponderada.' + (mpart ? " * Calculado con los fondos que tienen dato." : "") + "</p>";
     app.innerHTML = '<div class="mdpg">' + h + "</div>" + footer("rv");
     function fundsTable(p) {
       var C = [["Año", function (f) { return f.ret.ytd; }, 0], ["1 año", function (f) { return f.ret.y1; }, 0], ["3 años", function (f) { return f.ret.y3; }, 0], ["Vol. 3 años", "vol3", 1], ["Sharpe 3 años", "sh3", 1]];
@@ -3120,8 +3202,9 @@
     }
     function drawDetail() {
       var p = PS.filter(function (x) { return x.id === mdSel; })[0];
-      document.getElementById("mdd").innerHTML = '<p class="md-dt"><b>' + esc(p.name) + "</b> · " + esc(p.m.t) + ". " + esc(p.m.o) + "</p>" + fundsTable(p) + analysisBlocks(p, true);
+      document.getElementById("mdd").innerHTML = '<p class="md-dt"><b>' + esc(p.name) + "</b> · " + esc(p.m.t) + ". " + esc(p.m.o) + '</p><p class="md-cli"><button type="button" class="btn ghost" id="mdcli">Vista para el cliente</button></p>' + fundsTable(p) + analysisBlocks(p, true);
       Array.prototype.forEach.call(document.querySelectorAll("#mdd section.block"), function (s) { var t = s.querySelector("h3"); if (t && /métricas/i.test(t.textContent)) s.remove(); });
+      document.getElementById("mdcli").addEventListener("click", function () { window.CLIENTE.open({ lines: p.lines }); });
       app.querySelectorAll("[data-mdp]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-mdp") === mdSel)); });
     }
     var fb = document.getElementById("mdfold");
@@ -3154,10 +3237,11 @@
         '<input type="range" min="0" max="100" step="1" class="rng" data-r="' + b.k + '" aria-label="Peso de ' + esc(b.n) + '">' +
         '<p class="bkm"><span data-hq="' + b.k + '"></span><span class="bst" data-st="' + b.k + '"></span></p><div class="cands" id="c-' + b.k + '"></div></div>';
     });
-    h += '<p class="bstep"><i>4</i>Resultado</p><div id="bsum"></div><div id="bfinal"></div><div class="row tools2"><button type="button" class="btn" id="bsave">Guardar en mis carteras</button>' +
+    h += '<p class="bstep"><i>4</i>Resultado</p><div id="bsum"></div><div id="bfinal"></div><div class="row tools2"><button type="button" class="btn" id="bsave">Guardar en mis carteras</button><button type="button" class="btn ghost" id="bcli">Vista para el cliente</button>' +
       '<button type="button" class="btn ghost" id="bmail">Correo</button><button type="button" class="btn ghost" id="bpdf">Descargar PDF</button><button type="button" class="btn ghost" id="bnorm">Ajustar a 100%</button><button type="button" class="btn ghost" id="breset">Valores del perfil</button></div>';
     app.innerHTML = '<div class="bpage">' + h + "</div>" + footer("rv") + '<div class="bleft-sp"></div><div id="bleft" role="status" aria-live="polite"></div>';
 
+    document.getElementById("bcli").addEventListener("click", function () { window.CLIENTE.open({ lines: bldLines(), amount: bld.amount }); });
     function total() { return BUCKETS.reduce(function (a, b) { return a + (bld.w[b.k] || 0); }, 0); }
     // aviso fijo con el peso que falta (o sobra) para llegar al 100%
     function drawLeft() {
@@ -3416,7 +3500,7 @@
   function corrPair(a, b) {
     if (a.id && b.id) {
       var fa = byId(a.id), fb = byId(b.id), xs = [], ys = [];
-      for (var y = 2026; y >= 2019; y--) {
+      for (var y = Y0; y >= Y0 - 7; y--) {
         var x1 = annOf(fa, y), x2 = annOf(fb, y);
         if (x1 !== null && x2 !== null) { xs.push(x1); ys.push(x2); }
       }
@@ -3449,7 +3533,7 @@
           return '<td class="cc' + (c.est ? " est" : "") + '" style="background:' + (r === k ? "transparent" : heat(c.v)) + '" title="' + (r === k ? "" : c.est ? "Estimada por tipo de fondo" : "Calculada con " + c.n + " rentabilidades anuales") + '">' + (r === k ? "1,00" : (c.est ? "~" : "") + nf(c.v, 2)) + "</td>";
         }).join("") + '<td class="cc"><b>' + (avg[r] === null ? "–" : nf(avg[r], 2)) + "</b></td></tr>";
       }).join("") + "</tbody></table></div>" +
-      '<p class="note">Correlación de Pearson calculada con las rentabilidades anuales de 2019 a 2026 (como máximo 8 datos, así que es orientativa). Cuando dos fondos no tienen al menos 5 años en común, el valor lleva el signo ~ y es una estimación según el tipo de fondo, no una medición. Una correlación alta (rojo) indica que los fondos se mueven parecido y diversifican poco entre sí; las bajas o negativas (verde) diversifican más.' + (wavg !== null ? " Correlación media ponderada de la cartera: <b>" + nf(wavg, 2) + "</b>." : "") + "</p>";
+      '<p class="note">Correlación de Pearson calculada con las rentabilidades anuales de los últimos años (como máximo 8 datos, así que es orientativa). Cuando dos fondos no tienen al menos 5 años en común, el valor lleva el signo ~ y es una estimación según el tipo de fondo, no una medición. Una correlación alta (rojo) indica que los fondos se mueven parecido y diversifican poco entre sí; las bajas o negativas (verde) diversifican más.' + (wavg !== null ? " Correlación media ponderada de la cartera: <b>" + nf(wavg, 2) + "</b>." : "") + "</p>";
     if (high.length) html += '<p class="label" style="margin-top:14px">Pares muy correlacionados (0,85 o más)</p><ul class="checks">' + high.map(function (x) { return '<li class="warn"><i></i><span>' + esc(x[0]) + " y " + esc(x[1]) + ": " + (x[3] ? "~" : "") + nf(x[2], 2) + ". Aportan poca diversificación entre sí.</span></li>"; }).join("") + "</ul>";
     return { html: html + "</section>", high: high, avg: wavg };
   }
@@ -3457,7 +3541,7 @@
   function numOf(s) { var v = parseFloat(String(s == null ? "" : s).replace(/,/g, "")); return isFinite(v) ? v : null; }
   function yearsSince(d) {
     var m = /(\d+)\/(\d+)\/(\d+)/.exec(String(d || ""));
-    return m ? (new Date(2026, 10, 21) - new Date(+m[3], +m[2] - 1, +m[1])) / 31557600000 : null;
+    return m ? (new Date() - new Date(+m[3], +m[2] - 1, +m[1])) / 31557600000 : null;
   }
   function fundComment(f) {
     var s = [], yrs = yearsSince(f.cre), aum = numOf(f.aumc), ps = posInCat(f);
@@ -3610,7 +3694,7 @@
     var volCap = { conservadormas: 3, conservador: 6, moderado: 11, equilibrado: 14, dinamico: 18, agresivomas: 22 }[gc.profile];
 
     var h = '<div class="kpis" style="margin-top:26px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">' + kpi("Importe total", nf(tot, 0) + " €", true) + kpi("Rentabilidad del año", ret(a.y), true) + kpi("Rentabilidad 1 año", ret(a.y1)) + kpi("Volatilidad 1 año", pct(a.v, false, 1)) + kpi("Sharpe 1 año", dec(a.s)) + "</div>" +
-      '<p class="note">Medias ponderadas con datos de los fondos' + (cov < 0.999 ? " (" + nf(cov * 100, 0) + "% del importe tiene datos)" : "") + ". La volatilidad no tiene en cuenta las correlaciones. Rentabilidad pasada, no garantiza resultados futuros.</p>";
+      '<p class="note">Medias ponderadas con datos de los fondos' + (cov < 0.999 ? " (" + nf(cov * 100, 0) + "% del importe tiene datos)" : "") + ". La volatilidad y el Sharpe se estiman con las correlaciones entre fondos. Rentabilidad pasada, no garantiza resultados futuros.</p>";
 
     // por categoría de inversión
     h += '<h2 class="gh">1. Análisis cuantitativo</h2><div class="grid2"><section class="block"><h3>Reparto frente a la horquilla del perfil ' + pr.n.toLowerCase() + "</h3><div class=\"table-wrap\"><table><thead><tr><th scope=\"col\">Categoría</th><th scope=\"col\">Actual</th><th scope=\"col\">Horquilla</th><th scope=\"col\">Estado</th></tr></thead><tbody>" +
@@ -3974,7 +4058,7 @@
     h += '<div class="box ciabox"><div class="ciatop"><div><h2 class="ciah">Cartera ' + esc(cur.nombre.toLowerCase()) + '</h2><p>' + esc(cur.obj) + '</p><p class="muted">Horizonte: ' + esc(cur.hor.charAt(0).toLowerCase() + cur.hor.slice(1)) + ". Reparto: " + esc(cur.pesos) + ". " + cur.fondos.length + ' fondos.</p></div><div class="row ciabtns"><span id="ciapdf"></span></div></div></div>';
     h += '<div class="kpis" style="margin-top:14px">' + kpi("Rentabilidad del año", ret(st.ytd), true) + kpi("3 años anualizado", ret(st.y3, 1), true) + kpi("Volatilidad 3 años", pct(st.vol, false, 1)) + kpi("Sharpe 3 años", dec(st.sh)) + "</div>" +
       '<div class="kpis" style="margin-top:10px">' + kpi("Caída máxima 3 años", pct(st.dd, false, 1)) + kpi("Coste medio", st.cost === null ? "–" : nf(st.cost, 2) + "%") + kpi("Estrellas medias", st.stars === null ? "–" : nf(st.stars, 1)) + kpi("Mayor posición", nf(st.top, 0) + "%") + "</div>";
-    h += '<p class="note">Medias ponderadas por peso. La volatilidad no tiene en cuenta las correlaciones entre fondos, así que la de la cartera real será algo menor. Rentabilidad pasada, no garantiza resultados futuros.</p>';
+    h += '<p class="note">Medias ponderadas por peso. La volatilidad y el Sharpe se estiman con las correlaciones entre fondos. Rentabilidad pasada, no garantiza resultados futuros.</p>';
     h += '<h2 class="sec">Por qué esta cartera</h2><div class="box"><p class="ciatesis">' + esc(cur.tesis) + "</p></div>";
     h += '<h2 class="sec">Fondos y motivos</h2><div id="pftable" class="ciat"><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th><th scope="col">Peso</th><th scope="col">Año</th><th scope="col">3 años</th><th scope="col">Vol. 3a</th><th scope="col">Sharpe 3a</th><th scope="col">Caída 3a</th></tr></thead><tbody>' +
       cur.fondos.map(function (x) {
@@ -4449,7 +4533,7 @@
           var mn = Math.min.apply(null, sr), mx = Math.max.apply(null, sr), w = 120, hh = 34, pts = sr.map(function (v, i) { return [3 + i / (sr.length - 1) * (w - 6), hh - 5 - (mx === mn ? 0.5 : (v - mn) / (mx - mn)) * (hh - 10)]; });
           sp = '<svg class="nrsp" width="' + w + '" height="' + hh + '" viewBox="0 0 ' + w + " " + hh + '" aria-hidden="true"><polyline points="' + pts.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="none" stroke="#111114" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + pts[pts.length - 1][0].toFixed(1) + '" cy="' + pts[pts.length - 1][1].toFixed(1) + '" r="3.2" fill="#851a2e"/></svg>';
         }
-        return '<div class="nrt"><span>' + esc(z[1]) + "</span><b>" + esc(mxNum(x, x.v)) + "</b><em>" + (dtxt ? esc(dtxt) + " · " : "") + esc(String(x.d).replace(/ 2026.*$/, "")) + "</em>" + sp + "</div>";
+        return '<div class="nrt"><span>' + esc(z[1]) + "</span><b>" + esc(mxNum(x, x.v)) + "</b><em>" + (dtxt ? esc(dtxt) + " · " : "") + esc(String(x.d).replace(/ 20\d\d.*$/, "")) + "</em>" + sp + "</div>";
       }).join("");
       return t ? '<div class="nribbon" aria-label="Variables clave">' + t + "</div>" : "";
     }
@@ -5120,6 +5204,7 @@
     window.scrollTo(0, 0);
     app.classList.remove("pgin"); void app.offsetWidth; app.classList.add("pgin");
     gTheme(null);
+    if (window.CLIENTE) window.CLIENTE.mode(p[0] === "informe");
     if (!p.length) return viewHome();
     if ((p[0] === "rf" || p[0] === "rv" || p[0] === "etf") && !p[1]) return viewList(p[0]);
     if ((p[0] === "rf" || p[0] === "rv" || p[0] === "etf") && p[1] === "resumen") return viewOverview(p[0]);
@@ -5130,6 +5215,7 @@
       viewFund(fid); return;
     }
     if (p[0] === "comparar") return viewCompare(p[1]);
+    if (p[0] === "informe" && window.CLIENTE) return window.CLIENTE.view(app, p[1]);
     if (p[0] === "carteras") return viewPortfolios();
     if (p[0] === "acciones") return viewStocks();
     if (p[0] === "agenda") { location.hash = "#/nota"; return; }
@@ -5159,7 +5245,7 @@
     if (p[0] === "cartera" && p[1]) return viewPortfolio(decodeURIComponent(p[1]));
     return viewNotFound();
   }
-  window.CFUI = { vl: vlTag, logo: logoOrInit, stockLogo: stockLogo, rcell: rcell, ret: ret, pct: pct, dec: dec, footer: footer };
+  window.CFUI = { byId: byId, wAvg: wAvg, mixAll: mixAll, bucketOf: bucketOf, nf: nf, esc: esc, isNum: isNum, annOf: annOf, years: YEARS, setTitle: setTitle, pfVol: pfVol, pfReal: pfReal, rieMin: RIE_MIN, dateOf: function () { return META.annDate; }, notFound: viewNotFound, vl: vlTag, logo: logoOrInit, stockLogo: stockLogo, rcell: rcell, ret: ret, pct: pct, dec: dec, footer: footer };
   // al volver atrás se recupera la posición de la página y de las tablas
   var POS = {}, cur = null, curHash = "";
   function boxes() { return app.querySelectorAll(".table-wrap, .cmpx"); }

@@ -170,6 +170,23 @@ def main():
         if ok and distinto:
             cambiados.append(nombre)
 
+    # histórico diario: se anota siempre que haya datos publicables; un fallo aquí nunca frena la publicación
+    if cambiados:
+        try:
+            sys.path.insert(0, str(REPO / "tools"))
+            import historico
+            dat, etf_ = (leer((tmp if n in cambiados else REPO) / n) for n in ("data.js", "etfdata.js"))
+            H = historico.leer(REPO / "tools" / "historico.json")
+            if not H:
+                raise ValueError("tools/historico.json falta o está dañado")
+            fondos = dat["funds"] + etf_["funds"]
+            historico.anotar(H, fondos, dat["meta"].get("annDate"))
+            print(historico.guardar(H, tmp / "historico.json", tmp / "historico.js", {f["id"] for f in fondos}))
+            sh("node", "--check", str(tmp / "historico.js"))
+            cambiados.append("historico.js")
+        except Exception as e:
+            avisos.append("El histórico diario no se ha podido anotar: %s" % e)
+
     print("\n".join(avisos) or "Sin avisos")
     if not cambiados:
         print("Nada que publicar")
@@ -187,6 +204,9 @@ def main():
             sh("git", "checkout", *cambiados)
             sys.exit("ERROR: no encuentro la versión de %s en index.html" % nombre)
     idx.write_text(html, encoding="utf-8")
+    if "historico.js" in cambiados:
+        shutil.copy(tmp / "historico.json", REPO / "tools" / "historico.json")
+        cambiados.append("tools/historico.json")
     sh("git", "add", "index.html", *cambiados)
     sh("git", "-c", "user.name=Claude", "-c", "user.email=noreply@anthropic.com",
        "commit", "-qm", "Actualizacion de datos (%s)" % HOY.strftime("%d/%m/%Y"))
