@@ -71,7 +71,6 @@
     if (w.length === 1) return w[0].slice(0, 2).toUpperCase();
     return (w[0][0] + w[1][0]).toUpperCase();
   }
-  function logoSlug(g) { return g.toLowerCase().replace(/&/g, "y").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   function logoSrc(g) {
     var L = window.LOGOS || {}, D = window.LOGODOM || {};
     return L[g] ? "logos/" + L[g] : D[g] ? "https://www.google.com/s2/favicons?sz=256&domain=" + encodeURIComponent(D[g]) : null;
@@ -129,11 +128,6 @@
         return '<a href="#/fondo/' + encodeURIComponent(f.id) + '"><span class="tln">' + fLogo(f.g) + '<em>' + esc(f.n) + '</em></span>' + ret(x.v) + "</a>";
       }).join("") + "</div></div>";
   }
-  function weekList(t, best) {
-    var l = wkRows(t, "w1").sort(function (a, b) { return best ? b.v - a.v : a.v - b.v; }).slice(0, 5);
-    return "<div><p class=\"label\">" + (best ? "5 mejores" : "5 peores") + " de la semana · " + esc(CATS[t].top) + '</p><div class="list">' +
-      l.map(function (x) { return '<a href="#/fondo/' + encodeURIComponent(x.f.id) + '"><span>' + esc(x.f.n) + "</span>" + ret(x.v) + "</a>"; }).join("") + "</div></div>";
-  }
   var ICONS = {
     chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>', trend: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
     grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
@@ -182,53 +176,6 @@
     window.addEventListener("resize", go);
     try { new MutationObserver(go).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden", "style", "open"] }); } catch (e) { /* sin observador */ }
   })();
-  function homeSection(title, tiles) { return '<h2 class="sec">' + esc(title) + '</h2><div class="tiles">' + tiles.join("") + "</div>"; }
-  function alertsHtml() {
-    var L = [];
-    FUNDS.concat(ETFF).forEach(function (f) {
-      var best = null;
-      [ESP[0], ESP[1], ESP[2]].forEach(function (p) { var n = esSig(f, p); if (n !== null && Math.abs(n) >= SIG_MIN && (!best || Math.abs(n) > Math.abs(best[0]))) best = [n, p[1]]; });
-      if (best) L.push([best[0], best[1], f]);
-    });
-    if (!L.length) return "";
-    L.sort(function (a, b) { return Math.abs(b[0]) - Math.abs(a[0]); });
-    var bell = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/></svg>';
-    return '<section class="alrt"><div class="alh"><span class="alb">' + bell + '</span><h3>Alertas: movimientos poco comunes</h3><span class="alpill">' + L.length + (L.some(function (x) { return x[2].t === "etf"; }) ? (L.length === 1 ? " fondo o ETF" : " fondos y ETF") : L.length === 1 ? " fondo" : " fondos") + '</span><a class="alm" href="#/estado">' + (L.length > 4 ? "Ver los " + L.length + " en " : "Ver ") + 'Estado de fondos →</a></div><div class="alrow">' + L.slice(0, 4).map(function (x) {
-      var up = x[0] > 0;
-      return '<a class="alc ' + (up ? "up" : "dn") + '" href="#/fondo/' + encodeURIComponent(x[2].id) + '"><span class="alsg">' + (up ? "▲" : "▼") + " " + esSg(x[0]) + '<small>sigmas</small></span><b>' + esc(x[2].n) + '</b><span class="alp">' + esc(x[1]) + (x[2].t === "etf" ? " · ETF" : "") + " · " + esc(x[2].g) + '</span></a>';
-    }).join("") + '</div></section>';
-  }
-  function hoyHtml() {
-    var cards = [];
-    function card(href, lab, head, sub, fe) { return '<a class="alc" href="' + href + '"><span class="alsg"><small>' + esc(lab) + "</small></span><b>" + esc(head) + '</b><span class="alp">' + esc((fe ? fe + (sub ? " · " : "") : "") + sub) + "</span></a>"; }
-    var N = window.NOTA && window.NOTA.actual;
-    if (N && (N.temas || []).length) {
-      var tt = N.temas.map(function (x) { return x.t; });
-      cards.push(card("#/nota", "Nota diaria", tt[0], tt.slice(1, 3).join(" · "), N.fecha));
-    }
-    var V = window.VOLAT;
-    if (V && isNum(V.spot)) {
-      var sg = isNum(V.chg) ? " (" + (V.chg > 0 ? "+" : V.chg < 0 ? "−" : "") + nf(Math.abs(V.chg), 2) + "%)" : "";
-      var bits = [];
-      if (isNum(V.vix)) bits.push("VIX " + nf(V.vix, 1));
-      if (V.regimen) bits.push("gamma " + V.regimen);
-      if (isNum(V.gflip)) bits.push("G-Flip " + nf(V.gflip, 0));
-      cards.push(card("#/volatilidad", "Volatilidad SPX", "SPX " + nf(V.spot, 0) + sg, bits.join(" · "), V.fecha));
-    }
-    var M = mxData(), mv = (M.vars || []).map(function (x) { var d = mxDelta(x); return d && d.s ? { x: x, d: d } : null; }).filter(Boolean);
-    if ((M.vars || []).length) {
-      var head = mv.length ? mv.slice(0, 2).map(function (m) { return (m.x.short || m.x.n.replace(/ \(.*\)$/, "")) + " " + mxNum(m.x, m.x.v) + " " + mxArrow(m.d); }).join(" · ") : "Sin cambios en las variables";
-      var ag = (M.agenda || [])[0];
-      cards.push(card("#/macro", "Macro", head, ag ? "Próxima cita: " + ag.f + ", " + ag.t : "", M.fecha));
-    }
-    var E = null;
-    if (E) {
-      var rs = String(window.ESTADO.resumen || "").split(". ")[0];
-      cards.push(card("#/estado", "Estado de fondos", "Sigmas de día, semana y mes", rs ? rs.replace(/\.$/, "") + "." : "", window.ESTADO.fecha));
-    }
-    var eye = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-    return cards.length ? '<section class="alrt hoy"><div class="alh"><span class="alb">' + eye + '</span><h3>Hoy en un vistazo</h3>' + '<a class="alm" href="#/nota">Ver Macro →</a></div><div class="alrow">' + cards.join("") + "</div></section>" : "";
-  }
   function heroHtml() {
     var gest = {}; FUNDS.forEach(function (f) { gest[f.g] = 1; });
     var rvs = ofType("rv").length, rfs = ofType("rf").length, wk = FUNDS.map(function (f) { return f.ret && f.ret.w1; }).filter(isNum), md = esMed(wk);
@@ -492,107 +439,12 @@
   // ---------- trayectoria aproximada (a partir de rentabilidades por periodo) ----------
   var HZ = [["y10", 10, 1], ["y5", 5, 1], ["y3", 3, 1], ["y1", 1, 0], ["m6", 0.5, 0], ["m3", 0.25, 0], ["m1", 1 / 12, 0], ["w1", 1 / 52, 0]];
   var TPER = [["1M", 1 / 12], ["3M", 0.25], ["6M", 0.5], ["1A", 1], ["3A", 3], ["5A", 5]];
-  function growthAt(f, hz) {
-    var r = f.ret && f.ret[hz[0]];
-    if (!isNum(r) || r <= -100) return null;
-    return hz[2] ? Math.pow(1 + r / 100, hz[1]) : 1 + r / 100;
-  }
-  function trajPath(f, P) {
-    var gp = null, i, pts = [];
-    for (i = 0; i < HZ.length; i++) if (Math.abs(HZ[i][1] - P) < 1e-6) gp = growthAt(f, HZ[i]);
-    if (gp === null) return [];
-    HZ.forEach(function (hz) { if (hz[1] <= P + 1e-6) { var g = growthAt(f, hz); if (g !== null) pts.push({ h: hz[1], v: 100 * gp / g }); } });
-    pts.push({ h: 0, v: 100 * gp });
-    return pts.sort(function (a, b) { return b.h - a.h; });
-  }
-  function trajAt(pts, h) {
-    for (var i = 0; i < pts.length - 1; i++) {
-      if (h <= pts[i].h && h >= pts[i + 1].h) { var d = pts[i].h - pts[i + 1].h || 1, k = (pts[i].h - h) / d; return pts[i].v + (pts[i + 1].v - pts[i].v) * k; }
-    }
-    return pts.length ? pts[pts.length - 1].v : null;
-  }
-  function spkRow(f) {
-    var p = trajPath(f, 1);
-    if (p.length < 3) return '<span class="muted">–</span>';
-    var v = p.map(function (x) { return x.v; }), mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), r = (mx - mn) || 1;
-    var xs = p.map(function (x) { return ((1 - x.h) * 100).toFixed(1); });
-    var pts = p.map(function (x, i) { return xs[i] + "," + (22 - (x.v - mn) / r * 20).toFixed(1); }).join(" ");
-    var up = v[v.length - 1] >= v[0];
-    return '<svg class="rspk ' + (up ? "up" : "dn") + '" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>';
-  }
-  function mountTraj(el, fs, colors, per0) {
-    var per = per0 === undefined ? 3 : per0;
-    function avail(i) { return fs.some(function (f) { return trajPath(f, TPER[i][1]).length > 2; }); }
-    function draw() {
-      var P = TPER[per][1], W = Math.max(300, Math.round(el.clientWidth - 18)) || 860, H = W < 520 ? 210 : 280, L = 44, R = W < 520 ? 58 : 74, T = 14, B = 28, all = [], S;
-      S = fs.map(function (f, i) { return { f: f, c: colors[i % colors.length], p: trajPath(f, P) }; }).filter(function (s) { return s.p.length > 2; });
-      S.forEach(function (s) { s.p.forEach(function (x) { all.push(x.v); }); });
-      var btn = TPER.map(function (t, i) { return '<button type="button" class="tpb" data-i="' + i + '" aria-pressed="' + (i === per) + '"' + (avail(i) ? "" : " disabled") + ">" + t[0] + "</button>"; }).join("");
-      if (!S.length) { el.innerHTML = '<div class="trj"><div class="trjh"><span class="tpl">' + btn + '</span></div><p class="muted">Sin datos suficientes para este periodo.</p></div>'; bind(); return; }
-      var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), pad = (mx - mn) * 0.12 || 1;
-      mn -= pad; mx += pad;
-      var tk = ticks(mn, mx, 4);
-      function X(h) { return L + (1 - h / P) * (W - L - R); }
-      function Y(v) { return T + (1 - (v - mn) / (mx - mn)) * (H - T - B); }
-      var g = tk.map(function (v) { return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" class="tg"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end" class="tt">' + nf(v - 100, 0, true) + "%</text>"; }).join("");
-      var lab = [[P, "start"], [P / 2, "middle"], [0, "end"]].map(function (a) {
-        var txt = a[0] === 0 ? "hoy" : "hace " + (P >= 1 ? nf(a[0], a[0] % 1 ? 1 : 0) + (a[0] === 1 ? " año" : " años") : (a[0] * 12 < 1.5 ? nf(a[0] * 52, 0) + " sem." : nf(a[0] * 12, a[0] * 12 % 1 ? 1 : 0) + " meses"));
-        return '<text x="' + X(a[0]) + '" y="' + (H - 8) + '" text-anchor="' + a[1] + '" class="tt">' + txt + "</text>";
-      }).join("");
-      var lines = S.map(function (s) {
-        var d = s.p.map(function (x) { return X(x.h).toFixed(1) + "," + Y(x.v).toFixed(1); }).join(" "), last = s.p[s.p.length - 1];
-        return '<polyline points="' + d + '" fill="none" stroke="' + s.c + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
-          s.p.map(function (x) { return '<circle cx="' + X(x.h).toFixed(1) + '" cy="' + Y(x.v).toFixed(1) + '" r="2.6" fill="#fff" stroke="' + s.c + '" stroke-width="1.6"/>'; }).join("") +
-          '<text x="' + (X(0) + 8) + '" y="' + (Y(last.v) + 4).toFixed(1) + '" class="te" fill="' + s.c + '">' + nf(last.v - 100, 1, true) + "%</text>";
-      }).join("");
-      var leg = S.map(function (s) { return '<span class="tl"><i style="background:' + s.c + '"></i>' + esc(s.f.n) + "</span>"; }).join("");
-      el.innerHTML = '<div class="trj"><div class="trjh"><span class="tpl">' + btn + '</span><span class="tleg">' + leg + "</span></div>" +
-        '<div class="tw"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Evolución aproximada de la rentabilidad">' + g + lab + '<line class="tcur" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" style="display:none"/>' + lines + '<rect class="thit" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent"/></svg><div class="ttip" style="display:none"></div></div>' +
-        '<p class="tnote">Trayectoria aproximada a partir de las rentabilidades por periodo del fondo (1 semana, 1, 3 y 6 meses, 1, 3 y 5 años), sin cotizaciones diarias. Base 100 al inicio del periodo.</p></div>';
-      bind();
-      var svg = el.querySelector("svg"), hit = el.querySelector(".thit"), cur = el.querySelector(".tcur"), tip = el.querySelector(".ttip"), tw = el.querySelector(".tw");
-      if (!svg || !hit) return;
-      hit.addEventListener("pointermove", function (e) {
-        var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, h = (1 - (x - L) / (W - L - R)) * P;
-        h = Math.max(0, Math.min(P, h));
-        cur.setAttribute("x1", X(h)); cur.setAttribute("x2", X(h)); cur.style.display = "";
-        var ago = h < 1 / 52 ? "hoy" : "hace " + (h >= 1 ? nf(h, 1) + " años" : nf(h * 12, 1) + " meses");
-        tip.innerHTML = "<b>" + ago + "</b>" + S.map(function (s) { var v = trajAt(s.p, h); return '<div><i style="background:' + s.c + '"></i>' + esc(s.f.n.length > 26 ? s.f.n.slice(0, 25) + "…" : s.f.n) + " <b>" + nf(v - 100, 1, true) + "%</b></div>"; }).join("");
-        tip.style.display = "";
-        var tx = e.clientX - tw.getBoundingClientRect().left + 14;
-        if (tx > tw.clientWidth - tip.offsetWidth - 4) tx -= tip.offsetWidth + 28;
-        tip.style.left = Math.max(0, tx) + "px"; tip.style.top = "8px";
-      });
-      hit.addEventListener("pointerleave", function () { cur.style.display = "none"; tip.style.display = "none"; });
-    }
-    function bind() {
-      [].forEach.call(el.querySelectorAll(".tpb"), function (b) { b.addEventListener("click", function () { per = +b.getAttribute("data-i"); draw(); }); });
-    }
-    if (!avail(per)) { for (var k = TPER.length - 1; k >= 0; k--) if (avail(k)) { per = k; break; } }
-    draw();
-  }
 
   // ---------- panel lateral de detalle ----------
   function closePanel() {
     var p = document.getElementById("dpanel"); if (p) p.remove();
     document.body.classList.remove("pn-open");
     [].forEach.call(document.querySelectorAll("tr.rowsel"), function (r) { r.classList.remove("rowsel"); });
-  }
-  function openPanel(id) {
-    var f = byId(id); if (!f) return;
-    var p = document.getElementById("dpanel");
-    if (!p) { p = document.createElement("aside"); p.id = "dpanel"; p.className = "dpanel"; p.setAttribute("aria-label", "Detalle del fondo"); document.body.appendChild(p); }
-    document.body.classList.add("pn-open");
-    [].forEach.call(document.querySelectorAll("tbody tr"), function (r) { r.classList.toggle("rowsel", r.getAttribute("data-id") === id); });
-    function kv(l, v) { return '<div class="dpk"><small>' + l + "</small><b>" + v + "</b></div>"; }
-    var vol = f.vol && f.vol[0], sh = f.sharpe && f.sharpe[1], dd3 = f.dd && f.dd[1];
-    p.innerHTML = '<div class="dph"><span class="flogo">' + logoOrInit(f.g) + '</span><div class="dpt"><b>' + esc(f.n) + "</b><small>" + esc(f.g) + (f.c ? " · " + esc(f.c) : "") + '</small></div><button type="button" class="dpx" aria-label="Cerrar">×</button></div>' +
-      '<div class="dpst">' + (f.stars ? '<span class="mst" role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) + "</span>" : "") + '<span class="muted">ISIN ' + esc(f.id) + "</span></div>" +
-      '<div class="dpg">' + kv("En el año", ret(f.ret && f.ret.ytd, 1)) + kv("1 año", ret(f.ret && f.ret.y1, 1)) + kv("3 años (anual)", ret(f.ret && f.ret.y3, 1)) +
-      kv("Volatilidad 1 año", isNum(vol) ? pct(vol, false, 1) : "–") + kv("Sharpe 3 años", isNum(sh) ? nf(sh, 2) : "–") + kv("Caída máx. 3 años", isNum(dd3) ? pct(dd3, false, 1) : "–") +
-      kv("Coste", esc(f.cost || "–")) + kv("Estrellas", f.stars ? f.stars + " de 5" : "–") + "</div>" +
-      '<div class="dpa"><a class="btn" href="#/fondo/' + encodeURIComponent(f.id) + '">Ver ficha completa</a><a class="btn ghost" href="#/comparar/' + encodeURIComponent(f.id) + '">Comparar</a></div>';
-    p.querySelector(".dpx").addEventListener("click", closePanel);
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePanel(); });
   document.addEventListener("click", function (e) {
@@ -1051,16 +903,6 @@
   // ---------- comparador ----------
   function hashFor(ids) { return "#/comparar" + (ids.length ? "/" + ids.map(encodeURIComponent).join(",") : ""); }
 
-  function printBar(titleFn) {
-    var d = document.createElement("div"); d.id = "printhead"; d.className = "printhead"; app.insertBefore(d, app.firstChild);
-    var b = document.createElement("button"); b.type = "button"; b.className = "btn ghost"; b.id = "pdfbtn"; b.textContent = "Descargar PDF";
-    b.addEventListener("click", function () {
-      var t = titleFn();
-      d.innerHTML = "<h1 class=\"ph\">" + esc(t[0]) + "</h1><p>" + esc(t[1]) + " · " + new Date().toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) + "</p>";
-      window.print();
-    });
-    return b;
-  }
 
   /* ---- Correo y PDF ---- */
   var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -1069,12 +911,6 @@
   }
   function dlong(d) { var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(d || ""); return m ? (+m[1]) + " de " + MESES[+m[2] - 1] + " de " + m[3] : (d || ""); }
   function plainP(v, d) { return isNum(v) ? pct(v, false, d == null ? 1 : d) : "sin dato"; }
-  function wAvgL(lines, key) {
-    var tw = 0, r = 0;
-    lines.forEach(function (l) { var f = byId(l.id); if (f && l.w > 0 && isNum(f.ret[key])) { tw += l.w; r += l.w * f.ret[key]; } });
-    return tw ? r / tw : null;
-  }
-  function pnum(v) { var x = parseFloat(String(v == null ? "" : v).replace("%", "").replace(",", ".")); return isFinite(x) ? x : null; }
   function wAvgF(lines, fn) {
     var tw = 0, r = 0;
     lines.forEach(function (l) { var f = byId(l.id), v = f ? fn(f) : null; if (f && l.w > 0 && isNum(v)) { tw += l.w; r += l.w * v; } });
@@ -1372,20 +1208,6 @@
       else if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(copied, fb); }
       else fb();
     });
-    return b;
-  }
-  function pdfNow(title, sub, only) {
-    var d = document.getElementById("printhead");
-    if (!d) { d = document.createElement("div"); d.id = "printhead"; d.className = "printhead"; app.insertBefore(d, app.firstChild); }
-    d.innerHTML = '<h1 class="ph">' + esc(title) + "</h1><p>" + esc(sub) + " · " + new Date().toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) + "</p>";
-    if (only) { only.classList.add("pr-on"); document.body.classList.add("po"); }
-    function done() { if (only) only.classList.remove("pr-on"); document.body.classList.remove("po"); window.removeEventListener("afterprint", done); }
-    window.addEventListener("afterprint", done);
-    window.print();
-  }
-  function pdfBtn(titleFn, only) {
-    var b = document.createElement("button"); b.type = "button"; b.className = "btn ghost"; b.textContent = "Descargar PDF";
-    b.addEventListener("click", function () { var t = titleFn(); pdfNow(t[0], t[1], only ? only() : null); });
     return b;
   }
 
@@ -2246,13 +2068,6 @@
       '<label class="btn ghost" for="pfpdf">Importar PDF de Morningstar</label><input id="pfpdf" type="file" accept="application/pdf,.pdf" hidden></div><p class="note" id="pfmsg"></p>';
     app.innerHTML = h + footer("rv");
 
-    Array.prototype.forEach.call(app.querySelectorAll("[data-ia]"), function (bt) {
-      bt.addEventListener("click", function () {
-        var C = window.CARTERASIA, x = C.perfiles.filter(function (z) { return z.id === bt.getAttribute("data-ia"); })[0]; if (!x) return;
-        var q = { id: uid(), name: "Carteras IA " + x.nombre + " " + C.fecha, amount: null, lines: x.fondos.map(function (l) { return { id: l.id, w: l.w }; }) };
-        PF.push(q); savePf(); location.hash = "#/cartera/" + encodeURIComponent(q.id);
-      });
-    });
     document.getElementById("newpf").addEventListener("submit", function (e) {
       e.preventDefault();
       var name = document.getElementById("npn").value.trim();
@@ -2903,106 +2718,8 @@
 
   // ---------- categorías ----------
   var cs = { cat: null, sort: "ytd", dir: -1, pick: false };
-  function allCats(t) {
-    var m = {};
-    ofType(t).forEach(function (f) { m[f.c] = (m[f.c] || 0) + 1; });
-    return Object.keys(m).sort(function (x, y) { return m[y] - m[x] || x.localeCompare(y, "es"); }).map(function (c) { return [c, m[c]]; });
-  }
-  function catType(c) { var f = FUNDS.filter(function (x) { return x.c === c; })[0]; return f ? f.t : null; }
 
-  function viewCategories(raw) {
-    var want = null;
-    try { want = raw ? decodeURIComponent(raw) : null; } catch (e) { want = null; }
-    if (want && catType(want)) cs.cat = want;
-    setTitle(cs.cat ? cs.cat : "Categorías");
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Categorías</h1>' +
-      '<p class="sub">Elige una categoría Morningstar para ver todos sus fondos con sus métricas. Pulsa el título de una columna para ordenar y usa Columnas para elegir qué métricas ver.</p>';
-    [["rf", "Renta fija"], ["rv", "Renta variable"]].forEach(function (g) {
-      h += '<p class="label" style="margin-top:18px">' + g[1] + '</p><div class="chips cats">' + allCats(g[0]).map(function (x) {
-        return '<button type="button" class="chip" data-cat="' + esc(x[0]) + '" aria-pressed="' + (cs.cat === x[0]) + '">' + esc(x[0]) + ' <small>' + x[1] + "</small></button>";
-      }).join("") + "</div>";
-    });
-    h += '<div id="catbody"></div>';
-    app.innerHTML = h + footer("rv");
-    app.querySelectorAll("[data-cat]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var c = b.getAttribute("data-cat");
-        cs.cat = cs.cat === c ? null : c;
-        history.replaceState(null, "", cs.cat ? "#/categorias/" + encodeURIComponent(cs.cat) : "#/categorias");
-        viewCategories(cs.cat ? encodeURIComponent(cs.cat) : null);
-      });
-    });
-    renderCat();
-  }
 
-  function renderCat() {
-    var el = document.getElementById("catbody");
-    if (!cs.cat) { el.innerHTML = '<p class="muted" style="margin-top:22px">Selecciona una categoría para ver sus fondos.</p>'; return; }
-    var t = catType(cs.cat), s = state[t], list = ofType(t).filter(function (f) { return f.c === cs.cat; }), cl = cols(t);
-    if (cs.sort !== "n" && !cl.some(function (x) { return x.k === cs.sort; })) { cs.sort = cl.length ? cl[0].k : "n"; cs.dir = -1; }
-    var cur = cl.filter(function (x) { return x.k === cs.sort; })[0], get = cs.sort === "n" || !cur ? function (f) { return f.n; } : cur.v;
-    var rows = list.slice().sort(function (a, b) {
-      var x = get(a), y = get(b), nx = x == null || x === "" || (typeof x === "number" && !isNum(x)), ny = y == null || y === "" || (typeof y === "number" && !isNum(y));
-      if (nx && ny) return 0; if (nx) return 1; if (ny) return -1;
-      return typeof x === "string" ? cs.dir * x.localeCompare(y, "es") : cs.dir * (x - y);
-    });
-    function th(k, l) {
-      var on = cs.sort === k;
-      return '<th scope="col"' + (on ? ' aria-sort="' + (cs.dir > 0 ? "ascending" : "descending") + '"' : "") + '><button type="button" data-csort="' + k + '">' + l + (on ? (cs.dir > 0 ? " ↑" : " ↓") : "") + "</button></th>";
-    }
-    var avg = cl.map(function (c) {
-      var m = metric(c.k);
-      if (m.txt) return "<td></td>";
-      var vals = list.map(c.v).filter(isNum);
-      return "<td>" + (vals.length ? cell({}, { v: function () { return vals.reduce(function (p, q) { return p + q; }, 0) / vals.length; }, u: m.u, d: m.d, sg: m.sg, txt: false }) : "–") + "</td>";
-    }).join("");
-    el.innerHTML = '<div class="page-head" style="margin-top:26px"><h2 class="cat-h">' + esc(cs.cat) + ' <small class="muted">' + list.length + (list.length === 1 ? " fondo" : " fondos") + '</small></h2>' +
-      '<div class="tools"><label class="axis"><span class="muted">Ordenar por</span><select id="csel" aria-label="Ordenar por"><option value="n"' + (cs.sort === "n" ? " selected" : "") + ">Nombre</option>" +
-      cl.map(function (c) { return '<option value="' + c.k + '"' + (cs.sort === c.k ? " selected" : "") + ">" + esc(c.l) + "</option>"; }).join("") + "</select></label>" +
-      '<button type="button" class="chip" id="cdir" aria-label="Cambiar sentido">' + (cs.dir > 0 ? "Ascendente ↑" : "Descendente ↓") + "</button>" +
-      '<button type="button" class="chip" id="cpick" aria-expanded="' + cs.pick + '">Columnas</button><button type="button" class="chip" id="cdef" title="Volver a las columnas predefinidas">Predefinidas</button></div></div>' +
-      '<div class="picker" id="cpicker"' + (cs.pick ? "" : " hidden") + "></div>" +
-      '<div class="table-wrap"><table><thead><tr>' + th("n", "Fondo") + cl.map(function (c) { return th(c.k, c.l); }).join("") + "</tr></thead><tbody>" +
-      rows.map(function (f) {
-        return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><b>' + esc(f.n) + (f.idx ? '<span class="tag">Indexado</span>' : "") + "</b><small>" + esc(f.g) + "</small></td>" +
-          cl.map(function (c) { return "<td>" + c.r(f) + "</td>"; }).join("") + "</tr>";
-      }).join("") + '</tbody><tfoot><tr><td><b>Media de la categoría</b></td>' + avg + "</tr></tfoot></table></div>";
-    el.querySelectorAll("[data-csort]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var k = b.getAttribute("data-csort");
-        if (cs.sort === k) cs.dir = -cs.dir; else { cs.sort = k; cs.dir = k === "n" || k === "cal" ? 1 : -1; }
-        renderCat();
-      });
-    });
-    document.getElementById("csel").addEventListener("change", function (e) { cs.sort = e.target.value; cs.dir = cs.sort === "n" || cs.sort === "cal" ? 1 : -1; renderCat(); });
-    document.getElementById("cdir").addEventListener("click", function () { cs.dir = -cs.dir; renderCat(); });
-    var pb = document.getElementById("cpick"), pk = document.getElementById("cpicker");
-    function drawPicker() {
-      var ms = metricsFor(t);
-      pk.innerHTML = GROUPS.map(function (g) {
-        var l = ms.filter(function (m) { return m.g === g; });
-        return l.length ? '<div class="pgroup"><p class="label">' + g + '</p><div class="chips">' + l.map(function (m) {
-          return '<button type="button" class="chip" data-col="' + m.k + '" aria-pressed="' + (s.cols.indexOf(m.k) !== -1) + '">' + esc(m.l) + "</button>";
-        }).join("") + "</div></div>" : "";
-      }).join("") + '<button type="button" class="chip" id="creset">Restablecer columnas</button>';
-      pk.querySelectorAll("[data-col]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var k = b.getAttribute("data-col"), i = s.cols.indexOf(k);
-          if (i !== -1) { if (s.cols.length > 1) s.cols.splice(i, 1); } else s.cols.push(k);
-          saveCols(t); renderCat();
-        });
-      });
-      document.getElementById("creset").addEventListener("click", function () { s.cols = DEFAULTS[t].slice(); saveCols(t); renderCat(); });
-    }
-    if (cs.pick) drawPicker();
-    pb.addEventListener("click", function () { cs.pick = !cs.pick; renderCat(); });
-    document.getElementById("cdef").addEventListener("click", function () { s.cols = DEFAULTS[t].slice(); saveCols(t); renderCat(); });
-    el.querySelectorAll("tbody tr").forEach(function (tr) {
-      function go() { location.hash = "#/fondo/" + encodeURIComponent(tr.getAttribute("data-id")); }
-      tr.addEventListener("click", go);
-      tr.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
-    });
-  }
 
   // ---------- construcción de cartera ----------
   var BUCKETS = [
@@ -3945,42 +3662,11 @@
     app.innerHTML = h + footer("rv");
   }
 
-  function viewAgenda() {
-    setTitle("Agenda semanal");
-    var A = window.AGENDA || { dias: [] };
-    var lab = { sub: "Deuda", res: "Resultados", key: "Clave", mac: "Macro", bc: "Banco central" };
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Agenda semanal</h1>' +
-      '<p class="sub">Semana del ' + esc(A.semana || "") + '. Actualizada el ' + esc(A.actualizado || "") + '.</p>';
-    if (!A.dias.length) { app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay agenda.</div>' + footer("rv"); return; }
-    A.dias.forEach(function (d) {
-      h += '<div class="box" style="margin-top:14px;padding:16px 18px"><h2 style="margin:0 0 8px;font-size:1.05rem">' + esc(d.d) + '</h2>';
-      d.e.forEach(function (x) {
-        h += '<div class="agrow"><span class="agtag ag-' + esc(x[0]) + '">' + esc(lab[x[0]] || x[0]) + '</span><span>' + esc(x[1]) + '</span></div>';
-      });
-      h += '</div>';
-    });
-    if (A.clave) h += '<div class="box" style="margin-top:14px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:1.05rem">Qué puede mover las carteras</h2><p style="margin:0">' + esc(A.clave) + '</p></div>';
-    if (A.pendiente) h += '<p class="sub" style="margin-top:12px">' + esc(A.pendiente) + '</p>';
-    app.innerHTML = h + footer("rv");
-  }
 
   // Sigmas: movimiento del periodo medido en desviaciones típicas del propio fondo
   var SIG_MIN = 2.5; // a partir de este valor absoluto se resalta
   var ESS = { k: "sw", dir: 1, t: "rv" };
-  function sigNum(v) { var n = v == null || v === "" ? NaN : parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : null; }
-  function sigBig(v) { var n = sigNum(v); return n !== null && Math.abs(n) >= SIG_MIN; }
   function sigTxt(n) { return (n > 0 ? "+" : "") + nf(n, 1); }
-  function sigTag(v) {
-    var n = sigNum(v);
-    if (n === null) return '<span class="muted">–</span>';
-    return '<span class="sig' + (sigBig(v) ? (n < 0 ? " dn" : " up") : "") + '">' + sigTxt(n) + "</span>";
-  }
-  // barra desde el cero, con las líneas del umbral a ambos lados
-  function sigBar(v, max, label) {
-    var n = sigNum(v), thr = (SIG_MIN / max * 50).toFixed(2);
-    var bar = n === null ? "" : '<i class="' + (n < 0 ? "dn" : "up") + (sigBig(v) ? " big" : "") + '" style="width:' + (Math.min(Math.abs(n), max) / max * 50).toFixed(2) + '%"></i>';
-    return '<div class="esm"><small>' + label + '</small><div class="estrack"><em style="left:' + (50 - thr) + '%"></em><em style="left:' + (50 + +thr) + '%"></em><s></s>' + bar + "</div>" + sigTag(v) + "</div>";
-  }
   // Sigmas calculadas en vivo con los datos de la web: rentabilidad del periodo entre la volatilidad normal del fondo para ese periodo
   var ESP = [["w1", "Semana", 52, "S"], ["m1", "Mes", 12, "M"], ["m3", "3 meses", 4, "3M"]];
   // Semana: foto semanal fija (ultimo cierre publicado por todos), igual para fondos y ETF; mes y 3 meses con el ultimo VL
@@ -4021,91 +3707,9 @@
     return { d: S.d, dia: to.getDay() === 5 ? "cierre del viernes " : "cierre del ", t: o.join(" ") };
   }
   function esSg(n) { return n === null ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "") + nf(Math.abs(n), 1); }
-  function esPc(n) { return n === null || n === undefined ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "") + nf(Math.abs(n), 1) + "%"; }
   function esLvl(n) { return n === null ? "" : Math.abs(n) >= SIG_MIN ? " l2" : Math.abs(n) >= 1.5 ? " l1" : ""; }
   function esLast(L) { var m = ""; (L || FUNDS).forEach(function (f) { var d = String(f.nd || "").split("/").reverse().join(""); if (d > m) m = d; }); return m ? m.slice(6) + "/" + m.slice(4, 6) + "/" + m.slice(0, 4) : ""; }
   var ESS2 = { p: "w1", o: "dn", t: "rv", f: "", c: "", d: -1, m: "r" };
-  function esDist(rows) {
-    var v = rows.filter(function (x) { return x.s !== null; }).map(function (x) { return x.s; });
-    if (!v.length) return "";
-    var M = Math.max(SIG_MIN + 0.5, Math.ceil(Math.max.apply(null, v.map(Math.abs)) + 0.3)), W = 520, H = 74, px = function (n) { return 10 + (n + M) / (2 * M) * (W - 20); };
-    var bins = {}, dots = v.slice().sort(function (a, b) { return a - b; }).map(function (n) { var k = Math.round(px(n) / 9); bins[k] = (bins[k] || 0) + 1; return '<circle cx="' + px(n).toFixed(1) + '" cy="' + (46 - (bins[k] - 1) * 8).toFixed(1) + '" r="3.6" fill="' + (Math.abs(n) >= SIG_MIN ? "#111114" : "#9a949e") + '" fill-opacity=".9"/>'; }).join("");
-    var tk = []; for (var t = -Math.floor(M); t <= Math.floor(M); t++) tk.push('<text x="' + px(t).toFixed(1) + '" y="70" text-anchor="middle" font-size="10" fill="#111114">' + (t > 0 ? "+" : "") + t + "</text>");
-    var md = esMed(v);
-    return '<svg class="esdist" viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Distribución de sigmas de los fondos">' +
-      '<rect x="10" y="12" width="' + (px(-SIG_MIN) - 10).toFixed(1) + '" height="40" fill="#111114" fill-opacity=".08"/><rect x="' + px(SIG_MIN).toFixed(1) + '" y="12" width="' + (W - 10 - px(SIG_MIN)).toFixed(1) + '" height="40" fill="#111114" fill-opacity=".08"/>' +
-      '<line x1="10" x2="' + (W - 10) + '" y1="52" y2="52" stroke="rgba(10,10,10,.16)"/><line x1="' + px(0) + '" x2="' + px(0) + '" y1="12" y2="52" stroke="#111114" stroke-dasharray="3 3"/>' + dots +
-      '<path d="M' + px(md).toFixed(1) + ' 8 l-4 -7 h8z" fill="#111114"/>' + tk.join("") + "</svg>";
-  }
-  function viewCarterasIA(sel) {
-    var C = window.CARTERASIA;
-    setTitle("Carteras IA");
-    if (!C || !(C.perfiles || []).length) { app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Carteras IA</h1><div class="empty box">Todavía no hay carteras publicadas.</div>' + footer("rv"); return; }
-    var CRIT = { sharpe: "Sharpe a 3 años", dd: "Caída máxima a 3 años", vol: "Volatilidad a 3 años", alpha: "Alfa a 3 años", mar: "Rentabilidad frente a caída (MAR)", stars: "Estrellas Morningstar", y3: "Rentabilidad a 3 años", cost: "Coste" };
-    function pfOf(x) { return { lines: x.fondos.map(function (z) { return { id: z.id, w: z.w }; }), amount: null }; }
-    function stats(x) {
-      var q = pfOf(x), av = function (fn) { return wAvg(q, fn).v; }, rv = 0, us = 0, gs = {};
-      x.fondos.forEach(function (z) { var f = byId(z.id); if (!f) return; if (f.t === "rv") rv += z.w; if (f.t === "rv" && f.reg && /Estados Unidos/.test(String(f.reg[0])) && pnum(f.reg[1]) >= 60) us += z.w; gs[f.g] = 1; });
-      return { y3: av(function (f) { return f.ret.y3; }), ytd: av(function (f) { return f.ret.ytd; }), vol: av(function (f) { return f.vol && f.vol[1]; }), sh: av(function (f) { return f.sharpe && f.sharpe[1]; }), dd: av(function (f) { return f.dd && f.dd[1]; }), cost: av(function (f) { return pnum(f.cost); }), stars: av(function (f) { return f.stars; }), rv: rv, us: us, ng: Object.keys(gs).length, top: Math.max.apply(null, x.fondos.map(function (z) { return z.w; })) };
-    }
-    var cur = C.perfiles.filter(function (x) { return x.id === sel; })[0] || C.perfiles[0];
-    var p = pfOf(cur), st = stats(cur);
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><div class="ciahero phero"><div><h1>Carteras IA</h1><p class="sub">Tres carteras modelo, una por perfil, con 10 fondos de gestión activa cada una y sin fondos indexados. Las elabora la IA a partir de los datos cuantitativos de los fondos, el contexto de mercado y el análisis técnico, y se revisan cada mes con fundamento.</p></div><div class="ciadate"><small>Última revisión</small><b>' + esc(C.fecha) + '</b><small>Próxima revisión</small><b>' + esc(C.proxima) + "</b></div></div>";
-    h += '<div class="ciacards" role="tablist">' + C.perfiles.map(function (x) {
-      var s = stats(x), on = x === cur;
-      return '<a class="ciacard' + (on ? " on" : "") + '" role="tab" aria-selected="' + on + '" href="#/carteras-ia/' + x.id + '"><small>Perfil</small><b>' + esc(x.nombre) + '</b><span class="ciasplit" aria-hidden="true"><i style="width:' + (100 - s.rv) + '%"></i></span><em>' + nf(100 - s.rv, 0) + "% renta fija · " + nf(s.rv, 0) + '% renta variable</em><dl><div><dt>3 años anualizado</dt><dd>' + ret(s.y3, 1) + "</dd></div><div><dt>Volatilidad</dt><dd>" + pct(s.vol, false, 1) + "</dd></div><div><dt>Sharpe</dt><dd>" + dec(s.sh) + "</dd></div><div><dt>Caída máxima</dt><dd>" + pct(s.dd, false, 1) + "</dd></div></dl></a>";
-    }).join("") + "</div>";
-    h += '<div class="box ciabox"><div class="ciatop"><div><h2 class="ciah">Cartera ' + esc(cur.nombre.toLowerCase()) + '</h2><p>' + esc(cur.obj) + '</p><p class="muted">Horizonte: ' + esc(cur.hor.charAt(0).toLowerCase() + cur.hor.slice(1)) + ". Reparto: " + esc(cur.pesos) + ". " + cur.fondos.length + ' fondos.</p></div><div class="row ciabtns"><span id="ciapdf"></span></div></div></div>';
-    h += '<div class="kpis" style="margin-top:14px">' + kpi("Rentabilidad del año", ret(st.ytd), true) + kpi("3 años anualizado", ret(st.y3, 1), true) + kpi("Volatilidad 3 años", pct(st.vol, false, 1)) + kpi("Sharpe 3 años", dec(st.sh)) + "</div>" +
-      '<div class="kpis" style="margin-top:10px">' + kpi("Caída máxima 3 años", pct(st.dd, false, 1)) + kpi("Coste medio", st.cost === null ? "–" : nf(st.cost, 2) + "%") + kpi("Estrellas medias", st.stars === null ? "–" : nf(st.stars, 1)) + kpi("Mayor posición", nf(st.top, 0) + "%") + "</div>";
-    h += '<p class="note">Medias ponderadas por peso. La volatilidad y el Sharpe se estiman con las correlaciones entre fondos. Rentabilidad pasada, no garantiza resultados futuros.</p>';
-    h += '<h2 class="sec">Por qué esta cartera</h2><div class="box"><p class="ciatesis">' + esc(cur.tesis) + "</p></div>";
-    h += '<h2 class="sec">Fondos y motivos</h2><div id="pftable" class="ciat"><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th><th scope="col">Peso</th><th scope="col">Año</th><th scope="col">3 años</th><th scope="col">Vol. 3a</th><th scope="col">Sharpe 3a</th><th scope="col">Caída 3a</th></tr></thead><tbody>' +
-      cur.fondos.map(function (x) {
-        var f = byId(x.id); if (!f) return "";
-        return '<tr class="pfrow ciar" style="--c:' + (f.t === "rf" ? "#851a2e" : "#111114") + '"><td class="fund"><div class="pfn"><span class="pfl">' + logoOrInit(f.g) + '</span><div class="pft"><a href="#/fondo/' + encodeURIComponent(f.id) + '"><b>' + esc(f.n) + "</b></a><small>" + esc(f.g) + " · " + esc(f.c) + "</small></div></div></td>" +
-          '<td class="pfw"><b class="ciaw">' + nf(x.w, 0) + '%</b><span class="wbar"><i style="width:' + Math.min(100, x.w * 5) + '%"></i></span></td><td>' + ret(f.ret.ytd) + "</td><td>" + ret(f.ret.y3, 1) + '</td><td class="num">' + (f.vol && isNum(f.vol[1]) ? pct(f.vol[1], false, 1) : "–") + '</td><td class="num">' + (f.sharpe && isNum(f.sharpe[1]) ? dec(f.sharpe[1]) : "–") + '</td><td class="num">' + (f.dd && isNum(f.dd[1]) ? pct(f.dd[1], false, 1) : "–") + "</td></tr>" +
-          '<tr class="ciam"><td colspan="7"><div class="ciamx"><b>' + esc(x.rol) + (isNum(x.score) ? '<span class="ciasc" title="Puntuación del motor de selección, de 0 a 100, dentro de su grupo">' + x.score + " / 100</span>" : "") + "</b> " + esc(x.motivo) + '<span class="ciav">A vigilar: ' + esc(x.vigilar) + "</span></div></td></tr>";
-      }).join("") + "</tbody></table></div></div>";
-    h += '<h2 class="sec">Análisis de la cartera</h2>' + analysisBlocks(p);
-    h += '<h2 class="sec">Concentración y diversificación</h2><div class="kpis">' + kpi("Gestoras distintas", String(st.ng)) + kpi("Peso en fondos con más del 60% en EE.UU.", nf(st.us, 0) + "%") + kpi("Fondos de renta fija", cur.fondos.filter(function (z) { var f = byId(z.id); return f && f.t === "rf"; }).length + "") + kpi("Fondos de renta variable", cur.fondos.filter(function (z) { var f = byId(z.id); return f && f.t === "rv"; }).length + "") + "</div>";
-    h += '<div class="grid2 cia2"><div class="box"><h3>Riesgos principales</h3><ul>' + cur.riesgos.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + '</ul></div><div class="box"><h3>Qué haría cambiar la cartera</h3><ul>' + cur.cambiar.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul></div></div>";
-    if (C.proceso) {
-      var P0 = C.proceso, steps = [[P0.universo, "Fondos analizados"], [P0.sin_indexados, "Sin fondos indexados"], [P0.con_3_anos_de_historia, "Con 3 años de historial"], [P0.con_3_o_mas_estrellas, "Con 3 o más estrellas"], [cur.fondos.length, "Fondos elegidos para esta cartera"]];
-      h += '<h2 class="sec">Cómo se han elegido</h2><div class="box ciaproc"><div class="ciafun">' + steps.map(function (z) {
-        return '<div class="ciastep"><span class="cian">' + z[0] + '</span><span class="cial">' + esc(z[1]) + '</span><span class="ciabar"><i style="width:' + Math.max(4, Math.round(z[0] / steps[0][0] * 100)) + '%"></i></span></div>';
-      }).join("") + "</div>" +
-        '<p class="muted">Cada fondo se puntúa de 0 a 100 dentro de su grupo (renta fija o renta variable) y se eligen los mejores con límites de diversificación: como máximo un fondo de tecnología, penalización a repetir categoría o exceso de EE.UU., y un tope de peso por fondo. Quedan fuera los fondos indexados.</p>';
-      if (cur.criterios) {
-        h += '<h3 class="ciah3">Qué pesa más en este perfil</h3><div class="ciacrit">' + Object.keys(cur.criterios).sort(function (a, b) { return cur.criterios[b] - cur.criterios[a]; }).map(function (k) {
-          return '<div><span>' + esc(CRIT[k] || k) + '</span><span class="ciabar"><i style="width:' + Math.round(cur.criterios[k] / Math.max.apply(null, Object.keys(cur.criterios).map(function (q) { return cur.criterios[q]; })) * 100) + '%"></i></span><b>' + nf(cur.criterios[k] * 100, 0) + "%</b></div>";
-        }).join("") + "</div>";
-      }
-      if (cur.fuera) {
-        var lst = function (a) { return (a || []).slice(0, 3).map(function (z) { return esc(z.n) + " (" + z.score + ")"; }).join(", "); };
-        h += '<h3 class="ciah3">Candidatos que se quedaron fuera</h3><p class="muted">Renta fija: ' + lst(cur.fuera.rf) + ".<br>Renta variable: " + lst(cur.fuera.rv) + ".</p>";
-      }
-      h += "</div>";
-    }
-    h += '<h2 class="sec">Contexto de la revisión</h2><div class="box"><p>' + esc(C.lectura) + '</p><p class="muted">Fuentes usadas: ' + esc(C.base) + "</p></div>";
-    h += '<h2 class="sec">Historial de revisiones</h2><div class="box">' + (C.revisiones || []).map(function (r) {
-      return '<div class="ciarev"><b>' + esc(r.fecha) + " · " + esc(r.titulo) + "</b><p>" + esc(r.resumen) + "</p>" + ((r.cambios || []).length ? "<ul>" + r.cambios.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : "") + "</div>";
-    }).join("") + "</div>";
-    h += '<div class="row tools2"><span id="ciapdf2"></span><button class="btn ghost" type="button" id="ciaxray">Guardar en Xray</button></div><p class="note" id="ciamsg"></p><p class="note">' + esc(C.aviso || "") + "</p>";
-    app.innerHTML = '<div class="fundpg pfpg">' + h + "</div>" + footer("rv");
-    var title = "Cartera " + cur.nombre.toLowerCase() + " · Carteras IA";
-    [document.getElementById("ciapdf"), document.getElementById("ciapdf2")].forEach(function (slot, i) {
-      if (!slot) return;
-      var pdfb = deckBtn(function () { deckPortfolio(title, cur.nombre, 0, p.lines); }); if (i === 0) pdfb.className = "btn";
-      var mb = mailBtn(function () { return pfMail(title, 0, p.lines); });
-      slot.replaceWith(pdfb); pdfb.parentNode.insertBefore(mb, pdfb.nextSibling);
-    });
-    var xb = document.getElementById("ciaxray");
-    if (xb) xb.addEventListener("click", function () {
-      var q = { id: uid(), name: "Carteras IA " + cur.nombre + " " + C.fecha, amount: null, lines: p.lines.map(function (l) { return { id: l.id, w: l.w }; }) };
-      PF.push(q); savePf(); location.hash = "#/cartera/" + encodeURIComponent(q.id);
-    });
-  }
   function etfSenales(F) {
     function num(x) { return typeof x === "number" && isFinite(x); }
     function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
@@ -4376,22 +3980,6 @@
         }).join("");
       }).join("") + "</tbody></table></div>";
   }
-  function viewMedia() {
-    setTitle("Media");
-    var M = window.MEDIA || {};
-    function item(x) {
-      return '<a class="medit" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer"><span class="medic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span class="medt"><b>' + esc(x.titulo) + "</b><small>" + esc(x.tipo || "Enlace") + (x.fecha ? " · " + esc(x.fecha) : "") + '</small></span><span class="medgo">Abrir ↗</span></a>';
-    }
-    function sec(id, img, nombre, L) {
-      return '<section class="medsec" id="media-' + id + '"><div class="medban"><img src="' + img + '" alt="' + esc(nombre) + '" loading="lazy"></div>' +
-        (L.length ? '<div class="medlist">' + L.map(item).join("") + "</div>" : '<div class="medempty">Todavía no hay contenido.</div>') + "</section>";
-    }
-    var ot = M.otros || [];
-    app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Media</h1>' +
-      sec("caruso", "media-caruso.jpg", "Caruso Insights", M.caruso || []) +
-      sec("rainking", "media-rainking.jpg", "Rain King Insights", M.rainking || []) +
-      (ot.length ? '<section class="medsec"><h2 class="sec" style="margin-top:0">Otras grabaciones</h2><div class="medlist">' + ot.map(item).join("") + "</div></section>" : "") + footer("rv");
-  }
   function viewTecnico() {
     setTitle("Técnico MES");
     var T = window.TECNICO || {};
@@ -4517,26 +4105,6 @@
     var N = window.NOTA || {}, a = N.actual;
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Macro</h1>' + macroBlock() + '<h2 class="sec">Nota diaria</h2>';
     if (!a) { app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay nota publicada. Aparecerá tras la próxima ejecución diaria.</div>' + footer("rv"); macroBind(); return; }
-    function vixVar() {
-      var V = window.VOLAT; if (!V || !isNum(V.vix)) return null;
-      var pv = isNum(V.vixchg) ? V.vix / (1 + V.vixchg / 100) : null;
-      return { u: "idx", dec: 2, v: V.vix, p: pv, d: String(V.fecha || "").replace(/ de /g, " ").replace(/ \d{4}$/, ""), ser: pv === null ? [] : [["ant", pv], ["hoy", V.vix]] };
-    }
-    function nribbon() {
-      var spec = [["ust10", "Treasury 10 años"], ["vix", "VIX"], ["hy_us", "Diferencial high yield"], ["eur12", "Euríbor 12 meses"]];
-      var t = spec.map(function (z) {
-        var x = z[0] === "vix" ? vixVar() : z[0] === "hy_us" ? ((window.CINTA || {}).hy_us || null) : mxV(z[0]); if (!x) return "";
-        var dl = isNum(x.p) ? x.v - x.p : null, dtxt = "";
-        if (dl !== null) { var pb = x.u === "%"; var vv = pb ? dl * 100 : dl; dtxt = Math.abs(vv) < (pb ? 0.5 : 0.005) ? "sin cambios" : (vv > 0 ? "▲ +" : "▼ −") + nf(Math.abs(vv), pb ? 0 : 2) + (pb ? " pb" : ""); }
-        var sr = (x.ser || []).map(function (p) { return p[1]; }).filter(isNum), sp = "";
-        if (sr.length >= 2) {
-          var mn = Math.min.apply(null, sr), mx = Math.max.apply(null, sr), w = 120, hh = 34, pts = sr.map(function (v, i) { return [3 + i / (sr.length - 1) * (w - 6), hh - 5 - (mx === mn ? 0.5 : (v - mn) / (mx - mn)) * (hh - 10)]; });
-          sp = '<svg class="nrsp" width="' + w + '" height="' + hh + '" viewBox="0 0 ' + w + " " + hh + '" aria-hidden="true"><polyline points="' + pts.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="none" stroke="#111114" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + pts[pts.length - 1][0].toFixed(1) + '" cy="' + pts[pts.length - 1][1].toFixed(1) + '" r="3.2" fill="#851a2e"/></svg>';
-        }
-        return '<div class="nrt"><span>' + esc(z[1]) + "</span><b>" + esc(mxNum(x, x.v)) + "</b><em>" + (dtxt ? esc(dtxt) + " · " : "") + esc(String(x.d).replace(/ 20\d\d.*$/, "")) + "</em>" + sp + "</div>";
-      }).join("");
-      return t ? '<div class="nribbon" aria-label="Variables clave">' + t + "</div>" : "";
-    }
     /* franja de variables clave retirada a petición */
     var lbl = [[/\s(?=Importa porque)/, "Por qué importa"], [/\s(?=(?:Para la conversación|Como argumento|La implicación práctica|Para clientes|Con clientes))/, "Con clientes"]];
     function parts(r) {
@@ -4582,7 +4150,6 @@
     var h = top + '<header class="phero"><h1>Volatilidad</h1><p class="sub">Volatilidad implícita, gamma y niveles clave del S&amp;P 500. ' + esc(V.fecha || "") + (V.hora ? " · " + esc(V.hora) : "") + (/\.$/.test(V.hora || "") ? "" : ".") + "</p></header>";
     var fv = V.fvix || [], mv = V.mov || {};
     function kp(l, v, sub, tone) { return '<div class="kpi kq' + (tone ? " t-" + tone : "") + '"><small>' + esc(l) + "</small><span>" + v + "</span>" + (sub ? '<em class="ksub">' + sub + "</em>" : "") + "</div>"; }
-    function fk(f) { return f ? kp("Futuro VIX " + esc(f.n || ""), n2(f.v), (isNum(f.d5) ? "5 sesiones " + sg(f.d5, 1) : "") + (isNum(f.d10) ? " · 10 sesiones " + sg(f.d10, 1) : ""), isNum(f.d5) ? (f.d5 < 0 ? "ok" : "mal") : "") : ""; }
     var pos = V.regimen === "positiva";
     var cards = '<div class="kpis vkp">' +
       kp("S&P 500", n0(V.spot), isNum(V.chg) ? sg(V.chg, 1).replace(".", ",") + "%" : "", isNum(V.chg) ? (V.chg >= 0 ? "ok" : "mal") : "") +
@@ -4727,9 +4294,8 @@
     return n;
   }
   function calLag(d) { return d ? Math.round((day0(new Date()) - day0(d)) / 864e5) : null; }
-  function maxDate(list) { var best = null; list.forEach(function (s) { var d = anyDate(s); if (d && (!best || d > best)) best = d; }); return best; }
   function dataFeeds() {
-    var C = window.CARTERASIA || {}, N = window.NOTA || {}, A = window.AMPLITUD_DATA || {}, Q = window.COT || {}, T = window.TECNICO || {}, CI = window.CINTA || {}, CM = window.COMMENTS || {};
+    var N = window.NOTA || {}, A = window.AMPLITUD_DATA || {}, Q = window.COT || {}, T = window.TECNICO || {}, CI = window.CINTA || {}, CM = window.COMMENTS || {};
     var etfMeta = (window.DATAETF && window.DATAETF.meta) || {};
     var comm = []; Object.keys(CM).forEach(function (k) { (CM[k] || []).forEach(function (x) { comm.push(x.d); }); });
     return [
@@ -4813,47 +4379,9 @@
   if (window.MutationObserver) new MutationObserver(decorate).observe(app, { childList: true });
 
   // ---------- ETF: seguimiento y caídas (privado) ----------
-  function viewETF() {
-    setTitle("ETF");
-    var E = window.ETFS || { list: [] }, head = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>ETF</h1>' +
-      '<p class="sub">Seguimiento de ETF de renta variable cotizados en EE. UU., solo para clientes profesionales. En dólares y con dividendos. Datos a cierre del ' + esc(E.f || "") + ".</p>";
-    if (!E.list.length) { app.innerHTML = head + '<div class="empty box">No hay datos de ETF publicados todavía.</div>' + footer("rv"); return; }
-    var L = E.list, all = L.concat([E.ref]), sel = L.filter(function (x) { return x.sel; });
-    var worst = L.slice().sort(function (a, b) { return a.cur - b.cur; })[0], best = L.slice().sort(function (a, b) { return b.cur - a.cur; })[0];
-    var w = sel.reduce(function (s, x) { return s + x.sel; }, 0), sy = sel.reduce(function (s, x) { return s + x.sel * x.y1; }, 0) / (w || 1);
-    function p1(v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v), 1) + "%"; }
-    function cell(v) { return '<td class="' + (v < 0 ? "neg" : "pos") + '">' + p1(v) + "</td>"; }
-    function name(x) { return '<td class="etfn"><b>' + esc(x.t) + (x.sel ? ' <span class="etfsel">' + x.sel + "%</span>" : "") + "</b><small>" + esc(x.n) + "</small></td>"; }
-    function kpi(l, v, s) { return '<div class="kpi"><small>' + esc(l) + "</small><span>" + esc(v) + '</span><small class="etfk">' + esc(s) + "</small></div>"; }
-    var mx = Math.max.apply(null, all.map(function (x) { return -x.mdd; }));
-    var bars = all.slice().sort(function (a, b) { return a.cur - b.cur; }).map(function (x) {
-      return '<div class="etfrow"><b>' + esc(x.t) + '</b><span class="etfbar" aria-hidden="true"><i class="m" style="width:' + (-x.mdd / mx * 100).toFixed(1) + '%"></i><i class="c" style="width:' + (-x.cur / mx * 100).toFixed(1) + '%"></i></span><span class="etfv"><em>' + p1(x.cur) + "</em> / " + p1(x.mdd) + "</span></div>";
-    }).join("");
-    var dd = all.map(function (x) {
-      return "<tr>" + name(x) + cell(x.cur) + cell(x.mdd) + "<td>" + esc(x.per) + "</td><td>" + (x.extra === undefined ? "" : p1(x.extra)) + "</td><td>" + (x.athd ? nf(x.ath, 2) + " $<small>" + esc(x.athd) + "</small>" : "") + "</td><td>" + esc(x.desde) + "</td></tr>";
-    }).join("");
-    var rt = all.map(function (x) { return "<tr>" + name(x) + "<td>" + nf(x.px, 2) + " $</td>" + cell(x.mes) + cell(x.ytd) + cell(x.y1) + "</tr>"; }).join("");
-    app.innerHTML = head +
-      '<div class="kpis etfkp">' + kpi("Mayor caída actual", p1(worst.cur), worst.t) + kpi("Más cerca de máximos", p1(best.cur), best.t) +
-      kpi("Selección EE. UU., 1 año", p1(sy), "ponderada " + sel.map(function (x) { return x.t; }).join(", ")) + kpi("S&P 500, 1 año", p1(E.ref.y1), "SPY, caída actual " + p1(E.ref.cur)) + "</div>" +
-      '<h2 class="sec">Caída actual frente a la máxima histórica</h2><div class="box etfbars"><p class="note"><span class="etfkey c"></span> Caída actual <span class="etfkey m"></span> Máxima caída desde que cotiza</p>' + bars + "</div>" +
-      '<h2 class="sec">Detalle de caídas</h2><div class="table-wrap etft"><table><thead><tr><th>ETF</th><th>Caída actual</th><th>Máxima caída</th><th>Cuándo</th><th title="Caída adicional si desde hoy volviera a su peor nivel relativo">Si repite la peor</th><th>Máximo</th><th>Datos desde</th></tr></thead><tbody>' + dd + "</tbody></table></div>" +
-      '<h2 class="sec">Rentabilidad</h2><div class="table-wrap etft etfr"><table><thead><tr><th>ETF</th><th>Precio</th><th>Mes</th><th>Año</th><th>1 año</th></tr></thead><tbody>' + rt + "</tbody></table></div>" +
-      '<p class="note">El porcentaje junto al nombre es el peso en la selección para aprovechar el crecimiento de EE. UU. «Si repite la peor» es lo que aún caería desde hoy hasta igualar su máxima caída histórica. Caídas calculadas con cierres semanales desde que cotiza cada ETF (S&P 500 con cierres mensuales desde 2007, por lo que no es del todo comparable). CGDV, CGGR, CGXU y AVLV no vivieron la caída de 2020 y ninguno de los diez la de 2008. La rentabilidad a 1 año se mide desde el cierre de mes más próximo a hace un año.</p>' +
-      '<p class="note">ETF sin documento de datos fundamentales europeo (KID): solo para clientes profesionales. Tienen riesgo de divisa, no son traspasables y pueden tributar en EE. UU. por herencia a partir de 60.000 $. Fuente: Interactive Brokers. No es una recomendación de inversión.</p>' +
-      footer("rv").replace(/Datos a [^<]*/, "Datos Interactive Brokers a " + esc(E.f || ""));
-  }
 
   // ---------- amplitud de mercado (datos cifrados) ----------
   var AMP = { data: null, range: 126, mk: "nyse" };
-  function b64(x) { var b = atob(x), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
-  function ampDecrypt(pw) {
-    var E = window.AMPLITUD_ENC;
-    return crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]).then(function (k) {
-      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(E.s), iterations: E.it, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-    }).then(function (key) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(E.i) }, key, b64(E.c)); })
-      .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
-  }
   function sma(a, n) { return a.map(function (_, i) { if (i < n - 1) return null; var s = 0; for (var j = i - n + 1; j <= i; j++) s += a[j]; return s / n; }); }
   function ampW() { var w = window.innerWidth; return w < 900 ? 640 : w < 1250 ? Math.max(700, w - 400) : Math.max(560, Math.min(1000, Math.round((w - 340) / 2 - 70))); }
   function lineChart(dates, series, o) {
