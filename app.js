@@ -1935,7 +1935,7 @@
       L.forEach(function (ln, i) {
         var f = null, isin = (ln.match(/\b[A-Z]{2}[A-Z0-9]{9}\d\b/g) || []).filter(function (x) { return byId(x); })[0];
         if (isin) f = byId(isin);
-        else { var nl = norm(ln); f = FUNDS.filter(function (x) { return norm(x.n).length > 12 && nl.indexOf(norm(x.n)) !== -1; })[0] || null; }
+        else { var nl = norm(ln); f = FUNDS.filter(function (x) { return [x.full, x.n].some(function (t) { t = norm(t || ""); return t.length > 12 && nl.indexOf(t) !== -1; }); })[0] || null; }
         if (!f) {
           var other = ln.match(/\b[A-Z]{2}[A-Z0-9]{9}\d\b/);
           if (other && miss.indexOf(other[0]) === -1) miss.push(other[0]);
