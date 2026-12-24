@@ -4,17 +4,18 @@ Web estática (sin servidor ni dependencias) publicada con GitHub Pages en https
 
 ## Estructura
 
-- `index.html`, `styles.css`, `dark.css`, `app.js`: la web. `dark.css` se genera desde `styles.css` con `python3 tools/gen_dark.py`.
+- `index.html`, `styles.css`, `app.js`: la web. Tamaños de letra: 11, 12, 13, 15, 18 y 26 px (no añadir otros).
+- `cliente.js`: vista para el cliente (la cartera viaja en el enlace).
 - `buscador.js` (buscador global y páginas de gestora).
 - Datos (se generan, no se editan a mano):
   - `data.js` (fondos) y `etfdata.js` (ETF): `tools/build_data.py` y `tools/build_etf.py`, cada día laborable.
   - `nota.js` y `macro.js`: tarea de la Nota diaria, cada día laborable.
-  - `volat.js`: informe de volatilidad del S&P 500, cada día laborable.
-  - `estado.js`: estado semanal de fondos, cada lunes.
-  - `carteras.js`: Carteras IA, revisión mensual (`tools/carteras_ia.py` y `tools/carteras_build.py`).
+  - `volat.js`: informe de volatilidad del S&P 500, cada sábado.
+  - `historico.js` y `tools/historico.json`: histórico diario para el riesgo real de las carteras (`tools/historico.py`, dentro de la actualización de datos).
+  - `modelos.js`: carteras modelo. Sus pesos definen también los perfiles de Construir cartera.
   - `amplitud.js`: amplitud del NYSE y del NASDAQ, `tools/publicar_amplitud.py`.
   - `bonos.js` y `sentimiento.js`: pestañas Bonos y Sentimiento de Amplitud. Los genera `tools/publicar_amplitud.py` a partir de la hoja .xlsx.
-  - `cotizaciones.js`, `acciones.js`, `cinta.js`, `tecnico.js`, `media.js`, `comentarios.js`, `overrides.js`: datos de stocks, cinta de la nota, análisis técnico, grabaciones, comentarios de gestoras y datos manuales de renta fija.
+  - `cotizaciones.js`, `acciones.js`, `cinta.js`, `tecnico.js`, `comentarios.js`, `overrides.js`: datos de stocks, cinta de la nota, análisis técnico, comentarios de gestoras y datos manuales de renta fija.
 - La página `#/datos` (enlace "Estado de los datos" en el pie) muestra cuándo se actualizó cada bloque y avisa si alguno va atrasado.
 
 ## Actualizar los datos a mano

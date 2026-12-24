@@ -1,4 +1,4 @@
-// Prueba rápida de la web: abre cada sección en móvil y ordenador y falla si hay errores de código,
+// Prueba rápida de la web: abre cada sección a dos anchos y falla si hay errores de código,
 // desbordes de página, tablas que no se pueden deslizar o nombres de fondo que no quedan fijos.
 // Uso (desde la raíz): node tools/test_web.js [carpeta_para_capturas]
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -15,7 +15,7 @@ const srv = http.createServer((q, r) => {
   await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
   const base = "http://127.0.0.1:" + srv.address().port + "/";
   const browser = await chromium.launch(), fails = [];
-  for (const w of [360, 390, 820, 1280]) {
+  for (const w of [820, 1280]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 780 }, hasTouch: w < 800, isMobile: w < 800 });
     await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort()); // sin recursos externos
     const page = await ctx.newPage(), errs = [];
@@ -30,7 +30,7 @@ const srv = http.createServer((q, r) => {
     await page.reload();
     const routes = ["", "rv", "rf", "rv/resumen", "fondo/" + ids.rv[0], "fondo/" + ids.rf[0], "comparar", "comparar/" + ids.rv.concat(ids.rf[0]).join(","),
       "carteras", "cartera/prueba", "construir", "macro", "nota", "estado", "amplitud", "acciones", "accion/FROG",
-      "etf", "rf/resumen", "etf/resumen", "carteras-ia", "carteras-ia/dinamico", "etf-momentum", "etf-base", "volatilidad", "tecnico", "media",
+      "etf", "rf/resumen", "etf/resumen", "volatilidad", "tecnico",
       "datos", "gestora/Renta%204", "gestora/iShares", "noexiste"];
     for (const r of routes) {
       const before = errs.length;

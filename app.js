@@ -5,10 +5,22 @@
   var FUNDS = DATA.funds;
   (function () { var O = window.OVERRIDES || {}; FUNDS.forEach(function (f) { var o = O[f.id]; if (o) for (var k in o) f[k] = o[k]; }); })();
   var META = DATA.meta || {};
+  var GSTOP = { asset: 1, management: 1, investment: 1, investments: 1, capital: 1, fund: 1, funds: 1, group: 1, partners: 1, global: 1, de: 1, la: 1, del: 1, and: 1, gi: 1, am: 1, sicav: 1 };
+  // Nombre corto en toda la web (f.n); el oficial completo queda en f.full (ficha, correos, PDF y búsqueda).
+  // Quita clase, divisa y palabras de relleno, sin tocar "Renta 4" ni "500", y pone delante la gestora si no aparece
+  function shortName(f) {
+    var t = String(f.n).replace(/\(.*?\)/g, " ").replace(/€/g, " ").replace(/\s[-–]\s/g, " ").replace(/\b(Class|Clase)\s+\w+\b/g, " ").replace(/\b(B&H|GIS|Invest II)\b/g, " ").replace(/Small-Cap/g, "SmallCapQ").replace(/S&P/g, "SnPQ").replace(/Investment Grade/g, "InvGradeQ").replace(/U\.S\.\s?/g, "US ")
+      .replace(/\b(Fund|Fondo|UCITS|ETF|ICAV|ACC|Acc|acc|accumulating|Accumulating|Accumulation|Capitalisation|Ac|Index|Stock|Investor|Active|Other|Currency|Snap|Assets|Shares|Share|Hedged|Hdg|EUR|USD|EU|FI|FIL|SICAV|Investment|Funds|Portfolio|Inc|Dis|Dist|Cap|LC|IC|NC|ND|AH|DB|DE|Select|[A-Z]\d|R|A|B|C|D|E|F|H|I|L|N|P|Z|X|T)\b(?!&|')/g, " ")
+      .replace(/SmallCapQ/g, "Small Cap").replace(/SnPQ/g, "S&P").replace(/InvGradeQ/g, "Investment Grade").replace(/\bTecnologia\b/g, "Tecnología").replace(/\s+/g, " ").replace(/^[\s\-–&]+|[\s\-–&]+$/g, "");
+    if (!t) return String(f.n);
+    if (!gInName({ n: t, g: f.g })) t = String(f.g || "").replace(/\s+(AM|IM|Group|Threadneedle)$/, "") + " " + t;
+    return (f.t === "etf" && /Hedged|Hdg/.test(f.n) ? t + " (cubierto)" : t).trim();
+  }
   var ETFF = (window.DATAETF && window.DATAETF.funds) || [];
   // Año de la primera columna anual de la hoja. Cuando un fondo ya tiene VL del año siguiente (en enero), el año nuevo se añade delante
   var ANN_H = +(/(\d{4})$/.exec(String(META.annDate || "")) || [0, new Date().getFullYear()])[1];
   function annFix(f) {
+    f.full = f.n; f.n = shortName(f);
     f.y0 = +(/(\d{4})$/.exec(String(f.nd || "")) || [0, ANN_H])[1];
     if (!f.ann || !f.ann.length || !f.ret || f.ret.ytd === null || !isFinite(f.ret.ytd)) { f.y0 = ANN_H; return; }
     if (f.y0 > ANN_H) f.ann = [f.ret.ytd].concat(f.ann); else { f.y0 = ANN_H; f.ann[0] = f.ret.ytd; }
@@ -97,7 +109,7 @@
   function matches(f, q) {
     var n = norm(q);
     if (!n) return true;
-    return norm(f.n + " " + f.id + " " + f.g + " " + f.c).indexOf(n) !== -1;
+    return norm(f.n + " " + f.full + " " + f.id + " " + f.g + " " + f.c).indexOf(n) !== -1;
   }
   function setTitle(t) { document.title = t ? t + " · Gestión de carteras" : "Gestión de carteras"; }
 
@@ -453,7 +465,6 @@
     var open = p.classList.toggle("clamp"); b.textContent = open ? "Ver más" : "Ver menos";
   });
 
-  var GSTOP = { asset: 1, management: 1, investment: 1, investments: 1, capital: 1, fund: 1, funds: 1, group: 1, partners: 1, global: 1, de: 1, la: 1, del: 1, and: 1, gi: 1, am: 1, sicav: 1 };
   function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function gInName(f) {
     var nm = " " + norm(f.n).replace(/[^a-z0-9&]+/g, " ") + " ", toks = norm(f.g).replace(/[^a-z0-9&]+/g, " ").split(" ");
@@ -713,7 +724,7 @@
       if (w !== null && Math.abs(w) >= SIG_MIN) t += " En los últimos 7 días se ha movido de forma poco común (" + esSg(w) + " sigmas).";
       return t;
     })();
-    html += '<header class="fhero"><span class="flogo big">' + logoOrInit(f.g) + '</span><div class="fhm"><h1 class="h1star">' + esc(f.n) + ' <span class="isin" data-isin="' + esc(f.id) + '" title="Copiar ISIN" role="button" tabindex="0">' + esc(f.id) + "</span></h1>" +
+    html += '<header class="fhero"><span class="flogo big">' + logoOrInit(f.g) + '</span><div class="fhm"><h1 class="h1star">' + esc(f.full) + ' <span class="isin" data-isin="' + esc(f.id) + '" title="Copiar ISIN" role="button" tabindex="0">' + esc(f.id) + "</span></h1>" +
       '<p class="fchips"><a class="fchip" href="#/gestora/' + encodeURIComponent(f.g) + '">' + esc(f.g) + '</a><a class="fchip alt" href="#/categoria/' + encodeURIComponent(f.c) + '">' + esc(f.c) + '</a>' + (f.t === "rv" ? "" : '<span class="fchip ' + f.t + '">' + (f.t === "rf" ? "Renta fija" : "ETF") + "</span>") +
       (f.stars ? '<span class="fchip star">' + "★".repeat(f.stars) + "</span>" : "") + (f.idx ? '<span class="fchip">Indexado</span>' : "") + "</p>" + (vd ? '<p class="fverd">' + esc(vd) + "</p>" : "") +
       (fsg ? '<p class="fsgs"><a class="sgbox" href="#/estado">Sigmas</a>' + fsg + "</p>" : "") + "</div></header>";
@@ -922,7 +933,7 @@
   function linesText(lines, amount) {
     return lines.map(function (l, i) {
       var f = byId(l.id); if (!f) return "";
-      return (i + 1) + ". " + f.n + " (" + f.g + ")\n   Peso " + nf(l.w, 1) + "%" + (amount > 0 ? ", " + nf(amount * l.w / 100, 0) + " €" : "") + ", " + f.c + ". Rentabilidad a 1 año: " + plainP(f.ret.y1) + ".";
+      return (i + 1) + ". " + f.full + " (" + f.g + ")\n   Peso " + nf(l.w, 1) + "%" + (amount > 0 ? ", " + nf(amount * l.w / 100, 0) + " €" : "") + ", " + f.c + ". Rentabilidad a 1 año: " + plainP(f.ret.y1) + ".";
     }).filter(Boolean).join("\n");
   }
   var MAIL_PIE = "\n\nComo siempre, te recuerdo que la rentabilidad pasada no garantiza resultados futuros. Esta información es orientativa, no constituye asesoramiento personalizado.";
@@ -941,9 +952,9 @@
   function fundMail(f) {
     var r = f.ret, rf = f.t === "rf", y = mailYear(), L = [], v1 = f.vol && f.vol[0], sh = f.sharpe && f.sharpe[0];
     var q = fundQ(f), fi = pick([
-      "Como te comentaba, te hago llegar la información de " + f.n + ", un fondo de " + f.g + " de la categoría " + f.c + ", para que puedas verlo con calma.",
-      "Te escribo para compartir contigo la información de " + f.n + ", un fondo de " + f.g + " de la categoría " + f.c + ".",
-      "Te envío la ficha de " + f.n + ", fondo de " + f.g + " (categoría " + f.c + "), para que la puedas revisar con tranquilidad."]);
+      "Como te comentaba, te hago llegar la información de " + f.full + ", un fondo de " + f.g + " de la categoría " + f.c + ", para que puedas verlo con calma.",
+      "Te escribo para compartir contigo la información de " + f.full + ", un fondo de " + f.g + " de la categoría " + f.c + ".",
+      "Te envío la ficha de " + f.full + ", fondo de " + f.g + " (categoría " + f.c + "), para que la puedas revisar con tranquilidad."]);
     if (q > 0) fi += " " + pick(["Es un fondo cuyos números recientes acompañan.", "Tiene un comportamiento que me parece interesante destacar."]);
     if (q < 0) fi += " " + pick(["Te lo planteo con una visión de medio y largo plazo, que es donde tiene más sentido valorarlo.", "Conviene analizarlo con perspectiva y dentro del conjunto de tu cartera."]);
     L.push("Hola,", "", fi + " Los datos están actualizados a " + dlong(f.nd) + ".", "");
@@ -1006,7 +1017,7 @@
     if (f.aum) d.push("patrimonio de " + String(f.aum).replace(/\s*[A-Z]{3}$/, "").replace(".", ",") + " millones de " + (/USD$/.test(f.aum) ? "dólares" : "euros"));
     if (f.cre) d.push("creado el " + dlong(f.cre));
     L.push(pick(["Si te parece bien, lo comentamos con calma y vemos qué papel podría jugar en tu cartera según tu perfil y tu horizonte de inversión. Quedo a tu disposición para cualquier duda.", "Cuando quieras lo vemos con más detalle y valoramos si encaja con tu perfil y tus objetivos. Quedo a tu disposición.", "Si te interesa, lo repasamos juntos y vemos cómo podría encajar en tu cartera. Cualquier duda, me dices."]));
-    return { subject: "Información del fondo " + f.n, body: mailClean(L.join("\n")) + MAIL_PIE, chart: function () { return mcFund(f); } };
+    return { subject: "Información del fondo " + f.full, body: mailClean(L.join("\n")) + MAIL_PIE, chart: function () { return mcFund(f); } };
   }
   function pfMail(name, amount, lines, extra) {
     var L = [], fs = lines.map(function (l) { return { l: l, f: byId(l.id) }; }).filter(function (x) { return x.f; }), tw = 0, rfW = 0, gs = {}, idx = 0;
@@ -1038,9 +1049,9 @@
     var sorted = fs.slice().sort(function (p, q) { return q.l.w - p.l.w; }), best = null, worst = null;
     fs.forEach(function (x) { if (isNum(x.f.ret.y1)) { if (!best || x.f.ret.y1 > best.f.ret.y1) best = x; if (!worst || x.f.ret.y1 < worst.f.ret.y1) worst = x; } });
     var P = [];
-    if (sorted.length) P.push("La mayor posición es " + sorted[0].f.n + ", con un " + nf(sorted[0].l.w, 1) + "% de la cartera.");
-    if (best) P.push("El fondo que mejor ha funcionado en el último año es " + best.f.n + " (" + plainP(best.f.ret.y1) + ").");
-    if (worst && worst !== best) P.push(pq > 0 ? "El de comportamiento más contenido es " + worst.f.n + " (" + plainP(worst.f.ret.y1) + ")." : "El fondo con un comportamiento más moderado en el último año es " + worst.f.n + " (" + plainP(worst.f.ret.y1) + "), que seguimos con atención.");
+    if (sorted.length) P.push("La mayor posición es " + sorted[0].f.full + ", con un " + nf(sorted[0].l.w, 1) + "% de la cartera.");
+    if (best) P.push("El fondo que mejor ha funcionado en el último año es " + best.f.full + " (" + plainP(best.f.ret.y1) + ").");
+    if (worst && worst !== best) P.push(pq > 0 ? "El de comportamiento más contenido es " + worst.f.full + " (" + plainP(worst.f.ret.y1) + ")." : "El fondo con un comportamiento más moderado en el último año es " + worst.f.full + " (" + plainP(worst.f.ret.y1) + "), que seguimos con atención.");
     if (Math.abs(tw - 100) > 0.5) P.push("Ten en cuenta que los pesos suman " + nf(tw, 1) + "%.");
     L.push(pick(["A tener en cuenta", "Detalles de la cartera", "Para valorar"]), P.join(" ") + (pq < 0 ? " Es una cartera pensada para el medio y largo plazo, y los movimientos recientes entran dentro de lo esperable." : ""), "");
     L.push(pick(["Si te parece, la repasamos juntos y la ajustamos a tu perfil de riesgo y a tus objetivos. Quedo a tu disposición para cualquier duda.", "Cuando te venga bien la comentamos con calma y la adaptamos a lo que necesites. Quedo a tu disposición.", "Si te encaja, la vemos juntos y afinamos lo que haga falta. Cualquier duda, me dices."]));
@@ -1068,7 +1079,7 @@
     if (items.length < 3) { items = [["1 mes", f.ret.m1], ["3 meses", f.ret.m3], ["6 meses", f.ret.m6], ["En el año", f.ret.ytd], ["1 año", f.ret.y1], ["3 años anual", f.ret.y3]].filter(function (p) { return isNum(p[1]); }); sub = "Rentabilidad por periodos"; }
     items.reverse();
     var H = 190 + items.length * 64 + 90, cg = mcCanvas(H), c = cg[0], g = cg[1];
-    mcTitle(g, f.n, sub + " · " + f.g);
+    mcTitle(g, f.full, sub + " · " + f.g);
     var mn = 0, mx = 1; items.forEach(function (p) { mn = Math.min(mn, p[1]); mx = Math.max(mx, p[1]); });
     var x0 = 250, w = 640, k = w / (mx - mn), zx = x0 + (-mn) * k;
     items.forEach(function (p, i) {
@@ -1096,7 +1107,7 @@
     g.fillStyle = MC.bl; mcRR(g, 80, 640, 20, 20, 5); g.fill(); g.fillStyle = MC.ink; g.fillText("Renta variable " + nf(100 - rfp * 100, 0) + "%", 112, 658);
     var mx = 1; fs.forEach(function (x) { mx = Math.max(mx, x.l.w); });
     fs.slice().sort(function (p, q) { return q.l.w - p.l.w; }).forEach(function (x, i) {
-      var yy = 176 + i * 58, bx = 540, bw = 470, nm = x.f.n.length > 40 ? x.f.n.slice(0, 39) + "…" : x.f.n;
+      var yy = 176 + i * 58, bx = 540, bw = 470, nm = x.f.full.length > 40 ? x.f.full.slice(0, 39) + "…" : x.f.full;
       g.fillStyle = MC.ink; g.font = "21px Arial, sans-serif"; g.textAlign = "left"; g.fillText(nm, bx, yy + 14);
       g.fillStyle = MC.trk; mcRR(g, bx, yy + 24, bw, 14, 7); g.fill();
       g.fillStyle = x.f.t === "rf" ? MC.br : MC.bl; mcRR(g, bx, yy + 24, Math.max(10, x.l.w / mx * bw), 14, 7); g.fill();
@@ -1198,7 +1209,7 @@
   function shareBtn(f) {
     var b = document.createElement("button"); b.type = "button"; b.className = "btn ghost"; b.innerHTML = '<span class="bl">Compartir</span>';
     b.addEventListener("click", function () {
-      var url = location.origin + location.pathname + "#/fondo/" + encodeURIComponent(f.id), txt = f.n + " (" + f.g + ")";
+      var url = location.origin + location.pathname + "#/fondo/" + encodeURIComponent(f.id), txt = f.full + " (" + f.g + ")";
       function copied() { var l = b.querySelector(".bl"); if (l) { l.textContent = "Enlace copiado"; setTimeout(function () { l.textContent = "Compartir"; }, 2200); } }
       function fb() {
         var t = document.createElement("textarea"); t.value = url; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select();
@@ -1248,7 +1259,7 @@
     return out;
   }
   function dkCard(f, chip, logo) {
-    return '<div class="dk-card">' + (logo ? '<div class="dk-ch">' + fLogo(f.g, true) + "<div>" : "") + "<h3>" + esc(f.n) + '</h3><small>' + esc(f.g) + " · ISIN " + esc(f.id) + (chip ? ' <u>' + esc(chip) + "</u>" : "") + "</small>" + (logo ? "</div></div>" : "") + dkIdeas(f).map(function (t) { return "<p><i>" + t[0] + "</i>" + esc(t[1]) + "</p>"; }).join("") + "</div>";
+    return '<div class="dk-card">' + (logo ? '<div class="dk-ch">' + fLogo(f.g, true) + "<div>" : "") + "<h3>" + esc(f.full) + '</h3><small>' + esc(f.g) + " · ISIN " + esc(f.id) + (chip ? ' <u>' + esc(chip) + "</u>" : "") + "</small>" + (logo ? "</div></div>" : "") + dkIdeas(f).map(function (t) { return "<p><i>" + t[0] + "</i>" + esc(t[1]) + "</p>"; }).join("") + "</div>";
   }
   function dkLegal(n) {
     return dkSlide("Aviso legal", "Información importante", '<div class="dk-legal"><p>Este documento tiene carácter meramente informativo y no constituye asesoramiento personalizado, recomendación de inversión ni oferta o solicitud de compra o venta de ningún instrumento financiero.</p>' +
@@ -1288,7 +1299,7 @@
     var rfp = tw ? rfW / tw * 100 : 0, mxw = 1;
     fs.forEach(function (x) { mxw = Math.max(mxw, x.l.w); });
     var rows = fs.slice().sort(function (p, q) { return q.f.t === p.f.t ? q.l.w - p.l.w : (p.f.t === "rf" ? -1 : 1); }).map(function (x) {
-      return "<tr><td><b>" + esc(x.f.n) + "</b><small>ISIN " + esc(x.f.id) + " · " + esc(x.f.g) + " · " + esc(x.f.c) + '</small></td><td class="w"><div class="dk-pb"><i style="width:' + (x.l.w / mxw * 100) + '%;background:' + (x.f.t === "rf" ? "#851a2e" : "#111114") + '"></i></div><b>' + nf(x.l.w, 1) + "%</b></td>" + (amount > 0 ? '<td class="r">' + nf(amount * x.l.w / 100, 0) + " €</td>" : "") + '<td class="r">' + dkv(x.f.ret.y1) + "</td></tr>";
+      return "<tr><td><b>" + esc(x.f.full) + "</b><small>ISIN " + esc(x.f.id) + " · " + esc(x.f.g) + " · " + esc(x.f.c) + '</small></td><td class="w"><div class="dk-pb"><i style="width:' + (x.l.w / mxw * 100) + '%;background:' + (x.f.t === "rf" ? "#851a2e" : "#111114") + '"></i></div><b>' + nf(x.l.w, 1) + "%</b></td>" + (amount > 0 ? '<td class="r">' + nf(amount * x.l.w / 100, 0) + " €</td>" : "") + '<td class="r">' + dkv(x.f.ret.y1) + "</td></tr>";
     }).join("");
     S.push(dkSlide("Composición de la cartera", fs.length + " fondos de gestión activa",
       '<div class="dk-two dk-comp"><div class="dk-l"><table class="dk-t"><thead><tr><th>Fondo</th><th>Peso</th>' + (amount > 0 ? '<th class="r">Importe</th>' : "") + '<th class="r">1 año</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
@@ -1342,7 +1353,7 @@
       var ord = fs.slice().sort(function (p, q) { return q.f.t === p.f.t ? q.l.w - p.l.w : (p.f.t === "rf" ? -1 : 1); }), body = "", lastT = "";
       ord.forEach(function (x) {
         if (x.f.t !== lastT) { lastT = x.f.t; body += '<tr class="gr"><td colspan="' + (MM.length + 1) + '">' + (lastT === "rf" ? "Renta fija" : "Renta variable") + "</td></tr>"; }
-        body += "<tr><td><b>" + esc(x.f.n) + "</b><small>" + nf(x.l.w, 1) + "% de la cartera</small></td>" + MM.map(function (m, i) { return cell(m, m[2](x.f)).replace("<td", "<td" + (!i || MM[i - 1][0] !== m[0] ? ' data-g="1"' : "")); }).join("") + "</tr>";
+        body += "<tr><td><b>" + esc(x.f.full) + "</b><small>" + nf(x.l.w, 1) + "% de la cartera</small></td>" + MM.map(function (m, i) { return cell(m, m[2](x.f)).replace("<td", "<td" + (!i || MM[i - 1][0] !== m[0] ? ' data-g="1"' : "")); }).join("") + "</tr>";
       });
       var tot = '<tr class="tt"><td><b>Total cartera</b></td>' + MM.map(function (m) { return cell(m, wAvgF(lines, m[2]), true); }).join("") + "</tr>";
       var cls = fs.length > 12 ? " dk-one-page dk-r3" : fs.length > 8 ? " dk-one-page dk-r2" : fs.length > 4 ? " dk-one-page dk-r1" : "";
@@ -1360,10 +1371,10 @@
   }
   function deckFund(f) {
     var r = f.ret, y = mailYear(), v1 = f.vol && f.vol[0], sh = f.sharpe && f.sharpe[0], S = [];
-    S.push(dkCover("Ficha de fondo", f.n, "ISIN " + f.id + " · " + f.g + " · " + f.c + " · " + dkDate(), [["3 años anual", dkp(r.y3)], ["Volatilidad", dkp(v1)], ["Sharpe", isNum(sh) ? nf(sh, 2) : "n.d."]]));
+    S.push(dkCover("Ficha de fondo", f.full, "ISIN " + f.id + " · " + f.g + " · " + f.c + " · " + dkDate(), [["3 años anual", dkp(r.y3)], ["Volatilidad", dkp(v1)], ["Sharpe", isNum(sh) ? nf(sh, 2) : "n.d."]]));
     var yrs = (f.ann || []).map(function (v, i) { return { y: i === 0 ? "Año actual" : String(y - i), v: v }; }).filter(function (o, i) { return i <= 5 && isNum(o.v); }), mxv = 1;
     yrs.forEach(function (o) { mxv = Math.max(mxv, Math.abs(o.v)); });
-    S.push(dkSlide(f.n, "ISIN " + f.id + " · " + f.g + " · " + f.c,
+    S.push(dkSlide(f.full, "ISIN " + f.id + " · " + f.g + " · " + f.c,
       '<div class="dk-kpis">' + dkKpi("En el año", dkp(r.ytd), r.ytd < 0) + dkKpi("Último año", dkp(r.y1), r.y1 < 0) + dkKpi("3 años anual", dkp(r.y3), r.y3 < 0) + dkKpi("5 años anual", dkp(r.y5), r.y5 < 0) + dkKpi("Volatilidad", dkp(v1)) + dkKpi("Sharpe", isNum(sh) ? nf(sh, 2) : "n.d.") + "</div>" +
       '<div class="dk-two"><div class="dk-l"><h4 class="dk-h4">Año a año</h4>' + yrs.map(function (o) { return '<div class="dk-br"><span>' + o.y + '</span><div><i style="width:' + Math.max(2, Math.abs(o.v) / mxv * 100) + "%;background:" + (o.v < 0 ? "#111114" : "#1f7a4d") + '"></i></div><b>' + dkp(o.v) + "</b></div>"; }).join("") +
       '</div><div class="dk-r"><div class="dk-card dk-one"><h3>Ideas clave</h3>' + dkIdeas(f).map(function (t) { return "<p><i>" + t[0] + "</i>" + esc(t[1]) + "</p>"; }).join("") + "</div></div></div>", 2));
@@ -1371,7 +1382,7 @@
   }
   function deckCompare(fs) {
     var S = [], n = 2, DD = cmpDd(fs);
-    S.push(dkCover("Comparativa de fondos", fs.length + " fondos", fs.map(function (f) { return f.n + " (" + f.id + ")"; }).join("\n")));
+    S.push(dkCover("Comparativa de fondos", fs.length + " fondos", fs.map(function (f) { return f.full + " (" + f.id + ")"; }).join("\n")));
     var rows = [["Categoría", function (f) { return esc(f.c); }],
       ["En el año", function (f) { return dkv(f.ret.ytd); }], ["1 año", function (f) { return dkv(f.ret.y1); }], ["3 años anual", function (f) { return dkv(f.ret.y3); }], ["5 años anual", function (f) { return dkv(f.ret.y5); }],
       ["Volatilidad", function (f) { return dkp(f.vol && f.vol[0]); }], ["Sharpe", function (f) { return f.sharpe && isNum(f.sharpe[0]) ? nf(f.sharpe[0], 2) : "n.d."; }],
@@ -1395,7 +1406,7 @@
     var fz = rh >= 28 ? 13 : rh >= 23 ? 12 : rh >= 19 ? 11 : rh >= 17 ? 10 : 9;
     var pad = Math.max(0, Math.floor((rh - 1 - fz * 1.25) / 2 * 10) / 10);
     S.push(dkSlide("Comparativa", "Datos a " + (META && (META.rv || META.rf) || ""),
-      '<table class="dk-t dk-cmp" style="--fz:' + fz + "px;--pad:" + pad + 'px"><thead><tr><th></th>' + fs.map(function (f) { return '<th><div>' + fLogo(f.g, true) + "<span>" + esc(f.n) + "<small>" + esc(f.g) + "</small><small>ISIN " + esc(f.id) + "</small></span></div></th>"; }).join("") + "</tr></thead><tbody>" +
+      '<table class="dk-t dk-cmp" style="--fz:' + fz + "px;--pad:" + pad + 'px"><thead><tr><th></th>' + fs.map(function (f) { return '<th><div>' + fLogo(f.g, true) + "<span>" + esc(f.full) + "<small>" + esc(f.g) + "</small><small>ISIN " + esc(f.id) + "</small></span></div></th>"; }).join("") + "</tr></thead><tbody>" +
       rows.map(function (r) { return "<tr><td><b>" + r[0] + "</b></td>" + fs.map(function (f) { return '<td class="r">' + r[1](f) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>", n++).replace('class="dk-s"', 'class="dk-s dk-one-page"'));
     S.push(dkSlide("Ideas clave por fondo", "", '<div class="dk-grid dk-g' + Math.min(fs.length, 3) + '">' + fs.map(function (f) { return dkCard(f, "", true); }).join("") + "</div>", n++));
     dkPrint(S.join(""));
@@ -1448,7 +1459,7 @@
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><div class="cmphead"><h1>Comparador de fondos</h1>' + (fs.length ? '<a class="cmpclose" href="' + hashFor([]) + '" title="Cerrar la comparación y elegir otra" aria-label="Cerrar comparación">Cerrar comparación <b>×</b></a>' : "") + "</div>";
     if (fs.length < 2) h += '<div class="sel">' + fs.map(function (f, i) {
       var rest = ids.filter(function (x) { return x !== f.id; });
-      return '<a class="selchip" href="' + hashFor(rest) + '" style="--c:' + CMP_COLORS[i] + '" title="Quitar de la comparación">' + fLogo(f.g) + esc(f.n) + " <b>×</b></a>";
+      return '<a class="selchip" href="' + hashFor(rest) + '" style="--c:' + CMP_COLORS[i] + '" title="Quitar de la comparación">' + fLogo(f.g) + esc(f.full) + " <b>×</b></a>";
     }).join("") + "</div>";
     if (ids.length < CMP_MAX) {
       h += '<div class="search tight">' + icon() + '<input id="cq" type="search" autocomplete="off" placeholder="Añadir fondo por nombre o ISIN" aria-label="Añadir fondo"></div><div class="results cmpres" id="cres"></div>';
@@ -1489,7 +1500,7 @@
     }
     var cq = document.getElementById("cq");
     if (cq) {
-      var mk = function (f) { return '<a href="' + hashFor(ids.concat(f.id)) + '">' + fLogo(f.g) + "<div>" + esc(f.n) + "<small>" + esc(f.g) + " · " + esc(f.c) + "</small></div></a>"; };
+      var mk = function (f) { return '<a href="' + hashFor(ids.concat(f.id)) + '">' + fLogo(f.g) + "<div>" + esc(f.full) + "<small>" + esc(f.g) + " · " + esc(f.c) + "</small></div></a>"; };
       var sug = function () {
         var res = document.getElementById("cres");
         if (!res || !fs.length) return;
@@ -1905,7 +1916,7 @@
     });
     pos.forEach(function (p) {
       var best = null;
-      FUNDS.forEach(function (f) { var fc = cmp(f.n); if (fc.length >= 15 && p.c.slice(-fc.length) === fc && (!best || fc.length > cmp(best.n).length)) best = f; });
+      FUNDS.forEach(function (f) { var fc = cmp(f.full); if (fc.length >= 15 && p.c.slice(-fc.length) === fc && (!best || fc.length > cmp(best.full).length)) best = f; });
       p.f = best;
     });
     var known = pos.reduce(function (a, p) { return a + (p.w || 0); }, 0), now = pos.filter(function (p) { return p.w === null; });
@@ -2248,7 +2259,7 @@
     if (csvb) csvb.addEventListener("click", function () {
       var rows = [["ISIN", "Fondo", "Gestora", "Peso (%)", "Importe (EUR)"]].concat(p.lines.map(function (l) {
         var f = byId(l.id);
-        return [f.id, f.n, f.g, String(l.w).replace(".", ","), p.amount ? String(Math.round(impOf(p, l) * 100) / 100).replace(".", ",") : ""];
+        return [f.id, f.full, f.g, String(l.w).replace(".", ","), p.amount ? String(Math.round(impOf(p, l) * 100) / 100).replace(".", ",") : ""];
       }));
       var csv = "﻿" + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(";"); }).join("\r\n");
       download((p.name || "cartera").replace(/[^\w\-]+/g, "_") + ".csv", csv, "text/csv;charset=utf-8");
@@ -2734,13 +2745,21 @@
   ];
   var BPROF = {
     conservadormas: { n: "Conservador+", rv: [0, 10], r: { corto: [20, 40], corp: [55, 80], hy: [0, 10], eur: [0, 0], usa: [0, 0], glob: [0, 0], em: [0, 0], sec: [0, 0] }, w: { corto: 30, corp: 70, hy: 0, eur: 0, usa: 0, glob: 0, em: 0, sec: 0 } },
-    conservador: { n: "Conservador", rv: [15, 30], r: { corto: [15, 40], corp: [20, 45], hy: [0, 10], eur: [0, 10], usa: [0, 10], glob: [5, 20], em: [0, 5], sec: [0, 5] }, w: { corto: 25, corp: 40, hy: 5, eur: 5, usa: 5, glob: 20, em: 0, sec: 0 } },
-    moderado: { n: "Moderado", rv: [35, 55], r: { corto: [5, 20], corp: [15, 30], hy: [0, 10], eur: [5, 15], usa: [5, 20], glob: [10, 25], em: [0, 10], sec: [0, 10] }, w: { corto: 15, corp: 30, hy: 5, eur: 10, usa: 10, glob: 20, em: 5, sec: 5 } },
+    conservador: { n: "Conservador", rv: [15, 30], r: { corto: [15, 40], corp: [40, 65], hy: [0, 10], eur: [0, 10], usa: [0, 10], glob: [5, 20], em: [0, 5], sec: [0, 5] }, w: { corto: 25, corp: 40, hy: 5, eur: 5, usa: 5, glob: 20, em: 0, sec: 0 } },
+    moderado: { n: "Moderado", rv: [30, 50], r: { corto: [5, 20], corp: [35, 55], hy: [0, 10], eur: [5, 15], usa: [5, 20], glob: [10, 25], em: [0, 10], sec: [0, 10] }, w: { corto: 15, corp: 30, hy: 5, eur: 10, usa: 10, glob: 20, em: 5, sec: 5 } },
     equilibrado: { n: "Equilibrado", rv: [55, 70], r: { corto: [0, 10], corp: [25, 50], hy: [0, 10], eur: [5, 15], usa: [5, 15], glob: [15, 30], em: [0, 10], sec: [0, 15] }, w: { corto: 0, corp: 40, hy: 0, eur: 10, usa: 8, glob: 22, em: 7, sec: 13 } },
-    dinamico: { n: "Agresivo", rv: [70, 90], r: { corto: [0, 10], corp: [5, 15], hy: [0, 10], eur: [5, 20], usa: [10, 25], glob: [15, 35], em: [0, 15], sec: [0, 15] }, w: { corto: 5, corp: 10, hy: 5, alt: 0, eur: 15, usa: 20, glob: 30, em: 10, sec: 5 } },
+    dinamico: { n: "Agresivo", rv: [70, 90], r: { corto: [0, 10], corp: [5, 25], hy: [0, 10], eur: [5, 20], usa: [10, 25], glob: [15, 35], em: [0, 15], sec: [0, 15] }, w: { corto: 5, corp: 10, hy: 5, alt: 0, eur: 15, usa: 20, glob: 30, em: 10, sec: 5 } },
     agresivomas: { n: "Agresivo+", rv: [90, 100], r: { corto: [0, 0], corp: [0, 0], hy: [0, 0], eur: [5, 20], usa: [5, 25], glob: [20, 45], em: [0, 15], sec: [0, 30] }, w: { corto: 0, corp: 0, hy: 0, eur: 14, usa: 14, glob: 38, em: 10, sec: 24 } }
   };
   var RVB = ["eur", "usa", "glob", "em", "sec"];
+  // Los pesos de cada perfil salen de su cartera modelo (modelos.js), para que haya una sola definición
+  ((window.MODELOS && window.MODELOS.p) || []).forEach(function (m) {
+    Object.keys(BPROF).forEach(function (k) {
+      if (BPROF[k].n !== m.n) return;
+      var w = {}; BUCKETS.forEach(function (b) { w[b.k] = 0; }); m.lines.forEach(function (l) { w[l.b] += l.w; });
+      BPROF[k].w = w; BPROF[k].d = m.o;
+    });
+  });
   function bucketOf(f) {
     if (f.t === "rf") return /Corto Plazo/.test(f.c) ? "corto" : /High Yield|Emergente/.test(f.c) ? "hy" : "corp";
     if (/Mixtos/.test(f.c)) return "corp";
@@ -2933,29 +2952,31 @@
     });
   }
 
+  var WZ = ["Perfil", "Reparto", "Fondos", "Resultado"];
   function viewBuild() {
     setTitle("Construir cartera");
     if (!bld) bldReset("moderado", false);
     var GC = { "Renta fija": "g-rf", "Renta variable": "g-rv" }, GN = { "Renta fija": "Renta fija", "Renta variable": "Renta variable" };
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><header class="phero"><h1>Construir cartera</h1>' +
       '</header>' +
-      '<p class="bstep"><i>1</i>Datos y perfil</p><div class="bhead"><label class="fld"><span class="muted">Nombre de la cartera</span><input class="inp" id="bname" maxlength="80" placeholder="Por ejemplo, Cartera cliente" value="' + esc(bld.name) + '"></label>' +
+      '<nav class="wzn" aria-label="Pasos">' + WZ.map(function (t, i) { return '<button type="button" data-wz="' + (i + 1) + '"><i>' + (i + 1) + "</i>" + t + "</button>"; }).join("") + '</nav>' +
+      '<section class="wz" data-s="1"><h2 class="wzt" tabindex="-1">Datos y perfil</h2><div class="bhead"><label class="fld"><span class="muted">Nombre de la cartera</span><input class="inp" id="bname" maxlength="80" placeholder="Por ejemplo, Cartera cliente" value="' + esc(bld.name) + '"></label>' +
       '<label class="fld"><span class="muted">Importe (€)</span><input class="inp amt" id="bamt" type="number" min="0" step="1000" placeholder="Opcional" value="' + (bld.amount || "") + '"></label>' +
       '<div class="fld"><span class="muted">Perfil</span><div class="seg" role="group" aria-label="Perfil">' + Object.keys(BPROF).map(function (k) {
         return '<button type="button" data-prof="' + k + '" aria-pressed="' + (bld.profile === k) + '">' + BPROF[k].n + "</button>";
       }).join("") + "</div></div></div>" +
-      '<p class="bstep"><i>2</i>Reparto por categoría</p><div id="bbands"></div>';
+      '<p class="wzd" id="wzd"></p></section>' +
+      '<section class="wz" data-s="2"><h2 class="wzt" tabindex="-1">Cuánto en renta fija y cuánto en renta variable</h2><div id="bbands"></div></section><section class="wz" data-s="3"><h2 class="wzt" tabindex="-1">Ajusta el peso y elige los fondos de cada categoría</h2>';
     var last = "";
     BUCKETS.forEach(function (b) {
-      if (!last) h += '<p class="bstep"><i>3</i>Ajusta el peso y elige los fondos de cada categoría</p>';
       if (b.g !== last) { h += '<div class="bgh ' + GC[b.g] + '"><h2>' + GN[b.g] + '</h2><b data-gt="' + b.g + '"></b></div>'; last = b.g; }
       h += '<div class="bk ' + GC[b.g] + '" id="bk-' + b.k + '"><div class="bkh"><div><b>' + esc(b.n) + "</b>" + (b.d ? "<small>" + esc(b.d) + "</small>" : "") + '</div>' +
         '<div class="bkw"><input class="inp w" type="number" min="0" max="100" step="1" data-n="' + b.k + '" aria-label="Porcentaje de ' + esc(b.n) + '"><span>%</span></div></div>' +
         '<input type="range" min="0" max="100" step="1" class="rng" data-r="' + b.k + '" aria-label="Peso de ' + esc(b.n) + '">' +
         '<p class="bkm"><span data-hq="' + b.k + '"></span><span class="bst" data-st="' + b.k + '"></span></p><div class="cands" id="c-' + b.k + '"></div></div>';
     });
-    h += '<p class="bstep"><i>4</i>Resultado</p><div id="bsum"></div><div id="bfinal"></div><div class="row tools2"><button type="button" class="btn" id="bsave">Guardar en mis carteras</button><button type="button" class="btn ghost" id="bcli">Vista para el cliente</button>' +
-      '<button type="button" class="btn ghost" id="bmail">Correo</button><button type="button" class="btn ghost" id="bpdf">Descargar PDF</button><button type="button" class="btn ghost" id="bnorm">Ajustar a 100%</button><button type="button" class="btn ghost" id="breset">Valores del perfil</button></div>';
+    h += '<div class="row wz3"><button type="button" class="btn ghost" id="bnorm">Ajustar a 100%</button><button type="button" class="btn ghost" id="breset">Valores del perfil</button></div></section><section class="wz" data-s="4"><h2 class="wzt" tabindex="-1">Resultado</h2><div id="bsum"></div><div id="bfinal"></div><div class="row tools2"><button type="button" class="btn" id="bsave">Guardar en mis carteras</button><button type="button" class="btn ghost" id="bcli">Vista para el cliente</button>' +
+      '<button type="button" class="btn ghost" id="bmail">Correo</button><button type="button" class="btn ghost" id="bpdf">Descargar PDF</button></div></section><div class="wzf"><button type="button" class="btn ghost" id="wzb">Atrás</button><button type="button" class="btn" id="wzs">Siguiente</button></div>';
     app.innerHTML = '<div class="bpage">' + h + "</div>" + footer("rv") + '<div class="bleft-sp"></div><div id="bleft" role="status" aria-live="polite"></div>';
 
     document.getElementById("bcli").addEventListener("click", function () { window.CLIENTE.open({ lines: bldLines(), amount: bld.amount }); });
@@ -3077,7 +3098,7 @@
     app.querySelectorAll("[data-prof]").forEach(function (b) { b.addEventListener("click", function () { bldReset(b.getAttribute("data-prof"), true); viewBuild(); }); });
     document.getElementById("bname").addEventListener("input", function (e) { bld.name = e.target.value.slice(0, 80); });
     document.getElementById("bamt").addEventListener("input", function (e) { var a = parseNum(e.target.value); bld.amount = a !== null && a > 0 ? a : null; drawTotals(); });
-    document.getElementById("breset").addEventListener("click", function () { bldReset(bld.profile, true); viewBuild(); });
+    document.getElementById("breset").addEventListener("click", function () { bldReset(bld.profile, true); bld.step = 3; viewBuild(); });
     document.getElementById("bnorm").addEventListener("click", function () {
       var t = total(); if (!t) return;
       var keys = BUCKETS.map(function (b) { return b.k; }), sum = 0, big = keys[0];
@@ -3093,6 +3114,22 @@
       PF.push(c); savePf(); location.hash = "#/cartera/" + encodeURIComponent(c.id);
     });
     drawAll();
+    // un paso cada vez; se puede saltar a cualquiera desde la barra de arriba
+    function step(n, go) {
+      bld.step = Math.max(1, Math.min(4, n));
+      app.querySelectorAll(".wz").forEach(function (x) { x.hidden = +x.getAttribute("data-s") !== bld.step; });
+      app.querySelectorAll("[data-wz]").forEach(function (x) { var k = +x.getAttribute("data-wz"); x.className = k === bld.step ? "on" : k < bld.step ? "ok" : ""; if (k === bld.step) x.setAttribute("aria-current", "step"); else x.removeAttribute("aria-current"); });
+      document.getElementById("wzb").hidden = bld.step === 1;
+      var s = document.getElementById("wzs"); s.hidden = bld.step === 4; if (bld.step < 4) s.textContent = "Siguiente: " + WZ[bld.step].toLowerCase();
+      document.getElementById("bleft").hidden = bld.step < 3;
+      window.dispatchEvent(new Event("resize"));
+      if (go) { window.scrollTo(0, 0); var t = app.querySelector(".wz:not([hidden]) .wzt"); if (t) t.focus({ preventScroll: true }); }
+    }
+    (function () { var P = BPROF[bld.profile], rv = RVB.reduce(function (a, k) { return a + (P.w[k] || 0); }, 0); document.getElementById("wzd").textContent = P.n + ": " + (100 - rv) + "% renta fija y " + rv + "% renta variable. " + (P.d || ""); })();
+    app.querySelectorAll("[data-wz]").forEach(function (x) { x.addEventListener("click", function () { step(+x.getAttribute("data-wz"), true); }); });
+    document.getElementById("wzb").addEventListener("click", function () { step(bld.step - 1, true); });
+    document.getElementById("wzs").addEventListener("click", function () { step(bld.step + 1, true); });
+    step(bld.step || 1);
   }
 
   // ---------- gestión de carteras (análisis de la cartera actual del cliente) ----------
@@ -3770,13 +3807,6 @@
   }
   // texto blanco solo cuando el fondo es lo bastante oscuro
   function sigTxt(sv) { var c = sigCol(sv).match(/\d+/g); return !c || c.length < 3 ? "#0a0a0a" : 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] < 125 ? "#fff" : "#0a0a0a"; }
-  // Nombre corto para el mapa: quita clase, divisa y palabras de relleno, sin tocar "Renta 4", "500" ni lo que va tras un guion
-  function mapName(n) {
-    var t = String(n).replace(/\(.*?\)/g, " ").replace(/€/g, " ").replace(/\s[-–]\s/g, " ").replace(/\b(Class|Clase)\s+\w+\b/g, " ").replace(/\bB&H\b/g, " ").replace(/Small-Cap/g, "SmallCapQ").replace(/S&P/g, "SnPQ").replace(/Investment Grade/g, "InvGradeQ").replace(/U\.S\.\s?/g, "US ")
-      .replace(/\b(Fund|Fondo|UCITS|ETF|ICAV|ACC|Acc|acc|accumulating|Accumulating|Accumulation|Capitalisation|Ac|Index|Stock|Investor|Active|Other|Currency|Snap|Assets|Shares|Share|Hedged|Hdg|EUR|USD|EU|FI|FIL|SICAV|Investment|Funds|Portfolio|Inc|Dis|Dist|Cap|LC|IC|NC|ND|AH|DB|DE|Select|[A-Z]\d|R|A|B|C|D|E|F|H|I|L|N|P|Z|X|T)\b(?!&|')/g, " ")
-      .replace(/SmallCapQ/g, "Small Cap").replace(/SnPQ/g, "S&P").replace(/InvGradeQ/g, "Investment Grade").replace(/\s+/g, " ").replace(/^[\s\-–&]+|[\s\-–&]+$/g, "");
-    return t || String(n);
-  }
   function mapCat(c) {
     var e = /^ETF · /.test(c) ? "ETF · " : "";
     return e + String(c).replace(/^ETF · /, "").replace(/^(RV|RF) /, "").replace(/^Alt - /, "").replace(/^Acciones Temáticas: /, "").replace(/^Acciones Sector /, "").replace(/^Sector /, "").replace(/ y Aeroespacial$/, "").replace(/ y Metales preciosos$/, "").replace(/\s?Cap\. Grande/, "").replace(/Cap\. Med\/Peq/, "Med/Peq").replace("Global Small-Cap Equity", "Global Small Cap").replace("Recursos Naturales", "Recursos").replace("Alto Dividendo", "Dividendo").replace("Mercado Monetario Estable EUR", "Monetario").replace("Diversificada Corto Plazo EUR", "Corto plazo").replace(/Emergente - Sesgo EUR/, "Emergente").replace("Deuda Corporativa", "Corporativa").replace(/\s?-?\s?EUR Cubierto/, "").trim();
@@ -3786,7 +3816,7 @@
   function mapFit(txt, w, h, max) {
     if (!MAPCTX) MAPCTX = document.createElement("canvas").getContext("2d");
     var fam = getComputedStyle(document.body).fontFamily, words = txt.split(" ");
-    for (var fs = max; fs >= 8; fs -= 0.5) {
+    for (var fs = max; fs >= 8; fs--) {
       MAPCTX.font = "600 " + fs + "px " + fam;
       var ls = 1, cur = "", ok = true;
       for (var i = 0; i < words.length; i++) {
@@ -3807,18 +3837,16 @@
       var gk = (list.some(function (z) { return z.t === "etf"; }) && list.some(function (z) { return z.t !== "etf"; }) && f.t === "etf" ? "ETF · " : "") + (f.c || "Otros"); (groups[gk] = groups[gk] || []).push({ v: v, f: f, s: esSig(f, P) });
     });
     var G = Object.keys(groups).map(function (k) { return { v: groups[k].reduce(function (a, b) { return a + b.v; }, 0), k: k, items: groups[k] }; });
-    var html = "", pad = 2, nms = {}, cnt = {};
-    list.forEach(function (f) { var n = mapName(f.n); nms[f.id] = n; cnt[n] = (cnt[n] || 0) + 1; });
-    list.forEach(function (f) { if (cnt[nms[f.id]] > 1 && !gInName(f)) nms[f.id] = String(f.g).split(" ")[0] + " " + nms[f.id]; }); // dos fondos con el mismo nombre: se añade la gestora
+    var html = "", pad = 2;
     squarify(G, 0, 0, W, H).forEach(function (g) {
       var head = g.h > 34 && g.w > 50 ? 17 : 0;
       html += '<div class="smg" style="left:' + g.x + "px;top:" + g.y + "px;width:" + g.w + "px;height:" + g.h + 'px" title="' + esc(g.k) + ' (' + g.items.length + ')">' + (head ? '<span class="smgh">' + esc(mapCat(g.k)) + (g.items.length > 1 ? ' <b class="smgn">' + g.items.length + "</b>" : "") + "</span>" : "") + "</div>";
       squarify(g.items, g.x + pad, g.y + head + pad, Math.max(1, g.w - pad * 2), Math.max(1, g.h - head - pad * 2)).forEach(function (t) {
         var f = t.f, r0 = f.ret && f.ret[P[0]], x = byR ? (isNum(r0) ? r0 / RM * 3 : null) : t.s;
         var iw = t.w - 12, ih = t.h - 10, rv = isNum(r0) ? (r0 > 0 ? "+" : "") + nf(r0, 2) + "%" : "–", sg = t.s === null ? "–" : esSg(t.s) + "σ";
-        var logo = f.g && t.w > 56 && t.h > 92, two = t.h > 56, nf1 = null, nm = nms[f.id];
+        var logo = f.g && t.w > 56 && t.h > 92, two = t.h > 56, nf1 = null, nm = f.n;
         // si no cabe el nombre entero, primero se quita el icono y después la segunda cifra
-        [[logo, two], [false, two], [false, false]].some(function (o) { logo = o[0]; two = o[1]; nf1 = mapFit(nm, iw, ih - (logo ? 21 : 0) - 16 - (two ? 13 : 0), 12.5); return nf1; });
+        [[logo, two], [false, two], [false, false]].some(function (o) { logo = o[0]; two = o[1]; nf1 = mapFit(nm, iw, ih - (logo ? 21 : 0) - 16 - (two ? 13 : 0), 13); return nf1; });
         html += '<a class="smt" href="#/fondo/' + encodeURIComponent(f.id) + '" style="left:' + (t.x + 1) + "px;top:" + (t.y + 1) + "px;width:" + Math.max(0, t.w - 2) + "px;height:" + Math.max(0, t.h - 2) + "px;background:" + sigCol(x) + ";--tc:" + sigTxt(x) + '" title="' + esc(f.n + " · " + P[1] + ": " + (isNum(r0) ? nf(r0, 2) + "%" : "sin dato") + " · " + (t.s === null ? "sin sigma" : esSg(t.s) + " sigmas")) + '">' +
           (logo ? '<span class="smlg">' + logoOrInit(f.g) + "</span>" : "") + '<b style="font-size:' + (nf1 ? nf1.s : 8) + 'px">' + esc(nm) + "</b><em>" + (byR ? rv : sg) + "</em>" + (two ? "<small>" + (byR ? sg : rv) + "</small>" : "") + "</a>";
       });
@@ -3832,7 +3860,7 @@
     var P = esPer(ESS2.p), shown = FUNDS.concat(ETFF).filter(function (f) { return ESS2.t === "all" || f.t === ESS2.t; }).map(esWk), NN = ESS2.t === "etf" ? "ETF" : ESS2.t === "all" ? "fondos y ETF" : "fondos";
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1 class="h1ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Estado de fondos</h1>';
     var WS = weekSummary();
-    if (WS) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:1.05rem">Resumen de la semana (' + WS.dia + esc(WS.d) + ")</h2><p class=\"stxt clamp\">" + esc(WS.t) + '</p><button type="button" class="moretx">Ver más</button></div>';
+    if (WS) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:18px">Resumen de la semana (' + WS.dia + esc(WS.d) + ")</h2><p class=\"stxt clamp\">" + esc(WS.t) + '</p><button type="button" class="moretx">Ver más</button></div>';
     h += '<details class="how"><summary>Cómo se calcula</summary><p>La sigma divide la rentabilidad del periodo entre la volatilidad a 3 años del fondo ajustada a ese periodo. Menos de 1,5 es normal, de 1,5 a ' + nf(SIG_MIN, 1) + ' es notable y ' + nf(SIG_MIN, 1) + ' o más es poco común. Se recalcula con cada actualización de datos.</p></details>';
     var rows = shown.map(function (f) { return { f: f, s: esSig(f, P), r: f.ret[P[0]] }; });
     var cats = []; rows.forEach(function (x) { if (x.f.c && cats.indexOf(x.f.c) < 0) cats.push(x.f.c); }); cats.sort(function (a, b) { return a.localeCompare(b, "es"); });
@@ -4119,7 +4147,7 @@
     h += '<div class="ntbar"><button type="button" class="btn ghost" id="ntall">Abrir todos</button></div><div class="ntemas">';
     (a.temas || []).forEach(function (t, i) { h += '<article class="ntema"><details' + (i === 0 ? " open" : "") + '><summary><span class="nnum">' + (i + 1) + "</span><h2>" + esc(t.t) + '</h2><i class="nchev" aria-hidden="true"></i></summary><div class="nbody">' + parts(t.r) + "</div></details></article>"; });
     h += "</div>";
-    if (false && (a.ibex || []).length) h += '<div class="box" style="margin-top:14px;padding:16px 18px"><h2 style="margin:0 0 8px;font-size:1.05rem">Apuntes del Ibex 35</h2>' + a.ibex.map(function (x) { return '<div class="agrow"><span>' + esc(x) + "</span></div>"; }).join("") + "</div>";
+    if (false && (a.ibex || []).length) h += '<div class="box" style="margin-top:14px;padding:16px 18px"><h2 style="margin:0 0 8px;font-size:18px">Apuntes del Ibex 35</h2>' + a.ibex.map(function (x) { return '<div class="agrow"><span>' + esc(x) + "</span></div>"; }).join("") + "</div>";
     if (false) {
       h += '<h3 class="es-cat">Días anteriores</h3>' + N.historial.map(function (d) {
         return '<details class="box" style="margin-top:8px;padding:10px 16px"><summary><b>' + esc(d.fecha) + "</b> " + esc((d.temas || []).map(function (t) { return t.t; }).join(" · ")) + "</summary>" +

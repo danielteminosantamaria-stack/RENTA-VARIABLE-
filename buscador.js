@@ -120,7 +120,7 @@
     var toks = norm(q).split(/\s+/).filter(Boolean);
     var out = { f: [], s: [], g: [] };
     if (!toks.length) return out;
-    FUNDS.forEach(function (f) { var sc = score(norm(f.n + " " + f.id + " " + f.g + " " + f.c), toks, norm(f.n)); if (sc >= 0) out.f.push([sc, f]); });
+    FUNDS.forEach(function (f) { var sc = score(norm(f.n + " " + (f.full || "") + " " + f.id + " " + f.g + " " + f.c), toks, norm(f.n)); if (sc >= 0) out.f.push([sc, f]); });
     stocks().forEach(function (s) { var sc = score(norm(s.t + " " + s.n + " " + (s.g || "")), toks, norm(s.t + " " + s.n)); if (sc >= 0) out.s.push([sc, s]); });
     var gs = {};
     FUNDS.forEach(function (f) { gs[f.g] = (gs[f.g] || 0) + 1; });

@@ -76,7 +76,7 @@
     if (pos) h += '<div class="cl-d"><div class="cl-r" role="img" aria-label="Reparto de la cartera" style="background:conic-gradient(' + grad + ')"><i></i></div><ul>' + mix.map(function (v, i) { return v >= 0.5 ? '<li><i style="background:' + COL[i] + '"></i>' + LB[i] + "<span>" + nf(v, 0) + "%</span></li>" : ""; }).join("") + "</ul></div>";
     h += '<div class="cl-f">' + L.map(function (l) {
       var x = f(l), k = C.bucketOf(x), rol = k === "sec" ? String(x.c).replace(/^RV Sector /, "Sector: ").replace(/^Acciones Sector /, "Sector: ").replace(/^Acciones Temáticas: /, "Temática: ") : ROL[k];
-      return '<div class="cl-fx"><span class="cl-g">' + C.logo(x.g) + '</span><div><h3>' + esc(x.n) + "</h3><small>" + esc(rol) + '</small></div><b>' + nf(l.w, l.w % 1 ? 1 : 0) + "%</b></div>";
+      return '<div class="cl-fx"><span class="cl-g">' + C.logo(x.g) + '</span><div><h3>' + esc(x.n) + "</h3><small>" + esc(rol) + " · " + esc(x.id) + '</small></div><b>' + nf(l.w, l.w % 1 ? 1 : 0) + "%</b></div>";
     }).join("") + "</div>" + (lost ? '<p class="cl-n">' + (lost === 1 ? "Un fondo de esta cartera ya no está" : lost + " fondos de esta cartera ya no están") + " en seguimiento y no se incluye en los cálculos.</p>" : "") + "</section>";
 
     // 2. Cómo ha ido: siempre con los fondos y pesos de hoy
