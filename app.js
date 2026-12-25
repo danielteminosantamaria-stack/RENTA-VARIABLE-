@@ -2424,7 +2424,7 @@
     items.sort(function (a, b) { return rank[a.k] - rank[b.k] || b.t - a.t || b.c - a.c; });
     h += '<section class="block chsec"><h3>Cómo queda la cartera</h3><div class="table-wrap"><table class="chtable"><thead><tr><th scope="col">Fondo</th><th scope="col">Movimiento</th><th scope="col">Peso actual</th><th scope="col">Peso en el perfil</th><th scope="col">Diferencia</th>' + (B.eur ? '<th scope="col">Importe objetivo</th>' : "") + "</tr></thead><tbody>" +
       items.map(function (d) {
-        return '<tr class="' + (d.k === "same" ? "chsame" : "") + '"><td>' + (d.f ? '<a href="#/fondo/' + encodeURIComponent(d.f.id) + '">' + esc(d.name) + "</a>" : esc(d.name) + "<small>Fuera de la web</small>") + '</td><td><span class="chtag ' + d.k + '">' + CHK[d.k] + "</span></td><td>" + pct(d.c, false, 1) + "</td><td><b>" + pct(d.t, false, 1) + "</b></td><td>" + (d.k === "same" ? "–" : pp(d.dw)) + "</td>" + (B.eur ? "<td>" + nf(B.tot * d.t / 100, 0) + " €</td>" : "") + "</tr>";
+        return '<tr class="' + (d.k === "same" ? "chsame" : "") + '"><td>' + (d.f ? '<a href="#/fondo/' + encodeURIComponent(d.f.id) + '">' + esc(d.name) + "</a>" : esc(d.name) + "<small>Fuera de la web</small>") + '</td><td><span class="chtag ' + d.k + '">' + CHK[d.k] + "</span></td><td>" + pct(d.c, false, 1) + "</td><td><b>" + pct(d.t, false, 1) + "</b></td><td>" + (d.k === "same" ? "–" : pct(d.dw, true, 2)) + "</td>" + (B.eur ? "<td>" + nf(B.tot * d.t / 100, 0) + " €</td>" : "") + "</tr>";
       }).join("") + "</tbody></table></div></section>";
 
     // antes y después
@@ -2454,7 +2454,7 @@
     h += '<section class="block chsec"><h3>A qué perfil se parece</h3><div class="table-wrap"><table class="chtable"><thead><tr><th scope="col">Perfil</th><th scope="col">Renta variable</th><th scope="col">Diferencia</th><th scope="col">Fondos en común</th><th scope="col">Habría que mover</th></tr></thead><tbody>' +
       R.map(function (x) {
         var tag = B.rv === null ? "" : top[0] === x.m.id ? ' <span class="chtag in">Más cercano</span>' : top[1] === x.m.id ? ' <span class="chtag in">Segundo</span>' : "";
-        return '<tr><td><button type="button" class="chip" data-prf="' + esc(x.m.id) + '" aria-pressed="' + (chosen.indexOf(x.m.id) !== -1) + '">' + esc(x.m.n) + "</button>" + tag + "</td><td>" + pct(x.m.rv, false, 0) + "</td><td>" + (B.rv === null ? "–" : nf(x.d, 0) + " pp") + "</td><td>" + pct(x.ov, false, 0) + "</td><td>" + pct(x.move, false, 0) + (B.eur ? " <small>" + nf(B.tot * x.move / 100, 0) + " €</small>" : "") + "</td></tr>";
+        return '<tr><td><button type="button" class="chip" data-prf="' + esc(x.m.id) + '" aria-pressed="' + (chosen.indexOf(x.m.id) !== -1) + '">' + esc(x.m.n) + "</button>" + tag + "</td><td>" + pct(x.m.rv, false, 0) + "</td><td>" + (B.rv === null ? "–" : pct(x.d, false, 0)) + "</td><td>" + pct(x.ov, false, 0) + "</td><td>" + pct(x.move, false, 0) + (B.eur ? " <small>" + nf(B.tot * x.move / 100, 0) + " €</small>" : "") + "</td></tr>";
       }).join("") + '</tbody></table></div><p class="note">Los dos perfiles más cercanos son los que menos se alejan en renta variable (por categorías, solo con los fondos que están en la web) y, a igualdad, los que menos obligan a mover. Pulsa un perfil para verlo u ocultarlo.</p></section>';
     R.filter(function (x) { return chosen.indexOf(x.m.id) !== -1; }).forEach(function (x) {
       h += prfSection(B, x, B.rv === null ? "" : top[0] === x.m.id ? "Más cercano" : top[1] === x.m.id ? "Segundo más cercano" : "");
