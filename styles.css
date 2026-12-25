@@ -3754,15 +3754,15 @@ html body #app .md-dt b:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !impo
 @media (max-width: 520px) { #app .mdpg .md-cards { grid-template-columns: repeat(2, 1fr); } }
 
 /* Carteras modelo: detalle compacto */
-#app #mdd .block h3 { font-size: 15px !important; }
-#app #mdd .donutw { align-items: center; }
-#app #mdd .donut { flex: none; }
-#app #mdd .donut small { font-size: 11px !important; }
-#app #mdd .grid2 ul li { font-size: 13px !important; }
-#app #mdd .block .note { font-size: 11px !important; }
-#app #mdd .rpf svg.rpsvg { max-height: 300px !important; }
-#app #mdd .bar { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr) 42px !important; gap: 8px !important; font-size: 12px !important; background: transparent !important; border: 0 !important; }
-#app #mdd .bar > :first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+#app :is(#mdd-f, #mdd-a) .block h3 { font-size: 15px !important; }
+#app :is(#mdd-f, #mdd-a) .donutw { align-items: center; }
+#app :is(#mdd-f, #mdd-a) .donut { flex: none; }
+#app :is(#mdd-f, #mdd-a) .donut small { font-size: 11px !important; }
+#app :is(#mdd-f, #mdd-a) .grid2 ul li { font-size: 13px !important; }
+#app :is(#mdd-f, #mdd-a) .block .note { font-size: 11px !important; }
+#app :is(#mdd-f, #mdd-a) .rpf svg.rpsvg { max-height: 300px !important; }
+#app :is(#mdd-f, #mdd-a) .bar { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr) 42px !important; gap: 8px !important; font-size: 12px !important; background: transparent !important; border: 0 !important; }
+#app :is(#mdd-f, #mdd-a) .bar > :first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 
 #app .md-tab.block { padding: 0 !important; border: 0 !important; background: transparent !important; position: relative; }
 #app .md-tab.block:not(.xp-full) > .xpbtn { top: -30px !important; right: 0 !important; }
@@ -3805,12 +3805,12 @@ html body #app .md-dt b:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !impo
 #app .md-fold button[aria-expanded="false"] .chev { transform: rotate(45deg) translate(-2px, -2px); }
 #app #mdmine[hidden] { display: none !important; }
 #app #mdmine { margin-top: 34px; }
-#app #mdd .donut i { line-height: 1.1 !important; }
-#app #mdd .donut i small { font-size: 11px !important; margin-top: 2px !important; letter-spacing: .04em; }
-#app #mdd .donutw { gap: 16px !important; flex-wrap: nowrap !important; }
-#app #mdd .donut i { inset: 22px !important; font-size: 15px !important; }
-#app #mdd .donutw { min-width: 0; }
-#app #mdd .donutw ul { flex: 1; min-width: 0; }
+#app :is(#mdd-f, #mdd-a) .donut i { line-height: 1.1 !important; }
+#app :is(#mdd-f, #mdd-a) .donut i small { font-size: 11px !important; margin-top: 2px !important; letter-spacing: .04em; }
+#app :is(#mdd-f, #mdd-a) .donutw { gap: 16px !important; flex-wrap: nowrap !important; }
+#app :is(#mdd-f, #mdd-a) .donut i { inset: 22px !important; font-size: 15px !important; }
+#app :is(#mdd-f, #mdd-a) .donutw { min-width: 0; }
+#app :is(#mdd-f, #mdd-a) .donutw ul { flex: 1; min-width: 0; }
 
 /* Estrellas más suaves */
 html body #app .mst, html body #app td.mst, html body #app .pfs, html body #app [role="img"][aria-label*="estrellas"] { color: #8a8590 !important; font-size: 12px !important; letter-spacing: 0 !important; }
@@ -3890,8 +3890,8 @@ html body #app .kpis.kpiret > * b, html body #app .kpis.kpiret > * strong { font
 html body #app .ybw svg { max-height: none !important; }
 #app .fundpg .block .ybw svg, #app .ybw svg { max-height: none !important; }
 #app :is(.bpage, .pfpg, .fundpg, .block) .xp-host .ybw svg[viewBox], #app :is(.bpage, .pfpg, .fundpg) .block .ybw svg[viewBox] { max-height: none !important; max-width: 100% !important; }
-#app #mdd .block .ybw svg, #app #mdd .xp-host .ybw svg[viewBox] { max-height: none !important; }
-@media (max-width: 760px) { #app .mdpg .grid2, #app #mdd .grid2 { grid-template-columns: minmax(0, 1fr) !important; } }
+#app :is(#mdd-f, #mdd-a) .block .ybw svg, #app :is(#mdd-f, #mdd-a) .xp-host .ybw svg[viewBox] { max-height: none !important; }
+@media (max-width: 760px) { #app .mdpg .grid2, #app :is(#mdd-f, #mdd-a) .grid2 { grid-template-columns: minmax(0, 1fr) !important; } }
 
 /* Marca de la barra lateral igual que el titulo de portada: "carteras" en granate */
 html body .site .logo b em:not(#z):not(#z):not(#z):not(#z):not(#z) { font-style: normal !important; color: transparent !important; -webkit-text-fill-color: transparent !important; background-image: linear-gradient(90deg, #a3263c, #851a2e 55%, #4e0f1c) !important; background-color: transparent !important; -webkit-background-clip: text !important; background-clip: text !important; }
@@ -3924,13 +3924,13 @@ body.xp-lock #app .xp-full, body.xp-lock #app .xp-full * { visibility: visible; 
 .xp-nt { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 
 /* Carteras modelo: mas aire entre bloques */
-#app #mdd .grid2 { align-items: stretch !important; }
-#app #mdd .grid2 > .rpf { grid-column: 1 / -1 !important; }
-#app #mdd .block { margin: 0 !important; }
-#app #mdd .block .note { margin: 10px 0 0 !important; }
-#app #mdd .grid2 { grid-template-columns: 1fr !important; }
-@media (min-width: 900px) { #app #mdd .grid2 { grid-template-columns: 1fr 1.3fr !important; } #app #mdd .grid2 > :nth-child(3) { grid-column: 1 / -1; } }
-@media (min-width: 1500px) { #app #mdd .grid2 > :nth-child(3) { grid-column: auto; } #app #mdd .grid2 { grid-template-columns: minmax(250px, .9fr) minmax(340px, 1.5fr) minmax(280px, 1fr) !important; } }
+#app :is(#mdd-f, #mdd-a) .grid2 { align-items: stretch !important; }
+#app :is(#mdd-f, #mdd-a) .grid2 > .rpf { grid-column: 1 / -1 !important; }
+#app :is(#mdd-f, #mdd-a) .block { margin: 0 !important; }
+#app :is(#mdd-f, #mdd-a) .block .note { margin: 10px 0 0 !important; }
+#app :is(#mdd-f, #mdd-a) .grid2 { grid-template-columns: 1fr !important; }
+@media (min-width: 900px) { #app :is(#mdd-f, #mdd-a) .grid2 { grid-template-columns: 1fr 1.3fr !important; } #app :is(#mdd-f, #mdd-a) .grid2 > :nth-child(3) { grid-column: 1 / -1; } }
+@media (min-width: 1500px) { #app :is(#mdd-f, #mdd-a) .grid2 > :nth-child(3) { grid-column: auto; } #app :is(#mdd-f, #mdd-a) .grid2 { grid-template-columns: minmax(250px, .9fr) minmax(340px, 1.5fr) minmax(280px, 1fr) !important; } }
 
 /* Comparador: el buscador de arriba con el mismo tamaño que la caja de "Escribe lo que quieres comparar" */
 #app .search.tight:has(#cq) { height: 41px; }
@@ -3938,16 +3938,16 @@ body.xp-lock #app .xp-full, body.xp-lock #app .xp-full * { visibility: visible; 
 #app .search.tight:has(#cq) svg { width: 16px; height: 16px; left: 14px; }
 
 /* Carteras modelo: bloques mas contenidos (menos alto y menos relleno) */
-#app #mdd .grid2 { gap: 14px !important; margin-top: 18px !important; }
-#app #mdd .block { padding: 12px 16px !important; }
-#app #mdd .block h3 { margin: 0 0 8px !important; }
-#app #mdd .bars { gap: 3px !important; }
-#app #mdd .bar { padding: 2px 0 !important; }
-#app #mdd .grid2 ul li { padding: 5px 0 !important; }
-#app #mdd .donut { width: 104px !important; height: 104px !important; }
-#app #mdd .block svg { max-height: 190px !important; }
-#app #mdd .grid2 > :nth-child(3) svg { max-width: 520px !important; margin: 0 auto !important; }
-#app #mdd .md-dt { margin: 0 0 12px !important; }
+#app :is(#mdd-f, #mdd-a) .grid2 { gap: 14px !important; margin-top: 18px !important; }
+#app :is(#mdd-f, #mdd-a) .block { padding: 12px 16px !important; }
+#app :is(#mdd-f, #mdd-a) .block h3 { margin: 0 0 8px !important; }
+#app :is(#mdd-f, #mdd-a) .bars { gap: 3px !important; }
+#app :is(#mdd-f, #mdd-a) .bar { padding: 2px 0 !important; }
+#app :is(#mdd-f, #mdd-a) .grid2 ul li { padding: 5px 0 !important; }
+#app :is(#mdd-f, #mdd-a) .donut { width: 104px !important; height: 104px !important; }
+#app :is(#mdd-f, #mdd-a) .block svg { max-height: 190px !important; }
+#app :is(#mdd-f, #mdd-a) .grid2 > :nth-child(3) svg { max-width: 520px !important; margin: 0 auto !important; }
+#app :is(#mdd-f, #mdd-a) .md-dt { margin: 0 0 12px !important; }
 .rk h3.rk-ex { font-size: 15px; font-weight: 600; margin: 0 0 6px; color: #111114; }
 .rk .rk-box + .rk-box { margin-top: 14px; }
 .rk p.rk-res { margin: 0 0 4px; font-size: 13px; color: #3a3a42; }
@@ -4020,7 +4020,7 @@ html.cli #app { margin: 0 auto !important; padding: 0 20px !important; max-width
 .cl .cl-e { border-top: 1px solid rgba(10,10,10,.14); margin-top: 30px; padding-top: 16px; font-size: 13px; line-height: 1.5; }
 @media (max-width: 480px) { .cl .cl-t { font-size: 26px !important; } .cl .cl-r { width: 104px; height: 104px; } .cl .cl-r i { width: 60px; height: 60px; } .cl .cl-d { gap: 18px; } .cl .cl-k span { font-size: 18px; } .cl .cl-y { gap: 3px; } .cl .cl-y em { font-size: 11px; letter-spacing: -.02em; } .cl .cl-y small { font-size: 11px; } }
 .cl .cl-t, .cl .cl-s h2 { font-weight: 600 !important; }
-#app #mdd .rdb { grid-column: 1 / -1; }
+#app :is(#mdd-f, #mdd-a) .rdb { grid-column: 1 / -1; }
 
 /* Construir cartera, paso a paso */
 #app .wzn { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 18px 0 26px; border-bottom: 1px solid rgba(10,10,10,.14); }
@@ -4270,7 +4270,7 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
   #app .mdp-bar { flex-basis: 56px; }
 }
 #app .mdp[aria-current="true"] { background: #faf3f4; box-shadow: inset 3px 0 0 #851a2e; }
-#app #mdd { margin-top: 18px; scroll-margin-top: 16px; }
+#app :is(#mdd-f, #mdd-a) { margin-top: 18px; scroll-margin-top: 16px; }
 
 /* Numeración más fina y sobria: círculo con línea fina y número granate; relleno solo en lo elegido o en curso */
 #app .rk-n, #app .md-n, #app .mdp-n {
