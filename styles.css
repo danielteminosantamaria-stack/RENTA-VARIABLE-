@@ -4260,7 +4260,7 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
 #app .mdp-bar .g-rv { background: #851a2e; }
 #app .mdp-pc { font-size: 12.5px; color: #4a4a52; white-space: nowrap; }
 #app .mdp-pc b { color: #111114; font-weight: 650; }
-#app .mdp-o { font-size: 13px; color: #3a3a42; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#app .mdp-o { font-size: 13px; line-height: 1.35; color: #3a3a42; text-align: left; min-width: 0; }
 #app .mdp-go { color: #a0a0a8; font-size: 18px; line-height: 1; text-align: right; }
 @media (max-width: 860px) {
   #app .mdp-h { display: none; }
@@ -4271,3 +4271,18 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
 }
 #app .mdp[aria-current="true"] { background: #faf3f4; box-shadow: inset 3px 0 0 #851a2e; }
 #app #mdd { margin-top: 18px; scroll-margin-top: 16px; }
+
+/* Numeración más fina y sobria: círculo con línea fina y número granate; relleno solo en lo elegido o en curso */
+#app .rk-n, #app .md-n, #app .mdp-n {
+  background: transparent; color: #851a2e; border: 1px solid rgba(133, 26, 46, .34); box-shadow: none;
+  font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0; line-height: 1;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+#app .rk-n { top: 25px; width: 26px; height: 26px; font-size: 13px; }
+#app .rk-sec h2 { padding-left: 38px; }
+#app .mdp-n { width: 22px; height: 22px; font-size: 11.5px; }
+#app .mdp:hover .mdp-n, #app .mdp:focus-visible .mdp-n { border-color: #851a2e; }
+#app .mdp[aria-current="true"] .mdp-n { background: #851a2e; border-color: #851a2e; color: #fff; }
+#app .wzn button i { font-weight: 600; font-variant-numeric: tabular-nums; border-color: rgba(10, 10, 10, .22); color: #4a4a52; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+#app .wzn button.ok i { background: transparent; border-color: rgba(133, 26, 46, .5); color: #851a2e; }
+#app .wzn button.on i { background: #851a2e; border-color: #851a2e; color: #fff; }
