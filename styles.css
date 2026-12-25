@@ -4142,3 +4142,33 @@ html.cli #app { max-width: 720px !important; }
 }
 html.cli #app { background: transparent !important; }
 html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl-k > div, html.cli .cl .cl-y { box-shadow: 0 1px 3px rgba(20,10,15,.08), 0 14px 32px -14px rgba(20,10,15,.2) !important; background: #fff !important; }
+
+/* Estudio de amplitud */
+.est-hero h2 { margin: 0 0 8px; }
+.est-hero p, .est-p { max-width: 72ch; line-height: 1.55; }
+.est-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 12px 0 18px; }
+.est-cards .block { margin: 0; }
+.est-cards small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.est-cards .big { display: block; font-family: var(--heading); font-size: 30px; line-height: 1.15; margin: 6px 0; }
+.est-cards p { margin: 0; font-size: 13px; line-height: 1.45; }
+.est-tw { overflow-x: auto; }
+.est-tw .rtable { min-width: 0; }
+.est-sem h4 { margin: 14px 0 6px; font-size: 14px; }
+.est-hoy th, .est-hoy td { font-weight: 700; background: var(--soft); }
+.est-ban { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 12px 0; }
+.est-ban p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; max-width: 70ch; }
+.est-uso ul, .est-uso ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; line-height: 1.5; }
+.amp-st.av { border-color: #ecd9b0; }
+.amp-st.mal { border-color: #e9c3c9; }
+.est-p { font-size: 14px; color: #111114; margin: 8px 0 14px; }
+.est-hoy th, .est-hoy td { color: #111114; }
+@media (max-width: 900px) { .est-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .est-cards { grid-template-columns: minmax(0, 1fr); } .est-tw .rtable { font-size: 12px; } #app .est-tw .rtable th, #app .est-tw .rtable td { padding: 8px 3px !important; } #app .est-tw .rtable th { font-size: 11px; } }
+@media (max-width: 560px) {
+  #app .est-cd .rtable thead { display: none; }
+  #app .est-cd .rtable, #app .est-cd .rtable tbody, #app .est-cd .rtable tr { display: block; width: 100%; }
+  #app .est-cd .rtable tr { padding: 10px 0; border-bottom: 1px solid rgba(10, 10, 10, .12); }
+  #app .est-cd .rtable th[scope="row"] { display: block; text-align: left; padding: 0 0 6px !important; font-size: 14px; border: 0 !important; }
+  #app .est-cd .rtable td { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0 !important; text-align: right; border: 0 !important; font-size: 13px; }
+  #app .est-cd .rtable td::before { content: attr(data-l); color: var(--muted); text-align: left; }
+}

@@ -4438,7 +4438,30 @@
   // ---------- ETF: seguimiento y caídas (privado) ----------
 
   // ---------- amplitud de mercado (datos cifrados) ----------
-  var AMP = { data: null, range: 126, mk: "nyse" };
+  var AMP = { data: null, range: 126, mk: "nyse", hist: null, histLoading: false, histErr: false };
+  // histórico de 20 años (amplitud_hist.js): solo se descarga al elegir 5 o 20 años en el NYSE o el NASDAQ
+  function ampLarge(k) {
+    var D = k === "nasdaq" ? AMP.data.nasdaq : AMP.data, H = AMP.hist && AMP.hist[k], hc = AMP.hist && AMP.hist.cols && AMP.hist.cols[k];
+    if (!H || !H.length || !hc || hc.join() !== D.cols.join()) return D;
+    var f0 = D.rows[0][0], pre = H.filter(function (r) { return r[0] < f0; });
+    return { cols: D.cols, rows: pre.concat(D.rows) };
+  }
+  function ampHistOn() { return /amplitud/.test(location.hash); }
+  function ampLoadHist(head) {
+    AMP.histLoading = true;
+    var s = document.createElement("script");
+    s.src = "amplitud_hist.js?v=" + encodeURIComponent((AMP.data && AMP.data.actualizado) || "1");
+    s.onload = function () { AMP.histLoading = false; AMP.hist = window.AMPLITUD_HIST || null; if (!AMP.hist) AMP.histErr = true; if (ampHistOn()) ampRender(head); };
+    s.onerror = function () { AMP.histLoading = false; AMP.histErr = true; if (ampHistOn()) ampRender(head); };
+    document.head.appendChild(s);
+  }
+  function ampHistNote() {
+    if (AMP.hist || AMP.range <= 420) return "";
+    return '<p class="est-p">' + (AMP.histErr ? "No se pudo cargar el histórico de 20 años: se muestran las últimas sesiones publicadas." : "Cargando el histórico de 20 años…") + "</p>";
+  }
+  function ampRng() {
+    return [[63, "3 meses"], [126, "6 meses"], [252, "1 año"], [1260, "5 años"], [9999, "20 años"]].map(function (r) { return '<button type="button" class="catchip" data-r="' + r[0] + '" aria-pressed="' + (AMP.range === r[0]) + '">' + r[1] + "</button>"; }).join("");
+  }
   function sma(a, n) { return a.map(function (_, i) { if (i < n - 1) return null; var s = 0; for (var j = i - n + 1; j <= i; j++) s += a[j]; return s / n; }); }
   function ampW() { var w = window.innerWidth; return w < 900 ? 640 : w < 1250 ? Math.max(700, w - 400) : Math.max(560, Math.min(1000, Math.round((w - 340) / 2 - 70))); }
   function lineChart(dates, series, o) {
@@ -4494,6 +4517,7 @@
     if (AMP.data.eurostoxx) mks.push(["eurostoxx", "EuroStoxx"]);
     if (window.BONOS_DATA) mks.push(["bonos", "Bonos"]);
     if (window.SENT_DATA) mks.push(["sent", "Sentimiento"]);
+    if (window.ESTUDIO) mks.push(["estudio", "Estudio"]);
     if (mks.length < 2) return "";
     return '<div class="catbar" role="group" aria-label="Mercado">' + mks.map(function (m) { return '<button type="button" class="catchip" data-m="' + m[0] + '" aria-pressed="' + (AMP.mk === m[0]) + '">' + m[1] + "</button>"; }).join("") + "</div>";
   }
@@ -4519,7 +4543,8 @@
     });
   }
   function ampRanges(n) {
-    return [[63, "3 meses"], [126, "6 meses"], [252, "1 año"], [9999, "Todo"]].map(function (r) { return '<button type="button" class="catchip" data-r="' + r[0] + '" aria-pressed="' + (AMP.range === r[0]) + '">' + r[1] + "</button>"; }).join("");
+    var cur = AMP.range > 252 ? 9999 : AMP.range; // elegir 5 o 20 años en el NYSE equivale a "Todo" en el resto
+    return [[63, "3 meses"], [126, "6 meses"], [252, "1 año"], [9999, "Todo"]].map(function (r) { return '<button type="button" class="catchip" data-r="' + r[0] + '" aria-pressed="' + (cur === r[0]) + '">' + r[1] + "</button>"; }).join("");
   }
   // textos propios a partir de la documentación de amplitudmercado.com: [resumen, cómo interpretarlo]
   var AMPT = {
@@ -4536,7 +4561,7 @@
   var AMPBG = ["rgba(60,70,100,.3)", "Índice (fondo)"];
   function ampVp(l, v, tone) { return '<span class="amp-vp ' + (tone || "") + '"><small>' + l + "</small><b>" + v + "</b></span>"; }
   function ampNasdaq(head) {
-    var D = AMP.data.nasdaq, all = D.rows, n = Math.min(AMP.range, all.length);
+    var D = ampLarge("nasdaq"), all = D.rows, n = Math.min(AMP.range, all.length);
     var full = function (k) { var j = D.cols.indexOf(k); return all.map(function (r) { return r[j]; }); };
     var col = function (k) { return full(k).slice(all.length - n); };
     var c = function (k) { var v = full(k); return v[v.length - 1]; };
@@ -4562,9 +4587,9 @@
       ampCard("Volumen al alza frente a volumen a la baja", lineChart(dates, [{ v: v10, c: c1 }], { lines: [{ y: 1, c: "#111114" }] }), [[c1, "Media de 10 sesiones"]], AMPT.vol[0], ampVp("Último día", nf(c("vol"), 2)) + ampVp("Media 10 sesiones", nf(vol, 2), vol >= 1 ? "ok" : "mal"), AMPT.vol[1])
     ];
     var lag = bizLag(new Date(+dt[0], +dt[1] - 1, +dt[2]));
-    app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NASDAQ a ' + fecha + ". La hoja no incluye para este mercado los porcentajes sobre medias, el McClellan, el RASI ni el Summation." + (lag > 2 ? " Los datos llevan " + lag + " sesiones sin actualizarse." : "") + "</p>" +
+    app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NASDAQ a ' + fecha + ". La hoja no incluye para este mercado los porcentajes sobre medias, el McClellan, el RASI ni el Summation." + (lag > 2 ? " Los datos llevan " + lag + " sesiones sin actualizarse." : "") + "</p>" + ampAvisoBanner("nasdaq") +
       '<section class="block amp-lec"><div class="amp-lg">' + lecs.join("") + "</div></section>" +
-      '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + ampRanges(all.length) + '</div><div class="amp-grid">' + charts.join("") + "</div>" +
+      '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + ampRng() + '</div>' + ampHistNote() + '<div class="amp-grid">' + charts.join("") + "</div>" +
       '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com.</p>' + footer("rv", fecha);
     ampBind(head, { dates: dates, tips: [[["NASDAQ", col("idx")], ["Media 200", s200]], [["Línea AD", col("ad")], ["Media ponderada 150", col("wma")]], [["Máximos", col("nmax")], ["Mínimos", col("nmin")]], [["ADn", col("adn"), 1]], [["Vol. media 10", v10, 2]]] });
   }
@@ -4664,12 +4689,92 @@
     ];
     ampPage(head, "Ánimo de los inversores. Ratios a " + ampFecha(R.actualizado) + "; las encuestas son semanales.", lecs, all.length, charts, "amplitudmercado.com, con datos de AAII e Investors Intelligence", { dates: dates, tips: [[["Alcistas %", aAl, 1], ["Bajistas %", aBa, 1]], [["Diferencial", aDif, 1]], [["Alcistas %", iAl, 1], ["Bajistas %", iBa, 1]], [["Diferencial", iDif, 1]], [["Media 10", sm, 2], ["Superior", sup, 2], ["Inferior", inf, 2]], [["VIX / VXV", vx, 2]]] });
   }
+
+  // ---------- estudio de amplitud: resultados calculados fuera de la web (estudio.js) y avisos de hoy con los datos de la página ----------
+  function ampLast(D, k) { var j = D.cols.indexOf(k); for (var i = D.rows.length - 1; i >= Math.max(0, D.rows.length - 6); i--) { var v = D.rows[i][j]; if (v !== null && v !== undefined) return v; } return null; }
+  // avisos de deterioro activos hoy: 6 en el NYSE y 4 en el NASDAQ (que no publica todos los datos)
+  function ampAvisos(k) {
+    var D = k === "nasdaq" ? (AMP.data && AMP.data.nasdaq) : AMP.data;
+    if (!D || !D.rows || D.rows.length < 200) return null;
+    var ik = k === "nasdaq" ? "idx" : "nyse", j = D.cols.indexOf(ik), t200 = D.rows.slice(-200), m200 = t200.reduce(function (a, r) { return a + r[j]; }, 0) / 200, px = D.rows[D.rows.length - 1][j];
+    var g = function (c) { return ampLast(D, c); }, lt = function (a, b) { return a === null || b === null ? null : a < b; };
+    var it = [["Línea avance/descenso bajo su media ponderada de 150", lt(g("ad"), g("wma")), "Línea " + nf(g("ad"), 0) + " frente a media " + nf(g("wma"), 0)],
+      ["Más mínimos que máximos de 52 semanas", lt(g("nmax"), g("nmin")), nf(g("nmax"), 0) + " máximos frente a " + nf(g("nmin"), 0) + " mínimos"]];
+    if (k !== "nasdaq") it.push(["Menos del 50% de los valores sobre su media de 200", lt(g("p200"), 50), g("p200") === null ? "Sin dato" : nf(g("p200"), 1) + "% sobre su media de 200"]);
+    it.push(["Índice bajo su media de 200 sesiones", px < m200, (k === "nasdaq" ? "NASDAQ " : "NYSE ") + nf(px, 0) + " frente a media " + nf(m200, 0)]);
+    if (k === "nasdaq") it.push(["ADn por debajo de 50", lt(g("adn"), 50), "ADn en " + (g("adn") === null ? "–" : nf(g("adn"), 1))]);
+    else { it.push(["RASI bajo cero", lt(g("rasi"), 0), "RASI en " + nf(g("rasi"), 0)]); it.push(["Menos del 50% de los valores sobre su media de 50", lt(g("p50"), 50), g("p50") === null ? "Sin dato" : nf(g("p50"), 1) + "% sobre su media de 50"]); }
+    var n = it.filter(function (x) { return x[1] === true; }).length, tot = it.filter(function (x) { return x[1] !== null; }).length;
+    return { n: n, tot: tot, full: tot === (k === "nasdaq" ? 4 : 6), items: it, f: D.rows[D.rows.length - 1][0] };
+  }
+  function ampNivel(k, n) { return n >= 4 ? ["Riesgo elevado", "mal"] : n === 3 ? ["Atención", "av"] : ["Normal", "ok"]; }
+  function ampAvisoBanner(k) {
+    var A = ampAvisos(k), E = window.ESTUDIO; if (!A || !A.full || !E || !E.avisos || !E.avisos[k]) return "";
+    var row = E.avisos[k].filter(function (r) { return r.n === A.n; })[0], cero = E.avisos[k][0], lv = ampNivel(k, A.n); if (!row) return "";
+    return '<section class="block est-ban est-' + lv[1] + '"><div><b>Avisos de riesgo: ' + A.n + " de " + A.tot + ' <span class="amp-st ' + lv[1] + '">' + lv[0] + "</span></b><p>Desde 2007, con " + A.n + " " + (A.n === 1 ? "aviso" : "avisos") + " el " + (k === "nasdaq" ? "NASDAQ" : "NYSE") + " cayó un 5% o más en las 20 sesiones siguientes el " + nf(row.p5, 0) + "% de las veces (con 0 avisos, el " + nf(cero.p5, 0) + "%). Mide riesgo, no predice hacia dónde va el índice.</p></div>" +
+      '<button type="button" class="catchip" data-m="estudio">Ver el estudio</button></section>';
+  }
+  function ampEstudio(head) {
+    var E = window.ESTUDIO, pc = function (v) { return (v > 0 ? "+" : "") + nf(v, 1) + "%"; }, tn = function (v) { return '<span class="' + (v > 0 ? "pos" : v < 0 ? "neg" : "") + '">' + pc(v) + "</span>"; };
+    function tabla(cab, filas, hoy, tarjetas) {
+      return '<div class="est-tw' + (tarjetas ? " est-cd" : "") + '"><table class="rtable"><thead><tr>' + cab.map(function (c) { return '<th scope="col">' + c + "</th>"; }).join("") + "</tr></thead><tbody>" + filas.map(function (r, i) { return "<tr" + (hoy === i ? ' class="est-hoy"' : "") + ">" + r.map(function (c, j) { if (hoy === i) c = "<b>" + c + "</b>"; return j === 0 ? '<th scope="row">' + c + "</th>" : '<td data-l="' + cab[j] + '">' + c + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
+    }
+    function semaforo(k, nom) {
+      var A = ampAvisos(k), P = E.avisos[k]; if (!A) return "";
+      var lv = ampNivel(k, A.n), dt = A.f.split("-"), idx = A.full ? A.n : -1;
+      var lecs = A.items.map(function (x) { return ampLec(x[0], x[1] === null ? "Sin dato" : x[1] ? "Activo" : "No activo", x[1] === null ? "n" : x[1] ? "mal" : "ok", x[2]); }).join("");
+      var tb = tabla(["Avisos", "Sesiones", "Cae 5%", "Cae 10%"], P.map(function (r) { return [r.n + (r.n === idx ? " (hoy)" : ""), nf(r.ses, 0), nf(r.p5, 0) + "%", nf(r.p10, 0) + "%"]; }), idx);
+      var fila = A.full ? P.filter(function (r) { return r.n === A.n; })[0] : null;
+      return '<section class="block est-sem"><h3>' + nom + ": " + A.n + " de " + A.tot + ' avisos <span class="amp-st ' + lv[1] + '">' + lv[0] + '</span></h3><p class="note">Datos a ' + dt[2] + "/" + dt[1] + "/" + dt[0] + ".</p><div class=\"amp-lg\">" + lecs + "</div>" +
+        (fila ? '<p class="est-p">En estados parecidos (' + A.n + " " + (A.n === 1 ? "aviso" : "avisos") + "), el " + nom + " cayó un 5% o más en las 20 sesiones siguientes el <b>" + nf(fila.p5, 0) + "%</b> de las veces y un 10% o más el <b>" + nf(fila.p10, 0) + "%</b>.</p>" : "") +
+        "<h4>Qué pasó en las 20 sesiones siguientes, según los avisos</h4>" + tb + "</section>";
+    }
+    var base = E.base, R = E.res, P = E.avisos.nyse, w56 = (P[5].p5 * P[5].ses + P[6].p5 * P[6].ses) / (P[5].ses + P[6].ses);
+    var A = ampAvisos("nyse"), g = function (c) { return A ? ampLast(AMP.data, c) : null; };
+    var rasi = g("rasi"), p50 = g("p50"), p200 = g("p200");
+    var ent = rasi === null || p50 === null || p200 === null ? "" : (rasi < -800 || p50 < 10 || p200 < 20) ?
+      "<b>Hay sobreventa extrema en el NYSE</b> (RASI " + nf(rasi, 0) + ", " + nf(p50, 1) + "% sobre la media de 50, " + nf(p200, 1) + "% sobre la de 200): es el único contexto donde el estudio vio algo de ventaja para entrar, siempre por tramos." :
+      "Hoy no hay sobreventa extrema en el NYSE (RASI " + nf(rasi, 0) + " frente a -800, " + nf(p50, 1) + "% sobre la media de 50 frente a 10%, " + nf(p200, 1) + "% sobre la de 200 frente a 20%), así que tampoco hay señal de entrada.";
+    var cards = '<div class="est-cards">' +
+      '<section class="block"><small>Rentabilidad futura</small><b class="big">' + nf(R.sig_rend, 0) + "</b><p>reglas con señal significativa tras corregir, de " + nf(R.evaluables, 0) + " evaluables. Sin corregir salen " + nf(R.sin_corregir, 0) + " y por puro azar se esperaban " + nf(R.azar, 0) + ".</p></section>" +
+      '<section class="block"><small>Riesgo de caída</small><b class="big">' + nf(w56, 0) + "%</b><p>de probabilidad de perder un 5% en 20 sesiones con 5 o 6 avisos. Sin avisos es el " + nf(P[0].p5, 0) + "%, y en una sesión cualquiera, el " + nf(base.p5, 0) + "%.</p></section>" +
+      '<section class="block"><small>Reducir la caída máxima</small><b class="big">' + nf(R.score_maxdd, 1) + '%</b><p>con la puntuación de riesgo, frente a ' + nf(R.bh_maxdd, 1) + "% de comprar y mantener (2013 a 2026). A cambio, menos rentabilidad.</p></section>" +
+      '<section class="block"><small>Elegir reglas con datos pasados</small><b class="big">' + nf(R.wf_cagr, 1) + "%</b><p>anual: elegir cada año la mejor de " + nf(R.reglas, 0) + " reglas pierde dinero fuera de muestra. Mejor pocas reglas sencillas y fijadas de antemano.</p></section></div>";
+    var C = E.curvas, c1 = "#111114", c3 = "#1f7a4d", c4 = "#b7791f", c5 = "#2f86c8", c6 = "#9a949e";
+    var graf = ampCard("Valor de 100 invertidos a principios de 2013",
+      lineChart(C.f, [{ v: C.bh, c: c1, w: 2.2 }, { v: C.ad, c: c3 }, { v: C.pun, c: c4 }, { v: C.vol, c: c5 }, { v: C.wf, c: c6 }]),
+      [[c1, "Comprar y mantener"], [c3, "Línea AD sobre su media de 150"], [c4, "Puntuación de riesgo"], [c5, "Objetivo de volatilidad"], [c6, "Mejor regla elegida cada año"]],
+      "Las reglas protegen en las caídas y se quedan atrás en las subidas. Elegir cada año la mejor regla de la familia es lo único que pierde dinero.", "");
+    var oos = tabla(["Estrategia", "Rentab. anual", "Caída máxima", "Sharpe", "Invertido"], E.oos.map(function (r) { return [r.n, tn(r.cagr), '<span class="neg">' + nf(r.maxdd, 1) + "%</span>", nf(r.sharpe, 2), nf(r.invert, 0) + "%"]; }), null, true);
+    var cri = tabla(["Episodio", "Comprar y mantener", "Línea AD", "Puntuación", "Vol. objetivo"], E.crisis.map(function (r) { return [r.p, tn(r.bh), tn(r.ad), tn(r.pun), tn(r.vol)]; }), null, true);
+    var ens = tabla(["Señal", "Episodios", "A 60 sesiones", "Exceso sobre el azar", "p"], E.entradas.map(function (r) { return [r.s, r.ep, tn(r.r60), tn(r.dif), nf(r.p, 2)]; }), null, true);
+    var per = tabla(["Perfil", "Renta variable", "Caída máxima sin regla", "Con puntuación", "Coste anual"], E.perfiles.map(function (r) { return [esc(r.n), r.rv + "%", '<span class="neg">' + nf(r.est, 1) + "%</span>", '<span class="neg">' + nf(r.pun, 1) + "%</span>", nf(r.cos, 1) + " pts"]; }), null, true);
+    app.innerHTML = head + ampSwitch() +
+      '<section class="block est-hero"><h2>Qué dice la amplitud del mercado y qué no</h2><p>Estudio con ' + nf(E.sesiones, 0) + " sesiones del NYSE y del NASDAQ (" + E.datos + ") y " + nf(R.reglas, 0) + " reglas probadas con corrección por pruebas múltiples. La amplitud no anticipa cuánto va a subir el mercado, pero sí cuándo es más peligroso invertir.</p></section>" +
+      '<h2 class="sec">Avisos de hoy</h2><p class="est-p">Se cuentan los avisos de deterioro activos con los datos de esta página. Cuantos más hay, más probable es una caída posterior. No indican hacia dónde irá el índice.</p>' +
+      '<div class="amp-grid">' + semaforo("nyse", "NYSE") + semaforo("nasdaq", "NASDAQ") + "</div>" +
+      '<p class="est-p">' + ent + "</p>" +
+      '<h2 class="sec">Las cuatro conclusiones</h2>' + cards +
+      '<h2 class="sec">Qué estrategias aguantan fuera de muestra</h2><p class="est-p">De 2013 a 2026, efectivo al 0%, coste de 10 puntos básicos por operación y un día de retraso. Todas las reglas reducen la caída máxima y la volatilidad, ninguna mejora el Sharpe de comprar y mantener y la selección automática de reglas pierde dinero. En ' + nf(E.boot.n, 0) + " caminos remuestreados por bloques, la puntuación de riesgo recortó la caída máxima en el " + nf(E.boot.p_dd, 0) + "% de los casos (mediana de " + nf(E.boot.mej_dd, 1) + " puntos).</p>" +
+      '<section class="block"><h3>Rentabilidad y riesgo de cada estrategia</h3>' + oos + "</section>" + '<div class="amp-grid">' + graf + '<section class="block est-uso"><h3>Cómo leer el gráfico</h3><ul><li>La puntuación de riesgo y la línea AD recortan la caída máxima, pero ceden rentabilidad en las subidas.</li><li>El objetivo de volatilidad, que no usa amplitud sino la volatilidad de las últimas 20 sesiones, dio la mejor relación entre rentabilidad y caída (Calmar de 0,26 frente a 0,15 de la línea AD y 0,17 de la puntuación).</li><li>Elegir cada año la mejor de las ' + nf(R.reglas, 0) + " reglas se queda invertido solo el " + nf(E.oos[5].invert, 0) + "% del tiempo y pierde dinero: es el síntoma típico de ajustar reglas a la historia.</li></ul></section></div>" +
+      '<h2 class="sec">Pruebas de estrés: crisis y rebotes</h2><p class="est-p">Rentabilidad de cada regla durante siete caídas y cuatro subidas. Las reglas perdieron mucho menos en todas las caídas, pero renunciaron a buena parte de las subidas en V, sobre todo tras el Covid.</p><section class="block"><h3>Rentabilidad en cada episodio</h3>' + cri + "</section>" +
+      '<h2 class="sec">Entradas: sobreventa extrema, por tramos</h2><p class="est-p">Cada señal se mide en episodios separados al menos 20 días y se compara con días al azar a la misma distancia del máximo del índice. Solo el RASI muy bajo y el porcentaje de valores sobre la media de 200 por debajo del 20% superan al azar con holgura, y con nueve señales probadas ni siquiera estas resisten la corrección estricta: son indicios, no pruebas. Tras la señal, el índice llegó a caer entre un 30% y un 40% más (2008), así que no conviene entrar de golpe.</p><section class="block"><h3>Resultado tras cada señal</h3>' + ens + "</section>" +
+      '<h2 class="sec">Qué significa para cada perfil</h2><p class="est-p">Se aplica la regla solo a la parte de renta variable de cada cartera modelo, con el resto en efectivo al 0%, de 2008 a 2026. El coste es la rentabilidad anual que se pierde a cambio de la menor caída.</p><section class="block"><h3>Caída máxima por perfil</h3>' + per + "</section>" +
+      '<h2 class="sec">Cómo usarlo</h2><section class="block est-uso"><ol><li><b>Aviso de riesgo.</b> Con 4 o más avisos en el NYSE, no ampliar renta variable y valorar reducirla en tramos. Es un aviso de riesgo, no una predicción de caída ni una señal de venta total.</li>' +
+      "<li><b>Entrada.</b> Solo en sobreventa extrema (RASI muy bajo, menos del 10% de valores sobre la media de 50 o menos del 20% sobre la de 200), por tramos y asumiendo caídas adicionales.</li>" +
+      "<li><b>Lo que no hay que usar.</b> La euforia como señal de salida, los cruces del McClellan, el ADn cruzando 20 y el ratio de volumen como señales sueltas: no aportan información.</li></ol></section>" +
+      '<h2 class="sec">Limitaciones</h2><p class="est-p">Se usa el índice de precio (sin dividendos) y efectivo al 0%. Hay pocas crisis para contrastar y las señales de entrada se apoyan en 9 a 14 episodios. Las reglas se probaron con datos pasados y no garantizan el futuro. Los resultados se calcularon el ' + E.fecha + " fuera de la web con los datos de amplitudmercado.com. No es una recomendación de inversión.</p>" +
+      '<p class="est-p">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com y cálculo propio.</p>' + footer("rv", A ? A.f.split("-").reverse().join("/") : "");
+    ampBind(head, { dates: C.f, tips: [[["Comprar y mantener", C.bh, 1], ["Línea AD sobre su media 150", C.ad, 1], ["Puntuación de riesgo", C.pun, 1], ["Objetivo de volatilidad", C.vol, 1], ["Mejor regla cada año", C.wf, 1]]] });
+  }
   function ampRender(head) {
+    if ((AMP.mk === "nyse" || (AMP.mk === "nasdaq" && AMP.data.nasdaq)) && AMP.range > 420 && !AMP.hist && !AMP.histErr && !AMP.histLoading) ampLoadHist(head);
+    if (AMP.mk === "estudio" && window.ESTUDIO) return ampEstudio(head);
     if (AMP.mk === "eurostoxx" && AMP.data.eurostoxx) return ampEuro(head);
     if (AMP.mk === "sent" && window.SENT_DATA) return ampSent(head);
     if (AMP.mk === "bonos" && window.BONOS_DATA) return ampBonos(head);
     if (AMP.mk === "nasdaq" && AMP.data.nasdaq) return ampNasdaq(head);
-    var D = AMP.data, all = D.rows, n = Math.min(AMP.range, all.length), sl = all.slice(all.length - n);
+    var D = ampLarge("nyse"), all = D.rows, n = Math.min(AMP.range, all.length), sl = all.slice(all.length - n);
     var col = function (k) { var j = D.cols.indexOf(k); return sl.map(function (r) { return r[j]; }); };
     var full = function (k) { var j = D.cols.indexOf(k); return all.map(function (r) { return r[j]; }); };
     // último valor disponible de cada serie: si la última sesión llega incompleta (los % sobre medias se publican más tarde), se usa el de la sesión anterior y se indica su fecha
@@ -4705,7 +4810,7 @@
     var rq = tot ? pos / tot : 0, veredicto = rq >= 0.99 ? ["Mercado sólido", "ok"] : rq >= 0.6 ? ["Mercado mixto", "av"] : rq > 0 ? ["Mercado débil", "mal"] : ["Mercado muy débil", "mal"];
     var lectura = '<section class="block amp-lec"><div class="amp-lg">' + lecs.join("") + '</div></section>';
     var dates = col("f");
-    var rng = [[63, "3 meses"], [126, "6 meses"], [252, "1 año"], [9999, "Todo"]].map(function (r) { return '<button type="button" class="catchip" data-r="' + r[0] + '" aria-pressed="' + (AMP.range === r[0]) + '">' + r[1] + "</button>"; }).join("");
+    var rng = ampRng();
     function vp(l, v, tone) { return '<span class="amp-vp ' + (tone || "") + '"><small>' + l + "</small><b>" + v + "</b></span>"; }
     var col1 = "#111114", col2 = "#111114", col3 = "#1f7a4d", col4 = "#b7791f", colr = "#b3283d";
     var charts = [
@@ -4726,8 +4831,8 @@
       tips.push([["Vol. media 10", v10, 2]], [["Cerca de máximos", col("cmax"), 1], ["Cerca de mínimos", col("cmin"), 1]]);
     }
     var lag = bizLag(new Date(+dt[0], +dt[1] - 1, +dt[2]));
-    app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NYSE a ' + fecha + '. Los porcentajes sobre medias pueden revisarse al alza o a la baja el día siguiente.' + (lag > 2 ? ' <b>Los datos llevan ' + lag + ' sesiones sin actualizarse.</b>' : "") + '</p>' + lectura +
-      '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + rng + '</div><div class="amp-grid">' + charts.join("") + "</div>" +
+    app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NYSE a ' + fecha + '. Los porcentajes sobre medias pueden revisarse al alza o a la baja el día siguiente.' + (lag > 2 ? ' <b>Los datos llevan ' + lag + ' sesiones sin actualizarse.</b>' : "") + '</p>' + ampAvisoBanner("nyse") + lectura +
+      '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + rng + '</div>' + ampHistNote() + '<div class="amp-grid">' + charts.join("") + "</div>" +
       '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com.</p>' + footer("rv", fecha);
     ampBind(head, { dates: dates, tips: tips });
   }

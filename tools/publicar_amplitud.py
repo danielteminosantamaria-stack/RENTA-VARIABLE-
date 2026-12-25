@@ -13,6 +13,10 @@ ENTRADA puede ser:
 
 Se publican las 420 sesiones más recientes. Si la última sesión aún no trae los porcentajes sobre medias
 (se publican más tarde), la web usa el dato de la sesión anterior y lo indica.
+
+Histórico: además se mantiene amplitud_hist.js (NYSE y NASDAQ desde 2006), que la web solo descarga cuando
+se elige "5 años" o "20 años" en los gráficos. Con la hoja .xlsx se rehace entero desde la hoja; con
+valores.json (solo 420 filas) se añaden o actualizan las sesiones nuevas del NYSE en el histórico existente.
 """
 import datetime
 import json
@@ -47,13 +51,13 @@ def fecha(x):
     return f"{d[2]}-{d[1].zfill(2)}-{d[0].zfill(2)}"
 
 
-def filas_xlsx(path, hoja="NYSE", cols=19):
+def filas_xlsx(path, hoja="NYSE", cols=19, tope=FILAS):
     import openpyxl
     ws = openpyxl.load_workbook(path, read_only=True, data_only=True)[hoja]
-    return [list(r) for r in ws.iter_rows(min_row=2, max_row=FILAS + 1, max_col=cols, values_only=True)]
+    return [list(r) for r in ws.iter_rows(min_row=2, max_row=(tope + 1) if tope else None, max_col=cols, values_only=True)]
 
 
-def filas(vals, indices, ancho):
+def filas(vals, indices, ancho, limite=FILAS):
     rows = []
     for r in vals:
         r = list(r) + [""] * (ancho - len(r))
@@ -61,7 +65,7 @@ def filas(vals, indices, ancho):
         if f:
             rows.append([f] + [num(r[i]) for i in indices])
     rows.sort(key=lambda x: x[0])
-    return rows[-FILAS:]
+    return rows[-limite:] if limite else rows
 
 
 def filas_json(path):
@@ -111,6 +115,54 @@ def extras(path, data):
         print(nombre, "escrito")
 
 
+COLS_NYSE = ["f", "nyse", "nmax", "nmin", "ad", "wma", "adn", "rasi", "mcos", "sum", "p50", "p200", "cmax", "cmin", "vol", "suben", "bajan"]
+COLS_NASDAQ = ["f", "idx", "nmax", "nmin", "ad", "wma", "adn", "vol", "suben", "bajan"]
+
+
+def sin_saltos(rows, tope=0.35):
+    """Quita cotizaciones erróneas del índice (columna 1): las que se alejan más de un 35% de la mediana de sus vecinas
+    y que las vecinas no confirman. Evita que un dato roto de la hoja estropee la escala de los gráficos."""
+    out = []
+    for i, r in enumerate(rows):
+        v = r[1]
+        vec = [x[1] for x in rows[max(0, i - 3):i] + rows[i + 1:i + 4] if x[1]]
+        if v and vec:
+            m = sorted(vec)[len(vec) // 2]
+            if m and abs(v / m - 1) > tope:
+                print("  dato descartado:", r[0], v)
+                continue
+        out.append(r)
+    return out
+
+
+def fusionar(viejas, nuevas):
+    """Une por fecha: lo nuevo manda, salvo que venga vacío (los % sobre medias llegan más tarde)."""
+    por = {r[0]: r for r in viejas}
+    for r in nuevas:
+        a = por.get(r[0])
+        por[r[0]] = r if a is None else [r[0]] + [n if n is not None else o for n, o in zip(r[1:], a[1:])]
+    return [por[f] for f in sorted(por)]
+
+
+def escribe_hist(nyse, nasdaq, out="amplitud_hist.js"):
+    data = {"cols": {"nyse": COLS_NYSE, "nasdaq": COLS_NASDAQ}, "nyse": sin_saltos(nyse)}
+    if nasdaq:
+        data["nasdaq"] = sin_saltos(nasdaq)
+    data["actualizado"] = data["nyse"][-1][0]
+    open(out, "w", encoding="utf-8").write(
+        "/* Histórico de amplitud del NYSE y del NASDAQ desde 2006. Se carga solo al elegir 5 o 20 años. */\nwindow.AMPLITUD_HIST = "
+        + json.dumps(data, separators=(",", ":")) + ";\n")
+    print(out, "escrito:", len(data["nyse"]), "sesiones del NYSE" + (", " + str(len(data["nasdaq"])) + " del NASDAQ" if nasdaq else ""))
+
+
+def hist_previo(ruta="amplitud_hist.js"):
+    try:
+        t = open(ruta, encoding="utf-8").read()
+        return json.loads(t[t.index("=") + 1:].strip().rstrip(";"))
+    except (OSError, ValueError):
+        return None
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -126,6 +178,22 @@ def main():
         if len(nq) >= 100:
             data["nasdaq"] = {"actualizado": nq[-1][0], "cols": ["f", "idx", "nmax", "nmin", "ad", "wma", "adn", "vol", "suben", "bajan"], "rows": nq}
         extras(src, data)
+    # histórico completo (la hoja trae todas las sesiones); con valores.json solo se actualiza el NYSE
+    ruta_hist = out.rsplit("amplitud.js", 1)[0] + "amplitud_hist.js" if out.endswith("amplitud.js") else "amplitud_hist.js"
+    if xlsx:
+        full_n = filas(filas_xlsx(src, "NYSE", 19, None), (1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 2, 3), 19, None)
+        full_q = filas(filas_xlsx(src, "NASDAQ", 12, None), (1, 5, 6, 7, 8, 9, 11, 2, 3), 12, None)
+        if len(full_n) >= 1000:
+            escribe_hist(full_n, full_q if len(full_q) >= 1000 else None, ruta_hist)
+        else:
+            print("Histórico sin cambios: la hoja trae pocas filas")
+    else:
+        previo = hist_previo(ruta_hist)
+        if previo and previo.get("nyse"):
+            nyse = fusionar(previo["nyse"], rows)
+            escribe_hist(nyse, previo.get("nasdaq"), ruta_hist)
+        else:
+            print("Histórico sin cambios: no existe amplitud_hist.js y no hay hoja .xlsx")
     open(out, "w", encoding="utf-8").write(
         "/* Datos de amplitud del NYSE y del NASDAQ (abiertos). */\nwindow.AMPLITUD_DATA = " + json.dumps(data, separators=(",", ":")) + ";\n")
     print(out, "escrito con", len(rows), "sesiones, hasta", rows[-1][0])

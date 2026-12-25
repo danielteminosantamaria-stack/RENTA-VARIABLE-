@@ -14,6 +14,8 @@ Web estática (sin servidor ni dependencias) publicada con GitHub Pages en https
   - `historico.js` y `tools/historico.json`: histórico diario para el riesgo real de las carteras (`tools/historico.py`, dentro de la actualización de datos).
   - `modelos.js`: carteras modelo. Sus pesos definen también los perfiles de Construir cartera.
   - `amplitud.js`: amplitud del NYSE y del NASDAQ, `tools/publicar_amplitud.py`.
+  - `amplitud_hist.js`: histórico del NYSE y del NASDAQ desde 2006 (unos 1 MB). La web solo lo descarga al elegir 5 o 20 años en los gráficos de Amplitud. Lo mantiene `tools/publicar_amplitud.py` (con la hoja .xlsx lo rehace entero; con valores.json añade las sesiones nuevas del NYSE).
+  - `estudio.js`: resultados del estudio de amplitud (pestaña Estudio de Amplitud). Son cifras fijas calculadas fuera de la web con Python (22.016 reglas, pruebas fuera de muestra, crisis, entradas y perfiles, calculado el 25/12/2026). Los avisos de hoy se calculan en la página con los datos de `amplitud.js`.
   - `bonos.js` y `sentimiento.js`: pestañas Bonos y Sentimiento de Amplitud. Los genera `tools/publicar_amplitud.py` a partir de la hoja .xlsx.
   - `cotizaciones.js`, `acciones.js`, `cinta.js`, `tecnico.js`, `comentarios.js`, `overrides.js`: datos de stocks, cinta de la nota, análisis técnico, comentarios de gestoras y datos manuales de renta fija.
 - La página `#/datos` (enlace "Estado de los datos" en el pie) muestra cuándo se actualizó cada bloque y avisa si alguno va atrasado.
