@@ -4269,3 +4269,5 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
   #app .mdp-go { display: none; }
   #app .mdp-bar { flex-basis: 56px; }
 }
+#app .mdp[aria-current="true"] { background: #faf3f4; box-shadow: inset 3px 0 0 #851a2e; }
+#app #mdd { margin-top: 18px; scroll-margin-top: 16px; }
