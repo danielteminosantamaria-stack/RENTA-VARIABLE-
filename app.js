@@ -309,8 +309,9 @@
     var ok = metricsFor(t).map(function (m) { return m.k; }), saved = null;
     try { saved = JSON.parse(localStorage.getItem(STORE + t + "4") || "null"); } catch (e) { saved = null; }
     if (Array.isArray(saved)) {
+      var n0 = saved.length; // una lista vacía guardada es una elección válida (Vaciar todas)
       saved = saved.filter(function (k) { return ok.indexOf(k) !== -1; });
-      if (saved.length) return saved;
+      if (saved.length || n0 === 0) return saved;
     }
     return DEFAULTS[t].slice();
   }
@@ -434,14 +435,17 @@
       return '<div class="pgroup"><p class="label">' + g + '</p><div class="chips">' + l.map(function (m) {
         return '<button type="button" class="chip" data-col="' + m.k + '" aria-pressed="' + (s.cols.indexOf(m.k) !== -1) + '">' + esc(m.l) + "</button>";
       }).join("") + "</div></div>";
-    }).join("") + '<button type="button" class="chip" id="resetCols">Restablecer columnas</button>';
+    }).join("") + '<div class="chips"><button type="button" class="chip" id="clearCols" title="Quitar todas las columnas para elegir solo las que quieras">Vaciar todas</button><button type="button" class="chip" id="resetCols">Restablecer columnas</button></div>';
     el.querySelectorAll("[data-col]").forEach(function (b) {
       b.addEventListener("click", function () {
         var k = b.getAttribute("data-col"), i = s.cols.indexOf(k);
-        if (i !== -1) { if (s.cols.length > 1) s.cols.splice(i, 1); } else s.cols.push(k);
+        if (i !== -1) s.cols.splice(i, 1); else s.cols.push(k);
         if (s.sort !== "n" && s.sort !== "st" && s.sort !== "sc" && s.cols.indexOf(s.sort) === -1) { s.sort = "n"; s.dir = 1; }
         saveCols(t); renderPicker(t); renderBody(t);
       });
+    });
+    document.getElementById("clearCols").addEventListener("click", function () {
+      s.cols = []; s.prev = null; s.sort = "n"; s.dir = 1; saveCols(t); renderPicker(t); renderBody(t);
     });
     document.getElementById("resetCols").addEventListener("click", function () {
       s.cols = DEFAULTS[t].slice(); s.sort = "n"; s.dir = 1; saveCols(t); renderPicker(t); renderBody(t);
