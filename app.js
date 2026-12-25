@@ -212,7 +212,7 @@
     }).join("") + "</section>";
   }
   function quickHtml() {
-    var q = [["#/construir", "Construir cartera"], ["#/comparar", "Comparar fondos"], ["#/carteras", "Xray de cartera"], ["#/estado", "Estado de fondos"]];
+    var q = [["#/construir", "Construir cartera"], ["#/comparar", "Comparar fondos"], ["#/carteras", "Xray de cartera"], ["#/estado", "Análisis semanal"]];
     return '<nav class="qa" aria-label="Accesos rápidos">' + q.map(function (x) { return '<a href="' + x[0] + '">' + x[1] + ' <i aria-hidden="true">→</i></a>'; }).join("") + "</nav>";
   }
   function viewHome() {
@@ -3856,9 +3856,9 @@
     if (th) { th.textContent = ""; th.style.display = "none"; }
   }
   function viewEstado() {
-    setTitle("Estado de fondos");
+    setTitle("Análisis semanal");
     var P = esPer(ESS2.p), shown = FUNDS.concat(ETFF).filter(function (f) { return ESS2.t === "all" || f.t === ESS2.t; }).map(esWk), NN = ESS2.t === "etf" ? "ETF" : ESS2.t === "all" ? "fondos y ETF" : "fondos";
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1 class="h1ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Estado de fondos</h1>';
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1 class="h1ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Análisis semanal</h1>';
     var WS = weekSummary();
     if (WS) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:18px">Resumen de la semana (' + WS.dia + esc(WS.d) + ")</h2><p class=\"stxt clamp\">" + esc(WS.t) + '</p><button type="button" class="moretx">Ver más</button></div>';
     h += '<details class="how"><summary>Cómo se calcula</summary><p>La sigma divide la rentabilidad del periodo entre la volatilidad a 3 años del fondo ajustada a ese periodo. Menos de 1,5 es normal, de 1,5 a ' + nf(SIG_MIN, 1) + ' es notable y ' + nf(SIG_MIN, 1) + ' o más es poco común. Se recalcula con cada actualización de datos.</p></details>';
@@ -4332,7 +4332,7 @@
       { n: "Nota diaria", d: anyDate(N.actual && N.actual.fecha), f: "Cada día laborable", o: "Automática, antes de la apertura", lag: 1, h: "#/nota" },
       { n: "Macro", d: anyDate(window.MACRO && window.MACRO.fecha), f: "Cada día laborable, con la nota", o: "Automática, con la nota diaria", lag: 1, h: "#/macro" },
       { n: "Volatilidad", d: anyDate(window.VOLAT && window.VOLAT.fecha), f: "Cada semana, los sábados", o: "Automática, con datos de IBKR", days: 9, h: "#/volatilidad" },
-      { n: "Estado de fondos (resumen semanal)", d: anyDate(wkSnap().d), f: "Cada semana", o: "Automática, cuando todos los fondos tienen el VL del viernes", days: 12, h: "#/estado" },
+      { n: "Análisis semanal", d: anyDate(wkSnap().d), f: "Cada semana", o: "Automática, cuando todos los fondos tienen el VL del viernes", days: 12, h: "#/estado" },
       { n: "Bonos (amplitud)", d: anyDate((window.BONOS_DATA || {}).actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
       { n: "Sentimiento (amplitud)", d: anyDate(((window.SENT_DATA || {}).ratios || {}).actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
       { n: "Amplitud del NYSE y NASDAQ", d: anyDate(A.actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
@@ -4751,7 +4751,7 @@
     else if (site.classList.contains("mopen") && (e.target.closest(".site nav a") || !e.target.closest("header.site"))) setMenu(false);
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
-  // el enlace de las alertas de portada abre Estado de fondos con todos los tipos, para ver las mismas alertas
+  // el enlace de las alertas de portada abre Análisis semanal con todos los tipos, para ver las mismas alertas
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".alrt .alm")) { ESS2.t = "all"; ESS2.f = ""; } });
   function route() {
     closePanel();
