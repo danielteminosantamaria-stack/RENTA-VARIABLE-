@@ -2141,9 +2141,9 @@
     var h = '<div class="topbar pftop"><a href="#/carteras">← Carteras</a><span class="pfacts"><button class="btn" type="button" id="pfcli">Vista para el cliente</button> <button class="btn ghost danger" type="button" id="pfdel0">Eliminar cartera</button></span></div>' +
       '<div class="pfhead"><input class="inp big" id="pfname" value="' + esc(p.name) + '" maxlength="80" aria-label="Nombre de la cartera">' +
       '<label class="amtl"><span class="muted">Importe (€)</span><input class="inp amt" id="pfamt" type="number" min="0" step="1000" value="' + (p.amount || "") + '" placeholder="Opcional"></label></div>' +
-      '<nav class="pftabs" role="tablist"><button type="button" role="tab" data-pt="car" class="on" aria-selected="true">Cartera</button><button type="button" role="tab" data-pt="cmb" aria-selected="false">Análisis de cambios <i id="pfnch" hidden></i></button><button type="button" role="tab" data-pt="prf" aria-selected="false">Perfil y traspasos</button></nav><div id="pt-car">' +
+      '<nav class="pftabs" role="tablist" aria-label="Bloques de la cartera"><button type="button" role="tab" data-pt="car" class="on" aria-selected="true">Fondos</button><button type="button" role="tab" data-pt="ret" aria-selected="false">Rentabilidad</button><button type="button" role="tab" data-pt="rk" aria-selected="false">Riesgo</button><button type="button" role="tab" data-pt="mix" aria-selected="false">Composición</button><button type="button" role="tab" data-pt="cmb" aria-selected="false">Análisis de cambios <i id="pfnch" hidden></i></button><button type="button" role="tab" data-pt="prf" aria-selected="false">Perfil y traspasos</button></nav><div id="pt-car">' +
       '<div class="search tight">' + icon() + '<input id="pq" type="search" autocomplete="off" placeholder="Añadir fondo por nombre o ISIN" aria-label="Añadir fondo a la cartera"></div><div class="results" id="pres"></div>' +
-      '<div id="pftable"></div><div id="pfsum"></div></div><div id="pt-cmb" hidden></div><div id="pt-prf" hidden></div>' +
+      '<div id="pftable"></div></div><div id="pt-ret" hidden><div id="pfsum"></div></div><div id="pt-rk" hidden><div id="pfrk"></div></div><div id="pt-mix" hidden><div id="pfmix"></div></div><div id="pt-cmb" hidden></div><div id="pt-prf" hidden></div>' +
       '<div class="row tools2">' +
       '<span id="pfpdfslot"></span>' +
       '<button class="btn ghost" type="button" id="pfdup">Duplicar</button>' +
@@ -2202,15 +2202,14 @@
       bt.addEventListener("click", function () {
         tab = bt.getAttribute("data-pt");
         app.querySelectorAll("[data-pt]").forEach(function (o) { var on = o === bt; o.classList.toggle("on", on); o.setAttribute("aria-selected", String(on)); });
-        document.getElementById("pt-car").hidden = tab !== "car";
-        document.getElementById("pt-cmb").hidden = tab !== "cmb";
-        document.getElementById("pt-prf").hidden = tab !== "prf";
+        ["car", "ret", "rk", "mix", "cmb", "prf"].forEach(function (k) { document.getElementById("pt-" + k).hidden = tab !== k; });
         drawChanges(); drawProfile();
+        window.dispatchEvent(new Event("resize"));
       });
     });
     function renderTable() {
       var t = document.getElementById("pftable");
-      if (!p.lines.length) { t.innerHTML = '<div class="table-wrap" style="margin-top:14px"><div class="empty">Busca un fondo arriba y añádelo para empezar.</div></div>'; document.getElementById("pfsum").innerHTML = ""; setCmp(); drawChanges(); return; }
+      if (!p.lines.length) { t.innerHTML = '<div class="table-wrap" style="margin-top:14px"><div class="empty">Busca un fondo arriba y añádelo para empezar.</div></div>'; document.getElementById("pfsum").innerHTML = ""; document.getElementById("pfrk").innerHTML = ""; document.getElementById("pfmix").innerHTML = ""; setCmp(); drawChanges(); return; }
       t.innerHTML = '<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th scope="col">Fondo</th><th scope="col">Morningstar</th><th scope="col">Peso %</th><th scope="col">Importe</th><th scope="col">1 mes</th><th scope="col">3 meses</th><th scope="col">Año</th><th scope="col">3 años</th><th scope="col">Vol. 3a</th><th scope="col">Sharpe 3a</th><th scope="col">Alpha 3a</th><th scope="col">Caída 3a</th><th scope="col">Aporta al año</th><th scope="col"><span class="sr">Quitar</span></th></tr></thead><tbody>' +
         p.lines.map(function (l, i) {
           var f = byId(l.id);
@@ -2255,7 +2254,9 @@
       q("tv").textContent = pct(v.v, false, 1); q("ts").textContent = dec(s.v);
       q("ta").innerHTML = y.v === null ? "–" : ret(y.v * tot / 100);
       if (q("aptrfrv")) q("aptrfrv").innerHTML = aportaRfRv(p);
-      document.getElementById("pfsum").innerHTML = summary(p);
+      document.getElementById("pfsum").innerHTML = summary(p, false, "ret");
+      document.getElementById("pfrk").innerHTML = summary(p, false, "risk");
+      document.getElementById("pfmix").innerHTML = summary(p, false, "mix");
       drawChanges(); drawProfile();
     }
 
@@ -2816,7 +2817,7 @@
     return '<section class="block rpf"><h3>Perfil de riesgo y rentabilidad</h3>' + leg + (many ? '<p class="rp-hint">Desliza hacia los lados para ver todas las carteras.</p>' : "") + '<div class="rpscroll' + (many ? " many" : "") + '">' + svg + "</div>" +
       '<p class="note">Las seis carteras por perfil son las carteras modelo, con sus fondos y pesos. Con los datos históricos de sus fondos, a 3 años. La rentabilidad es la media anualizada ponderada por peso y el abanico se calcula con la volatilidad estimada de la cartera, que tiene en cuenta la diversificación entre fondos. Es una estimación histórica, no una previsión.</p></section>';
   }
-  function summary(p, noRisk) {
+  function summary(p, noRisk, part) {
     var tot = sumW(p), n = p.lines.length;
     var y = wAvg(p, function (f) { return f.ret.ytd; }), y1 = wAvg(p, function (f) { return f.ret.y1; }),
       v = wAvg(p, function (f) { return f.vol[0]; }), s = wAvg(p, function (f) { return f.sharpe[0]; });
@@ -2847,15 +2848,16 @@
     var missing = p.lines.filter(function (l) { var f = byId(l.id); return !isNum(f.ret.y1) || !isNum(f.vol[0]); }).map(function (l) { return byId(l.id).n; });
     if (missing.length) ck.push(["warn", "Faltan datos de 1 año en: " + missing.join(", ") + ". Las medias usan solo los fondos con dato."]);
 
-    return h + analysisBlocks(p, noRisk);
+    if (part === "mix" || part === "risk") return analysisBlocks(p, noRisk, part);
+    return h + analysisBlocks(p, noRisk, part);
   }
-  function analysisBlocks(p, noRisk) {
-    var h = "";
+  function analysisBlocks(p, noRisk, part) {
+    var h = "", wantMix = !part || part === "mix", wantRet = !part || part === "ret", wantRisk = !part || part === "risk";
     h += '<div class="grid2">';
     // Composición
     var labels = MIXL, colors = ["#851a2e", "#d98f9f", "#d5d2d8", "#9a949e", "#f1f1f3"];
     var mix = mixAll(p);
-    if (mix.some(isNum)) {
+    if (wantMix && mix.some(isNum)) {
       var pos = mix.reduce(function (a, x) { return a + (isNum(x) && x > 0 ? x : 0); }, 0) || 1, acc0 = 0;
       var grad = mix.map(function (v, i) { if (!(isNum(v) && v > 0)) return null; var a0 = acc0; acc0 += v / pos * 100; return segG(colors[i], a0, acc0); }).filter(Boolean).join(",");
       h += '<section class="block"><h3>Composición</h3><div class="donutw"><div class="donut" role="img" aria-label="Composición de la cartera" style="background:conic-gradient(' + grad + ')"><i>' + nf(Math.max(mix[0] || 0, mix[1] || 0), 0) + "%<small>" + (mix[0] >= mix[1] ? "Acciones" : "Bonos") + '</small></i></div><ul class="legv">' + mix.map(function (x, i) {
@@ -2868,14 +2870,14 @@
     var ctp = {};
     p.lines.forEach(function (l) { var f = byId(l.id); ctp[f.c] = f.t === "rf" ? 0 : 1; });
     var items = Object.keys(cw).map(function (c) { return [c, cw[c]]; }).sort(function (a, b) { return (p.m ? ctp[a[0]] - ctp[b[0]] : 0) || b[1] - a[1]; });
-    h += '<section class="block"><h3>Peso por categoría</h3>' + bars(items, Math.max.apply(null, items.map(function (x) { return x[1]; })) || 1, false) + "</section>";
+    if (wantMix) h += '<section class="block"><h3>Peso por categoría</h3>' + bars(items, Math.max.apply(null, items.map(function (x) { return x[1]; })) || 1, false) + "</section>";
     // Por año
     var yrs = YEARS.map(function (yy) { var a = wAvg(p, function (f) { return annOf(f, yy); }); return a.cov > 0 ? [yearLabel(yy), a.v] : null; }).filter(function (x) { return x && isNum(x[1]); });
-    if (yrs.length) {
+    if (wantRet && yrs.length) {
       h += '<section class="block"><h3>Rentabilidad por año</h3>' + yearBars(yrs, 560, 250, 12, "Rentabilidad por año de la cartera") + '<p class="note">Cada año se calcula con los fondos que tienen dato ese año. * Año en curso.</p></section>';
     }
-    h += riskBlock(p);
-    if (!noRisk) h += riskProfile(p);
+    if (wantRisk) h += riskBlock(p);
+    if (wantRisk && !noRisk) h += riskProfile(p);
     // Métricas ponderadas
     var mw = [["Rentabilidad 3 años", "y3", true], ["Rentabilidad 5 años", "y5", true], ["Volatilidad 3 años", "vol3"], ["Sharpe 3 años", "sh3"], ["Sortino 1 año", "so1"], ["MAR 1 año", "mar1"]].map(function (x) {
       var m = metric(x[1]), a = wAvg(p, m.v);
@@ -2883,7 +2885,7 @@
       var txt = x[2] ? pct(a.v, true, 2) : fmtMetric(m, a.v);
       return '<div class="mc"><small>' + x[0] + "</small><b>" + txt + "</b>" + (a.cov < 0.999 ? '<em>' + nf(a.cov * 100, 0) + "% del peso</em>" : "") + "</div>";
     }).join("");
-    if (mw) h += '<section class="block' + (noRisk ? " fwide" : "") + '"><h3>Otras métricas ponderadas</h3><div class="mcards">' + mw + "</div></section>";
+    if (wantRisk && mw) h += '<section class="block' + (noRisk ? " fwide" : "") + '"><h3>Otras métricas ponderadas</h3><div class="mcards">' + mw + "</div></section>";
     return h + "</div>";
   }
 
@@ -3144,7 +3146,7 @@
         '<input type="range" min="0" max="100" step="1" class="rng" data-r="' + b.k + '" aria-label="Peso de ' + esc(b.n) + '">' +
         '<p class="bkm"><span data-hq="' + b.k + '"></span><span class="bst" data-st="' + b.k + '"></span></p><div class="cands" id="c-' + b.k + '"></div></div>';
     });
-    h += '<div class="row wz3"><button type="button" class="btn ghost" id="bnorm">Ajustar a 100%</button><button type="button" class="btn ghost" id="breset">Valores del perfil</button></div></section><section class="wz" data-s="4"><h2 class="wzt" tabindex="-1">Resultado</h2><div id="bsum"></div><div id="bfinal"></div><div class="row tools2"><button type="button" class="btn" id="bsave">Guardar en mis carteras</button><button type="button" class="btn ghost" id="bcli">Vista para el cliente</button>' +
+    h += '<div class="row wz3"><button type="button" class="btn ghost" id="bnorm">Ajustar a 100%</button><button type="button" class="btn ghost" id="breset">Valores del perfil</button></div></section><section class="wz" data-s="4"><h2 class="wzt" tabindex="-1">Resultado</h2><nav class="pftabs bres" role="tablist" aria-label="Bloques del resultado"><button type="button" role="tab" data-rt="fon" class="on" aria-selected="true">Fondos</button><button type="button" role="tab" data-rt="ret" aria-selected="false">Rentabilidad</button><button type="button" role="tab" data-rt="rk" aria-selected="false">Riesgo</button><button type="button" role="tab" data-rt="mix" aria-selected="false">Composición</button></nav><div id="br-fon"><div id="bfinal"></div></div><div id="bsum" hidden></div><div class="row tools2"><button type="button" class="btn" id="bsave">Guardar en mis carteras</button><button type="button" class="btn ghost" id="bcli">Vista para el cliente</button>' +
       '<button type="button" class="btn ghost" id="bmail">Correo</button><button type="button" class="btn ghost" id="bpdf">Descargar PDF</button></div></section><div class="wzf"><button type="button" class="btn ghost" id="wzb">Atrás</button><button type="button" class="btn" id="wzs">Siguiente</button></div>';
     app.innerHTML = '<div class="bpage">' + h + "</div>" + footer("rv") + '<div class="bleft-sp"></div><div id="bleft" role="status" aria-live="polite"></div>';
 
@@ -3257,9 +3259,19 @@
         app.querySelector('[data-gt="' + g + '"]').textContent = nf(w, 0) + "%" + (bld.amount ? " · " + nf(bld.amount * w / 100, 0) + " €" : "");
       });
       drawLeft();
-      document.getElementById("bsum").innerHTML = n ? '<div class="fundpg">' + summary({ id: "tmp", name: bld.name, amount: bld.amount, lines: lines }, true) + "</div>" : "";
+      var tmp = { id: "tmp", name: bld.name, amount: bld.amount, lines: lines };
+      document.getElementById("bsum").innerHTML = n ? '<div class="fundpg"><div id="br-ret">' + summary(tmp, true, "ret") + '</div><div id="br-rk">' + summary(tmp, true, "risk") + '</div><div id="br-mix">' + summary(tmp, true, "mix") + "</div></div>" : "";
       document.getElementById("bfinal").innerHTML = n ? bldFinal(lines, bld.amount) : "";
+      showRes();
     }
+    function showRes() {
+      var t = bld.rtab || "fon";
+      app.querySelectorAll("[data-rt]").forEach(function (b) { var on = b.getAttribute("data-rt") === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
+      document.getElementById("br-fon").hidden = t !== "fon";
+      document.getElementById("bsum").hidden = t === "fon";
+      ["ret", "rk", "mix"].forEach(function (k) { var e = document.getElementById("br-" + k); if (e) e.hidden = t !== k; });
+    }
+    app.querySelectorAll("[data-rt]").forEach(function (b) { b.addEventListener("click", function () { bld.rtab = b.getAttribute("data-rt"); showRes(); window.dispatchEvent(new Event("resize")); }); });
     function drawAll() { BUCKETS.forEach(drawBucket); drawTotals(); }
     function setW(k, v) { bld.w[k] = Math.max(0, Math.min(100, isFinite(v) ? Math.round(v) : 0)); drawBucket(BUCKETS.filter(function (b) { return b.k === k; })[0]); drawTotals(); }
     app.querySelectorAll("[data-r]").forEach(function (r) { r.addEventListener("input", function () { setW(r.getAttribute("data-r"), parseFloat(r.value)); }); });
