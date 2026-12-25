@@ -1850,6 +1850,10 @@
     });
     var a = parseNum(o.amount);
     var out = { id: uid(), name: o.name.slice(0, 80) || "Cartera", amount: a !== null && a > 0 ? a : null, lines: lines };
+    if (Array.isArray(o.out)) {
+      var ou = o.out.filter(function (x) { return x && typeof x.n === "string" && isNum(x.w) && x.w > 0; }).slice(0, 40).map(function (x) { return isNum(x.v) && x.v > 0 ? { n: x.n.slice(0, 80), w: x.w, v: x.v } : { n: x.n.slice(0, 80), w: x.w }; });
+      if (ou.length) out.out = ou;
+    }
     var B = o.base;
     if (B && Array.isArray(B.lines)) out.base = { t: String(B.t || ""), amount: parseNum(B.amount), lines: B.lines.filter(function (l) { return l && byId(l.id) && isNum(l.w); }).map(function (l) { return isNum(l.v) ? { id: l.id, w: l.w, v: l.v } : { id: l.id, w: l.w }; }) };
     return out;
@@ -1924,14 +1928,14 @@
       p.f = best;
     });
     var known = pos.reduce(function (a, p) { return a + (p.w || 0); }, 0), now = pos.filter(function (p) { return p.w === null; });
-    var rest = Math.max(0, 100 - known), est = now.length ? rest / now.length : 0, lines = [], miss = [], estim = [], seen = {};
+    var rest = Math.max(0, 100 - known), est = now.length ? rest / now.length : 0, lines = [], miss = [], estim = [], seen = {}, outw = [];
     pos.forEach(function (p) {
       var w = p.w === null ? est : p.w;
       if (p.f && !seen[p.f.id]) { seen[p.f.id] = 1; lines.push({ id: p.f.id, w: Math.round(w * 100) / 100 }); if (p.w === null) estim.push(p.f.n); }
-      else if (!p.f) miss.push(p.n + (p.w === null ? "" : " (" + fmtPct(p.w) + ")"));
+      else if (!p.f) { miss.push(p.n + (p.w === null ? "" : " (" + fmtPct(p.w) + ")")); if (w > 0) outw.push({ n: p.n.slice(0, 80), w: Math.round(w * 100) / 100 }); }
     });
     var dt = /Informe a fecha de\s+(\d{1,2}\s+\S+\s+\d{4})/.exec(L.join("\n"));
-    return { lines: lines, amount: null, miss: miss, est: estim, total: pos.length, estW: est, date: dt ? dt[1] : "" };
+    return { lines: lines, amount: null, miss: miss, out: outw, est: estim, total: pos.length, estW: est, date: dt ? dt[1] : "" };
   }
   function legacyImport(L) {
     return (function () {
@@ -1978,6 +1982,7 @@
     if (!r.total) { msg.textContent = "No he encontrado posiciones. Cada línea necesita el ISIN y, después, participaciones, precio y valor."; return false; }
     if (!r.lines.length) { msg.textContent = "Ningún fondo de la tabla está en la web." + (r.miss.length ? " Sin reconocer: " + r.miss.slice(0, 8).join("; ") + "." : ""); return false; }
     var p = { id: uid(), name: (name || "Cartera importada").slice(0, 80), amount: r.amount, lines: r.lines.map(function (l) { return l.v ? { id: l.id, w: l.w, v: l.v, w0: l.w } : { id: l.id, w: l.w }; }) };
+    if (r.out && r.out.length) p.out = r.out;
     p.base = snapPf(p);
     PF.push(p); savePf(); viewPortfolios();
     var m = document.getElementById("pfmsg"), sum = p.lines.reduce(function (a, l) { return a + l.w; }, 0);
@@ -2019,6 +2024,7 @@
         if (m && !isin) { isin = m[0]; nm = String(c).slice(0, m.index).replace(/[\s\-–]+$/, "").trim(); }
       });
       if (!isin) return;
+      if (!nm) nm = String(r.filter(function (c) { return typeof c === "string" && /[A-Za-zÀ-ÿ]{3}/.test(c) && !/\b[A-Z]{2}[A-Z0-9]{9}\d\b/.test(c); })[0] || "").trim();
       var v = col >= 0 ? cellNum(r[col]) : null;
       if (!(v > 0)) {
         var nums = r.map(function (c) { return typeof c === "number" ? c : (/^[\s\d.,\-]+(\s*(EUR|€))?$/i.test(String(c == null ? "" : c)) ? cellNum(c) : null); }).filter(function (x) { return x !== null && x > 0; });
@@ -2032,14 +2038,14 @@
       var v = col >= 0 ? cellNum(r[col]) : null;
       if (v > 0) fileTotal = v;
     });
-    var rowsBy = {}, order = [], totAll = 0, lines = [], miss = [];
+    var rowsBy = {}, order = [], totAll = 0, lines = [], miss = [], outw = [];
     ents.forEach(function (e) { if (!rowsBy[e.isin]) { rowsBy[e.isin] = { isin: e.isin, n: e.n, v: 0 }; order.push(e.isin); } rowsBy[e.isin].v += e.v; totAll += e.v; });
     order.forEach(function (k) {
       var r = rowsBy[k], f = byId(k);
       if (f) lines.push({ id: f.id, w: Math.round(r.v / totAll * 10000) / 100, v: r.v });
-      else miss.push((r.n || "Sin nombre") + " (" + r.isin + ", " + nf(r.v / totAll * 100, 1) + " %)");
+      else { miss.push((r.n || "Sin nombre") + " (" + r.isin + ", " + nf(r.v / totAll * 100, 1) + " %)"); outw.push({ n: (r.n || r.isin).slice(0, 80), w: Math.round(r.v / totAll * 10000) / 100, v: r.v }); }
     });
-    return { lines: lines, amount: totAll > 0 ? Math.round(totAll * 100) / 100 : null, miss: miss, total: order.length, fileTotal: fileTotal };
+    return { lines: lines, amount: totAll > 0 ? Math.round(totAll * 100) / 100 : null, miss: miss, out: outw, total: order.length, fileTotal: fileTotal };
   }
   function excelRows(file) {
     return loadXlsx().then(function (X) {
@@ -2110,6 +2116,7 @@
       importPdf(file).then(function (r) {
         if (!r.lines.length) { msg.textContent = "No he encontrado ningún fondo de la web en el PDF (busco el ISIN o el nombre del fondo)." + (r.miss.length ? " Sin reconocer: " + r.miss.slice(0, 8).join(", ") + "." : ""); return; }
         var p = { id: uid(), name: r.date ? "Cartera Morningstar " + r.date : (file.name.replace(/\.pdf$/i, "").slice(0, 80) || "Cartera importada"), amount: r.amount, lines: r.lines };
+        if (r.out && r.out.length) p.out = r.out;
         p.base = snapPf(p);
         PF.push(p); savePf(); viewPortfolios();
         var m = document.getElementById("pfmsg"), sum = r.lines.reduce(function (a, l) { return a + l.w; }, 0);
@@ -2145,9 +2152,9 @@
     var h = '<div class="topbar pftop"><a href="#/carteras">← Carteras</a><span class="pfacts"><button class="btn" type="button" id="pfcli">Vista para el cliente</button> <button class="btn ghost danger" type="button" id="pfdel0">Eliminar cartera</button></span></div>' +
       '<div class="pfhead"><input class="inp big" id="pfname" value="' + esc(p.name) + '" maxlength="80" aria-label="Nombre de la cartera">' +
       '<label class="amtl"><span class="muted">Importe (€)</span><input class="inp amt" id="pfamt" type="number" min="0" step="1000" value="' + (p.amount || "") + '" placeholder="Opcional"></label></div>' +
-      '<nav class="pftabs" role="tablist"><button type="button" role="tab" data-pt="car" class="on" aria-selected="true">Cartera</button><button type="button" role="tab" data-pt="cmb" aria-selected="false">Análisis de cambios <i id="pfnch" hidden></i></button></nav><div id="pt-car">' +
+      '<nav class="pftabs" role="tablist"><button type="button" role="tab" data-pt="car" class="on" aria-selected="true">Cartera</button><button type="button" role="tab" data-pt="cmb" aria-selected="false">Análisis de cambios <i id="pfnch" hidden></i></button><button type="button" role="tab" data-pt="prf" aria-selected="false">Perfil y traspasos</button></nav><div id="pt-car">' +
       '<div class="search tight">' + icon() + '<input id="pq" type="search" autocomplete="off" placeholder="Añadir fondo por nombre o ISIN" aria-label="Añadir fondo a la cartera"></div><div class="results" id="pres"></div>' +
-      '<div id="pftable"></div><div id="pfsum"></div></div><div id="pt-cmb" hidden></div>' +
+      '<div id="pftable"></div><div id="pfsum"></div></div><div id="pt-cmb" hidden></div><div id="pt-prf" hidden></div>' +
       '<div class="row tools2">' +
       '<span id="pfpdfslot"></span>' +
       '<button class="btn ghost" type="button" id="pfdup">Duplicar</button>' +
@@ -2178,13 +2185,38 @@
         p.base = snapPf(p); save(); drawChanges();
       });
     }
+    var psel = null;
+    function drawProfile() {
+      var box = document.getElementById("pt-prf");
+      if (!box || tab !== "prf") return;
+      var keep = window.pageYOffset, res = prfView(p, psel);
+      box.innerHTML = res.html; box.__chosen = res.chosen;
+      box.querySelectorAll("[data-prf]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var id = b.getAttribute("data-prf"), cur = (box.__chosen || []).slice(), i = cur.indexOf(id);
+          if (i === -1) cur.push(id); else if (cur.length > 1) cur.splice(i, 1);
+          psel = cur; drawProfile();
+          var nb = box.querySelector('[data-prf="' + id + '"]'); if (nb) nb.focus({ preventScroll: true });
+          window.scrollTo(0, keep);
+        });
+      });
+      box.querySelectorAll("[data-mk]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var m = prfModelos().filter(function (x) { return x.id === b.getAttribute("data-mk"); })[0], B = prfBase(p);
+          if (!m) return;
+          var c = cleanPf({ name: p.name + " (" + m.n + ")", amount: B && B.eur ? Math.round(B.tot * 100) / 100 : p.amount, lines: m.lines.map(function (l) { return { id: l.id, w: l.w }; }), base: snapPf(p) });
+          PF.push(c); savePf(); location.hash = "#/cartera/" + encodeURIComponent(c.id);
+        });
+      });
+    }
     app.querySelectorAll("[data-pt]").forEach(function (bt) {
       bt.addEventListener("click", function () {
         tab = bt.getAttribute("data-pt");
         app.querySelectorAll("[data-pt]").forEach(function (o) { var on = o === bt; o.classList.toggle("on", on); o.setAttribute("aria-selected", String(on)); });
         document.getElementById("pt-car").hidden = tab !== "car";
         document.getElementById("pt-cmb").hidden = tab !== "cmb";
-        drawChanges();
+        document.getElementById("pt-prf").hidden = tab !== "prf";
+        drawChanges(); drawProfile();
       });
     });
     function renderTable() {
@@ -2198,7 +2230,7 @@
             '<td class="pfw"><input class="inp w" type="number" min="0" max="100" step="0.5" value="' + (l.w || 0) + '" data-w="' + i + '" aria-label="Peso de ' + esc(f.n) + '"><span class="wbar"><i style="width:' + Math.min(100, l.w || 0) + '%"></i></span></td>' +
             '<td class="num" data-imp="' + i + '"></td><td>' + ret(f.ret.m1) + "</td><td>" + ret(f.ret.m3) + "</td><td>" + ret(f.ret.ytd) + "</td><td>" + ret(f.ret.y3, 1) + '</td><td class="num">' + (f.vol && isNum(f.vol[1]) ? pct(f.vol[1], false, 1) : "–") + '</td><td class="num">' + (f.sharpe && isNum(f.sharpe[1]) ? dec(f.sharpe[1]) : "–") + '</td><td class="num">' + (isNum(f.alpha) ? dec(f.alpha) : "–") + '</td><td class="num">' + (f.dd && isNum(f.dd[1]) ? pct(f.dd[1], false, 1) : "–") + '</td><td class="num" data-ap="' + i + '"></td>' +
             '<td><button type="button" class="x" data-del="' + i + '" aria-label="Quitar ' + esc(f.n) + '">×</button></td></tr>';
-        }).join("") + '</tbody><tfoot><tr><td><b>Cartera</b></td><td></td><td class="num" id="tw"></td><td class="num" id="ti"></td><td id="tm1"></td><td id="tm3"></td><td id="ty"></td><td id="t1"></td><td class="num" id="tv"></td><td class="num" id="ts"></td><td class="num" id="tal"></td><td class="num" id="tdd"></td><td class="num" id="ta"></td><td></td></tr></tfoot></table></div>';
+        }).join("") + '</tbody><tfoot><tr><td><b>Cartera</b></td><td></td><td class="num" id="tw"></td><td class="num" id="ti"></td><td id="tm1"></td><td id="tm3"></td><td id="ty"></td><td id="t1"></td><td class="num" id="tv"></td><td class="num" id="ts"></td><td class="num" id="tal"></td><td class="num" id="tdd"></td><td class="num" id="ta"></td><td></td></tr></tfoot></table></div>' + outNote(p);
       t.querySelectorAll("[data-w]").forEach(function (inp) {
         inp.addEventListener("input", function () {
           var w = parseNum(inp.value);
@@ -2235,7 +2267,7 @@
       q("ta").innerHTML = y.v === null ? "–" : ret(y.v * tot / 100);
       if (q("aptrfrv")) q("aptrfrv").innerHTML = aportaRfRv(p);
       document.getElementById("pfsum").innerHTML = summary(p);
-      drawChanges();
+      drawChanges(); drawProfile();
     }
 
     document.getElementById("pfname").addEventListener("input", function (e) { p.name = e.target.value.slice(0, 80) || "Cartera"; save(); });
@@ -2269,7 +2301,7 @@
       download((p.name || "cartera").replace(/[^\w\-]+/g, "_") + ".csv", csv, "text/csv;charset=utf-8");
     });
     document.getElementById("pfdup").addEventListener("click", function () {
-      var c = cleanPf({ name: p.name + " (copia)", amount: p.amount, lines: p.lines, base: p.base });
+      var c = cleanPf({ name: p.name + " (copia)", amount: p.amount, lines: p.lines, out: p.out, base: p.base });
       PF.push(c); save(); location.hash = "#/cartera/" + encodeURIComponent(c.id);
     });
     ["pfdel0", "pfdel"].forEach(function (bid) {
@@ -2287,6 +2319,12 @@
     renderTable();
   }
 
+  // fondos de la X-Ray o del Excel que no están en la web: no entran en las cifras, pero se guardan para calcular los traspasos
+  function outNote(p) {
+    var o = (p.out || []).filter(function (x) { return x && x.w > 0; });
+    if (!o.length) return "";
+    return '<p class="chwarn">Fuera de la web (' + nf(o.reduce(function (a, x) { return a + x.w; }, 0), 1) + " % de la cartera): " + o.map(function (x) { return esc(x.n) + " " + nf(x.w, 1) + " %"; }).join("; ") + ". No entran en las cifras de esta pestaña; se tienen en cuenta en Perfil y traspasos.</p>";
+  }
   function aportaRfRv(p) {
     var A = { rf: { w: 0, y: 0, y1: 0 }, rv: { w: 0, y: 0, y1: 0 } };
     p.lines.forEach(function (l) {
@@ -2301,6 +2339,127 @@
         '<div class="apbar"><i style="width:' + share.toFixed(1) + '%"></i></div><div class="apf"><span>' + (ty ? nf(share, 0) + " % de la rentabilidad del año" : "–") + "</span><span>1 año: <b>" + ret(a.y1) + "</b></span></div></div>";
     }
     return '<section class="block apw"><h3>Aportación por tipo de activo</h3><div class="aptot">Cartera: <b>' + ret(ty) + "</b> en el año · <b>" + ret(t1) + "</b> en 1 año · peso " + fmtPct(tw) + '</div><div class="apgrid">' + card("Renta fija", A.rf, "#851a2e") + card("Renta variable", A.rv, "#111114") + "</div></section>";
+  }
+
+  // ---------- perfil más cercano y traspasos hasta la cartera modelo ----------
+  // Compara la cartera (la del X-Ray) con las seis carteras modelo, marca los dos perfiles más parecidos
+  // y calcula los traspasos para dejarla igual que la cartera modelo del perfil que se elija.
+  function isEtf(f) { return !!f && f.t === "etf"; }
+  function prfModelos() {
+    return ((window.MODELOS && window.MODELOS.p) || []).map(function (m) {
+      var ls = m.lines.filter(function (l) { return byId(l.id); }).map(function (l) { return { id: l.id, w: l.w, b: l.b }; });
+      return { id: m.id, n: m.n, t: m.t, o: m.o, lines: ls, rv: ls.reduce(function (a, l) { return RVB.indexOf(l.b) !== -1 ? a + l.w : a; }, 0) };
+    });
+  }
+  // posiciones actuales: fondos de la web y fondos que no están en la web (solo nombre y peso)
+  function prfBase(p) {
+    var pos = [], T = 0;
+    p.lines.forEach(function (l) {
+      var f = byId(l.id);
+      if (f && l.w > 0) { pos.push({ id: f.id, f: f, name: f.n, w0: l.w, v: impOf(p, l), b: bucketOf(f) }); T += l.w; }
+    });
+    (p.out || []).forEach(function (o) {
+      if (o && o.w > 0) { pos.push({ id: null, f: null, name: o.n, w0: o.w, v: o.v > 0 ? o.v : (p.amount ? p.amount * o.w / 100 : null), b: null }); T += o.w; }
+    });
+    if (!pos.length || !(T > 0)) return null;
+    var eur = pos.every(function (x) { return x.v > 0; }), tot = eur ? pos.reduce(function (a, x) { return a + x.v; }, 0) : 10000;
+    var rvW = 0, clsW = 0, unkW = 0;
+    pos.forEach(function (x) {
+      x.amt = eur ? x.v : tot * x.w0 / T; x.w = x.amt / tot * 100;
+      if (x.f) { clsW += x.w; if (RVB.indexOf(x.b) !== -1) rvW += x.w; } else unkW += x.w;
+    });
+    return { pos: pos, T: T, eur: eur, tot: tot, rvW: rvW, clsW: clsW, unkW: unkW, rv: clsW > 0 ? rvW / clsW * 100 : null, etf: pos.some(function (x) { return isEtf(x.f); }) };
+  }
+  // perfiles ordenados de más a menos parecidos: primero la diferencia de renta variable, y a igualdad lo que habría que mover
+  function prfRank(B, M) {
+    var cur = {};
+    B.pos.forEach(function (x) { if (x.id) cur[x.id] = (cur[x.id] || 0) + x.w; });
+    return M.map(function (m, i) {
+      var ov = 0; m.lines.forEach(function (l) { ov += Math.min(cur[l.id] || 0, l.w); });
+      return { m: m, i: i, d: B.rv === null ? 0 : Math.round(Math.abs(B.rv - m.rv) * 10) / 10, ov: ov, move: Math.round((100 - ov) * 10) / 10 };
+    }).sort(function (a, b) { return (a.d - b.d) || (a.move - b.move) || (a.i - b.i); });
+  }
+  function prfTransfers(B, m) {
+    var etf = {}, L = B.pos.map(function (x) {
+      var nav = B.eur && x.f ? navOf(x.f) : null;
+      if (isEtf(x.f)) etf[x.name] = 1;
+      return { id: x.id, name: x.name, bucket: x.b, amt: x.amt, nav: nav, units: nav ? x.amt / nav : null, w: x.w };
+    });
+    var rows = gcTransfers(L, { lines: m.lines.map(function (l) { return { id: l.id, w: l.w }; }) }, B.tot);
+    rows.forEach(function (r) { if (etf[r.from]) r.kind = "Venta de ETF"; });
+    return { rows: rows, moved: rows.reduce(function (s, r) { return s + r.amt; }, 0) };
+  }
+  function prfPl(k, s, pl) { return k + " " + (k === 1 ? s : pl); }
+  function prfSection(B, r, tag) {
+    var m = r.m, tr = prfTransfers(B, m), cur = {}, tg = {}, items = [];
+    B.pos.forEach(function (x) { if (x.id) cur[x.id] = 1; });
+    m.lines.forEach(function (l) { tg[l.id] = l.w; });
+    B.pos.forEach(function (x) { items.push({ name: x.name, f: x.f, c: x.w, t: x.id ? (tg[x.id] || 0) : 0 }); });
+    m.lines.forEach(function (l) { if (!cur[l.id]) items.push({ name: byId(l.id).n, f: byId(l.id), c: 0, t: l.w }); });
+    var n = { "in": 0, out: 0, up: 0, down: 0, same: 0, fuera: 0 };
+    items.forEach(function (d) {
+      d.dw = Math.round((d.t - d.c) * 100) / 100;
+      d.k = d.c <= 0 && d.t > 0 ? "in" : d.c > 0 && d.t <= 0 ? "out" : Math.abs(d.dw) < 0.05 ? "same" : d.dw > 0 ? "up" : "down";
+      n[d.k]++; if (d.k === "out" && !d.f) n.fuera++;
+    });
+    var movedPct = B.tot ? tr.moved / B.tot * 100 : 0, parts = [];
+    if (n.out) parts.push("salen " + prfPl(n.out, "fondo", "fondos") + (n.fuera ? " (" + n.fuera + " fuera de la web)" : ""));
+    if (n["in"]) parts.push("entran " + n["in"]);
+    if (n.up + n.down) parts.push(prfPl(n.up + n.down, "cambia de peso", "cambian de peso"));
+    var h = '<h2 class="gh">Dejarla como ' + esc(m.n) + (tag ? ' <span class="chtag in">' + tag + "</span>" : "") + "</h2>" +
+      '<p class="muted">' + esc(m.t) + ". Renta variable " + nf(m.rv, 0) + " %. " + esc(m.o) + "</p>";
+    if (!tr.rows.length) return h + '<section class="block chsec"><p>La cartera ya coincide con la cartera modelo: no hacen falta traspasos.</p></section>';
+    h += '<section class="block chsec"><h3>Traspasos necesarios</h3><p>Para dejarla como <b>' + esc(m.n) + "</b> hay que mover el <b>" + nf(movedPct, 0) + " %</b> de la cartera" + (B.eur ? " (" + nf(tr.moved, 0) + " €)" : "") + ": " + parts.join(", ") + ".</p>" +
+      '<div class="table-wrap"><table class="trtab"><thead><tr><th scope="col">Nº</th><th scope="col" class="lf">Traspasar desde</th>' + (B.eur ? '<th scope="col">Participaciones aprox.</th><th scope="col">Importe aprox.</th>' : '<th scope="col">Peso de la cartera</th>') + '<th scope="col" class="lf">Hacia</th><th scope="col">Tipo</th></tr></thead><tbody>' +
+      tr.rows.map(function (x, i) {
+        return "<tr><td>" + (i + 1) + '</td><td class="fund"><b>' + esc(x.from) + "</b></td>" +
+          (B.eur ? '<td class="num">' + (x.units === null ? "n.d." : nf(x.units, x.units % 1 ? 2 : 0)) + '</td><td class="num">' + nf(x.amt, 0) + " €</td>" : '<td class="num">' + nf(x.amt / B.tot * 100, 1) + " %</td>") +
+          '<td class="fund"><b>' + esc(x.to) + "</b></td><td>" + x.kind + "</td></tr>";
+      }).join("") + '</tbody><tfoot><tr><td></td><td><b>Total movido</b></td>' + (B.eur ? '<td></td><td class="num">' + nf(tr.moved, 0) + " €</td>" : '<td class="num">' + nf(movedPct, 1) + " %</td>") + "<td>" + nf(movedPct, 0) + " % de la cartera</td><td></td></tr></tfoot></table></div>" +
+      '<p class="note">Cada traspaso sale de un fondo y entra en otro, de modo que lo que se vende cubre lo que se compra. ' + (B.eur ? "Participaciones e importes aproximados con el último valor liquidativo; la X-Ray no trae las participaciones, así que en las salidas totales conviene poner las reales de la posición. " : "No hay importe en la cartera: escríbelo arriba para ver euros y participaciones. ") +
+      "Antes de ordenar, hay que revisar el diferimiento fiscal de cada traspaso (sobre todo en fondos extranjeros), las comisiones de reembolso, los importes mínimos y las plusvalías latentes.</p></section>";
+
+    // cómo queda cada fondo
+    var rank = { out: 0, down: 1, "in": 2, up: 3, same: 4 };
+    items.sort(function (a, b) { return rank[a.k] - rank[b.k] || b.t - a.t || b.c - a.c; });
+    h += '<section class="block chsec"><h3>Cómo queda la cartera</h3><div class="table-wrap"><table class="chtable"><thead><tr><th scope="col">Fondo</th><th scope="col">Movimiento</th><th scope="col">Peso actual</th><th scope="col">Peso en el perfil</th><th scope="col">Diferencia</th>' + (B.eur ? '<th scope="col">Importe objetivo</th>' : "") + "</tr></thead><tbody>" +
+      items.map(function (d) {
+        return '<tr class="' + (d.k === "same" ? "chsame" : "") + '"><td>' + (d.f ? '<a href="#/fondo/' + encodeURIComponent(d.f.id) + '">' + esc(d.name) + "</a>" : esc(d.name) + "<small>Fuera de la web</small>") + '</td><td><span class="chtag ' + d.k + '">' + CHK[d.k] + "</span></td><td>" + pct(d.c, false, 1) + "</td><td><b>" + pct(d.t, false, 1) + "</b></td><td>" + (d.k === "same" ? "–" : pp(d.dw)) + "</td>" + (B.eur ? "<td>" + nf(B.tot * d.t / 100, 0) + " €</td>" : "") + "</tr>";
+      }).join("") + "</tbody></table></div></section>";
+
+    // antes y después
+    var cl = { lines: B.pos.filter(function (x) { return x.f; }).map(function (x) { return { id: x.id, w: x.w }; }) }, tl = { lines: m.lines.map(function (l) { return { id: l.id, w: l.w }; }) };
+    var partial = B.unkW >= 0.05, MET = [["Rentabilidad del año", function (f) { return f.ret.ytd; }, "r"], ["Rentabilidad 1 año", function (f) { return f.ret.y1; }, "r"], ["Rentabilidad 3 años (anualizada)", function (f) { return f.ret.y3; }, "r"], ["Volatilidad 1 año", function (f) { return f.vol[0]; }, "p"], ["Sharpe 1 año", function (f) { return f.sharpe[0]; }, "d"]];
+    function fm(k, v) { return v === null || v === undefined ? "–" : k === "r" ? ret(v) : k === "p" ? pct(v, false, 1) : dec(v); }
+    var rows = [["Renta variable (por categorías)", pct(B.rvW, false, 1), pct(m.rv, false, 1)], ["Renta fija", pct(B.clsW - B.rvW, false, 1), pct(100 - m.rv, false, 1)]];
+    if (partial) rows.push(["Fuera de la web", pct(B.unkW, false, 1), "–"]);
+    rows.push(["Número de fondos", String(B.pos.length), String(m.lines.length)]);
+    MET.forEach(function (x) { rows.push([x[0] + (partial ? " *" : ""), fm(x[2], wAvg(cl, x[1]).v), fm(x[2], wAvg(tl, x[1]).v)]); });
+    h += '<section class="block chsec"><h3>Antes y después</h3><div class="table-wrap"><table class="chtable"><thead><tr><th scope="col"></th><th scope="col">Cartera actual</th><th scope="col">' + esc(m.n) + "</th></tr></thead><tbody>" +
+      rows.map(function (x) { return "<tr><td>" + x[0] + "</td><td>" + x[1] + "</td><td><b>" + x[2] + "</b></td></tr>"; }).join("") + '</tbody></table></div><p class="note">Medias ponderadas con los datos de cada fondo; las rentabilidades pasadas aplican los pesos actuales a los fondos, no son las del cliente.' + (partial ? " * La cartera actual se calcula solo con los fondos que están en la web." : "") + '</p><div class="prf-act"><button type="button" class="btn" data-mk="' + esc(m.id) + '">Guardar como cartera nueva</button></div></section>';
+    return h;
+  }
+  function prfView(p, sel) {
+    var M = prfModelos(), B = prfBase(p);
+    if (!M.length) return { html: '<div class="empty box chempty">No hay carteras modelo cargadas.</div>', chosen: [] };
+    if (!B) return { html: '<div class="empty box chempty">Añade fondos a la cartera, o importa el X-Ray, para ver a qué perfil se parece y qué traspasos hacen falta.</div>', chosen: [] };
+    var R = prfRank(B, M), top = B.rv === null ? [R[0].m.id] : R.slice(0, 2).map(function (x) { return x.m.id; });
+    var chosen = sel && sel.length ? sel.filter(function (id) { return M.some(function (m) { return m.id === id; }); }) : top;
+    if (!chosen.length) chosen = top;
+    var h = '<div class="kpis chk">' + kpi("Renta variable", pct(B.rvW, false, 0), true) + kpi("Renta fija", pct(B.clsW - B.rvW, false, 0)) + (B.unkW >= 0.05 ? kpi("Fuera de la web", pct(B.unkW, false, 0)) : "") + kpi("Fondos", String(B.pos.length)) + kpi("Importe", B.eur ? nf(B.tot, 0) + " €" : "Sin importe") + "</div>";
+    if (Math.abs(B.T - 100) >= 0.5) h += '<p class="chwarn">Los pesos de la cartera suman ' + nf(B.T, 1) + " %. Se calcula sobre ese total como si fuera el 100 %.</p>";
+    if (B.unkW >= 0.05) h += '<p class="chwarn">El ' + nf(B.unkW, 1) + " % de la cartera está en fondos que no están en la web (" + esc(B.pos.filter(function (x) { return !x.f; }).map(function (x) { return x.name; }).join("; ")) + "). No se pueden clasificar: no cuentan para el parecido con los perfiles y en los traspasos se venden por completo.</p>";
+    if (!B.eur) h += '<p class="chwarn">No hay importe en la cartera, así que los traspasos salen en porcentaje. Escribe el importe arriba para ver euros y participaciones.</p>';
+    if (B.etf) h += '<p class="chwarn">Hay ETF en la cartera. Los ETF no se traspasan: se venden en bolsa y se compra el fondo nuevo.</p>';
+    h += '<section class="block chsec"><h3>A qué perfil se parece</h3><div class="table-wrap"><table class="chtable"><thead><tr><th scope="col">Perfil</th><th scope="col">Renta variable</th><th scope="col">Diferencia</th><th scope="col">Fondos en común</th><th scope="col">Habría que mover</th></tr></thead><tbody>' +
+      R.map(function (x) {
+        var tag = B.rv === null ? "" : top[0] === x.m.id ? ' <span class="chtag in">Más cercano</span>' : top[1] === x.m.id ? ' <span class="chtag in">Segundo</span>' : "";
+        return '<tr><td><button type="button" class="chip" data-prf="' + esc(x.m.id) + '" aria-pressed="' + (chosen.indexOf(x.m.id) !== -1) + '">' + esc(x.m.n) + "</button>" + tag + "</td><td>" + pct(x.m.rv, false, 0) + "</td><td>" + (B.rv === null ? "–" : nf(x.d, 0) + " pp") + "</td><td>" + pct(x.ov, false, 0) + "</td><td>" + pct(x.move, false, 0) + (B.eur ? " <small>" + nf(B.tot * x.move / 100, 0) + " €</small>" : "") + "</td></tr>";
+      }).join("") + '</tbody></table></div><p class="note">Los dos perfiles más cercanos son los que menos se alejan en renta variable (por categorías, solo con los fondos que están en la web) y, a igualdad, los que menos obligan a mover. Pulsa un perfil para verlo u ocultarlo.</p></section>';
+    R.filter(function (x) { return chosen.indexOf(x.m.id) !== -1; }).forEach(function (x) {
+      h += prfSection(B, x, B.rv === null ? "" : top[0] === x.m.id ? "Más cercano" : top[1] === x.m.id ? "Segundo más cercano" : "");
+    });
+    return { html: h, chosen: chosen };
   }
 
   // ---------- análisis de cambios frente a la cartera original ----------

@@ -4223,3 +4223,10 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
 .ind-hs.on { color: #1f7a4d; }
 #app .ind .est-cd .rtable th[scope="row"] .amp-st { min-width: 0; font-size: 11px; padding: 2px 8px; display: inline-block; margin-left: 4px; vertical-align: 1px; }
 #app .est-tw .rtable th[scope="row"] .amp-st { min-width: 0; font-size: 11px; padding: 2px 8px; display: inline-block; margin-left: 4px; }
+
+/* Perfil y traspasos (Xray): tabla de traspasos legible a todos los anchos */
+#pt-prf table.trtab th:first-child, #pt-prf table.trtab td:first-child { position: static; min-width: 0; width: 44px; box-shadow: none; }
+#pt-prf table.trtab td.fund, #pt-prf table.trtab th.lf { text-align: left; min-width: 180px; }
+#pt-prf table.trtab td { vertical-align: top; }
+@media (max-width: 760px) { #pt-prf table.trtab th:nth-child(2), #pt-prf table.trtab td:nth-child(2) { position: sticky; left: 0; min-width: 150px; max-width: 168px; } #pt-prf table.trtab td.fund:not(:nth-child(2)), #pt-prf table.trtab th.lf:not(:nth-child(2)) { min-width: 160px; } }
+#pt-prf .prf-act { margin: 16px 0 2px; display: flex; gap: 10px; flex-wrap: wrap; }
