@@ -79,7 +79,10 @@
     mix.forEach(function (v) { if (v > 0) pos += v; });
     var grad = mix.map(function (v, i) { if (!(v > 0)) return null; var a = acc; acc += v / pos * 100; return COL[i] + " " + a.toFixed(2) + "% " + acc.toFixed(2) + "%"; }).filter(Boolean).join(",");
     var h = '<div class="cl"><header class="cl-h"><span class="cl-l">Gestión de carteras</span><h1 class="cl-t">' + esc(title) + '</h1><p>' +
-      (rv < 0.5 ? "Una cartera de renta fija, pensada para dar estabilidad." : rv > 99.5 ? "Una cartera de renta variable, pensada para crecer a largo plazo." : "De cada 100 €, " + nf(rv, 0) + " están en fondos de renta variable, para crecer, y " + nf(100 - rv, 0) + " en fondos de renta fija, para dar estabilidad.") + "</p></header>";
+      (rv < 0.5 ? "Una cartera de renta fija, pensada para dar estabilidad." : rv > 99.5 ? "Una cartera de renta variable, pensada para crecer a largo plazo." : "De cada 100 €, " + nf(rv, 0) + " están en fondos de renta variable, para crecer, y " + nf(100 - rv, 0) + " en fondos de renta fija, para dar estabilidad.") + "</p>";
+    var hy = C.wAvg(p, function (g) { return g.ret && g.ret.ytd; }), h1 = C.wAvg(p, function (g) { return g.ret && g.ret.y1; });
+    if (hy.v !== null && hy.cov >= 0.8) h += '<div class="cl-hero"><div><small>Este año</small><span class="' + cl(hy.v) + '">' + sg(hy.v) + "</span></div>" + (h1.v !== null && h1.cov >= 0.8 ? '<div><small>Último año</small><span class="' + cl(h1.v) + '">' + sg(h1.v) + "</span></div>" : "") + "<div><small>Fondos</small><span>" + L.length + "</span></div></div>";
+    h += "</header>";
     if (o.m) h += '<section class="cl-s cl-m"><h2>Qué cambia y por qué</h2><p>' + esc(String(o.m).slice(0, 900)).replace(/\n+/g, "</p><p>") + "</p></section>";
     h += '<section class="cl-s"><h2>Qué tienes</h2>';
     if (pos) h += '<div class="cl-d"><div class="cl-r" role="img" aria-label="Reparto de la cartera" style="background:conic-gradient(' + grad + ')"><i></i></div><ul>' + mix.map(function (v, i) { return v >= 0.5 ? '<li><i style="background:' + COL[i] + '"></i>' + LB[i] + "<span>" + nf(v, 0) + "%</span></li>" : ""; }).join("") + "</ul></div>";
@@ -88,7 +91,7 @@
       var iv = own ? C.impOf({ amount: base }, l) : null, st = x.stars ? '<span class="cl-st" role="img" aria-label="' + x.stars + ' de 5 estrellas Morningstar">' + C.stars(x.stars) + "</span>" : "";
       function m(t, v) { return v ? "<div><small>" + t + "</small><span>" + v + "</span></div>" : ""; }
       var vo = x.vol && isNum(x.vol[1]) ? C.pct(x.vol[1], false, 1) : "", sh = x.sharpe && isNum(x.sharpe[1]) ? C.dec(x.sharpe[1]) : "";
-      return '<div class="cl-fx"><span class="cl-g">' + C.logo(x.g) + '</span><div><h3>' + esc(x.n) + "</h3><small>" + esc(rol) + " · " + esc(x.id) + "</small>" + st + '</div><b>' + nf(l.w, l.w % 1 ? 1 : 0) + "%" + (iv ? "<em>" + eur(iv) + "</em>" : "") + '</b><div class="cl-fm">' +
+      return '<div class="cl-fx"><span class="cl-g">' + C.logo(x.g) + '</span><div><h3>' + esc(x.n) + "</h3><small>" + esc(rol) + " · " + esc(x.id) + "</small>" + st + '</div><b>' + nf(l.w, l.w % 1 ? 1 : 0) + "%" + (iv ? "<em>" + eur(iv) + "</em>" : "") + '</b><i class="cl-wb"><u style="width:' + Math.min(100, l.w).toFixed(1) + '%"></u></i><div class="cl-fm">' +
         m("1 mes", isNum(x.ret.m1) ? C.ret(x.ret.m1) : "") + m("3 meses", isNum(x.ret.m3) ? C.ret(x.ret.m3) : "") + m("Este año", isNum(x.ret.ytd) ? C.ret(x.ret.ytd) : "") + m("3 años, al año", isNum(x.ret.y3) ? C.ret(x.ret.y3, 1) : "") + m("Volatilidad 3 años", vo) + m("Sharpe 3 años", sh) + "</div></div>";
     }).join("") + "</div>" + (lost ? '<p class="cl-n">' + (lost === 1 ? "Un fondo de esta cartera ya no está" : lost + " fondos de esta cartera ya no están") + " en seguimiento y no se incluye en los cálculos.</p>" : "") + "</section>";
 
@@ -120,7 +123,9 @@
     it.push(["Qué hacer si cae", rv >= 50 ? "Vender en plena caída convierte una bajada temporal en una pérdida definitiva. Esta cartera necesita tiempo: piensa en cinco años o más." : rv >= 0.5 ? "La renta fija amortigua, pero no evita las caídas. Conviene mantener el plan y no necesitar ese dinero a corto plazo." : "También la renta fija puede tener años malos, sobre todo si suben los tipos de interés. Conviene respetar el plazo previsto."]);
     h += '<section class="cl-s"><h2>Qué puede pasar</h2>' + it.map(function (x) { return "<h3>" + x[0] + "</h3><p>" + esc(x[1]) + "</p>"; }).join("") + '<p class="cl-n">Son referencias del pasado, no un límite: una caída futura puede ser mayor.</p></section>';
     h += '<footer class="cl-e">Datos de los fondos a ' + esc(C.dateOf()) + ". Documento informativo: no es una oferta ni una recomendación personalizada. Rentabilidades pasadas no garantizan resultados futuros y puedes perder parte del dinero invertido. Consulta el folleto de cada fondo antes de invertir.</footer></div>";
-    app.innerHTML = h;
+    app.innerHTML = '<div class="cl-pg"><i></i></div>' + h;
+    var pgb = app.querySelector(".cl-pg i");
+    if (!window.__clpg) { window.__clpg = 1; window.addEventListener("scroll", function () { var b = document.querySelector(".cl-pg i"); if (!b) return; var m = document.documentElement.scrollHeight - innerHeight; b.style.width = (m > 0 ? Math.min(100, scrollY / m * 100) : 0) + "%"; }, { passive: true }); }
     // cada bloque aparece poco a poco al llegar a él
     var bl = app.querySelectorAll(".cl-h, .cl-s, .cl-e, .cl-a .block, .cl-a .kpis, .cl-a .apw");
     if (!("IntersectionObserver" in window)) return;

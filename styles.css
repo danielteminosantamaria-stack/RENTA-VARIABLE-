@@ -4095,3 +4095,50 @@ html.cli #app { max-width: 680px !important; padding: 0 28px !important; }
 .cl .cl-a .apw { margin: 0 0 36px !important; }
 .cl .cl-a .note { font-size: 14px; line-height: 1.65; color: #55555e; margin: 0 0 36px; }
 @media (max-width: 480px) { .cl .cl-fm { grid-template-columns: repeat(2, 1fr); } .cl .cl-a .block { padding: 22px 18px !important; } }
+
+/* Vista cliente: acabado final */
+html.cli body, html.cli { background: #f3f1f0 !important; }
+html.cli #app { max-width: 720px !important; }
+.cl-pg { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 50; background: transparent; }
+.cl-pg i { display: block; height: 100%; width: 0; background: #851a2e; transition: width .15s linear; }
+.cl { counter-reset: sec; color: #17171c; }
+.cl .cl-t { font-size: clamp(36px, 8vw, 54px) !important; line-height: 1.05; letter-spacing: -.035em; }
+.cl .cl-l { display: inline-flex; align-items: center; gap: 10px; }
+.cl .cl-l::before { content: ""; width: 28px; height: 1px; background: #851a2e; }
+.cl .cl-hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 44px; background: #fff; border-radius: 20px; box-shadow: 0 1px 3px rgba(20,10,15,.08), 0 14px 32px -14px rgba(20,10,15,.2); }
+.cl .cl-hero > div { padding: 24px 22px; }
+.cl .cl-hero > div + div { border-left: 1px solid rgba(10,10,10,.07); }
+.cl .cl-hero small { display: block; font-size: 13px; color: #6a6a74; margin-bottom: 6px; }
+.cl .cl-hero span { font-size: clamp(24px, 6vw, 34px); letter-spacing: -.025em; font-variant-numeric: tabular-nums; font-weight: 500; }
+.cl .cl-s { border-top: 0; padding-top: 0; margin-top: 110px; }
+.cl .cl-s h2 { position: relative; padding-top: 22px; font-size: 28px !important; letter-spacing: -.025em; }
+.cl .cl-s h2::before { counter-increment: sec; content: "0" counter(sec); display: block; font-size: 13px; letter-spacing: .12em; color: #851a2e; font-weight: 500; margin-bottom: 10px; }
+.cl .cl-m { background: #fff; border-radius: 20px; padding: 32px 30px; box-shadow: 0 1px 3px rgba(20,10,15,.08), 0 14px 32px -14px rgba(20,10,15,.2); }
+.cl .cl-m h2 { padding-top: 0; }
+.cl .cl-f { display: grid; gap: 14px; }
+.cl .cl-fx { background: #fff; border: 0; border-radius: 18px; padding: 24px 24px 26px; box-shadow: 0 1px 3px rgba(20,10,15,.08), 0 14px 32px -14px rgba(20,10,15,.2); grid-template-columns: 40px 1fr auto; row-gap: 0; }
+.cl .cl-g { width: 40px; height: 40px; background: #fff; }
+.cl .cl-fx b { font-size: 24px; font-weight: 500 !important; letter-spacing: -.02em; }
+.cl .cl-wb { grid-column: 2 / -1; display: block; height: 4px; border-radius: 2px; background: #e9e6e7; margin-top: 16px; overflow: hidden; }
+.cl .cl-wb u { display: block; height: 100%; background: #851a2e; border-radius: 2px; text-decoration: none; }
+.cl .cl-fm { margin-top: 20px; padding-top: 18px; border-top: 1px solid rgba(10,10,10,.06); }
+.cl .cl-k { margin-bottom: 8px; }
+.cl .cl-k > div { background: #fff; border-radius: 16px; padding: 18px 16px; box-shadow: 0 1px 3px rgba(20,10,15,.08), 0 12px 28px -14px rgba(20,10,15,.2); }
+.cl .cl-y { background: #fff; border-radius: 18px; padding: 26px 18px 18px; box-shadow: 0 1px 3px rgba(20,10,15,.08), 0 14px 32px -14px rgba(20,10,15,.2); }
+.cl .cl-a .block, .cl .cl-a .kpi, .cl .cl-a .kpis > * { border: 0 !important; border-radius: 18px !important; box-shadow: 0 1px 3px rgba(20,10,15,.08), 0 14px 32px -14px rgba(20,10,15,.2) !important; background: #fff !important; }
+.cl .cl-a .block h3 { border-bottom: 0 !important; padding-bottom: 0 !important; }
+.cl .cl-s > h3 { font-size: 18px !important; }
+.cl .cl-s:last-of-type > p { font-size: 17px; }
+.cl .cl-e { margin-top: 110px; border-top-color: rgba(10,10,10,.1); }
+.cl .rv { transition-duration: 1s; }
+@media (max-width: 480px) {
+  .cl .cl-hero > div { padding: 18px 14px; }
+  .cl .cl-hero small { font-size: 12px; }
+  .cl .cl-s { margin-top: 84px; }
+  .cl .cl-s h2 { font-size: 25px !important; }
+  .cl .cl-fx { padding: 20px 18px 22px; grid-template-columns: 36px 1fr auto; column-gap: 14px; }
+  .cl .cl-g { width: 36px; height: 36px; }
+  .cl .cl-m { padding: 24px 22px; }
+}
+html.cli #app { background: transparent !important; }
+html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl-k > div, html.cli .cl .cl-y { box-shadow: 0 1px 3px rgba(20,10,15,.08), 0 14px 32px -14px rgba(20,10,15,.2) !important; background: #fff !important; }
