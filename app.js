@@ -3860,12 +3860,36 @@
     var th = document.getElementById("smth");
     if (th) { th.textContent = ""; th.style.display = "none"; }
   }
+  // Resumen de cada cartera modelo (perfil) en el periodo elegido. En la semana solo sale cuando todos sus fondos tienen el VL del cierre
+  function perfilesResumen(P) {
+    var MO = window.MODELOS; if (!MO || !MO.p) return "";
+    var K = P[0], wk = K === "w1", S = wkSnap(), RFB = ["corto", "corp", "hy"], un = wk ? "la semana" : K === "m1" ? "el mes" : "los 3 meses";
+    var pc = function (v) { return (v > 0 ? "+" : "") + nf(v, 2) + "%"; }, rows = [], falta = 0;
+    MO.p.forEach(function (m) {
+      var L = m.lines.filter(function (l) { return byId(l.id); }).map(function (l) { var f = esWk(byId(l.id)); return { f: f, w: l.w, b: l.b, r: f.ret[K], ok: isNum(f.ret[K]) && (!wk || f.wkd === S.d) }; });
+      var bad = L.filter(function (x) { return !x.ok; }).length; if (bad || !L.length) { falta += bad; rows.push(null); return; }
+      var tw = L.reduce(function (a, x) { return a + x.w; }, 0), tot = 0, rf = 0, rv = 0;
+      L.forEach(function (x) { var c = x.r * x.w / tw; tot += c; if (RFB.indexOf(x.b) >= 0) rf += c; else rv += c; });
+      var so = L.slice().sort(function (a, b) { return b.r - a.r; }), up = L.filter(function (x) { return x.r > 0; }).length;
+      var t = "En " + un + " la cartera " + (Math.abs(tot) < 0.05 ? "queda plana (" + pc(tot) + ")" : (tot > 0 ? "sube un " : "baja un ") + nf(Math.abs(tot), 2) + "%") + ". " +
+        (rv !== 0 || rf !== 0 ? (L.some(function (x) { return RFB.indexOf(x.b) < 0; }) ? "La renta fija aporta " + nf(rf, 2) + " puntos y la renta variable " + nf(rv, 2) + ". " : "") : "") +
+        up + " de " + L.length + " fondos terminan en positivo. Mejor: " + so[0].f.n + " (" + pc(so[0].r) + "). Peor: " + so[so.length - 1].f.n + " (" + pc(so[so.length - 1].r) + ").";
+      rows.push({ n: m.n, v: tot, t: t });
+    });
+    if (wk && falta && !rows.some(Boolean)) return '<p class="note">El resumen de las carteras por perfil saldrá cuando todos sus fondos tengan el valor liquidativo del viernes (faltan ' + falta + ").</p>";
+    if (wk && falta) return '<p class="note">El resumen de las carteras por perfil saldrá cuando todos sus fondos tengan el valor liquidativo del viernes (faltan ' + falta + ").</p>";
+    if (!rows.some(Boolean)) return "";
+    return '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 12px;font-size:18px">Cómo han ido las carteras por perfil</h2>' + rows.filter(Boolean).map(function (r) {
+      return '<div style="padding:12px 0;border-top:1px solid rgba(10,10,10,.08)"><div style="display:flex;justify-content:space-between;gap:12px"><b>' + esc(r.n) + "</b>" + ret(r.v) + '</div><p class="note" style="margin:6px 0 0">' + esc(r.t) + "</p></div>";
+    }).join("") + "</div>";
+  }
   function viewEstado() {
     setTitle("Análisis semanal");
     var P = esPer(ESS2.p), shown = FUNDS.concat(ETFF).filter(function (f) { return ESS2.t === "all" || f.t === ESS2.t; }).map(esWk), NN = ESS2.t === "etf" ? "ETF" : ESS2.t === "all" ? "fondos y ETF" : "fondos";
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1 class="h1ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Análisis semanal</h1>';
     var WS = weekSummary(P);
     if (WS) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:18px">' + WS.h + '</h2><p class=\"stxt clamp\">' + esc(WS.t) + '</p><button type="button" class="moretx">Ver más</button></div>';
+    h += perfilesResumen(P);
     h += '<details class="how"><summary>Cómo se calcula</summary><p>La sigma divide la rentabilidad del periodo entre la volatilidad a 3 años del fondo ajustada a ese periodo. Menos de 1,5 es normal, de 1,5 a ' + nf(SIG_MIN, 1) + ' es notable y ' + nf(SIG_MIN, 1) + ' o más es poco común. Se recalcula con cada actualización de datos.</p></details>';
     var rows = shown.map(function (f) { return { f: f, s: esSig(f, P), r: f.ret[P[0]] }; });
     var cats = []; rows.forEach(function (x) { if (x.f.c && cats.indexOf(x.f.c) < 0) cats.push(x.f.c); }); cats.sort(function (a, b) { return a.localeCompare(b, "es"); });
