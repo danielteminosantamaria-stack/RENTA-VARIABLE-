@@ -4172,3 +4172,14 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
   #app .est-cd .rtable td { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0 !important; text-align: right; border: 0 !important; font-size: 13px; }
   #app .est-cd .rtable td::before { content: attr(data-l); color: var(--muted); text-align: left; }
 }
+
+/* Amplitud: periodo con fechas y ampliar arrastrando */
+.amp-tb { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 10px 0 6px; font-size: 13px; }
+.amp-tb label { display: inline-flex; align-items: center; gap: 6px; }
+.amp-tb input[type="date"] { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid rgba(10, 10, 10, .16); border-radius: 8px; background: #fff; color: #111114; }
+.amp-tb .amp-hint { color: var(--muted); font-size: 12px; }
+.amp-card .amp-tb { display: none; }
+.amp-card.xp-full .amp-tb { display: flex; }
+.amp-wrap { user-select: none; -webkit-user-select: none; }
+.amp-sel { position: absolute; top: 0; display: none; pointer-events: none; background: rgba(183, 121, 31, .16); border-left: 1px solid #b7791f; border-right: 1px solid #b7791f; z-index: 2; }
+@media (hover: none) { .amp-tb .amp-hint { display: none; } }

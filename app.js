@@ -4438,7 +4438,7 @@
   // ---------- ETF: seguimiento y caídas (privado) ----------
 
   // ---------- amplitud de mercado (datos cifrados) ----------
-  var AMP = { data: null, range: 126, mk: "nyse", hist: null, histLoading: false, histErr: false };
+  var AMP = { data: null, range: 126, mk: "nyse", hist: null, histLoading: false, histErr: false, from: null, to: null, last: "" };
   // histórico de 20 años (amplitud_hist.js): solo se descarga al elegir 5 o 20 años en el NYSE o el NASDAQ
   function ampLarge(k) {
     var D = k === "nasdaq" ? AMP.data.nasdaq : AMP.data, H = AMP.hist && AMP.hist[k], hc = AMP.hist && AMP.hist.cols && AMP.hist.cols[k];
@@ -4446,6 +4446,29 @@
     var f0 = D.rows[0][0], pre = H.filter(function (r) { return r[0] < f0; });
     return { cols: D.cols, rows: pre.concat(D.rows) };
   }
+  // ventana visible de los gráficos de NYSE y NASDAQ: últimas N sesiones, o un tramo elegido con fechas o arrastrando sobre un gráfico
+  function ampCustom() { return !!(AMP.from || AMP.to); }
+  function ampWin(all) {
+    var n = all.length, i0, i1 = n;
+    if (ampCustom()) {
+      if (AMP.to) while (i1 > 0 && all[i1 - 1][0] > AMP.to) i1--;
+      if (AMP.from) { i0 = 0; while (i0 < i1 && all[i0][0] < AMP.from) i0++; } else i0 = Math.max(0, i1 - Math.min(AMP.range, n));
+      if (i1 - i0 < 10) i0 = Math.max(0, i1 - 10);
+    } else i0 = n - Math.min(AMP.range, n);
+    AMP.last = all[n - 1][0]; AMP.win = [all[i0][0], all[i1 - 1][0], i1 - i0];
+    return [i0, i1];
+  }
+  function ampNeedsHist() {
+    var pk = AMP.mk === "nasdaq" ? AMP.data.nasdaq : AMP.data, f0 = pk && pk.rows ? pk.rows[0][0] : "";
+    if (!ampCustom()) return AMP.range > 420;
+    return !!((AMP.from && AMP.from < f0) || (AMP.to && AMP.to < f0) || (!AMP.from && AMP.range > 420));
+  }
+  function ampTb() {
+    var w = AMP.win || ["", "", 0], mx = AMP.last || w[1];
+    return '<div class="amp-tb"><label>Desde <input type="date" data-f="from" min="2006-12-26" max="' + mx + '" value="' + (AMP.from || w[0]) + '"></label><label>Hasta <input type="date" data-f="to" min="2006-12-26" max="' + mx + '" value="' + (AMP.to || w[1]) + '"></label>' +
+      (ampCustom() ? '<button type="button" class="catchip" data-zr>Ver todo el periodo</button>' : "") + '<span class="amp-hint">Arrastra sobre un gráfico para ampliar ese tramo</span></div>';
+  }
+  function ampZoom(d0, d1, head) { AMP.from = d0; AMP.to = d1; ampRender(head); }
   function ampHistOn() { return /amplitud/.test(location.hash); }
   function ampLoadHist(head) {
     AMP.histLoading = true;
@@ -4456,11 +4479,11 @@
     document.head.appendChild(s);
   }
   function ampHistNote() {
-    if (AMP.hist || AMP.range <= 420) return "";
+    if (AMP.hist || !ampNeedsHist()) return "";
     return '<p class="est-p">' + (AMP.histErr ? "No se pudo cargar el histórico de 20 años: se muestran las últimas sesiones publicadas." : "Cargando el histórico de 20 años…") + "</p>";
   }
   function ampRng() {
-    return [[63, "3 meses"], [126, "6 meses"], [252, "1 año"], [1260, "5 años"], [9999, "20 años"]].map(function (r) { return '<button type="button" class="catchip" data-r="' + r[0] + '" aria-pressed="' + (AMP.range === r[0]) + '">' + r[1] + "</button>"; }).join("");
+    return [[63, "3 meses"], [126, "6 meses"], [252, "1 año"], [1260, "5 años"], [9999, "20 años"]].map(function (r) { return '<button type="button" class="catchip" data-r="' + r[0] + '" aria-pressed="' + (!ampCustom() && AMP.range === r[0]) + '">' + r[1] + "</button>"; }).join("");
   }
   function sma(a, n) { return a.map(function (_, i) { if (i < n - 1) return null; var s = 0; for (var j = i - n + 1; j <= i; j++) s += a[j]; return s / n; }); }
   function ampW() { var w = window.innerWidth; return w < 900 ? 640 : w < 1250 ? Math.max(700, w - 400) : Math.max(560, Math.min(1000, Math.round((w - 340) / 2 - 70))); }
@@ -4522,8 +4545,17 @@
     return '<div class="catbar" role="group" aria-label="Mercado">' + mks.map(function (m) { return '<button type="button" class="catchip" data-m="' + m[0] + '" aria-pressed="' + (AMP.mk === m[0]) + '">' + m[1] + "</button>"; }).join("") + "</div>";
   }
   function ampBind(head, series) {
-    app.querySelectorAll("[data-r]").forEach(function (b) { b.addEventListener("click", function () { AMP.range = +b.getAttribute("data-r"); ampRender(head); }); });
+    app.querySelectorAll("[data-r]").forEach(function (b) { b.addEventListener("click", function () { AMP.range = +b.getAttribute("data-r"); AMP.from = AMP.to = null; ampRender(head); }); });
     app.querySelectorAll("[data-m]").forEach(function (b) { b.addEventListener("click", function () { AMP.mk = b.getAttribute("data-m"); ampRender(head); }); });
+    app.querySelectorAll("input[data-f]").forEach(function (inp) {
+      inp.addEventListener("change", function () {
+        var v = inp.value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < "2006-12-26" || (AMP.last && v > AMP.last)) return;
+        if (inp.getAttribute("data-f") === "from") AMP.from = v; else AMP.to = v;
+        if (AMP.from && AMP.to && AMP.from > AMP.to) { var t = AMP.from; AMP.from = AMP.to; AMP.to = t; }
+        ampRender(head);
+      });
+    });
+    app.querySelectorAll("[data-zr]").forEach(function (b) { b.addEventListener("click", function () { AMP.from = AMP.to = null; ampRender(head); }); });
     app.querySelectorAll(".amp-wrap").forEach(function (w, ci) {
       var svg = w.querySelector("svg"), tip = w.querySelector(".amp-tip"), xh = svg.querySelector(".xh"), dates = series.dates;
       function move(e) {
@@ -4540,6 +4572,24 @@
       w.addEventListener("mousemove", move);
       w.addEventListener("click", move);
       w.addEventListener("mouseleave", hide);
+      if (AMP.mk === "nyse" || AMP.mk === "nasdaq") {
+        var sel = document.createElement("div"), d0 = null;
+        sel.className = "amp-sel"; w.appendChild(sel);
+        var ix = function (e) { var r = svg.getBoundingClientRect(), AW = svg.viewBox.baseVal.width, x = (e.clientX - r.left) / r.width * AW; return Math.max(0, Math.min(dates.length - 1, Math.round((x - 52) / (AW - 64) * (dates.length - 1)))); };
+        var pxi = function (i) { var r = svg.getBoundingClientRect(), AW = svg.viewBox.baseVal.width; return L2(i, AW) / AW * r.width; };
+        var fin = function (e) {
+          if (d0 === null) return; var a = d0, b = ix(e); d0 = null; sel.style.display = "none";
+          if (Math.abs(b - a) >= 5) ampZoom(dates[Math.min(a, b)], dates[Math.max(a, b)], head);
+        };
+        w.addEventListener("mousedown", function (e) { if (e.button !== 0 || (e.target.closest && e.target.closest("button, input, a"))) return; d0 = ix(e); });
+        w.addEventListener("mousemove", function (e) {
+          if (d0 === null) return; var b = ix(e), a = Math.min(d0, b), z = Math.max(d0, b), r = svg.getBoundingClientRect();
+          if (z - a < 1) { sel.style.display = "none"; return; }
+          sel.style.display = "block"; sel.style.left = pxi(a) + "px"; sel.style.width = Math.max(1, pxi(z) - pxi(a)) + "px"; sel.style.height = r.height + "px";
+        });
+        w.addEventListener("mouseup", fin);
+        w.addEventListener("mouseleave", fin);
+      }
     });
   }
   function ampRanges(n) {
@@ -4557,16 +4607,16 @@
     cerca: ["Porcentaje de valores a menos de un 5% de su máximo (verde) o de su mínimo (rojo). La raya marca el 30%.", "Según Miguel Larrañaga, más del 30% de valores cerca de máximos da tranquilidad y más del 40% es muy positivo. Si el índice hace máximos y este porcentaje baja, falta fuerza."],
     vol: ["Volumen de los valores que suben dividido por el de los que bajan. Se muestra la media de 10 sesiones.", "Martin Zweig vigilaba los días con un ratio superior a 9 o 10: una entrada de dinero muy fuerte, sobre todo si llega tras una caída importante."]
   };
-  function ampCard(t, svg, leg, ex, vals, mas) { return '<section class="block amp-card"><h3>' + t + '</h3>' + (vals ? '<div class="amp-vals">' + vals + "</div>" : "") + '<p class="amp-ex">' + ex + '</p>' + (mas ? '<details class="amp-mas"><summary>Cómo interpretarlo</summary><p class="amp-ex">' + mas + "</p></details>" : "") + '<div class="amp-wrap">' + svg + '<div class="amp-tip"></div></div><div class="legend">' + leg.map(function (i) { return '<span><i style="background:' + i[0] + '"></i>' + i[1] + "</span>"; }).join("") + "</div></section>"; }
+  function ampCard(t, svg, leg, ex, vals, mas) { return '<section class="block amp-card"><h3>' + t + '</h3>' + (vals ? '<div class="amp-vals">' + vals + "</div>" : "") + '<p class="amp-ex">' + ex + '</p>' + (mas ? '<details class="amp-mas"><summary>Cómo interpretarlo</summary><p class="amp-ex">' + mas + "</p></details>" : "") + (AMP.mk === "nyse" || AMP.mk === "nasdaq" ? ampTb() : "") + '<div class="amp-wrap">' + svg + '<div class="amp-tip"></div></div><div class="legend">' + leg.map(function (i) { return '<span><i style="background:' + i[0] + '"></i>' + i[1] + "</span>"; }).join("") + "</div></section>"; }
   var AMPBG = ["rgba(60,70,100,.3)", "Índice (fondo)"];
   function ampVp(l, v, tone) { return '<span class="amp-vp ' + (tone || "") + '"><small>' + l + "</small><b>" + v + "</b></span>"; }
   function ampNasdaq(head) {
-    var D = ampLarge("nasdaq"), all = D.rows, n = Math.min(AMP.range, all.length);
+    var D = ampLarge("nasdaq"), all = D.rows, W = ampWin(all), n = W[1] - W[0];
     var full = function (k) { var j = D.cols.indexOf(k); return all.map(function (r) { return r[j]; }); };
-    var col = function (k) { return full(k).slice(all.length - n); };
+    var col = function (k) { return full(k).slice(W[0], W[1]); };
     var c = function (k) { var v = full(k); return v[v.length - 1]; };
-    var idx = full("idx"), s200 = sma(idx, 200).slice(all.length - n), m200 = s200[s200.length - 1], v10 = sma(full("vol"), 10).slice(all.length - n);
-    var px = c("idx"), ad = c("ad"), wma = c("wma"), nx = c("nmax"), nn = c("nmin"), adn = c("adn"), vol = v10[v10.length - 1];
+    var idx = full("idx"), s200f = sma(idx, 200), s200 = s200f.slice(W[0], W[1]), m200 = s200f[s200f.length - 1], v10f = sma(full("vol"), 10), v10 = v10f.slice(W[0], W[1]);
+    var px = c("idx"), ad = c("ad"), wma = c("wma"), nx = c("nmax"), nn = c("nmin"), adn = c("adn"), vol = v10f[v10f.length - 1];
     var mx12 = Math.max.apply(null, idx.slice(-252)), caida = (1 - px / mx12) * 100;
     var dt = c("f").split("-"), fecha = dt[2] + "/" + dt[1] + "/" + dt[0], dates = col("f");
     function lec(t, est, ok, expl) { return '<div class="amp-lr r-' + (ok ? "ok" : "mal") + '"><span class="amp-ic">' + (ok ? "✓" : "✕") + '</span><span class="amp-st ' + (ok ? "ok" : "mal") + '">' + est + '</span><div><b>' + t + '</b><p>' + expl + '</p></div></div>'; }
@@ -4589,7 +4639,7 @@
     var lag = bizLag(new Date(+dt[0], +dt[1] - 1, +dt[2]));
     app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NASDAQ a ' + fecha + ". La hoja no incluye para este mercado los porcentajes sobre medias, el McClellan, el RASI ni el Summation." + (lag > 2 ? " Los datos llevan " + lag + " sesiones sin actualizarse." : "") + "</p>" + ampAvisoBanner("nasdaq") +
       '<section class="block amp-lec"><div class="amp-lg">' + lecs.join("") + "</div></section>" +
-      '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + ampRng() + '</div>' + ampHistNote() + '<div class="amp-grid">' + charts.join("") + "</div>" +
+      '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + ampRng() + '</div>' + ampTb() + ampHistNote() + '<div class="amp-grid">' + charts.join("") + "</div>" +
       '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com.</p>' + footer("rv", fecha);
     ampBind(head, { dates: dates, tips: [[["NASDAQ", col("idx")], ["Media 200", s200]], [["Línea AD", col("ad")], ["Media ponderada 150", col("wma")]], [["Máximos", col("nmax")], ["Mínimos", col("nmin")]], [["ADn", col("adn"), 1]], [["Vol. media 10", v10, 2]]] });
   }
@@ -4768,13 +4818,13 @@
     ampBind(head, { dates: C.f, tips: [[["Comprar y mantener", C.bh, 1], ["Línea AD sobre su media 150", C.ad, 1], ["Puntuación de riesgo", C.pun, 1], ["Objetivo de volatilidad", C.vol, 1], ["Mejor regla cada año", C.wf, 1]]] });
   }
   function ampRender(head) {
-    if ((AMP.mk === "nyse" || (AMP.mk === "nasdaq" && AMP.data.nasdaq)) && AMP.range > 420 && !AMP.hist && !AMP.histErr && !AMP.histLoading) ampLoadHist(head);
+    if ((AMP.mk === "nyse" || (AMP.mk === "nasdaq" && AMP.data.nasdaq)) && ampNeedsHist() && !AMP.hist && !AMP.histErr && !AMP.histLoading) ampLoadHist(head);
     if (AMP.mk === "estudio" && window.ESTUDIO) return ampEstudio(head);
     if (AMP.mk === "eurostoxx" && AMP.data.eurostoxx) return ampEuro(head);
     if (AMP.mk === "sent" && window.SENT_DATA) return ampSent(head);
     if (AMP.mk === "bonos" && window.BONOS_DATA) return ampBonos(head);
     if (AMP.mk === "nasdaq" && AMP.data.nasdaq) return ampNasdaq(head);
-    var D = ampLarge("nyse"), all = D.rows, n = Math.min(AMP.range, all.length), sl = all.slice(all.length - n);
+    var D = ampLarge("nyse"), all = D.rows, W = ampWin(all), n = W[1] - W[0], sl = all.slice(W[0], W[1]);
     var col = function (k) { var j = D.cols.indexOf(k); return sl.map(function (r) { return r[j]; }); };
     var full = function (k) { var j = D.cols.indexOf(k); return all.map(function (r) { return r[j]; }); };
     // último valor disponible de cada serie: si la última sesión llega incompleta (los % sobre medias se publican más tarde), se usa el de la sesión anterior y se indica su fecha
@@ -4784,11 +4834,11 @@
       return null;
     };
     function cNote(k) { var d = cFrom[k]; if (!d) return ""; var x = d.split("-"); return " (dato del " + x[2] + "/" + x[1] + ")"; }
-    var nyseAll = full("nyse"), s200 = sma(nyseAll, 200).slice(all.length - n), mx12 = Math.max.apply(null, nyseAll.slice(-252)), caida = (1 - c("nyse") / mx12) * 100;
+    var nyseAll = full("nyse"), s200f = sma(nyseAll, 200), s200 = s200f.slice(W[0], W[1]), mx12 = Math.max.apply(null, nyseAll.slice(-252)), caida = (1 - c("nyse") / mx12) * 100;
     var dt = last[0].split("-"), fecha = dt[2] + "/" + dt[1] + "/" + dt[0];
     function kp(l, v, sub) { return '<div class="kpi"><small>' + esc(l) + "</small><span>" + v + "</span>" + (sub ? '<em class="ksub">' + sub + "</em>" : "") + "</div>"; }
     var p200 = c("p200"), p50 = c("p50"), ad = c("ad"), wma = c("wma"), mc = c("mcos"), rs = c("rasi"), sm = c("sum"), nx = c("nmax"), nn = c("nmin"), px = c("nyse");
-    var m200 = s200[s200.length - 1];
+    var m200 = s200f[s200f.length - 1];
     function lec(t, est, tono, expl) { return '<div class="amp-lr r-' + tono + '"><span class="amp-ic">' + (tono === "ok" ? "✓" : tono === "mal" ? "✕" : "•") + '</span><span class="amp-st ' + tono + '">' + est + '</span><div><b>' + t + '</b><p>' + expl + '</p></div></div>'; }
     var lecs = [
       lec("Tendencia del índice", m200 === null ? "Sin dato" : px >= m200 ? "Alcista" : "Bajista", m200 === null ? "n" : px >= m200 ? "ok" : "mal", m200 === null ? "Faltan sesiones para calcular la media de 200." : "El NYSE está " + (px >= m200 ? "por encima" : "por debajo") + " de su media de 200 sesiones (" + nf(m200, 0) + ")."),
@@ -4800,7 +4850,7 @@
     ];
     // puntuación sobre las señales direccionales con dato (la de corto plazo es solo de contexto y nunca suma)
     var pos = lecs.filter(function (x) { return x.indexOf(" ok") > -1; }).length, tot = [m200, p200, ad, mc, nx].filter(function (v) { return v !== null && v !== undefined; }).length;
-    function spark(k, cl) { var v = col(k).filter(function (x) { return x !== null && x !== undefined; }).slice(-60); if (v.length < 2) return ""; var mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), r = (mx - mn) || 1, pts = v.map(function (y, i) { return (i / (v.length - 1) * 100).toFixed(1) + "," + (26 - (y - mn) / r * 24).toFixed(1); }); return '<svg class="kspk" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,28 ' + pts.join(" ") + ' 100,28" fill="' + cl + '" opacity=".12"/><polyline points="' + pts.join(" ") + '" fill="none" stroke="' + cl + '" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'; }
+    function spark(k, cl) { var v = full(k).filter(function (x) { return x !== null && x !== undefined; }).slice(-60); if (v.length < 2) return ""; var mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), r = (mx - mn) || 1, pts = v.map(function (y, i) { return (i / (v.length - 1) * 100).toFixed(1) + "," + (26 - (y - mn) / r * 24).toFixed(1); }); return '<svg class="kspk" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,28 ' + pts.join(" ") + ' 100,28" fill="' + cl + '" opacity=".12"/><polyline points="' + pts.join(" ") + '" fill="none" stroke="' + cl + '" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'; }
     function kq(l, v, sub, k, cl, tone) { return '<div class="kpi kq' + (tone ? " t-" + tone : "") + '" style="--kc:' + cl + '"><small>' + esc(l) + "</small><span>" + v + "</span>" + spark(k, cl) + '<em class="ksub">' + sub + "</em></div>"; }
     var sg = function (x) { return x >= 0 ? "ok" : "mal"; };
     var kp8 = kq("NYSE", nf(px, 0), "a " + nf(caida, 1) + "% de su máximo de 12 meses", "nyse", "#111114", caida > 8 ? "mal" : "ok") + kq("% sobre media 200", p200 === null ? "–" : nf(p200, 1) + "%", "Participación de largo plazo", "p200", "#111114", p200 === null ? "" : p200 >= 50 ? "ok" : "mal") +
@@ -4821,18 +4871,18 @@
       ampCard("Oscilador McClellan", lineChart(dates, [{ v: col("mcos"), c: col3, bar: true }]), [[col3, "Sobre cero"], [colr, "Bajo cero"]], AMPT.mc[0], vp("McClellan", nf(mc, 0), sg(mc)), AMPT.mc[1]),
       ampCard("Nuevos máximos y mínimos de 52 semanas", lineChart(dates, [{ v: col("nmax"), c: col3, area: true, w: 1 }, { v: col("nmin"), c: colr, area: true, w: 1 }]), [[col3, "Nuevos máximos"], [colr, "Nuevos mínimos"]], AMPT.nhl[0], vp("Máximos", nf(nx, 0), "ok") + vp("Mínimos", nf(nn, 0), nn > nx ? "mal" : ""), AMPT.nhl[1])
     ];
-    var adn = c("adn"), v10 = D.cols.indexOf("vol") > -1 ? sma(full("vol"), 10).slice(all.length - n) : null;
+    var adn = c("adn"), v10f = D.cols.indexOf("vol") > -1 ? sma(full("vol"), 10) : null, v10 = v10f ? v10f.slice(W[0], W[1]) : null;
     charts.push(ampCard("ADn", lineChart(dates, [{ v: col("adn"), c: col1 }], { bg: col("nyse"), min: 0, max: 100, lines: AMPN }), [[col1, "ADn"], AMPBG], AMPT.adn[0], vp("ADn", nf(adn, 1)), AMPT.adn[1]));
     var tips = [[["NYSE", col("nyse")], ["Media 200", s200]], [["Línea AD", col("ad")], ["Media ponderada 150", col("wma")]], [["% media 50", col("p50"), 1], ["% media 200", col("p200"), 1]], [["RASI", col("rasi")], ["Summation", col("sum")]], [["McClellan", col("mcos")]], [["Máximos", col("nmax")], ["Mínimos", col("nmin")]], [["ADn", col("adn"), 1]]];
     if (v10) {
-      var vl = v10[v10.length - 1], cx = c("cmax"), cn = c("cmin");
+      var vl = v10f[v10f.length - 1], cx = c("cmax"), cn = c("cmin");
       charts.push(ampCard("Volumen al alza frente a volumen a la baja", lineChart(dates, [{ v: v10, c: col1 }], { lines: [{ y: 1, c: "#111114" }] }), [[col1, "Media de 10 sesiones"]], AMPT.vol[0], vp("Último día", nf(c("vol"), 2)) + vp("Media 10 sesiones", nf(vl, 2), vl >= 1 ? "ok" : "mal"), AMPT.vol[1]));
       charts.push(ampCard("Valores a menos de un 5% de su máximo o de su mínimo (%)", lineChart(dates, [{ v: col("cmax"), c: col3 }, { v: col("cmin"), c: colr }], { lines: [{ y: 30, c: "#1f7a4d" }] }), [[col3, "Cerca de máximos"], [colr, "Cerca de mínimos"]], AMPT.cerca[0], vp("Cerca de máximos" + cNote("cmax"), nf(cx, 1) + "%") + vp("Cerca de mínimos" + cNote("cmin"), nf(cn, 1) + "%", cn > cx ? "mal" : "ok"), AMPT.cerca[1]));
       tips.push([["Vol. media 10", v10, 2]], [["Cerca de máximos", col("cmax"), 1], ["Cerca de mínimos", col("cmin"), 1]]);
     }
     var lag = bizLag(new Date(+dt[0], +dt[1] - 1, +dt[2]));
     app.innerHTML = head + ampSwitch() + '<p class="note">Datos de amplitud del NYSE a ' + fecha + '. Los porcentajes sobre medias pueden revisarse al alza o a la baja el día siguiente.' + (lag > 2 ? ' <b>Los datos llevan ' + lag + ' sesiones sin actualizarse.</b>' : "") + '</p>' + ampAvisoBanner("nyse") + lectura +
-      '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + rng + '</div>' + ampHistNote() + '<div class="amp-grid">' + charts.join("") + "</div>" +
+      '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + rng + '</div>' + ampTb() + ampHistNote() + '<div class="amp-grid">' + charts.join("") + "</div>" +
       '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com.</p>' + footer("rv", fecha);
     ampBind(head, { dates: dates, tips: tips });
   }
