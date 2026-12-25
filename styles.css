@@ -4215,3 +4215,9 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
 #app .ind .est-cd .rtable td { display: block; padding: 0 !important; border: 0 !important; text-align: left; font-size: 14px; }
 #app .ind .est-cd .rtable td::before { content: attr(data-l); display: block; font-size: 11px; color: var(--muted); margin-bottom: 1px; }
 #app .ind .est-cd .rtable td .amp-st { min-width: 0; font-size: 11px; padding: 2px 8px; display: inline-block; }
+/* mejores entradas: estado de hoy y etiquetas */
+.ind-hoy.n { border-left-color: rgba(10, 10, 10, .35); }
+.ind-hs { font-weight: 600; color: var(--muted); }
+.ind-hs.on { color: #1f7a4d; }
+#app .ind .est-cd .rtable th[scope="row"] .amp-st { min-width: 0; font-size: 11px; padding: 2px 8px; display: inline-block; margin-left: 4px; vertical-align: 1px; }
+#app .est-tw .rtable th[scope="row"] .amp-st { min-width: 0; font-size: 11px; padding: 2px 8px; display: inline-block; margin-left: 4px; }
