@@ -4609,6 +4609,12 @@
   };
   function ampCard(t, svg, leg, ex, vals, mas, ik) { var ib = mas ? ampInd(ik) : ""; return '<section class="block amp-card"><h3>' + t + '</h3>' + (vals ? '<div class="amp-vals">' + vals + "</div>" : "") + '<p class="amp-ex">' + ex + '</p>' + (mas ? '<details class="amp-mas"><summary>Cómo interpretarlo</summary>' + (ib ? "" : '<p class="amp-ex">' + mas + "</p>") + ib + "</details>" : "") + (AMP.mk === "nyse" || AMP.mk === "nasdaq" ? ampTb() : "") + '<div class="amp-wrap">' + svg + '<div class="amp-tip"></div></div><div class="legend">' + leg.map(function (i) { return '<span><i style="background:' + i[0] + '"></i>' + i[1] + "</span>"; }).join("") + "</div></section>"; }
   // Mejores entradas de cada indicador (estudio.js, clave ind): solo lo que ha dado buenas entradas, y si está activo hoy
+  // cuándo se produjo la peor caída (o el peor caso): día de la señal y día del mínimo
+  function cuando(r) {
+    if (!r || !r.pf || !r.pt) return "";
+    var f = function (d) { return d.split("-").reverse().join("/"); };
+    return '<small class="ind-f"><span>del ' + f(r.pf) + "</span> <span>al " + f(r.pt) + "</span></small>";
+  }
   function ampTrig(mk, sp) {
     var D = mk === "nasdaq" ? (AMP.data && AMP.data.nasdaq) : AMP.data; if (!D || !D.rows || !D.rows.length || !sp) return null;
     var ok = true, falta = [], miss = false, dist = 0;
@@ -4627,13 +4633,13 @@
     var lst = function (t, L) { return L && L.length ? (t ? "<h5>" + t + "</h5>" : "") + "<ul>" + L.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" : ""; };
     var vt = { ok: "Útil", av: "Con matices", mal: "Sin entradas" }[I.v[0]] || "";
     var head = '<h4 class="ind-h">Mejores entradas <small>' + nom + ", 2007 a 2026</small></h4>" + '<p class="ind-v ' + I.v[0] + '"><span class="amp-st ' + I.v[0] + '">' + vt + "</span> " + I.v[1] + "</p>";
-    if (!I.ent) return '<div class="ind">' + head + lst("", I.nada) + '<p class="ind-ref">Para entrar, mira el RASI y el porcentaje de valores sobre su media de 200 (tarjetas del NYSE). Cifras a 60 sesiones desde el cierre del día de la señal, comparadas con días de igual caída desde máximos y volatilidad.</p></div>';
+    if (!I.ent) return '<div class="ind">' + head + lst("", I.nada) + '<p class="ind-ref">Para entrar, mira el RASI y el porcentaje de valores sobre su media de 200 (tarjetas del NYSE). Cifras a 60 sesiones desde el cierre del día de la señal, comparadas con días de igual caída desde máximos y volatilidad. Peor caída: la mayor bajada del índice en las 60 sesiones siguientes, con el día de la señal y el del mínimo.</p></div>';
     var tag = { ok: ["ok", "Mejor"], dud: ["av", "Aceptable"] };
     var cab = ["Casos", "A 60 sesiones", "A 120 sesiones", "Positivos a 60", "Ganó al control", "Exceso a 60", "Peor caída", "Hoy"];
     var mkTab = function (rows, conTag) {
       return '<div class="est-tw est-cd"><table class="rtable"><tbody>' + rows.map(function (r) {
         var t = conTag ? (tag[r.t] || tag.dud) : (r.t ? tag[r.t] : null), h = ampTrig(mk, r.sp), hs = h === null ? "sin dato" : h.on ? "Activa" : "No activa";
-        return '<tr><th scope="row">' + r.c + (t ? ' <span class="amp-st ' + t[0] + '">' + t[1] + "</span>" : "") + '</th><td data-l="' + cab[0] + '">' + r.ep + '</td><td data-l="' + cab[1] + '">' + tn(r.r60) + '</td><td data-l="' + cab[2] + '">' + tn(r.r120) + '</td><td data-l="' + cab[3] + '">' + nf(r.pos, 0) + '%</td><td data-l="' + cab[4] + '">' + r.w + " de " + r.ep + '</td><td data-l="' + cab[5] + '">' + tn(r.dif) + '</td><td data-l="' + cab[6] + '"><span class="neg">' + sg(r.peor) + '</span></td><td data-l="' + cab[7] + '"><b class="ind-hs ' + (h && h.on ? "on" : "") + '">' + hs + "</b></td></tr>";
+        return '<tr><th scope="row">' + r.c + (t ? ' <span class="amp-st ' + t[0] + '">' + t[1] + "</span>" : "") + '</th><td data-l="' + cab[0] + '">' + r.ep + '</td><td data-l="' + cab[1] + '">' + tn(r.r60) + '</td><td data-l="' + cab[2] + '">' + tn(r.r120) + '</td><td data-l="' + cab[3] + '">' + nf(r.pos, 0) + '%</td><td data-l="' + cab[4] + '">' + r.w + " de " + r.ep + '</td><td data-l="' + cab[5] + '">' + tn(r.dif) + '</td><td data-l="' + cab[6] + '"><span class="neg">' + sg(r.peor) + '</span>' + cuando(r) + '</td><td data-l="' + cab[7] + '"><b class="ind-hs ' + (h && h.on ? "on" : "") + '">' + hs + "</b></td></tr>";
       }).join("") + "</tbody></table></div>";
     };
     var tb = mkTab(I.ent.f, true), niv = (I.niv || []).map(function (x) { return "<h5>" + x.t + "</h5>" + mkTab(x.f, false); }).join("");
@@ -4642,7 +4648,7 @@
     if (act.length) hoy = '<p class="ind-hoy av"><b>Hoy:</b> hay entrada activa: ' + act.join("; ") + ". Entra por tramos.</p>";
     else if (cerca) hoy = '<p class="ind-hoy n"><b>Hoy:</b> ninguna de estas entradas está activa. La más cerca es «' + cerca[1] + "»: " + cerca[2].join(", ") + ".</p>";
     return '<div class="ind">' + head + hoy + lst("Cómo usarlo", I.uso) + "<h5>Entradas que han funcionado</h5>" + tb + niv +
-      '<p class="ind-ref">Cifras a 60 y 120 sesiones desde el cierre del día de la señal. Referencia: entrando un día cualquiera, el ' + nom + " ha subido de media " + sg(b.r60) + " a 60 sesiones y el " + nf(b.pos60, 0) + "% de las veces. " + I.ent.n + " Es historia, no garantía: entra siempre por tramos.</p></div>";
+      '<p class="ind-ref">Cifras a 60 y 120 sesiones desde el cierre del día de la señal. Peor caída: la mayor bajada del índice en las 60 sesiones siguientes a una señal, con el día de la señal y el del mínimo. Referencia: entrando un día cualquiera, el ' + nom + " ha subido de media " + sg(b.r60) + " a 60 sesiones y el " + nf(b.pos60, 0) + "% de las veces. " + I.ent.n + " Es historia, no garantía: entra siempre por tramos.</p></div>";
   }
   var AMPBG = ["rgba(60,70,100,.3)", "Índice (fondo)"];
   function ampVp(l, v, tone) { return '<span class="amp-vp ' + (tone || "") + '"><small>' + l + "</small><b>" + v + "</b></span>"; }
@@ -4838,9 +4844,9 @@
         '<p class="est-p">En 20 años, tras una divergencia bajista el NYSE cayó un 5% o más en las 20 sesiones siguientes en 6 de 24 episodios (25%), frente a 2 de 22 (9%) cuando la amplitud confirmaba los máximos. Pero la diferencia no es significativa (p de 0,15) y en el NASDAQ fue igual (11% en ambos casos). Las alcistas no mejoraron los rebotes. Sirven para vigilar, no como señal de venta.</p></section>';
     }
     var Bq = E.busq, ng = function (v) { return '<span class="neg">' + pc(v) + "</span>"; };
-    var cf = tabla(["Estrategia", "Casos", "A 60 sesiones", "Positivos", "Caída mediana", "Peor caída", "Precio pagado"], Bq.conf.map(function (r) { return [r.c, r.ep, tn(r.r60), nf(r.pos, 0) + "%", ng(r.med), ng(r.peor), r.prec ? "+" + nf(r.prec, 1) + "% más caro" : "El de la señal"]; }), null, true);
-    var hr = tabla(["Aguantar", "Casos", "Media", "Mediana", "Positivos", "Peor"], Bq.hor.map(function (r) { return [r.h === 250 ? "Un año (250 sesiones)" : r.h + " sesiones", r.n, tn(r.media), tn(r.mediana), nf(r.pos, 0) + "%", ng(r.peor)]; }), null, true);
-    var sl = tabla(["Salir cuando", "Casos", "Sesiones de media", "Rentabilidad media", "Positivos", "Peor"], Bq.sal.map(function (r) { return [r.n, r.k, nf(r.dias, 0), tn(r.rent), nf(r.pos, 0) + "%", ng(r.peor)]; }), null, true);
+    var cf = tabla(["Estrategia", "Casos", "A 60 sesiones", "Positivos", "Caída mediana", "Peor caída", "Precio pagado"], Bq.conf.map(function (r) { return [r.c, r.ep, tn(r.r60), nf(r.pos, 0) + "%", ng(r.med), ng(r.peor) + cuando(r), r.prec ? "+" + nf(r.prec, 1) + "% más caro" : "El de la señal"]; }), null, true);
+    var hr = tabla(["Aguantar", "Casos", "Media", "Mediana", "Positivos", "Peor"], Bq.hor.map(function (r) { return [r.h === 250 ? "Un año (250 sesiones)" : r.h + " sesiones", r.n, tn(r.media), tn(r.mediana), nf(r.pos, 0) + "%", ng(r.peor) + cuando(r)]; }), null, true);
+    var sl = tabla(["Salir cuando", "Casos", "Sesiones de media", "Rentabilidad media", "Positivos", "Peor"], Bq.sal.map(function (r) { return [r.n, r.k, nf(r.dias, 0), tn(r.rent), nf(r.pos, 0) + "%", ng(r.peor) + cuando(r)]; }), null, true);
     var es = tabla(["Escalera de tres tramos", "Casos", "De golpe", "Por tramos", "Invertido", "Caída de golpe", "Caída por tramos"], Bq.esc.map(function (r) { return [r.n, r.k, tn(r.r_all), tn(r.r_tr), nf(r.inv, 0) + "%", ng(r.dd_all), ng(r.dd_tr)]; }), null, true);
     var afin = '<h2 class="sec">Afinar la entrada</h2>' +
       '<p class="est-p"><b>Esperar a que el mercado gire no mejora.</b> Ninguna de las ocho confirmaciones probadas rindió más a 60 sesiones que entrar el día de la señal (entre 0,8 y 3,7 puntos menos en los mismos episodios), pagando entre un 0,2% y un 2,9% más caro, y ninguna evitó la peor caída (entre -32% y -38%). A cambio, algunas redujeron algo la caída mediana. La señal combinada es RASI bajo -500 con menos del 15% de valores sobre su media de 50 o menos del 20% sobre la de 200, o RASI bajo -800 (17 episodios).</p>' +
@@ -4861,7 +4867,7 @@
       "Las reglas protegen en las caídas y se quedan atrás en las subidas. Elegir cada año la mejor regla de la familia es lo único que pierde dinero.", "");
     var oos = tabla(["Estrategia", "Rentab. anual", "Caída máxima", "Sharpe", "Invertido"], E.oos.map(function (r) { return [r.n, tn(r.cagr), '<span class="neg">' + nf(r.maxdd, 1) + "%</span>", nf(r.sharpe, 2), nf(r.invert, 0) + "%"]; }), null, true);
     var cri = tabla(["Episodio", "Comprar y mantener", "Línea AD", "Puntuación", "Vol. objetivo"], E.crisis.map(function (r) { return [r.p, tn(r.bh), tn(r.ad), tn(r.pun), tn(r.vol)]; }), null, true);
-    var ens = tabla(["Señal", "Casos", "A 60 sesiones", "A 120 sesiones", "Positivos a 60", "Ganó al control", "Exceso a 60", "Peor caída"], E.entradas.map(function (r) { return [r.s + ' <span class="amp-st ' + (r.t === "ok" ? "ok" : "av") + '">' + (r.t === "ok" ? "Mejor" : "Aceptable") + "</span>", r.ep, tn(r.r60), tn(r.r120), nf(r.pos, 0) + "%", r.w + " de " + r.ep, tn(r.dif), '<span class="neg">' + pc(r.peor) + "</span>"]; }), null, true);
+    var ens = tabla(["Señal", "Casos", "A 60 sesiones", "A 120 sesiones", "Positivos a 60", "Ganó al control", "Exceso a 60", "Peor caída"], E.entradas.map(function (r) { return [r.s + ' <span class="amp-st ' + (r.t === "ok" ? "ok" : "av") + '">' + (r.t === "ok" ? "Mejor" : "Aceptable") + "</span>", r.ep, tn(r.r60), tn(r.r120), nf(r.pos, 0) + "%", r.w + " de " + r.ep, tn(r.dif), '<span class="neg">' + pc(r.peor) + "</span>" + cuando(r)]; }), null, true);
     var per = tabla(["Perfil", "Renta variable", "Caída máxima sin regla", "Con puntuación", "Coste anual"], E.perfiles.map(function (r) { return [esc(r.n), r.rv + "%", '<span class="neg">' + nf(r.est, 1) + "%</span>", '<span class="neg">' + nf(r.pun, 1) + "%</span>", nf(r.cos, 1) + " pts"]; }), null, true);
     app.innerHTML = head + ampSwitch() +
       '<section class="block est-hero"><h2>Qué dice la amplitud del mercado y qué no</h2><p>Estudio con ' + nf(E.sesiones, 0) + " sesiones del NYSE y del NASDAQ (" + E.datos + ") y " + nf(R.reglas, 0) + " reglas probadas con corrección por pruebas múltiples. La amplitud no anticipa cuánto va a subir el mercado, pero sí cuándo es más peligroso invertir.</p></section>" +
