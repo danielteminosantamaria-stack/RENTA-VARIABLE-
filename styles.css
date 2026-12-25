@@ -4235,3 +4235,10 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
 #app .rpscroll.many svg.rpsvg { min-width: 700px; }
 #app .rp-hint { display: none; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
 @media (max-width: 760px) { #app .rp-hint { display: block; } }
+/* Perfil de riesgo y rentabilidad: etiqueta al pasar el cursor */
+#app .rpg { cursor: default; outline: none; }
+#app .rpg:hover .rphit, #app .rpg:focus-visible .rphit { fill-opacity: .06; }
+.rptip { position: fixed; z-index: 9999; display: grid; gap: 2px; max-width: 250px; padding: 9px 12px; background: #111114; color: #fff; border-radius: 6px; font-size: 12px; line-height: 1.45; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,.22); }
+.rptip[hidden] { display: none; }
+.rptip b { font-size: 13px; }
+.rptip strong { font-weight: 700; }

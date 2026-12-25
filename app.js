@@ -2811,13 +2811,16 @@
       var cx = X(ix), sd = it.g.v, mu = it.g.r, n = 36, a = it.soft ? 20 : 28, pts = [], i, y;
       for (i = 0; i <= n; i++) { y = mu - 2.4 * sd + 4.8 * sd * i / n; pts.push([cx + a * Math.exp(-Math.pow((y - mu) / sd, 2) / 2), Y(y)]); }
       var left = pts.map(function (q) { return [2 * cx - q[0], q[1]]; }).reverse(), d = "M" + pts.concat(left).map(function (q) { return q[0].toFixed(1) + " " + q[1].toFixed(1); }).join(" L") + " Z";
-      svg += '<path d="' + d + '" fill="' + (it.soft ? "rgba(133,26,46,.06)" : "rgba(133,26,46,.14)") + '" stroke="#851a2e" stroke-opacity="' + (it.soft ? ".45" : "1") + '" stroke-width="' + (it.soft ? 1.2 : 1.8) + '"/>' +
+      var cw = (Rr - L) / items.length;
+      svg += '<g class="rpg" role="img" tabindex="0" data-n="' + esc(it.n) + '" data-r="' + mu.toFixed(2) + '" data-v="' + sd.toFixed(2) + '" aria-label="' + esc(it.n) + ": rentabilidad " + (mu > 0 ? "+" : "") + nf(mu, 1) + "% anual, volatilidad " + nf(sd, 1) + '%">' +
+        '<rect class="rphit" x="' + (cx - cw / 2).toFixed(1) + '" y="' + T + '" width="' + cw.toFixed(1) + '" height="' + (B + 56 - T) + '" fill="#851a2e" fill-opacity="0"/>' +
+        '<path d="' + d + '" fill="' + (it.soft ? "rgba(133,26,46,.06)" : "rgba(133,26,46,.14)") + '" stroke="#851a2e" stroke-opacity="' + (it.soft ? ".45" : "1") + '" stroke-width="' + (it.soft ? 1.2 : 1.8) + '"/>' +
         '<path d="' + d + '" fill="#8d8d96" fill-opacity=".5" clip-path="url(#rpLoss)"/>' +
         '<line x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y1="' + Y(mu - 2 * sd).toFixed(1) + '" y2="' + Y(mu + 2 * sd).toFixed(1) + '" stroke="#851a2e" stroke-opacity=".45"/>' +
         '<circle cx="' + cx.toFixed(1) + '" cy="' + Y(mu).toFixed(1) + '" r="' + (it.soft ? 4 : 6) + '" fill="#3aa070" stroke="#fff" stroke-width="1.5"/>' +
         '<text x="' + cx.toFixed(1) + '" y="' + (B + 20) + '" text-anchor="middle" font-size="' + (it.soft ? 11.5 : 13) + '" fill="#111114">' + it.n + '</text>' +
         '<text x="' + cx.toFixed(1) + '" y="' + (B + 36) + '" text-anchor="middle" font-size="11" fill="#6b6b75">' + (mu > 0 ? "+" : "") + nf(mu, 1) + "% anual</text>" +
-        '<text x="' + cx.toFixed(1) + '" y="' + (B + 52) + '" text-anchor="middle" font-size="11" fill="#6b6b75">' + (many ? "vol. " : "volatilidad ") + nf(sd, 1) + "%</text>";
+        '<text x="' + cx.toFixed(1) + '" y="' + (B + 52) + '" text-anchor="middle" font-size="11" fill="#6b6b75">' + (many ? "vol. " : "volatilidad ") + nf(sd, 1) + "%</text></g>";
     });
     svg += '<text transform="translate(10 ' + ((T + B) / 2) + ') rotate(-90)" text-anchor="middle" font-size="11.5" fill="#6b6b75">Rentabilidad anual</text>' +
       '<path d="M' + (L + 70) + ' ' + (H - 6) + 'H' + (Rr - 70) + 'm-7 -4l7 4 -7 4" fill="none" stroke="#8d8d96" stroke-width="1.4"/><text x="' + ((L + Rr) / 2) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="11.5" fill="#6b6b75">Más riesgo</text></svg>';
@@ -5363,6 +5366,29 @@
       }
     }
     new MutationObserver(function () { if (pend) return; pend = true; requestAnimationFrame(hide); }).observe(app, { childList: true, subtree: true });
+  })();
+  // gráfico de perfil de riesgo: al pasar el cursor (o tocar) un abanico se ve su rentabilidad, su volatilidad y su abanico
+  (function () {
+    var tip = null;
+    function box() {
+      if (!tip) { tip = document.createElement("div"); tip.className = "rptip"; tip.hidden = true; tip.setAttribute("role", "status"); document.body.appendChild(tip); }
+      return tip;
+    }
+    function show(g, x, y) {
+      var r = parseFloat(g.getAttribute("data-r")), v = parseFloat(g.getAttribute("data-v")), t = box();
+      if (!isFinite(r) || !isFinite(v)) return;
+      t.innerHTML = "<b>" + esc(g.getAttribute("data-n")) + "</b><span>Rentabilidad anual a 3 años: <strong>" + pct(r, true, 1) + "</strong></span><span>Volatilidad: " + pct(v, false, 1) + "</span><span>Abanico (media ± 2 volatilidades): de " + pct(r - 2 * v, true, 1) + " a " + pct(r + 2 * v, true, 1) + "</span>";
+      t.hidden = false;
+      var w = t.offsetWidth, h = t.offsetHeight;
+      t.style.left = Math.max(8, Math.min(x + 14, window.innerWidth - w - 8)) + "px";
+      t.style.top = (y + 18 + h > window.innerHeight - 8 ? Math.max(8, y - h - 12) : y + 18) + "px";
+    }
+    function hide() { if (tip) tip.hidden = true; }
+    document.addEventListener("mousemove", function (e) { var g = e.target.closest && e.target.closest(".rpg"); if (g) show(g, e.clientX, e.clientY); else hide(); });
+    document.addEventListener("focusin", function (e) { var g = e.target.closest && e.target.closest(".rpg"); if (g) { var b = g.getBoundingClientRect(); show(g, b.left + b.width / 2, b.top + 40); } });
+    document.addEventListener("focusout", hide);
+    window.addEventListener("scroll", hide, true);
+    window.addEventListener("hashchange", hide);
   })();
   window.addEventListener("hashchange", navigate);
   navigate();
