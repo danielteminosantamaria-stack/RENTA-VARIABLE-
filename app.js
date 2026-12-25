@@ -4825,6 +4825,18 @@
       var est = "(RASI " + nf(rasi, 0) + ", " + nf(p50, 1) + "% sobre la media de 50, " + nf(p200, 1) + "% sobre la de 200)";
       ent = act.length ? "<b>Hoy hay entrada activa en el NYSE</b> " + est + ": " + act.join("; ") + ". Entra siempre por tramos." : "Hoy no hay ninguna entrada activa en el NYSE " + est + "." + (cer ? " La más cercana es «" + cer[1] + "»: " + cer[2].join(", ") + "." : "");
     }
+    var dv = "";
+    if (window.AVISOS && AMP.data) {
+      var RV = AVISOS.calc({ nyse: AMP.data, nasdaq: AMP.data.nasdaq }, E, null);
+      var lin = ["nyse", "nasdaq"].map(function (k) {
+        var m = RV.mercados[k]; if (!m) return "";
+        var ds = RV.divergencias.filter(function (d) { return d.mk === k; });
+        return "<li><b>" + m.nombre + ":</b> " + (ds.length ? ds.map(function (d) { return d.texto.replace(m.nombre + ": ", ""); }).join("; ") + "." : "sin divergencias." + (m.idxpos === null ? "" : " El índice está en el " + nf(m.idxpos * 100, 0) + "% de su rango de 6 meses.")) + "</li>";
+      }).join("");
+      dv = '<section class="block est-uso"><h3>Divergencias entre precio y amplitud</h3><ul>' + lin + "</ul>" +
+        '<p class="est-p">Hay divergencia bajista cuando el índice cierra en máximos de 6 meses y la línea avance/descenso, el RASI, el porcentaje sobre la media de 200, máximos menos mínimos o el ADn están en la mitad inferior de su propio rango de 6 meses. La alcista es la contraria: el índice en mínimos de 6 meses y el indicador por encima del 30% de su rango.</p>' +
+        '<p class="est-p">En 20 años, tras una divergencia bajista el NYSE cayó un 5% o más en las 20 sesiones siguientes en 6 de 24 episodios (25%), frente a 2 de 22 (9%) cuando la amplitud confirmaba los máximos. Pero la diferencia no es significativa (p de 0,15) y en el NASDAQ fue igual (11% en ambos casos). Las alcistas no mejoraron los rebotes. Sirven para vigilar, no como señal de venta.</p></section>';
+    }
     var Bq = E.busq, ng = function (v) { return '<span class="neg">' + pc(v) + "</span>"; };
     var cf = tabla(["Estrategia", "Casos", "A 60 sesiones", "Positivos", "Caída mediana", "Peor caída", "Precio pagado"], Bq.conf.map(function (r) { return [r.c, r.ep, tn(r.r60), nf(r.pos, 0) + "%", ng(r.med), ng(r.peor), r.prec ? "+" + nf(r.prec, 1) + "% más caro" : "El de la señal"]; }), null, true);
     var hr = tabla(["Aguantar", "Casos", "Media", "Mediana", "Positivos", "Peor"], Bq.hor.map(function (r) { return [r.h === 250 ? "Un año (250 sesiones)" : r.h + " sesiones", r.n, tn(r.media), tn(r.mediana), nf(r.pos, 0) + "%", ng(r.peor)]; }), null, true);
@@ -4855,7 +4867,7 @@
       '<section class="block est-hero"><h2>Qué dice la amplitud del mercado y qué no</h2><p>Estudio con ' + nf(E.sesiones, 0) + " sesiones del NYSE y del NASDAQ (" + E.datos + ") y " + nf(R.reglas, 0) + " reglas probadas con corrección por pruebas múltiples. La amplitud no anticipa cuánto va a subir el mercado, pero sí cuándo es más peligroso invertir.</p></section>" +
       '<h2 class="sec">Avisos de hoy</h2><p class="est-p">Se cuentan los avisos de deterioro activos con los datos de esta página. Cuantos más hay, más probable es una caída posterior. No indican hacia dónde irá el índice.</p>' +
       '<div class="amp-grid">' + semaforo("nyse", "NYSE") + semaforo("nasdaq", "NASDAQ") + "</div>" +
-      '<p class="est-p">' + ent + "</p>" +
+      '<p class="est-p">' + ent + "</p>" + dv +
       '<h2 class="sec">Las cuatro conclusiones</h2>' + cards +
       '<h2 class="sec">Qué estrategias aguantan fuera de muestra</h2><p class="est-p">De 2013 a 2026, efectivo al 0%, coste de 10 puntos básicos por operación y un día de retraso. Todas las reglas reducen la caída máxima y la volatilidad, ninguna mejora el Sharpe de comprar y mantener y la selección automática de reglas pierde dinero. En ' + nf(E.boot.n, 0) + " caminos remuestreados por bloques, la puntuación de riesgo recortó la caída máxima en el " + nf(E.boot.p_dd, 0) + "% de los casos (mediana de " + nf(E.boot.mej_dd, 1) + " puntos).</p>" +
       '<section class="block"><h3>Rentabilidad y riesgo de cada estrategia</h3>' + oos + "</section>" + '<div class="amp-grid">' + graf + '<section class="block est-uso"><h3>Cómo leer el gráfico</h3><ul><li>La puntuación de riesgo y la línea AD recortan la caída máxima, pero ceden rentabilidad en las subidas.</li><li>El objetivo de volatilidad, que no usa amplitud sino la volatilidad de las últimas 20 sesiones, dio la mejor relación entre rentabilidad y caída (Calmar de 0,26 frente a 0,15 de la línea AD y 0,17 de la puntuación).</li><li>Elegir cada año la mejor de las ' + nf(R.reglas, 0) + " reglas se queda invertido solo el " + nf(E.oos[5].invert, 0) + "% del tiempo y pierde dinero: es el síntoma típico de ajustar reglas a la historia.</li></ul></section></div>" +
