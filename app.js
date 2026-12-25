@@ -3724,24 +3724,29 @@
   function esSig(f, p) { var r = f.ret && f.ret[p[0]], v = esVol(f); return isNum(r) && v !== null ? r / (v / Math.sqrt(p[2])) : null; }
   function esMed(a) { a = a.filter(isNum).sort(function (x, y) { return x - y; }); var n = a.length; return !n ? null : n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; }
   // Resumen semanal: se redacta con la foto del cierre semanal (WEEKLY), que solo cambia cuando todos los fondos tienen el VL de ese viernes
-  function weekSummary() {
-    var S = wkSnap(); if (!S.d) return null;
-    var P = ESP[0], to = dmy(S.d), pc = function (v) { return (v > 0 ? "+" : "") + nf(v, 2) + "%"; };
-    function set(list) { return list.map(esWk).filter(function (f) { return f.wkd === S.d && isNum(f.ret.w1); }).sort(function (a, b) { return b.ret.w1 - a.ret.w1; }); }
-    function names(l) { return l.map(function (f) { return f.n + " (" + pc(f.ret.w1) + ")"; }).join(", "); }
+  function weekSummary(P) {
+    P = P || ESP[0];
+    var S = wkSnap(), K = P[0], wk = K === "w1"; if (wk && !S.d) return null;
+    var to = wk ? dmy(S.d) : null, pc = function (v) { return (v > 0 ? "+" : "") + nf(v, 2) + "%"; };
+    function set(list) { return list.map(esWk).filter(function (f) { return (!wk || f.wkd === S.d) && isNum(f.ret[K]); }).sort(function (a, b) { return b.ret[K] - a.ret[K]; }); }
+    function names(l) { return l.map(function (f) { return f.n + " (" + pc(f.ret[K]) + ")"; }).join(", "); }
     var rv = set(ofType("rv")), rf = set(ofType("rf")), et = set(ETFF), o = [];
-    function med(l) { return esMed(l.map(function (f) { return f.ret.w1; })); }
+    function med(l) { return esMed(l.map(function (f) { return f.ret[K]; })); }
+    var un = wk ? "Semana" : K === "m1" ? "Mes" : "Periodo de 3 meses", thr = wk ? 0.25 : K === "m1" ? 0.5 : 1;
     if (rv.length) {
-      var m = med(rv), up = rv.filter(function (f) { return f.ret.w1 > 0; }).length, sg = rv.map(function (f) { return esSig(f, P); }).filter(isNum);
+      var m = med(rv), up = rv.filter(function (f) { return f.ret[K] > 0; }).length, sg = rv.map(function (f) { return esSig(f, P); }).filter(isNum);
       var hi = sg.filter(function (x) { return x >= SIG_MIN; }).length, lo = sg.filter(function (x) { return x <= -SIG_MIN; }).length;
-      o.push("Semana " + (Math.abs(m) < 0.25 ? "plana" : m > 0 ? "de subidas" : "de caídas") + " en renta variable: la mediana de los fondos es " + pc(m) + " y " + up + " de " + rv.length + " acaban en positivo.");
+      o.push(un + " " + (Math.abs(m) < thr ? (wk ? "plana" : "plano") : m > 0 ? "de subidas" : "de caídas") + " en renta variable: la mediana de los fondos es " + pc(m) + " y " + up + " de " + rv.length + " acaban en positivo.");
       o.push("Los mejores son " + names(rv.slice(0, 3)) + ".");
-      o.push((rv[rv.length - 1].ret.w1 < 0 ? "Los que más caen son " : "Los más rezagados son ") + names(rv.slice(-3).reverse()) + ".");
+      o.push((rv[rv.length - 1].ret[K] < 0 ? "Los que más caen son " : "Los más rezagados son ") + names(rv.slice(-3).reverse()) + ".");
       o.push(hi + lo ? "Movimientos poco comunes (" + nf(SIG_MIN, 1) + " sigmas o más): " + hi + " al alza y " + lo + " a la baja." : "Ningún fondo se sale de lo normal por sigmas.");
     }
     if (rf.length) o.push("En renta fija la mediana es " + pc(med(rf)) + ", con " + names(rf.slice(0, 1)) + " como mejor y " + names(rf.slice(-1)) + " como peor.");
     if (et.length) o.push("En ETF la mediana es " + pc(med(et)) + ", entre " + names(et.slice(0, 1)) + " y " + names(et.slice(-1)) + ".");
-    return { d: S.d, dia: to.getDay() === 5 ? "cierre del viernes " : "cierre del ", t: o.join(" ") };
+    if (!o.length) return null;
+    if (wk) return { h: "Resumen de la semana (" + (to.getDay() === 5 ? "cierre del viernes " : "cierre del ") + esc(S.d) + ")", t: o.join(" ") };
+    var mx = null; rv.concat(rf, et).forEach(function (f) { var d = dmy(f.nd); if (d && (!mx || d > mx)) mx = d; });
+    return { h: (K === "m1" ? "Resumen del mes" : "Resumen de los 3 meses") + (mx ? " (del " + esFmt(esAdd(mx, 0, K === "m1" ? 1 : 3)) + " al " + esFmt(mx) + ")" : ""), t: o.join(" ") };
   }
   function esSg(n) { return n === null ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "") + nf(Math.abs(n), 1); }
   function esLvl(n) { return n === null ? "" : Math.abs(n) >= SIG_MIN ? " l2" : Math.abs(n) >= 1.5 ? " l1" : ""; }
@@ -3859,8 +3864,8 @@
     setTitle("Análisis semanal");
     var P = esPer(ESS2.p), shown = FUNDS.concat(ETFF).filter(function (f) { return ESS2.t === "all" || f.t === ESS2.t; }).map(esWk), NN = ESS2.t === "etf" ? "ETF" : ESS2.t === "all" ? "fondos y ETF" : "fondos";
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1 class="h1ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Análisis semanal</h1>';
-    var WS = weekSummary();
-    if (WS) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:18px">Resumen de la semana (' + WS.dia + esc(WS.d) + ")</h2><p class=\"stxt clamp\">" + esc(WS.t) + '</p><button type="button" class="moretx">Ver más</button></div>';
+    var WS = weekSummary(P);
+    if (WS) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:18px">' + WS.h + '</h2><p class=\"stxt clamp\">' + esc(WS.t) + '</p><button type="button" class="moretx">Ver más</button></div>';
     h += '<details class="how"><summary>Cómo se calcula</summary><p>La sigma divide la rentabilidad del periodo entre la volatilidad a 3 años del fondo ajustada a ese periodo. Menos de 1,5 es normal, de 1,5 a ' + nf(SIG_MIN, 1) + ' es notable y ' + nf(SIG_MIN, 1) + ' o más es poco común. Se recalcula con cada actualización de datos.</p></details>';
     var rows = shown.map(function (f) { return { f: f, s: esSig(f, P), r: f.ret[P[0]] }; });
     var cats = []; rows.forEach(function (x) { if (x.f.c && cats.indexOf(x.f.c) < 0) cats.push(x.f.c); }); cats.sort(function (a, b) { return a.localeCompare(b, "es"); });
