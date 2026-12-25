@@ -3703,8 +3703,8 @@ html body #app .rk-end { margin-top: 24px; padding-top: 18px; }
 #app .rpf .rk-leg i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
 #app .rpf .rk-leg { font-size: 12px; gap: 4px 14px; }
 #app .grid2 > .rpf { grid-column: 1 / -1; }
-#app .fundpg .block svg.rpsvg, #app .block svg.rpsvg { max-height: 470px !important; max-width: 620px !important; }
-html body #app :is(.bpage, .pfpg) .fundpg .xp-host svg.rpsvg[viewBox], html body #app .fundpg .xp-host svg.rpsvg[viewBox] { max-height: 470px !important; max-width: 620px !important; }
+#app .fundpg .block svg.rpsvg, #app .block svg.rpsvg { max-height: 470px !important; max-width: 780px !important; }
+html body #app :is(.bpage, .pfpg) .fundpg .xp-host svg.rpsvg[viewBox], html body #app .fundpg .xp-host svg.rpsvg[viewBox] { max-height: 470px !important; max-width: 780px !important; }
 
 /* Carteras modelo */
 .site nav a[href="#/modelos"]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='4'%20y='4'%20width='16'%20height='5'%20rx='1'/%3E%3Crect%20x='4'%20y='11'%20width='16'%20height='5'%20rx='1'/%3E%3Cpath%20d='M4%2019h16'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='4'%20y='4'%20width='16'%20height='5'%20rx='1'/%3E%3Crect%20x='4'%20y='11'%20width='16'%20height='5'%20rx='1'/%3E%3Cpath%20d='M4%2019h16'/%3E%3C/svg%3E")}
@@ -4230,3 +4230,8 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
 #pt-prf table.trtab td { vertical-align: top; }
 @media (max-width: 760px) { #pt-prf table.trtab th:nth-child(2), #pt-prf table.trtab td:nth-child(2) { position: sticky; left: 0; min-width: 150px; max-width: 168px; } #pt-prf table.trtab td.fund:not(:nth-child(2)), #pt-prf table.trtab th.lf:not(:nth-child(2)) { min-width: 160px; } }
 #pt-prf .prf-act { margin: 16px 0 2px; display: flex; gap: 10px; flex-wrap: wrap; }
+/* Perfil de riesgo y rentabilidad: con siete abanicos, en pantallas estrechas se desliza en vez de apretarse */
+#app .rpscroll { overflow-x: auto; }
+#app .rpscroll.many svg.rpsvg { min-width: 700px; }
+#app .rp-hint { display: none; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+@media (max-width: 760px) { #app .rp-hint { display: block; } }
