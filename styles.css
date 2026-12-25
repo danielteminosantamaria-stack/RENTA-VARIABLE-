@@ -4300,3 +4300,7 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
 #app .pfpg .pftabs, #app .bpage .bres { margin: 14px 0 16px; }
 #app #pt-ret > #pfsum > :first-child, #app #pt-rk > #pfrk > :first-child, #app #pt-mix > #pfmix > :first-child { margin-top: 4px; }
 #app :is(#pt-rk, #br-rk) .grid2 > .block:first-child { grid-column: 1 / -1; }
+
+/* Construir cartera: tres pasos (perfil y reparto, fondos, resultado) */
+#app .wzn { grid-template-columns: repeat(3, 1fr); }
+#app .bpage .wzs2 { font-size: 15px; font-weight: 600; margin: 24px 0 10px; }

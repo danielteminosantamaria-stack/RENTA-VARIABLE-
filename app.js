@@ -3123,7 +3123,7 @@
     });
   }
 
-  var WZ = ["Perfil", "Reparto", "Fondos", "Resultado"];
+  var WZ = ["Perfil y reparto", "Fondos", "Resultado"];
   function viewBuild() {
     setTitle("Construir cartera");
     if (!bld) bldReset("moderado", false);
@@ -3131,13 +3131,13 @@
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><header class="phero"><h1>Construir cartera</h1>' +
       '</header>' +
       '<nav class="wzn" aria-label="Pasos">' + WZ.map(function (t, i) { return '<button type="button" data-wz="' + (i + 1) + '"><i>' + (i + 1) + "</i>" + t + "</button>"; }).join("") + '</nav>' +
-      '<section class="wz" data-s="1"><h2 class="wzt" tabindex="-1">Datos y perfil</h2><div class="bhead"><label class="fld"><span class="muted">Nombre de la cartera</span><input class="inp" id="bname" maxlength="80" placeholder="Por ejemplo, Cartera cliente" value="' + esc(bld.name) + '"></label>' +
+      '<section class="wz" data-s="1"><h2 class="wzt" tabindex="-1">Perfil y reparto</h2><div class="bhead"><label class="fld"><span class="muted">Nombre de la cartera</span><input class="inp" id="bname" maxlength="80" placeholder="Por ejemplo, Cartera cliente" value="' + esc(bld.name) + '"></label>' +
       '<label class="fld"><span class="muted">Importe (€)</span><input class="inp amt" id="bamt" type="number" min="0" step="1000" placeholder="Opcional" value="' + (bld.amount || "") + '"></label>' +
       '<div class="fld"><span class="muted">Perfil</span><div class="seg" role="group" aria-label="Perfil">' + Object.keys(BPROF).map(function (k) {
         return '<button type="button" data-prof="' + k + '" aria-pressed="' + (bld.profile === k) + '">' + BPROF[k].n + "</button>";
       }).join("") + "</div></div></div>" +
-      '<p class="wzd" id="wzd"></p></section>' +
-      '<section class="wz" data-s="2"><h2 class="wzt" tabindex="-1">Cuánto en renta fija y cuánto en renta variable</h2><div id="bbands"></div></section><section class="wz" data-s="3"><h2 class="wzt" tabindex="-1">Ajusta el peso y elige los fondos de cada categoría</h2>';
+      '<p class="wzd" id="wzd"></p><h3 class="wzs2">Cuánto en renta fija y cuánto en renta variable</h3><div id="bbands"></div></section>' +
+      '<section class="wz" data-s="2"><h2 class="wzt" tabindex="-1">Ajusta el peso y elige los fondos de cada categoría</h2>';
     var last = "";
     BUCKETS.forEach(function (b) {
       if (b.g !== last) { h += '<div class="bgh ' + GC[b.g] + '"><h2>' + GN[b.g] + '</h2><b data-gt="' + b.g + '"></b></div>'; last = b.g; }
@@ -3146,11 +3146,10 @@
         '<input type="range" min="0" max="100" step="1" class="rng" data-r="' + b.k + '" aria-label="Peso de ' + esc(b.n) + '">' +
         '<p class="bkm"><span data-hq="' + b.k + '"></span><span class="bst" data-st="' + b.k + '"></span></p><div class="cands" id="c-' + b.k + '"></div></div>';
     });
-    h += '<div class="row wz3"><button type="button" class="btn ghost" id="bnorm">Ajustar a 100%</button><button type="button" class="btn ghost" id="breset">Valores del perfil</button></div></section><section class="wz" data-s="4"><h2 class="wzt" tabindex="-1">Resultado</h2><nav class="pftabs bres" role="tablist" aria-label="Bloques del resultado"><button type="button" role="tab" data-rt="fon" class="on" aria-selected="true">Fondos</button><button type="button" role="tab" data-rt="ret" aria-selected="false">Rentabilidad</button><button type="button" role="tab" data-rt="rk" aria-selected="false">Riesgo</button><button type="button" role="tab" data-rt="mix" aria-selected="false">Composición</button></nav><div id="br-fon"><div id="bfinal"></div></div><div id="bsum" hidden></div><div class="row tools2"><button type="button" class="btn" id="bsave">Guardar en mis carteras</button><button type="button" class="btn ghost" id="bcli">Vista para el cliente</button>' +
+    h += '<div class="row wz3"><button type="button" class="btn ghost" id="bnorm">Ajustar a 100%</button><button type="button" class="btn ghost" id="breset">Valores del perfil</button></div></section><section class="wz" data-s="3"><h2 class="wzt" tabindex="-1">Resultado</h2><nav class="pftabs bres" role="tablist" aria-label="Bloques del resultado"><button type="button" role="tab" data-rt="fon" class="on" aria-selected="true">Fondos</button><button type="button" role="tab" data-rt="ret" aria-selected="false">Rentabilidad</button><button type="button" role="tab" data-rt="rk" aria-selected="false">Riesgo</button><button type="button" role="tab" data-rt="mix" aria-selected="false">Composición</button></nav><div id="br-fon"><div id="bfinal"></div></div><div id="bsum" hidden></div><div class="row tools2"><button type="button" class="btn" id="bsave">Guardar en mis carteras</button>' +
       '<button type="button" class="btn ghost" id="bmail">Correo</button><button type="button" class="btn ghost" id="bpdf">Descargar PDF</button></div></section><div class="wzf"><button type="button" class="btn ghost" id="wzb">Atrás</button><button type="button" class="btn" id="wzs">Siguiente</button></div>';
     app.innerHTML = '<div class="bpage">' + h + "</div>" + footer("rv") + '<div class="bleft-sp"></div><div id="bleft" role="status" aria-live="polite"></div>';
 
-    document.getElementById("bcli").addEventListener("click", function () { window.CLIENTE.go({ lines: bldLines(), amount: bld.amount }); });
     function total() { return BUCKETS.reduce(function (a, b) { return a + (bld.w[b.k] || 0); }, 0); }
     // aviso fijo con el peso que falta (o sobra) para llegar al 100%
     function drawLeft() {
@@ -3279,7 +3278,7 @@
     app.querySelectorAll("[data-prof]").forEach(function (b) { b.addEventListener("click", function () { bldReset(b.getAttribute("data-prof"), true); viewBuild(); }); });
     document.getElementById("bname").addEventListener("input", function (e) { bld.name = e.target.value.slice(0, 80); });
     document.getElementById("bamt").addEventListener("input", function (e) { var a = parseNum(e.target.value); bld.amount = a !== null && a > 0 ? a : null; drawTotals(); });
-    document.getElementById("breset").addEventListener("click", function () { bldReset(bld.profile, true); bld.step = 3; viewBuild(); });
+    document.getElementById("breset").addEventListener("click", function () { bldReset(bld.profile, true); bld.step = 2; viewBuild(); });
     document.getElementById("bnorm").addEventListener("click", function () {
       var t = total(); if (!t) return;
       var keys = BUCKETS.map(function (b) { return b.k; }), sum = 0, big = keys[0];
@@ -3297,12 +3296,12 @@
     drawAll();
     // un paso cada vez; se puede saltar a cualquiera desde la barra de arriba
     function step(n, go) {
-      bld.step = Math.max(1, Math.min(4, n));
+      bld.step = Math.max(1, Math.min(3, n));
       app.querySelectorAll(".wz").forEach(function (x) { x.hidden = +x.getAttribute("data-s") !== bld.step; });
       app.querySelectorAll("[data-wz]").forEach(function (x) { var k = +x.getAttribute("data-wz"); x.className = k === bld.step ? "on" : k < bld.step ? "ok" : ""; if (k === bld.step) x.setAttribute("aria-current", "step"); else x.removeAttribute("aria-current"); });
       document.getElementById("wzb").hidden = bld.step === 1;
-      var s = document.getElementById("wzs"); s.hidden = bld.step === 4; if (bld.step < 4) s.textContent = "Siguiente: " + WZ[bld.step].toLowerCase();
-      document.getElementById("bleft").hidden = bld.step < 3;
+      var s = document.getElementById("wzs"); s.hidden = bld.step === 3; if (bld.step < 3) s.textContent = "Siguiente: " + WZ[bld.step].toLowerCase();
+      document.getElementById("bleft").hidden = bld.step < 2;
       window.dispatchEvent(new Event("resize"));
       if (go) { window.scrollTo(0, 0); var t = app.querySelector(".wz:not([hidden]) .wzt"); if (t) t.focus({ preventScroll: true }); }
     }
