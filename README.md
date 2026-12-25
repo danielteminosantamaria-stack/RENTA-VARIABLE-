@@ -9,7 +9,7 @@ Web estática (sin servidor ni dependencias) publicada con GitHub Pages en https
 - `buscador.js` (buscador global y páginas de gestora).
 - Datos (se generan, no se editan a mano):
   - `data.js` (fondos) y `etfdata.js` (ETF): `tools/build_data.py` y `tools/build_etf.py`, cada día laborable.
-  - `nota.js` (y `macro.js`, que ya no se muestra en la web): tarea de la Nota diaria, cada día laborable.
+  - `nota.js` (solo se muestran los sectores de EE. UU. en el inicio) y `macro.js` (ya no se muestra): tarea de la Nota diaria, cada día laborable. La Nota diaria y el panel Macro se quitaron de la web; la nota queda solo en el chat.
   - `volat.js`: informe de volatilidad del S&P 500, cada sábado.
   - `historico.js` y `tools/historico.json`: histórico diario para el riesgo real de las carteras (`tools/historico.py`, dentro de la actualización de datos).
   - `modelos.js`: carteras modelo. Sus pesos definen también los perfiles de Construir cartera.

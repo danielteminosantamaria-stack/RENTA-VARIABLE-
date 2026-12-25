@@ -4242,3 +4242,30 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
 .rptip[hidden] { display: none; }
 .rptip b { font-size: 13px; }
 .rptip strong { font-weight: 700; }
+
+/* Carteras modelo: resumen corto de los seis perfiles (arriba), sin ocupar apenas espacio */
+#app .mdp-list { margin-top: 6px; border: 1px solid #e3e3e8; border-radius: 12px; background: #fff; overflow: hidden; }
+#app .mdp-h, #app .mdp { display: grid; grid-template-columns: 24px 112px 236px minmax(0, 1fr) 14px; align-items: center; column-gap: 12px; padding: 0 14px; }
+#app .mdp-h { height: 30px; font-size: 11px; letter-spacing: .02em; color: #6b6b75; background: #fafafb; border-bottom: 1px solid #e3e3e8; text-align: left; }
+#app .mdp-h span { text-align: left; }
+#app .mdp { min-height: 42px; padding-top: 6px; padding-bottom: 6px; text-decoration: none; color: inherit; border-top: 1px solid #efeff2; }
+#app .mdp-h + .mdp { border-top: 0; }
+#app .mdp:hover, #app .mdp:focus-visible { background: #fafafb; }
+#app .mdp-n { width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, #a3203a, #6f1424); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+#app .mdp-name { font-size: 14.5px; font-weight: 650; text-align: left; margin: 0; }
+#app .mdp-mix { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#app .mdp-bar { flex: 0 0 84px; height: 8px; border-radius: 999px; overflow: hidden; display: flex; background: #ececf0; }
+#app .mdp-bar i { display: block; height: 100%; font-style: normal; }
+#app .mdp-bar .g-rf { background: #5b6170; }
+#app .mdp-bar .g-rv { background: #851a2e; }
+#app .mdp-pc { font-size: 12.5px; color: #4a4a52; white-space: nowrap; }
+#app .mdp-pc b { color: #111114; font-weight: 650; }
+#app .mdp-o { font-size: 13px; color: #3a3a42; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#app .mdp-go { color: #a0a0a8; font-size: 18px; line-height: 1; text-align: right; }
+@media (max-width: 860px) {
+  #app .mdp-h { display: none; }
+  #app .mdp { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "n name mix" ". o o"; row-gap: 3px; padding-top: 8px; padding-bottom: 8px; }
+  #app .mdp-n { grid-area: n; } #app .mdp-name { grid-area: name; } #app .mdp-mix { grid-area: mix; } #app .mdp-o { grid-area: o; white-space: normal; font-size: 12.5px; color: #55555d; }
+  #app .mdp-go { display: none; }
+  #app .mdp-bar { flex-basis: 56px; }
+}

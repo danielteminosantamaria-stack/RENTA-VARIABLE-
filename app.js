@@ -874,7 +874,7 @@
     setTitle("No encontrado");
     var msg = { fondo: "Este fondo no está en la web. Puede que haya salido de la selección o que el enlace esté incompleto.", cartera: "Esta cartera no está guardada en este navegador. Las carteras solo se guardan en el dispositivo donde se crearon.", stock: "Esta ficha de stock no está publicada." }[kind] || "Esta página no existe o el enlace no está completo.";
     app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>No encontrado</h1><p class="sub">' + esc(msg) + '</p>' +
-      '<div class="box nf"><p>Puedes buscar el fondo con el buscador (atajo /) o ir a una de estas secciones:</p><p class="nfl"><a href="#/rv">Renta variable</a><a href="#/rf">Renta fija</a><a href="#/etf">ETF</a><a href="#/nota">Nota diaria</a></p></div>' + footer("rv");
+      '<div class="box nf"><p>Puedes buscar el fondo con el buscador (atajo /) o ir a una de estas secciones:</p><p class="nfl"><a href="#/rv">Renta variable</a><a href="#/rf">Renta fija</a><a href="#/etf">ETF</a></p></div>' + footer("rv");
   }
 
   // ---------- utilidades comunes de comparador y carteras ----------
@@ -3027,11 +3027,11 @@
     function sum(p, fn) { return p.lines.reduce(function (a, l) { return fn(l) ? a + l.w : a; }, 0); }
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Carteras modelo</h1>' +
       '<p class="sub">Seis carteras de menos a más riesgo con los fondos en seguimiento. Pesos fijos; rentabilidades y ratios con datos vivos.</p>';
-    // 1. Carteras
-    h += '<h2 class="sec">Carteras</h2><div class="md-cards">' + PS.map(function (p, i) {
+    // 1. Perfiles (resumen corto)
+    var hP = "", hM = "", hD = "", hR = "";
+    hP = '<div class="mdp-list" role="list"><div class="mdp-h" aria-hidden="true"><span></span><span>Cartera</span><span>Renta fija · Renta variable</span><span>Objetivo</span><span></span></div>' + PS.map(function (p, i) {
       var rv = sum(p, function (l) { return RFB.indexOf(l.b) === -1; }), rf = 100 - rv;
-      return '<a class="md-card" title="' + esc(p.m.t + ". " + p.m.o) + '" href="#md-' + p.id + '" data-md="' + p.id + '"><span class="md-n">' + (i + 1) + "</span><h3>" + esc(p.name) + '</h3><p class="md-t">' + esc(p.m.t) + '</p><div class="md-bar" role="img" aria-label="Renta fija ' + rf + '%, renta variable ' + rv + '%"><i class="g-rf" style="width:' + rf + '%"></i><i class="g-rv" style="width:' + rv + '%"></i></div>' +
-        '<p class="md-w"><span>Renta fija ' + rf + "%</span><span>Renta variable " + rv + "%</span></p><p class=\"md-o\">" + esc(p.m.o) + "</p><p class=\"md-f\">" + p.lines.length + " fondos</p></a>";
+      return '<a class="mdp" role="listitem" title="' + esc(p.m.t + ". " + p.m.o + " Pulsa para ver sus fondos.") + '" href="#md-' + p.id + '" data-md="' + p.id + '"><span class="mdp-n">' + (i + 1) + '</span><b class="mdp-name">' + esc(p.name) + '</b><span class="mdp-mix"><span class="mdp-bar" role="img" aria-label="Renta fija ' + rf + '%, renta variable ' + rv + '%"><i class="g-rf" style="width:' + rf + '%"></i><i class="g-rv" style="width:' + rv + '%"></i></span><span class="mdp-pc"><b>' + rf + '%</b> RF · <b>' + rv + '%</b> RV</span></span><span class="mdp-o">' + esc(p.m.o) + '</span><span class="mdp-go" aria-hidden="true">›</span></a>';
     }).join("") + "</div>";
     // 2. Mi elección
     var rows = "", gtot = { rf: PS.map(function () { return 0; }), rv: PS.map(function () { return 0; }) };
@@ -3055,10 +3055,10 @@
       });
       rows += '<tr class="mdt"><th scope="row">Total ' + g[0].toLowerCase() + "</th>" + gtot[g[2]].map(function (v) { return '<td class="num">' + nf(v, 0) + "%</td>"; }).join("") + "</tr>";
     });
-    h += '<h2 class="sec md-fold"><button type="button" id="mdfold" aria-expanded="' + mdOpen + '" aria-controls="mdmine"><span>Mi elección</span><i class="chev" aria-hidden="true"></i></button></h2><div id="mdmine"' + (mdOpen ? "" : " hidden") + '><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th>' + PS.map(function (p) { return '<th scope="col" class="num"><a class="md-th" href="#md-' + p.id + '" data-md="' + p.id + '">' + esc(p.name) + "</a></th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div></section>" +
+    hM = '<h2 class="sec md-fold"><button type="button" id="mdfold" aria-expanded="' + mdOpen + '" aria-controls="mdmine"><span>Comparar los fondos y pesos de las seis carteras</span><i class="chev" aria-hidden="true"></i></button></h2><div id="mdmine"' + (mdOpen ? "" : " hidden") + '><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th>' + PS.map(function (p) { return '<th scope="col" class="num"><a class="md-th" href="#md-' + p.id + '" data-md="' + p.id + '">' + esc(p.name) + "</a></th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div></section>" +
       '<p class="note">Pulsa el nombre de una cartera para ver solo sus fondos. Sin fondos indexados, con un máximo de diez fondos por cartera y de dos fondos de renta fija de la misma gestora.</p>' + '</div>';
     // 3. En detalle
-    h += '<h2 class="sec" id="md-detalle">En detalle</h2><div class="md-pills" role="group" aria-label="Cartera">' + PS.map(function (p) {
+    hD = '<h2 class="sec" id="md-detalle">Fondos y composición de cada cartera</h2><div class="md-pills" role="group" aria-label="Cartera">' + PS.map(function (p) {
       return '<button type="button" class="chip" data-mdp="' + p.id + '" aria-pressed="' + (p.id === mdSel) + '">' + esc(p.name) + "</button>";
     }).join("") + '</div><div class="fundpg" id="mdd"></div>';
     // 4. Rentabilidades
@@ -3072,7 +3072,7 @@
         return '<td class="num">' + ret(a.v, 2) + (a.cov < 0.999 ? "*" : "") + "</td>";
       }).join("") + "</tr>";
     }).join("");
-    h += '<h2 class="sec">Rentabilidades</h2><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Cartera</th>' + cols.map(function (c) { return '<th scope="col" class="num">' + c[0] + "</th>"; }).join("") + '</tr></thead><tbody>' + tr + "</tbody></table></div></section>" +
+    hR = '<h2 class="sec">Rentabilidades</h2><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Cartera</th>' + cols.map(function (c) { return '<th scope="col" class="num">' + c[0] + "</th>"; }).join("") + '</tr></thead><tbody>' + tr + "</tbody></table></div></section>" +
       '<p class="note">Media ponderada por peso, con rebalanceo constante. A 3 y 5 años, anualizada. Sin comisiones de gestión de la cartera.' + (partial ? " * Calculado con los fondos que tienen dato." : "") + " Rentabilidades pasadas no garantizan resultados futuros.</p>";
     var MX = [["Volatilidad 3 años", "vol3"], ["Sharpe 3 años", "sh3"], ["Alpha 3 años", "alpha"]], mpart = false;
     var mtr = PS.map(function (p) {
@@ -3083,9 +3083,9 @@
         return '<td class="num">' + fmtMetric(m, a.v) + (a.cov < 0.999 ? "*" : "") + "</td>";
       }).join("") + "</tr>";
     }).join("");
-    h += '<h3 class="md-sub">Riesgo de cada cartera</h3><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Cartera</th>' + MX.map(function (x) { return '<th scope="col" class="num">' + x[0] + "</th>"; }).join("") + "</tr></thead><tbody>" + mtr + "</tbody></table></div></section>" +
+    hR += '<h3 class="md-sub">Riesgo de cada cartera</h3><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Cartera</th>' + MX.map(function (x) { return '<th scope="col" class="num">' + x[0] + "</th>"; }).join("") + "</tr></thead><tbody>" + mtr + "</tbody></table></div></section>" +
       '<p class="note">Volatilidad y Sharpe estimados con las correlaciones entre fondos. Alpha, media ponderada.' + (mpart ? " * Calculado con los fondos que tienen dato." : "") + "</p>";
-    app.innerHTML = '<div class="mdpg">' + h + "</div>" + footer("rv");
+    app.innerHTML = '<div class="mdpg">' + h + hP + hR + hD + hM + "</div>" + footer("rv");
     function fundsTable(p) {
       var C = [["Año", function (f) { return f.ret.ytd; }, 0], ["1 año", function (f) { return f.ret.y1; }, 0], ["3 años", function (f) { return f.ret.y3; }, 0], ["Vol. 3 años", "vol3", 1], ["Sharpe 3 años", "sh3", 1]];
       var isRV = function (l) { return RFB.indexOf(l.b) === -1 ? 1 : 0; }, ls = p.lines.slice().sort(function (x, y) { return isRV(x) - isRV(y) || y.w - x.w; });
@@ -4187,43 +4187,6 @@
     });
     box.querySelector('.nss[data-k="2"]').setAttribute("aria-sort", "descending");
   }
-  function viewNota() {
-    setTitle("Nota diaria");
-    var N = window.NOTA || {}, a = N.actual;
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Nota diaria</h1>';
-    if (!a) { app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay nota publicada. Aparecerá tras la próxima ejecución diaria.</div>' + footer("rv"); return; }
-    /* franja de variables clave retirada a petición */
-    var lbl = [[/\s(?=Importa porque)/, "Por qué importa"], [/\s(?=(?:Para la conversación|Como argumento|La implicación práctica|Para clientes|Con clientes))/, "Con clientes"]];
-    function parts(r) {
-      var m = String(r), cuts = [], k;
-      lbl.forEach(function (l) { var mm = l[0].exec(m); if (mm) cuts.push({ i: mm.index, l: l[1] }); });
-      cuts.sort(function (x, y) { return x.i - y.i; });
-      if (!cuts.length) return '<p class="stxt">' + esc(m) + "</p>";
-      var out = '<div class="npart"><b>Qué ha pasado</b><p class="stxt">' + esc(m.slice(0, cuts[0].i).trim()) + "</p></div>";
-      for (k = 0; k < cuts.length; k++) if (cuts[k].l !== "Con clientes") out += '<div class="npart"><b>' + cuts[k].l + '</b><p class="stxt">' + esc(m.slice(cuts[k].i, k + 1 < cuts.length ? cuts[k + 1].i : m.length).trim()) + "</p></div>";
-      return out;
-    }
-    h += '<div class="ntbar"><button type="button" class="btn ghost" id="ntall">Abrir todos</button></div><div class="ntemas">';
-    (a.temas || []).forEach(function (t, i) { h += '<article class="ntema"><details' + (i === 0 ? " open" : "") + '><summary><span class="nnum">' + (i + 1) + "</span><h2>" + esc(t.t) + '</h2><i class="nchev" aria-hidden="true"></i></summary><div class="nbody">' + parts(t.r) + "</div></details></article>"; });
-    h += "</div>";
-    if (false && (a.ibex || []).length) h += '<div class="box" style="margin-top:14px;padding:16px 18px"><h2 style="margin:0 0 8px;font-size:18px">Apuntes del Ibex 35</h2>' + a.ibex.map(function (x) { return '<div class="agrow"><span>' + esc(x) + "</span></div>"; }).join("") + "</div>";
-    if (false) {
-      h += '<h3 class="es-cat">Días anteriores</h3>' + N.historial.map(function (d) {
-        return '<details class="box" style="margin-top:8px;padding:10px 16px"><summary><b>' + esc(d.fecha) + "</b> " + esc((d.temas || []).map(function (t) { return t.t; }).join(" · ")) + "</summary>" +
-          (d.temas || []).map(function (t) { return '<p class="stxt" style="margin:8px 0 0"><b>' + esc(t.t) + ".</b> " + esc(t.r) + "</p>"; }).join("") + "</details>";
-      }).join("");
-    }
-    app.innerHTML = h + footer("rv");
-    (function () {
-      var bt = document.getElementById("ntall"), ds = [].slice.call(app.querySelectorAll(".ntema details"));
-      if (!bt) return;
-      function upd() { var all = ds.every(function (d) { return d.open; }); bt.textContent = all ? "Cerrar todos" : "Abrir todos"; return all; }
-      upd();
-      ds.forEach(function (d) { d.addEventListener("toggle", upd); });
-      bt.addEventListener("click", function () { var all = ds.every(function (d) { return d.open; }); ds.forEach(function (d) { d.open = !all; }); upd(); });
-    })();
-  }
-
   // ---------- Volatilidad (SPX, semanal) ----------
   function viewVolat() {
     setTitle("Volatilidad");
@@ -4386,7 +4349,7 @@
     return [
       { n: "Fondos de renta variable y renta fija", d: anyDate(META.rv || META.rf), f: "Cada día laborable", o: "Automática, desde las hojas de datos", lag: 1, h: "#/rv" },
       { n: "ETF", d: anyDate(etfMeta.etf), f: "Cada día laborable", o: "Automática, desde la hoja de ETF", lag: 1, h: "#/etf" },
-      { n: "Nota diaria", d: anyDate(N.actual && N.actual.fecha), f: "Cada día laborable", o: "Automática, antes de la apertura", lag: 1, h: "#/nota" },
+      { n: "Sectores de EE. UU. (inicio)", d: anyDate(N.actual && N.actual.fecha), f: "Cada día laborable", o: "Automática, antes de la apertura", lag: 1, h: "#/" },
       { n: "Volatilidad", d: anyDate(window.VOLAT && window.VOLAT.fecha), f: "Cada semana, los sábados", o: "Automática, con datos de IBKR", days: 9, h: "#/volatilidad" },
       { n: "Análisis semanal", d: anyDate(wkSnap().d), f: "Cada semana", o: "Automática, cuando todos los fondos tienen el VL del viernes", days: 12, h: "#/estado" },
       { n: "Bonos (amplitud)", d: anyDate((window.BONOS_DATA || {}).actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
@@ -5056,15 +5019,13 @@
     if (p[0] === "informe" && window.CLIENTE) return window.CLIENTE.view(app, p[1]);
     if (p[0] === "carteras") return viewPortfolios();
     if (p[0] === "acciones") return viewStocks();
-    if (p[0] === "agenda") { location.hash = "#/nota"; return; }
+    if (p[0] === "agenda" || p[0] === "nota" || p[0] === "macro") { location.replace("#/"); return; }
     if (p[0] === "riesgo" && window.RIESGO) return window.RIESGO.view(app, setTitle, footer);
     if (p[0] === "modelos") return viewModelos();
     if (p[0] === "volatilidad") return viewVolat();
     if (p[0] === "estado") return viewEstado();
     if (p[0] === "carteras-ia") { location.replace("#/"); return; }
     if (p[0] === "etf-momentum" || p[0] === "etf-base") { state.etf.sig = p[0] === "etf-base" ? "base" : "mom"; state.etf.sort = "sc"; state.etf.dir = -1; location.replace("#/etf"); return; }
-    if (p[0] === "nota") return viewNota();
-    if (p[0] === "macro") { location.replace("#/nota"); return; }
     if (p[0] === "tecnico") return viewTecnico();
     if (p[0] === "notas" && window.RALLIES_UI && window.RALLIES_UI.route(p, app, setTitle, footer)) return;
     if (p[0] === "media") { location.replace("#/"); return; }
