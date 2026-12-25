@@ -105,6 +105,11 @@
     h += '<section class="cl-s"><h2>Qué puede pasar</h2>' + it.map(function (x) { return "<h3>" + x[0] + "</h3><p>" + esc(x[1]) + "</p>"; }).join("") + '<p class="cl-n">Son referencias del pasado, no un límite: una caída futura puede ser mayor.</p></section>';
     h += '<footer class="cl-e">Datos de los fondos a ' + esc(C.dateOf()) + ". Documento informativo: no es una oferta ni una recomendación personalizada. Rentabilidades pasadas no garantizan resultados futuros y puedes perder parte del dinero invertido. Consulta el folleto de cada fondo antes de invertir.</footer></div>";
     app.innerHTML = h;
+    // cada bloque aparece poco a poco al llegar a él
+    var bl = app.querySelectorAll(".cl-h, .cl-s, .cl-e");
+    if (!("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: 0.08 });
+    bl.forEach(function (n, i) { n.classList.add("rv"); if (i === 0) n.classList.add("in"); else io.observe(n); });
   }
   window.CLIENTE = { open: open, view: view, mode: mode, enlace: link };
 })();

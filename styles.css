@@ -4035,3 +4035,48 @@ html.cli #app { margin: 0 auto !important; padding: 0 20px !important; max-width
 #app .wzf { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(10,10,10,.14); }
 #app .wzf .btn { min-height: 42px; padding: 0 22px; font-size: 15px; }
 #app .wzf #wzs { margin-left: auto; background: #851a2e !important; border-color: #851a2e !important; color: #fff !important; }
+
+/* Vista para el cliente: más aire, más cuidado y bloques que aparecen poco a poco */
+html.cli #app { max-width: 680px !important; padding: 0 28px !important; }
+.cl { font-size: 17px; line-height: 1.75; padding: 64px 0 96px; }
+.cl .cl-l { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.cl .cl-t { font-size: 38px !important; line-height: 1.12; margin: 14px 0 22px !important; }
+.cl .cl-h p { font-size: 20px; line-height: 1.6; max-width: 30em; color: #3a3a42; }
+.cl .cl-s { margin-top: 88px; padding-top: 48px; border-top-color: rgba(10,10,10,.1); }
+.cl .cl-s h2 { font-size: 24px !important; margin: 0 0 28px !important; }
+.cl .cl-s > h3 { font-size: 17px !important; margin: 36px 0 6px !important; }
+.cl .cl-s > p { margin: 0 0 16px; max-width: 34em; }
+.cl .cl-m p { margin: 0 0 18px; max-width: 34em; }
+.cl .cl-n { font-size: 14px; line-height: 1.65; margin-top: 28px !important; color: #55555e; max-width: 34em; }
+.cl .cl-d { gap: 44px; margin-bottom: 40px; }
+.cl .cl-r { width: 148px; height: 148px; }
+.cl .cl-r i { width: 90px; height: 90px; }
+.cl .cl-d li { padding: 9px 0; }
+.cl .cl-fx { grid-template-columns: 36px 1fr auto; gap: 18px; padding: 22px 0; border-top-color: rgba(10,10,10,.07); }
+.cl .cl-g { width: 36px; height: 36px; }
+.cl .cl-fx h3 { font-size: 17px !important; line-height: 1.4; }
+.cl .cl-fx small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.5; color: #55555e; }
+.cl .cl-fx b { font-size: 20px; }
+.cl .cl-k { gap: 20px; }
+.cl .cl-k small { font-size: 14px; margin-bottom: 6px; }
+.cl .cl-k span { font-size: 32px; }
+.cl .cl-y { gap: 12px; margin-top: 44px; }
+.cl .cl-e { margin-top: 88px; padding-top: 28px; font-size: 13px; line-height: 1.7; color: #55555e; }
+.cl .rv { opacity: 0; transform: translateY(18px); transition: opacity .9s ease, transform .9s ease; }
+.cl .rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .cl .rv { opacity: 1; transform: none; transition: none; } }
+@media (max-width: 480px) {
+  html.cli #app { padding: 0 22px !important; }
+  .cl { padding: 44px 0 72px; font-size: 16px; }
+  .cl .cl-t { font-size: 32px !important; }
+  .cl .cl-h p { font-size: 18px; }
+  .cl .cl-s { margin-top: 64px; padding-top: 36px; }
+  .cl .cl-s h2 { font-size: 22px !important; }
+  .cl .cl-d { flex-direction: column; align-items: flex-start; gap: 28px; }
+  .cl .cl-d ul { width: 100%; max-width: none; }
+  .cl .cl-r { width: 140px; height: 140px; } .cl .cl-r i { width: 84px; height: 84px; }
+  .cl .cl-fx { gap: 14px; padding: 18px 0; }
+  .cl .cl-k { gap: 10px; } .cl .cl-k span { font-size: 22px; }
+  .cl .cl-y { gap: 5px; }
+  .cl .cl-e { margin-top: 64px; }
+}
