@@ -4286,3 +4286,11 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
 #app .wzn button i { font-weight: 600; font-variant-numeric: tabular-nums; border-color: rgba(10, 10, 10, .22); color: #4a4a52; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
 #app .wzn button.ok i { background: transparent; border-color: rgba(133, 26, 46, .5); color: #851a2e; }
 #app .wzn button.on i { background: #851a2e; border-color: #851a2e; color: #fff; }
+
+/* Carteras modelo: página por bloques (solo se ve uno a la vez) */
+#app .mdpg .mdtabs { margin: 18px 0 18px; }
+#app .mdsel { display: flex; align-items: center; gap: 10px; margin: 2px 0 16px; }
+#app .mdsel label { font-size: 13px; color: #6b6b75; }
+#app .mdsel .mdsel-s { width: auto; min-width: 190px; height: 38px; padding-top: 0; padding-bottom: 0; }
+#app .mdhint { margin: 10px 2px 0; font-size: 13px; color: #6b6b75; }
+#app .mdpanel > h2.sec:first-child, #app .mdpanel > .mdp-list:first-child { margin-top: 4px; }
