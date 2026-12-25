@@ -874,7 +874,7 @@
     setTitle("No encontrado");
     var msg = { fondo: "Este fondo no está en la web. Puede que haya salido de la selección o que el enlace esté incompleto.", cartera: "Esta cartera no está guardada en este navegador. Las carteras solo se guardan en el dispositivo donde se crearon.", stock: "Esta ficha de stock no está publicada." }[kind] || "Esta página no existe o el enlace no está completo.";
     app.innerHTML = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>No encontrado</h1><p class="sub">' + esc(msg) + '</p>' +
-      '<div class="box nf"><p>Puedes buscar el fondo con el buscador (atajo /) o ir a una de estas secciones:</p><p class="nfl"><a href="#/rv">Renta variable</a><a href="#/rf">Renta fija</a><a href="#/etf">ETF</a><a href="#/nota">Macro</a></p></div>' + footer("rv");
+      '<div class="box nf"><p>Puedes buscar el fondo con el buscador (atajo /) o ir a una de estas secciones:</p><p class="nfl"><a href="#/rv">Renta variable</a><a href="#/rf">Renta fija</a><a href="#/etf">ETF</a><a href="#/nota">Nota diaria</a></p></div>' + footer("rv");
   }
 
   // ---------- utilidades comunes de comparador y carteras ----------
@@ -1135,17 +1135,6 @@
       g.fillStyle = MC.ink; g.font = "bold 26px Arial, sans-serif"; g.fillText(r.t, bx + bw + 24, cy + 9);
     });
     return y + 52 + rows.length * 52 + 18;
-  }
-  function mcMacro() {
-    var M = mxData(), H = 1210, cg = mcCanvas(H), c = cg[0], g = cg[1];
-    mcTitle(g, "Entorno macroeconómico", "Inflación, tipos y bonos · datos a " + dlong(M.fecha));
-    var y = 196;
-    y = mcBlock(g, y, "Inflación (variación anual)", mxRows(["ipc_es", "ipc_ez", "ipc_us", "pce_us"], MC.br), 0, true);
-    y = mcBlock(g, y + 10, "Tipos de interés", mxRows(["bce", "fed", "estr", "eur12"], MC.bl), 0, true);
-    y = mcBlock(g, y + 10, "Bonos a 10 años", mxRows(["es10", "bund", "ust10"], MC.br), 0, true);
-    g.fillStyle = MC.mut; g.font = "19px Arial, sans-serif"; g.textAlign = "left"; g.fillText("La marca negra indica el dato anterior.", 50, y + 14);
-    mcFoot(g, H, "Fuentes: " + (M.fuentes || "").slice(0, 70) + ".");
-    return c.toDataURL("image/png");
   }
   function mailHtml(text, url) {
     var ff = "font-family:Arial,Helvetica,sans-serif;color:#111114;", h = '<div style="max-width:640px;' + ff + '"><div style="height:6px;background:#2f5bea;border-radius:3px;margin:0 0 18px"></div>', blocks = text.split(/\n\s*\n/), shown = false;
@@ -4142,74 +4131,6 @@
     Array.prototype.forEach.call(document.querySelectorAll(".es2p"), function (b) { b.addEventListener("click", function () { ESS2.p = b.getAttribute("data-p"); viewEstado(); }); });
   }
 
-  /* ---- Macro ---- */
-  var MX = { br: "#851a2e", bl: "#111114", ink: "#111114", mut: "#111114", trk: "rgba(10,10,10,.14)", up: "#0f7b43", dn: "#111114" };
-  var MXG = [["inf", "Inflación"], ["tip", "Tipos de interés"], ["bon", "Bonos"], ["act", "Actividad"]];
-  function mxData() { return window.MACRO || { vars: [], lecturas: {}, expect: [] }; }
-  function mxV(id) { var a = mxData().vars || []; for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
-  function mxNum(x, v) { if (x.vt && v === x.v) return x.vt; var d = x.dec == null ? 1 : x.dec; return nf(v, d) + (x.u === "%" ? "%" : x.u === "pb" ? " pb" : ""); }
-  function mxDelta(x) {
-    if (!isNum(x.p)) return null;
-    var dl = x.v - x.p, d = x.dec == null ? 1 : x.dec;
-    if (Math.abs(dl) < Math.pow(10, -d) / 2) return { s: 0, t: "sin cambios" };
-    return { s: dl > 0 ? 1 : -1, t: (dl > 0 ? "+" : "−") + nf(Math.abs(dl), d) + (x.u === "%" ? " pp" : x.u === "pb" ? " pb" : "") };
-  }
-  function mxArrow(dl) { return !dl ? "" : dl.s > 0 ? "▲" : dl.s < 0 ? "▼" : "="; }
-  function mxBars(rows, o) {
-    o = o || {};
-    var W = 680, bx = 230, bw = 320, rh = 46, H = rows.length * rh + 6, mx = o.max || 0, any = false;
-    rows.forEach(function (r) { mx = Math.max(mx, r.v, isNum(r.p) ? r.p : 0); if (isNum(r.p)) any = true; });
-    mx = (o.max || mx * 1.12) || 1;
-    var s = '<svg class="mxsvg" viewBox="0 0 ' + W + " " + (H + (any ? 22 : 0)) + '" role="img" aria-label="' + esc(o.label || "Gráfico") + '" font-family="Arial, Helvetica, sans-serif">';
-    rows.forEach(function (r, i) {
-      var cy = i * rh + 26, w = Math.max(5, r.v / mx * bw);
-      s += '<text x="0" y="' + (cy + 5) + '" font-size="15" fill="' + MX.ink + '">' + esc(r.n) + "</text>" +
-        '<rect x="' + bx + '" y="' + (cy - 9) + '" width="' + bw + '" height="18" rx="9" fill="' + MX.trk + '"/>' +
-        '<rect x="' + bx + '" y="' + (cy - 9) + '" width="' + w + '" height="18" rx="9" fill="' + (r.c || MX.br) + '"/>';
-      if (isNum(r.p)) { var px = bx + Math.min(r.p, mx) / mx * bw; s += '<line x1="' + px + '" y1="' + (cy - 14) + '" x2="' + px + '" y2="' + (cy + 14) + '" stroke="' + MX.ink + '" stroke-width="2.5" stroke-linecap="round"/>'; }
-      s += '<text x="' + (bx + bw + 16) + '" y="' + (cy + 6) + '" font-size="17" font-weight="700" fill="' + MX.ink + '">' + esc(r.t) + "</text>";
-    });
-    if (any) s += '<line x1="' + bx + '" y1="' + (H + 8) + '" x2="' + bx + '" y2="' + (H + 20) + '" stroke="' + MX.ink + '" stroke-width="2.5" stroke-linecap="round"/><text x="' + (bx + 12) + '" y="' + (H + 19) + '" font-size="12.5" fill="' + MX.mut + '">Marca negra: dato anterior</text>';
-    return s + "</svg>";
-  }
-  function mxRows(ids, color) {
-    return ids.map(function (id) { var x = mxV(id); return x ? { n: x.short || x.n, v: x.v, p: x.p, t: mxNum(x, x.v), c: color } : null; }).filter(Boolean);
-  }
-  function mxSpark(x) {
-    var s = x.ser || []; if (s.length < 3) return "";
-    var mn = Infinity, mxx = -Infinity, w = 92, h = 26;
-    s.forEach(function (p) { mn = Math.min(mn, p[1]); mxx = Math.max(mxx, p[1]); });
-    var pts = s.map(function (p, i) { return (3 + i / (s.length - 1) * (w - 6)).toFixed(1) + "," + (h - 4 - (mxx === mn ? 0.5 : (p[1] - mn) / (mxx - mn)) * (h - 8)).toFixed(1); });
-    var last = pts[pts.length - 1].split(",");
-    return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + " " + h + '"><polyline points="' + pts.join(" ") + '" fill="none" stroke="' + MX.br + '" stroke-width="2" stroke-linejoin="round"/><circle cx="' + last[0] + '" cy="' + last[1] + '" r="3" fill="' + MX.br + '"/></svg>';
-  }
-  function mxTiles(ids) {
-    return '<div class="mxtiles">' + ids.map(function (id) {
-      var x = mxV(id); if (!x) return "";
-      var dl = mxDelta(x);
-      return '<div class="mxtile"><span>' + esc(x.short || x.n) + "</span><b>" + esc(mxNum(x, x.v)) + "</b><em>" + (dl ? '<i class="mxd s' + dl.s + '">' + mxArrow(dl) + " " + esc(dl.t) + "</i>" : "") + " " + esc(x.d) + "</em></div>";
-    }).join("") + "</div>";
-  }
-  function mxExpect() {
-    var e = mxData().expect || []; if (!e.length) return "";
-    return '<h4 class="mxh">Probabilidad que descuenta el mercado</h4>' + mxBars(e.map(function (z) { return { n: z.n, v: z.v, t: z.v + "%", c: MX.bl }; }), { max: 100, label: "Probabilidad de subida de tipos" });
-  }
-  function mxChartFor(g) {
-    if (g === "inf") return mxBars(mxRows(["ipc_es", "ipc_ez", "ipc_us", "pce_us"], MX.br), { label: "Inflación por zona" });
-    if (g === "tip") return mxBars(mxRows(["bce", "fed", "estr", "eur12"], MX.bl), { label: "Tipos de interés" }) + mxExpect();
-    if (g === "bon") return mxBars(mxRows(["es10", "bund", "ust10"], MX.br), { label: "Rentabilidad de los bonos a 10 años" }) + mxTiles(["pr_es", "pend"]);
-    return mxTiles(["pmi_ez", "paro_us"]);
-  }
-  function mxTable() {
-    var vs = mxData().vars || [], sp = vs.some(function (x) { return (x.ser || []).length >= 3; });
-    return '<div class="table-wrap"><table class="mxtbl"><thead><tr><th>Variable</th><th>Dato</th><th>Periodo</th><th>Anterior</th><th>Cambio</th>' + (sp ? "<th>Evolución</th>" : "") + "</tr></thead><tbody>" +
-      MXG.map(function (g) {
-        return '<tr class="mxgr"><td colspan="' + (sp ? 6 : 5) + '"><span>' + g[1] + "</span></td></tr>" + vs.filter(function (x) { return x.g === g[0]; }).map(function (x) {
-          var dl = mxDelta(x);
-          return "<tr><td>" + esc(x.n) + "</td><td><b>" + esc(mxNum(x, x.v)) + "</b></td><td>" + esc(x.d) + "</td><td>" + (isNum(x.p) ? esc(mxNum(x, x.p)) + ' <small>' + esc(x.pd || "") + "</small>" : "–") + "</td><td>" + (dl ? '<span class="mxd s' + dl.s + '">' + mxArrow(dl) + " " + esc(dl.t) + "</span>" : "–") + "</td>" + (sp ? "<td>" + mxSpark(x) + "</td>" : "") + "</tr>";
-        }).join("");
-      }).join("") + "</tbody></table></div>";
-  }
   function viewTecnico() {
     setTitle("Técnico MES");
     var T = window.TECNICO || {};
@@ -4218,70 +4139,6 @@
       ((T.imagenes || []).length ? T.imagenes.map(function (x) { return '<details class="block gdet tecdet" open><summary>' + esc(x.titulo || "") + '</summary><a class="tecimg" href="' + esc(x.src) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img src="' + esc(x.src) + '" alt="Gráfico: ' + esc(x.titulo || "análisis técnico") + '" loading="lazy"></a></details>'; }).join("") : '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay análisis técnico publicado.</div>') +
       '<p class="note">Lectura de datos, no constituye asesoramiento personalizado.</p>' + footer("rv");
   }
-  function macroBlock() {
-    var M = mxData(), h = '<div id="macro"></div>';
-    if (!(M.vars || []).length) return h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay datos macro publicados.</div>';
-    function dl(x) { var d = mxDelta(x); return d ? '<i class="mxd s' + d.s + '">' + mxArrow(d) + " " + esc(d.t) + "</i>" : ""; }
-    function spark(x) {
-      var q = (x.ser || []).map(function (p) { return p[1]; }).filter(isNum); if (q.length < 2) return "";
-      var mn = Math.min.apply(null, q), mx = Math.max.apply(null, q), r = (mx - mn) || 1, W = 60, H = 20, pts = q.map(function (v, i) { return (2 + i * (W - 4) / (q.length - 1)).toFixed(1) + "," + (H - 3 - (v - mn) / r * (H - 6)).toFixed(1); });
-      return '<svg class="mxsp" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" aria-hidden="true"><polyline points="' + pts.join(" ") + '" fill="none" stroke="#851a2e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + pts[pts.length - 1].split(",")[0] + '" cy="' + pts[pts.length - 1].split(",")[1] + '" r="2.2" fill="#851a2e"/></svg>';
-    }
-    function line(id) {
-      var x = mxV(id); if (!x) return "";
-      return '<li><span>' + esc(x.short || x.n.replace(/ \(.*$/, "")) + (isNum(x.p) ? "<small>Antes: " + esc(mxNum(x, x.p)) + "</small>" : "") + "</span><b>" + esc(mxNum(x, x.v)) + "</b>" + dl(x) + spark(x) + "</li>";
-    }
-    var AFECTA = { inf: "Si la inflación baja despacio, los bancos centrales tienen poco margen para bajar tipos. Ayuda a los activos reales y a los bonos ligados a la inflación, y penaliza a los bonos largos de tipo fijo y a las acciones más caras.",
-      tip: "Tipos altos encarecen el crédito y frenan el crecimiento, pero mejoran lo que pagan depósitos y bonos a corto plazo. Los fondos de renta fija con más duración son los más sensibles a nuevas subidas.",
-      bon: "Cuando sube la rentabilidad de un bono, su precio baja, y lo nota más quien tiene vencimientos largos. Una prima de riesgo de España estable indica que no hay tensión en la deuda del país.",
-      act: "Una actividad que aguanta sostiene los beneficios de las empresas y ayuda a la renta variable y a los bonos de empresas. Si el empleo se debilita, el mercado empieza a descontar bajadas de tipos." };
-    var KEY = [["inf", "Inflación", "ipc_ez", "IPC zona euro", ["ipc_es", "ipc_us", "pce_us"]], ["tip", "Tipos de interés", "bce", "Tipo del BCE", ["fed", "eur12", "estr"]],
-      ["bon", "Bonos a 10 años", "bund", "Bono alemán", ["es10", "ust10", "pend", "pr_es"]], ["act", "Actividad", "pmi_ez", "PMI zona euro", ["paro_us"]]];
-    h += '<div class="row tools2" id="mxtools"></div><div class="mk">' + KEY.map(function (k) {
-      var x = mxV(k[2]); if (!x) return "";
-      var af = "";
-      return '<section class="mkc"><h3>' + k[1] + '</h3><div class="mkh"><small>' + k[3] + "</small><b>" + esc(mxNum(x, x.v)) + "</b>" + dl(x) + (spark(x) ? '<span class="mkdsp">' + spark(x) + "</span>" : "") + '<small class="mkd">' + esc(x.d) + (isNum(x.p) ? " · antes " + esc(mxNum(x, x.p)) : "") + "</small></div>" +
-        '<ul>' + k[4].map(line).join("") + "</ul>" +
-        '<div class="mkq"><h4>Qué dicen los datos</h4><p>' + esc(((M.lecturas || {})[k[0]] || "") + (af ? " " + af : "")) + "</p></div></section>";
-    }).join("") + "</div>";
-    var ag = M.agenda || [], ex = M.expect || [];
-    if (ag.length || ex.length) {
-      h += '<h3 class="es-cat">Lo que viene y lo que se espera</h3><div class="mka">' + ag.map(function (a) {
-        var mm = { ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5, jul: 6, ago: 7, sep: 8, oct: 9, nov: 10, dic: 11 }, pm = /^(\d{1,2})\s+(\w{3})/.exec(String(a.f || "").toLowerCase()), now = new Date(), past = false;
-        if (pm && mm[pm[2]] !== undefined) { var dd = new Date(now.getFullYear(), mm[pm[2]], +pm[1]); past = dd < new Date(now.getFullYear(), now.getMonth(), now.getDate()); }
-        return '<div class="mkv' + (past ? " mkpast" : "") + '"><b>' + esc(a.f) + "</b><span><strong>" + esc(a.t) + '</strong><small><em>' + (past ? "Ya publicado. Se esperaba: " : "Se espera: ") + "</em>" + esc(String(a.s || "").replace(/^Se espera\s+/i, "")) + "</small></span></div>";
-      }).join("") + "</div>" + (ex.length ? '<div class="mkp"><h4>Probabilidad de subida de tipos que descuenta el mercado</h4>' + ex.map(function (z) {
-        return '<div class="mkb"><span>' + esc(z.n) + '</span><i><u style="width:' + z.v + '%"></u></i><b>' + z.v + "%</b></div>";
-      }).join("") + "</div>" : "");
-    }
-    return h + '<details class="how mkall"><summary>Ver todas las variables</summary>' + mxTable() +
-      '<p class="note">Fuentes: ' + esc(M.fuentes || "") + ". Información orientativa, no constituye asesoramiento personalizado.</p></details>";
-  }
-  function macroBind() {
-    var t = document.getElementById("mxtools"); if (!t) return;
-    t.appendChild(deckBtn(function () { deckMacro(); }));
-    t.appendChild(mailBtn(function () { return macroMail(); }));
-  }
-  function deckMacro() {
-    var M = mxData(), S = [], n = 2, g = {}, e = mxV("ipc_ez"), b = mxV("bce"), u = mxV("bund");
-    MXG.forEach(function (x) { g[x[0]] = x[1]; });
-    S.push(dkCover("Entorno macroeconómico", "Macro: así está el entorno", "Datos a " + (M.fecha || "") + " · " + dkDate(), [["IPC zona euro", e ? mxNum(e, e.v) : "n.d."], ["Tipo BCE", b ? mxNum(b, b.v) : "n.d."], ["Bund 10 años", u ? mxNum(u, u.v) : "n.d."]]));
-    function rd(k) { return '<div class="dk-read"><h4>Lectura</h4><p>' + esc((M.lecturas || {})[k] || "") + "</p></div>"; }
-    S.push(dkSlide("Inflación", "Variación anual de los precios", '<div class="dk-two"><div class="dk-l">' + mxChartFor("inf") + '</div><div class="dk-r">' + rd("inf") + "</div></div>", n++));
-    S.push(dkSlide("Tipos de interés", "Política monetaria y mercado monetario", '<div class="dk-two"><div class="dk-l">' + mxChartFor("tip") + '</div><div class="dk-r">' + rd("tip") + "</div></div>", n++));
-    S.push(dkSlide("Bonos y actividad", "Rentabilidad de la deuda a 10 años y señales de actividad", '<div class="dk-two"><div class="dk-l">' + mxChartFor("bon") + '</div><div class="dk-r">' + rd("bon") + mxChartFor("act") + rd("act") + "</div></div>", n++));
-    S.push(dkSlide("Resumen de variables", "Dato más reciente frente al anterior", mxTable().replace('class="table-wrap"', 'class="dk-mxw"'), n++));
-    dkPrint(S.join(""), "Fuentes: " + (M.fuentes || ""));
-  }
-  function macroMail() {
-    var M = mxData(), L = ["Hola,", "", pick(["Te comparto una foto del entorno macroeconómico con los últimos datos disponibles.", "Te hago llegar un resumen del entorno macro con los datos más recientes.", "Te envío una visión rápida de cómo está el entorno macroeconómico."]) + " Datos a " + dlong(M.fecha) + ".", ""];
-    MXG.forEach(function (g) { L.push(g[1], (M.lecturas || {})[g[0]] || "", ""); });
-    var k = [];
-    ["ipc_ez", "ipc_es", "ipc_us", "bce", "fed", "bund", "ust10", "pr_es"].forEach(function (id) { var x = mxV(id); if (x) k.push("• " + (x.short || x.n) + ": " + mxNum(x, x.v) + " (" + x.d + ")"); });
-    L.push("Datos clave", k.join("\n"), "", "Si te parece, lo comentamos y vemos cómo afecta a tu cartera según tu perfil y tu horizonte de inversión. Quedo a tu disposición.");
-    return { subject: "Entorno macroeconómico: resumen a " + dlong(M.fecha), body: mailClean(L.join("\n")) + MAIL_PIE_MACRO, chart: function () { return mcMacro(); } };
-  }
-  var MAIL_PIE_MACRO = "\n\nComo siempre, te recuerdo que esta información es orientativa y no constituye asesoramiento personalizado ni una recomendación de inversión. Las rentabilidades pasadas no garantizan resultados futuros.";
   var SECI = {
     XLB: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',
     XLRE: '<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M2 21h20M8 8h2M8 12h2M8 16h2M17 14h1M17 18h1"/>',
@@ -4331,10 +4188,10 @@
     box.querySelector('.nss[data-k="2"]').setAttribute("aria-sort", "descending");
   }
   function viewNota() {
-    setTitle("Macro");
+    setTitle("Nota diaria");
     var N = window.NOTA || {}, a = N.actual;
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Macro</h1>' + macroBlock() + '<h2 class="sec">Nota diaria</h2>';
-    if (!a) { app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay nota publicada. Aparecerá tras la próxima ejecución diaria.</div>' + footer("rv"); macroBind(); return; }
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Nota diaria</h1>';
+    if (!a) { app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay nota publicada. Aparecerá tras la próxima ejecución diaria.</div>' + footer("rv"); return; }
     /* franja de variables clave retirada a petición */
     var lbl = [[/\s(?=Importa porque)/, "Por qué importa"], [/\s(?=(?:Para la conversación|Como argumento|La implicación práctica|Para clientes|Con clientes))/, "Con clientes"]];
     function parts(r) {
@@ -4357,7 +4214,6 @@
       }).join("");
     }
     app.innerHTML = h + footer("rv");
-    macroBind();
     (function () {
       var bt = document.getElementById("ntall"), ds = [].slice.call(app.querySelectorAll(".ntema details"));
       if (!bt) return;
@@ -4366,7 +4222,6 @@
       ds.forEach(function (d) { d.addEventListener("toggle", upd); });
       bt.addEventListener("click", function () { var all = ds.every(function (d) { return d.open; }); ds.forEach(function (d) { d.open = !all; }); upd(); });
     })();
-    if (/macro/.test(location.hash) || window.__goMacro) { window.__goMacro = false; var mm = document.getElementById("macro"); if (mm) mm.scrollIntoView(); }
   }
 
   // ---------- Volatilidad (SPX, semanal) ----------
@@ -4532,7 +4387,6 @@
       { n: "Fondos de renta variable y renta fija", d: anyDate(META.rv || META.rf), f: "Cada día laborable", o: "Automática, desde las hojas de datos", lag: 1, h: "#/rv" },
       { n: "ETF", d: anyDate(etfMeta.etf), f: "Cada día laborable", o: "Automática, desde la hoja de ETF", lag: 1, h: "#/etf" },
       { n: "Nota diaria", d: anyDate(N.actual && N.actual.fecha), f: "Cada día laborable", o: "Automática, antes de la apertura", lag: 1, h: "#/nota" },
-      { n: "Macro", d: anyDate(window.MACRO && window.MACRO.fecha), f: "Cada día laborable, con la nota", o: "Automática, con la nota diaria", lag: 1, h: "#/macro" },
       { n: "Volatilidad", d: anyDate(window.VOLAT && window.VOLAT.fecha), f: "Cada semana, los sábados", o: "Automática, con datos de IBKR", days: 9, h: "#/volatilidad" },
       { n: "Análisis semanal", d: anyDate(wkSnap().d), f: "Cada semana", o: "Automática, cuando todos los fondos tienen el VL del viernes", days: 12, h: "#/estado" },
       { n: "Bonos (amplitud)", d: anyDate((window.BONOS_DATA || {}).actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
@@ -5210,7 +5064,7 @@
     if (p[0] === "carteras-ia") { location.replace("#/"); return; }
     if (p[0] === "etf-momentum" || p[0] === "etf-base") { state.etf.sig = p[0] === "etf-base" ? "base" : "mom"; state.etf.sort = "sc"; state.etf.dir = -1; location.replace("#/etf"); return; }
     if (p[0] === "nota") return viewNota();
-    if (p[0] === "macro") { window.__goMacro = true; return viewNota(); }
+    if (p[0] === "macro") { location.replace("#/nota"); return; }
     if (p[0] === "tecnico") return viewTecnico();
     if (p[0] === "notas" && window.RALLIES_UI && window.RALLIES_UI.route(p, app, setTitle, footer)) return;
     if (p[0] === "media") { location.replace("#/"); return; }
