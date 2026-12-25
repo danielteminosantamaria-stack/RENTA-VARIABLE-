@@ -4183,3 +4183,35 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
 .amp-wrap { user-select: none; -webkit-user-select: none; }
 .amp-sel { position: absolute; top: 0; display: none; pointer-events: none; background: rgba(183, 121, 31, .16); border-left: 1px solid #b7791f; border-right: 1px solid #b7791f; z-index: 2; }
 @media (hover: none) { .amp-tb .amp-hint { display: none; } }
+
+/* Qué dicen 20 años de datos (dentro de Cómo interpretarlo) */
+.ind { margin: 12px 0 4px; padding: 14px 0 0; border-top: 1px solid rgba(10, 10, 10, .12); font-size: 14px; line-height: 1.5; color: #111114; }
+.ind-h { margin: 0 0 8px; font-size: 16px; line-height: 1.25; }
+.ind-h small { font-weight: 500; font-size: 12px; color: var(--muted); margin-left: 6px; }
+.ind h5 { margin: 16px 0 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ind ul { margin: 0; padding: 0 0 0 18px; }
+.ind li { margin: 0 0 6px; }
+.ind p { margin: 8px 0 0; }
+.ind-v, .ind-hoy { padding: 10px 12px; border-left: 3px solid rgba(10, 10, 10, .25); background: rgba(10, 10, 10, .035); border-radius: 0 10px 10px 0; font-size: 14px; }
+.ind-v .amp-st { min-width: 0; margin-right: 6px; font-size: 11px; padding: 2px 8px; }
+.ind-v.ok, .ind-hoy.ok { border-left-color: #1f7a4d; }
+.ind-v.av, .ind-hoy.av { border-left-color: #b7791f; }
+.ind-v.mal, .ind-hoy.mal { border-left-color: #b3283d; }
+.ind-av { font-size: 13px; color: var(--muted); }
+.ind-st { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; }
+.ind-st > div { border: 1px solid rgba(10, 10, 10, .12); border-radius: 12px; padding: 10px 12px; background: #fff; }
+.ind-st small { display: block; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.ind-st b { display: block; font-size: 24px; line-height: 1.15; margin: 2px 0 4px; }
+.ind-st span { display: block; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.ind .est-tw { margin-top: 6px; }
+.ind .rtable th[scope="row"] { font-weight: 600; }
+.ind-ref { font-size: 12px; color: var(--muted); line-height: 1.5; }
+@media (max-width: 640px) { .ind-st { grid-template-columns: minmax(0, 1fr); } .ind-st > div { display: grid; grid-template-columns: 74px minmax(0, 1fr); column-gap: 10px; align-items: center; } .ind-st small { grid-column: 1 / -1; } .ind-st b { font-size: 22px; margin: 0; } }
+/* tabla de entradas: siempre en filas apiladas, porque la tarjeta es estrecha incluso en escritorio */
+#app .ind .est-cd .rtable thead { display: none; }
+#app .ind .est-cd .rtable, #app .ind .est-cd .rtable tbody { display: block; width: 100%; min-width: 0; }
+#app .ind .est-cd .rtable tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; padding: 10px 0; border-bottom: 1px solid rgba(10, 10, 10, .12); }
+#app .ind .est-cd .rtable th[scope="row"] { grid-column: 1 / -1; display: block; text-align: left; padding: 0 0 2px !important; border: 0 !important; font-size: 14px; line-height: 1.35; }
+#app .ind .est-cd .rtable td { display: block; padding: 0 !important; border: 0 !important; text-align: left; font-size: 14px; }
+#app .ind .est-cd .rtable td::before { content: attr(data-l); display: block; font-size: 11px; color: var(--muted); margin-bottom: 1px; }
+#app .ind .est-cd .rtable td .amp-st { min-width: 0; font-size: 11px; padding: 2px 8px; display: inline-block; }
