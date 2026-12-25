@@ -2156,7 +2156,7 @@
       return mailOfChange() ? chMail(name, p) : pfMail(name, am && am.value ? +am.value : 0, p.lines);
     });
     function mailOfChange() { return tab === "cmb" && !!p.base && sumW(p) > 0 && pfChanged(pfDiff(p)).length > 0; }
-    document.getElementById("pfcli").addEventListener("click", function () { window.CLIENTE.open({ lines: p.lines, amount: p.amount }); });
+    document.getElementById("pfcli").addEventListener("click", function () { window.CLIENTE.go({ lines: p.lines, amount: p.amount }); });
     var slot = document.getElementById("pfpdfslot"); slot.replaceWith(pdfb); pdfb.parentNode.insertBefore(mailb, pdfb);
     function save() { savePf(); }
     var tab = "car";
@@ -2940,7 +2940,7 @@
       var p = PS.filter(function (x) { return x.id === mdSel; })[0];
       document.getElementById("mdd").innerHTML = '<p class="md-dt"><b>' + esc(p.name) + "</b> · " + esc(p.m.t) + ". " + esc(p.m.o) + '</p><p class="md-cli"><button type="button" class="btn ghost" id="mdcli">Vista para el cliente</button></p>' + fundsTable(p) + analysisBlocks(p, true);
       Array.prototype.forEach.call(document.querySelectorAll("#mdd section.block"), function (s) { var t = s.querySelector("h3"); if (t && /métricas/i.test(t.textContent)) s.remove(); });
-      document.getElementById("mdcli").addEventListener("click", function () { window.CLIENTE.open({ lines: p.lines }); });
+      document.getElementById("mdcli").addEventListener("click", function () { window.CLIENTE.go({ lines: p.lines }); });
       app.querySelectorAll("[data-mdp]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-mdp") === mdSel)); });
     }
     var fb = document.getElementById("mdfold");
@@ -2979,7 +2979,7 @@
       '<button type="button" class="btn ghost" id="bmail">Correo</button><button type="button" class="btn ghost" id="bpdf">Descargar PDF</button></div></section><div class="wzf"><button type="button" class="btn ghost" id="wzb">Atrás</button><button type="button" class="btn" id="wzs">Siguiente</button></div>';
     app.innerHTML = '<div class="bpage">' + h + "</div>" + footer("rv") + '<div class="bleft-sp"></div><div id="bleft" role="status" aria-live="polite"></div>';
 
-    document.getElementById("bcli").addEventListener("click", function () { window.CLIENTE.open({ lines: bldLines(), amount: bld.amount }); });
+    document.getElementById("bcli").addEventListener("click", function () { window.CLIENTE.go({ lines: bldLines(), amount: bld.amount }); });
     function total() { return BUCKETS.reduce(function (a, b) { return a + (bld.w[b.k] || 0); }, 0); }
     // aviso fijo con el peso que falta (o sobra) para llegar al 100%
     function drawLeft() {
@@ -4801,7 +4801,7 @@
     if (p[0] === "cartera" && p[1]) return viewPortfolio(decodeURIComponent(p[1]));
     return viewNotFound();
   }
-  window.CFUI = { byId: byId, wAvg: wAvg, mixAll: mixAll, bucketOf: bucketOf, nf: nf, esc: esc, isNum: isNum, annOf: annOf, years: YEARS, setTitle: setTitle, pfVol: pfVol, pfReal: pfReal, rieMin: RIE_MIN, dateOf: function () { return META.annDate; }, notFound: viewNotFound, vl: vlTag, logo: logoOrInit, stockLogo: stockLogo, rcell: rcell, ret: ret, pct: pct, dec: dec, footer: footer };
+  window.CFUI = { summary: summary, impOf: impOf, stars: stars, byId: byId, wAvg: wAvg, mixAll: mixAll, bucketOf: bucketOf, nf: nf, esc: esc, isNum: isNum, annOf: annOf, years: YEARS, setTitle: setTitle, pfVol: pfVol, pfReal: pfReal, rieMin: RIE_MIN, dateOf: function () { return META.annDate; }, notFound: viewNotFound, vl: vlTag, logo: logoOrInit, stockLogo: stockLogo, rcell: rcell, ret: ret, pct: pct, dec: dec, footer: footer };
   // al volver atrás se recupera la posición de la página y de las tablas
   var POS = {}, cur = null, curHash = "";
   function boxes() { return app.querySelectorAll(".table-wrap, .cmpx"); }

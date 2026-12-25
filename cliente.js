@@ -49,6 +49,15 @@
     });
   }
 
+  // abre la vista directamente, sin ventana previa
+  function go(o) {
+    var L = (o.lines || []).filter(function (l) { return l.w > 0; });
+    if (!L.length) return;
+    var r = { t: "Tu cartera", l: L.map(function (l) { return [l.id, Math.round(l.w * 100) / 100]; }) };
+    if (o.amount > 0) r.a = o.amount;
+    window.open(link(r), "_blank", "noopener");
+  }
+
   // ---------- la página ----------
   function view(app, code) {
     var C = U(), o = dec(code), nf = C.nf, esc = C.esc, isNum = C.isNum;
@@ -76,7 +85,11 @@
     if (pos) h += '<div class="cl-d"><div class="cl-r" role="img" aria-label="Reparto de la cartera" style="background:conic-gradient(' + grad + ')"><i></i></div><ul>' + mix.map(function (v, i) { return v >= 0.5 ? '<li><i style="background:' + COL[i] + '"></i>' + LB[i] + "<span>" + nf(v, 0) + "%</span></li>" : ""; }).join("") + "</ul></div>";
     h += '<div class="cl-f">' + L.map(function (l) {
       var x = f(l), k = C.bucketOf(x), rol = k === "sec" ? String(x.c).replace(/^RV Sector /, "Sector: ").replace(/^Acciones Sector /, "Sector: ").replace(/^Acciones Temáticas: /, "Temática: ") : ROL[k];
-      return '<div class="cl-fx"><span class="cl-g">' + C.logo(x.g) + '</span><div><h3>' + esc(x.n) + "</h3><small>" + esc(rol) + " · " + esc(x.id) + '</small></div><b>' + nf(l.w, l.w % 1 ? 1 : 0) + "%</b></div>";
+      var iv = own ? C.impOf({ amount: base }, l) : null, st = x.stars ? '<span class="cl-st" role="img" aria-label="' + x.stars + ' de 5 estrellas Morningstar">' + C.stars(x.stars) + "</span>" : "";
+      function m(t, v) { return v ? "<div><small>" + t + "</small><span>" + v + "</span></div>" : ""; }
+      var vo = x.vol && isNum(x.vol[1]) ? C.pct(x.vol[1], false, 1) : "", sh = x.sharpe && isNum(x.sharpe[1]) ? C.dec(x.sharpe[1]) : "";
+      return '<div class="cl-fx"><span class="cl-g">' + C.logo(x.g) + '</span><div><h3>' + esc(x.n) + "</h3><small>" + esc(rol) + " · " + esc(x.id) + "</small>" + st + '</div><b>' + nf(l.w, l.w % 1 ? 1 : 0) + "%" + (iv ? "<em>" + eur(iv) + "</em>" : "") + '</b><div class="cl-fm">' +
+        m("1 mes", isNum(x.ret.m1) ? C.ret(x.ret.m1) : "") + m("3 meses", isNum(x.ret.m3) ? C.ret(x.ret.m3) : "") + m("Este año", isNum(x.ret.ytd) ? C.ret(x.ret.ytd) : "") + m("3 años, al año", isNum(x.ret.y3) ? C.ret(x.ret.y3, 1) : "") + m("Volatilidad 3 años", vo) + m("Sharpe 3 años", sh) + "</div></div>";
     }).join("") + "</div>" + (lost ? '<p class="cl-n">' + (lost === 1 ? "Un fondo de esta cartera ya no está" : lost + " fondos de esta cartera ya no están") + " en seguimiento y no se incluye en los cálculos.</p>" : "") + "</section>";
 
     // 2. Cómo ha ido: siempre con los fondos y pesos de hoy
@@ -93,6 +106,9 @@
     var part = R.concat(ys.map(function (y) { return [0, 0, y.c]; })).some(function (x) { return x[2] < 0.999; });
     h += '<p class="cl-n">Es lo que habrían hecho estos fondos con los pesos de hoy. No es la rentabilidad de tu cuenta. ' + (part ? "Algún fondo no tiene historia en todos los plazos y ahí se calcula con el resto. " : "") + "* Año en curso, hasta el " + esc(C.dateOf()) + ".</p></section>";
 
+    // 2b. Todo el análisis de la web normal, bloque a bloque
+    h += '<section class="cl-s cl-a"><h2>La cartera en detalle</h2>' + C.summary(p, true) + "</section>";
+
     // 3. Qué puede pasar
     // el peor año se busca también donde solo existía parte de los fondos: si no, las carteras con fondos jóvenes parecerían no tener años malos
     var full = C.years.filter(function (y) { return y !== Y0; }).map(function (y) { var a = C.wAvg(p, function (g) { return C.annOf(g, y); }); return a.v !== null && a.cov >= 0.15 ? { y: y, v: a.v, c: a.cov } : null; }).filter(Boolean);
@@ -106,10 +122,10 @@
     h += '<footer class="cl-e">Datos de los fondos a ' + esc(C.dateOf()) + ". Documento informativo: no es una oferta ni una recomendación personalizada. Rentabilidades pasadas no garantizan resultados futuros y puedes perder parte del dinero invertido. Consulta el folleto de cada fondo antes de invertir.</footer></div>";
     app.innerHTML = h;
     // cada bloque aparece poco a poco al llegar a él
-    var bl = app.querySelectorAll(".cl-h, .cl-s, .cl-e");
+    var bl = app.querySelectorAll(".cl-h, .cl-s, .cl-e, .cl-a .block, .cl-a .kpis, .cl-a .apw");
     if (!("IntersectionObserver" in window)) return;
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: 0.08 });
     bl.forEach(function (n, i) { n.classList.add("rv"); if (i === 0) n.classList.add("in"); else io.observe(n); });
   }
-  window.CLIENTE = { open: open, view: view, mode: mode, enlace: link };
+  window.CLIENTE = { go: go, open: open, view: view, mode: mode, enlace: link };
 })();
