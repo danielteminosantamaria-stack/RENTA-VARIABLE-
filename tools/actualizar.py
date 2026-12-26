@@ -72,9 +72,43 @@ def num(s):
     return float(m.group()) if m else None
 
 
+def _pascua(y):
+    a, b, c = y % 19, y // 100, y % 100
+    d, e, f = b // 4, b % 4, (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    return date(y, (h + l - 7 * m + 114) // 31, ((h + l - 7 * m + 114) % 31) + 1)
+
+
+def _enesimo(y, mes, dia_sem, n):
+    """n-ésimo día de la semana (lunes=0) del mes; n=-1 es el último."""
+    if n > 0:
+        d = date(y, mes, 1)
+        return d + timedelta(days=(dia_sem - d.weekday()) % 7 + 7 * (n - 1))
+    d = (date(y + (mes == 12), mes % 12 + 1, 1)) - timedelta(days=1)
+    return d - timedelta(days=(d.weekday() - dia_sem) % 7)
+
+
+def festivos(y):
+    """Días sin valor liquidativo ni sesión: calendario TARGET y bolsa de EE. UU. (mismo criterio que la web)."""
+    p = _pascua(y)
+    fs = {date(y, 1, 1), p - timedelta(days=2), p + timedelta(days=1), date(y, 5, 1), date(y, 12, 26),
+          _enesimo(y, 1, 0, 3), _enesimo(y, 2, 0, 3), _enesimo(y, 5, 0, -1), _enesimo(y, 9, 0, 1), _enesimo(y, 11, 3, 4)}
+    for d in (date(y, 6, 19), date(y, 7, 4), date(y, 12, 25)):  # si cae en fin de semana, se pasa al viernes o al lunes
+        fs.add(d - timedelta(days=1) if d.weekday() == 5 else d + timedelta(days=1) if d.weekday() == 6 else d)
+    return fs
+
+
+def es_habil(d):
+    return d.weekday() < 5 and d not in festivos(d.year)
+
+
 def anterior_habil(d):
     d -= timedelta(days=1)
-    while d.weekday() > 4:
+    while not es_habil(d):
         d -= timedelta(days=1)
     return d
 

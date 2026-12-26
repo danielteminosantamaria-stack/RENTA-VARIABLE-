@@ -4398,11 +4398,32 @@
   function day0(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
   function fmtD(d) { return d ? ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear() : "–"; }
   // días laborables (lunes a viernes) transcurridos desde la fecha hasta hoy, sin contar la propia fecha
+  // Festivos en los que no hay valor liquidativo ni sesión: calendario TARGET (euro) y bolsa de EE. UU. Si el festivo cae en sábado se pasa al viernes y si cae en domingo, al lunes (como la bolsa de EE. UU.)
+  var FESTC = {};
+  function pascua(y) {
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    return new Date(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+  }
+  function nthDow(y, mo, wd, n) {
+    if (n > 0) { var d = new Date(y, mo, 1); d.setDate(1 + ((wd - d.getDay() + 7) % 7) + 7 * (n - 1)); return d; }
+    var u = new Date(y, mo + 1, 0); u.setDate(u.getDate() - ((u.getDay() - wd + 7) % 7)); return u;
+  }
+  function festivos(y) {
+    if (FESTC[y]) return FESTC[y];
+    var s = {}, P = pascua(y);
+    function key(d) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+    function add(d, obs) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); if (obs) { if (x.getDay() === 6) x.setDate(x.getDate() - 1); else if (!x.getDay()) x.setDate(x.getDate() + 1); } s[key(x)] = 1; }
+    add(new Date(y, 0, 1)); add(new Date(P.getFullYear(), P.getMonth(), P.getDate() - 2)); add(new Date(P.getFullYear(), P.getMonth(), P.getDate() + 1));
+    add(new Date(y, 4, 1)); add(new Date(y, 11, 25), true); add(new Date(y, 11, 26));
+    add(nthDow(y, 0, 1, 3)); add(nthDow(y, 1, 1, 3)); add(nthDow(y, 4, 1, -1)); add(new Date(y, 5, 19), true); add(new Date(y, 6, 4), true); add(nthDow(y, 8, 1, 1)); add(nthDow(y, 10, 4, 4));
+    return (FESTC[y] = s);
+  }
+  function esHabil(d) { var w = d.getDay(); return !!w && w !== 6 && !festivos(d.getFullYear())[d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()]; }
   function bizLag(d, ref) {
     if (!d) return null;
     var a = day0(d), b = day0(ref || new Date()), n = 0;
     if (a >= b) return 0;
-    for (var x = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1); x <= b; x.setDate(x.getDate() + 1)) { var w = x.getDay(); if (w && w !== 6) n++; }
+    for (var x = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1); x <= b; x.setDate(x.getDate() + 1)) { if (esHabil(x)) n++; }
     return n;
   }
   function calLag(d) { return d ? Math.round((day0(new Date()) - day0(d)) / 864e5) : null; }
@@ -4419,7 +4440,6 @@
       { n: "Bonos (amplitud)", d: anyDate((window.BONOS_DATA || {}).actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
       { n: "Sentimiento (amplitud)", d: anyDate(((window.SENT_DATA || {}).ratios || {}).actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
       { n: "Amplitud del NYSE y NASDAQ", d: anyDate(A.actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
-      { n: "Diferencial high yield (cinta de la nota)", d: anyDate(CI.hy_us && CI.hy_us.d), f: "Cada sesión", o: "Se actualiza aparte de la nota", lag: 2, h: "#/nota" },
       { n: "Técnico MES", d: anyDate(T.fecha), f: "Cada mes", o: "Imágenes subidas a mano", days: 35, h: "#/tecnico" }
     ].map(function (x) {
       var st = "ok", why = "";
@@ -4441,7 +4461,7 @@
         '<td class="num">' + (x.month && x.d ? esc(MESES[x.d.getMonth()] + " " + x.d.getFullYear()) : esc(fmtD(x.d))) + '</td><td><span class="dst ' + x.st + '">' + lab[x.st] + "</span>" + (x.why ? "<small>" + esc(x.why) + "</small>" : "") + "</td></tr>";
     }
     // VL esperado: el último día laborable anterior a hoy; se marca todo fondo o ETF cuyo VL va por detrás
-    var expD = day0(new Date()); do { expD.setDate(expD.getDate() - 1); } while (!expD.getDay() || expD.getDay() === 6);
+    var expD = day0(new Date()); do { expD.setDate(expD.getDate() - 1); } while (!esHabil(expD));
     var vlRows = FUNDS.map(function (f) { return { f: f, k: f.t === "rf" ? "RF" : "RV" }; }).concat(ETFF.map(function (f) { return { f: f, k: "ETF" }; }));
     vlRows.forEach(function (r) { var d = anyDate(r.f.nd); r.d = d; r.lag = d ? bizLag(d, expD) : 99; });
     var vlLate = vlRows.filter(function (r) { return r.lag > 0; }).sort(function (a, b) { return b.lag - a.lag || String(a.f.n).localeCompare(String(b.f.n)); });
