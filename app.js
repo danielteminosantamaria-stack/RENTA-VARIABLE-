@@ -212,7 +212,7 @@
     }).join("") + "</section>";
   }
   function quickHtml() {
-    var q = [["#/construir", "Construir cartera"], ["#/comparar", "Comparar fondos"], ["#/carteras", "Xray de cartera"], ["#/estado", "Análisis semanal"]];
+    var q = [["#/construir", "Construir cartera"], ["#/comparar", "Comparar fondos"], ["#/carteras", "Xray de cartera"], ["#/estado", "Análisis"]];
     return '<nav class="qa" aria-label="Accesos rápidos">' + q.map(function (x) { return '<a href="' + x[0] + '">' + x[1] + ' <i aria-hidden="true">→</i></a>'; }).join("") + "</nav>";
   }
   function viewHome() {
@@ -4110,9 +4110,9 @@
     }).join("") + (pend ? '<p class="note" style="margin:10px 0 0">' + pend + (pend === 1 ? " cartera no sale" : " carteras no salen") + " porque le" + (pend === 1 ? "" : "s") + " faltan datos de " + un + ".</p>" : "") + "</div>";
   }
   function viewEstado() {
-    setTitle("Análisis semanal");
+    setTitle("Análisis");
     var P = esPer(ESS2.p), shown = FUNDS.concat(ETFF).filter(function (f) { return ESS2.t === "all" || f.t === ESS2.t; }).map(esWk), NN = ESS2.t === "etf" ? "ETF" : ESS2.t === "all" ? "fondos y ETF" : "fondos";
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1 class="h1ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Análisis semanal</h1>';
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1 class="h1ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Análisis</h1>';
     h += '<div class="chips cats es2chips es2per" style="margin-top:14px">' + ESP.map(function (p) { return '<button type="button" class="chip es2p" aria-pressed="' + (p[0] === ESS2.p ? "true" : "false") + '" data-p="' + p[0] + '">' + p[1] + "</button>"; }).join("") + "</div>";
     var WS = weekSummary(P);
     if (WS) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:18px">' + WS.h + '</h2><p class=\"stxt clamp\">' + esc(WS.t) + '</p><button type="button" class="moretx">Ver más</button></div>';
@@ -4415,7 +4415,7 @@
       { n: "ETF", d: anyDate(etfMeta.etf), f: "Cada día laborable", o: "Automática, desde la hoja de ETF", lag: 1, h: "#/etf" },
       { n: "Sectores de EE. UU. (inicio)", d: anyDate(N.actual && N.actual.fecha), f: "Cada día laborable", o: "Automática, antes de la apertura", lag: 1, h: "#/" },
       { n: "Volatilidad", d: anyDate(window.VOLAT && window.VOLAT.fecha), f: "Cada semana, los sábados", o: "Automática, con datos de IBKR", days: 9, h: "#/volatilidad" },
-      { n: "Análisis semanal", d: anyDate(wkSnap().d), f: "Cada semana", o: "Automática, cuando todos los fondos tienen el VL del viernes", days: 12, h: "#/estado" },
+      { n: "Análisis", d: anyDate(wkSnap().d), f: "Cada semana", o: "Automática, cuando todos los fondos tienen el VL del viernes", days: 12, h: "#/estado" },
       { n: "Bonos (amplitud)", d: anyDate((window.BONOS_DATA || {}).actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
       { n: "Sentimiento (amplitud)", d: anyDate(((window.SENT_DATA || {}).ratios || {}).actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
       { n: "Amplitud del NYSE y NASDAQ", d: anyDate(A.actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
