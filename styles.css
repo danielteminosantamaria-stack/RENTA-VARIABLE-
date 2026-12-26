@@ -4371,9 +4371,9 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
 #app .bp1-t input.bpct { width: auto; }
 html body #app .bp1 .bp1-l small:not(#z):not(#z):not(#z) { color: #9a9aa3 !important; font-size: 12px !important; font-weight: 400 !important; }
 
-/* Construir: el gráfico anual ocupa todo el ancho cuando va solo */
-#app #br-ret .grid2 > .block:only-child { grid-column: 1 / -1; }
-#app #br-ret .grid2 > .block:only-child .xp-host { max-width: 760px; margin-inline: auto; }
+/* Construir: el gráfico anual, más pequeño y sin las barritas bajo cada peso */
+#app #br-ret .grid2 > .block:only-child { grid-column: 1 / -1; max-width: 460px; }
+html body #app .bpage table td.bfw i:not(#z) { display: none !important; }
 
 .ggrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px 18px; margin-top: 18px; }
 .gfig { margin: 0; min-width: 0; }
