@@ -4420,3 +4420,11 @@ html body #app .bpage table td.bfw i:not(#z) { display: none !important; }
 html body #app :is(#pfsum, #br-ret) .kpis:not(#z) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; width: 100%; }
 @media (max-width: 1000px) { html body #app :is(#pfsum, #br-ret) .kpis:not(#z) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 #app #pt-ret[hidden], #app #pt-car[hidden], #app #br-fon[hidden], #app #bsum[hidden] { display: none !important; }
+
+/* Stocks: navegación entre fichas */
+#app .snav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 14px; font-size: 13px; }
+#app .snav a { font-weight: 600; }
+#app .snav span { color: var(--muted); font-size: 12px; }
+#app details.gdet .fichaimg { aspect-ratio: auto; }
+/* Stocks: las tablas de resultados de la ficha caben en una columna en pantallas medianas */
+@media (max-width: 1000px) { #app .grid2:has(> .block > table.rtable) { grid-template-columns: minmax(0, 1fr); } }

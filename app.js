@@ -3799,7 +3799,22 @@
   // ---------- acciones (fichas de MarketSurge) ----------
   var ST = { q: "", sort: "n", dir: 1 };
   var STCOLS = [["comp", "Composite"], ["eps", "EPS"], ["rs", "RS"], ["smr", "SMR"], ["ad", "A/D"], ["peg", "PEG"]];
-  function stocks() { return window.STOCKS || []; }
+  // fichas completas (STOCKS) + las 100 mayores del S&P 500 con su gráfico semanal (STCHARTS); las que aún no tienen ficha salen solo con el gráfico
+  var STMERGED = null;
+  function stocks() {
+    if (STMERGED) return STMERGED;
+    var base = window.STOCKS || [], D = window.STCHARTS || { l: [] }, have = {}, out = [];
+    var idx = {}; D.l.forEach(function (c, i) { idx[c.t] = i; });
+    base.forEach(function (s) { have[s.t] = 1; if (idx[s.t] != null) { s.sem = D.l[idx[s.t]].i; s.rk = idx[s.t] + 1; } out.push(s); });
+    D.l.forEach(function (c, i) { if (!have[c.t]) out.push({ t: c.t, n: c.n, f: "", sem: c.i, rk: i + 1, soloGrafico: true }); });
+    STMERGED = out; return out;
+  }
+  function semBlock(s) {
+    if (!s.sem) return "";
+    var D = window.STCHARTS || {};
+    return '<details class="block gdet" open><summary>Gráfico semanal</summary><a href="' + esc(s.sem) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img class="fichaimg" src="' + esc(s.sem) + '" alt="Gráfico semanal de MarketSurge de ' + esc(s.n) + '" loading="lazy"></a>' +
+      (D.f ? '<p class="note" style="padding:0 16px 14px">Gráfico semanal de MarketSurge (IBD), capturado el ' + esc(D.f) + ".</p>" : "") + "</details>";
+  }
   function stockBy(t) { return stocks().filter(function (s) { return s.t === t; })[0] || null; }
   function rcell(k, v) {
     if (v == null || v === "") return '<span class="muted">–</span>';
@@ -3808,7 +3823,7 @@
     return '<span class="rt ' + (/^[AB]/.test(v) ? "r-hi" : /^C/.test(v) ? "r-mid" : "r-lo") + '">' + esc(v) + "</span>";
   }
   function stockLogo(s) {
-    var slug = (s.n || s.t).toLowerCase().replace(/&/g, "and").replace(/\b(inc|corp|corporation|ltd|limited|plc|co|company|holdings?|group|sa|nv|ag|class [a-z])\b\.?/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    var slug = (s.n || s.t).toLowerCase().replace(/&/g, "and").replace(/\b(inc|corp|corporation|ltd|limited|plc|co|company|holdings?|group|sa|nv|ag|class [a-z]|clase [a-z])\b\.?/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
     var src = s.logo || "https://s3-symbol-logo.tradingview.com/" + slug + "--big.svg", ini = esc((s.t || "?").slice(0, 2));
     var hue = 0; for (var i = 0; i < (s.t || "").length; i++) hue = (hue * 31 + s.t.charCodeAt(i)) % 360;
     return '<span class="slogo" style="--h:' + hue + '"><img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><em>' + ini + "</em></span>";
@@ -3816,7 +3831,7 @@
   function viewStocks() {
     setTitle("Stocks");
     var all = stocks();
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Stocks</h1><p class="note" style="margin-top:8px"><a href="#/graficos">Gráficos semanales de las 100 mayores compañías del S&amp;P 500</a></p>';
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Stocks</h1><p class="note" style="margin-top:8px">Gráficos semanales de MarketSurge de las 100 mayores compañías del S&amp;P 500.</p>';
     if (!all.length) {
       app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay fichas. Envíale a Claude las capturas o el Excel de MarketSurge y se añadirán aquí, con su bloque técnico, su bloque cliente y el PEG calculado.</div>' + footer("rv");
       return;
@@ -3837,7 +3852,7 @@
       var b = document.getElementById("stbody");
       b.innerHTML = list.length ? '<div class="table-wrap"><table><thead><tr>' + th("n", "Stock") + th("g", "Grupo industrial") + STCOLS.map(function (c) { return th(c[0], c[1]); }).join("") + th("f", "Ficha") + "</tr></thead><tbody>" +
         list.map(function (s) {
-          return '<tr data-t="' + esc(s.t) + '" tabindex="0"><td class="fund"><div class="fw">' + stockLogo(s) + '<span class="ftxt"><b>' + esc(s.t) + "</b><small>" + esc(s.n) + '</small></span></div></td><td class="muted">' + esc(s.g || "–") + "</td>" + STCOLS.map(function (c) { return "<td>" + rcell(c[0], s[c[0]]) + "</td>"; }).join("") + '<td class="muted">' + esc(s.f || "–") + "</td></tr>";
+          return '<tr data-t="' + esc(s.t) + '" tabindex="0"><td class="fund"><div class="fw">' + stockLogo(s) + '<span class="ftxt"><b>' + esc(s.t) + "</b><small>" + esc(s.n) + '</small></span></div></td><td class="muted">' + esc(s.g || "–") + "</td>" + STCOLS.map(function (c) { return "<td>" + rcell(c[0], s[c[0]]) + "</td>"; }).join("") + '<td class="muted">' + esc(s.f || (s.sem ? "Solo gráfico" : "–")) + "</td></tr>";
         }).join("") + "</tbody></table></div>" : '<div class="table-wrap"><div class="empty">Sin resultados</div></div>';
       b.querySelectorAll("[data-ss]").forEach(function (x) { x.addEventListener("click", function () { var k = x.getAttribute("data-ss"); if (ST.sort === k) ST.dir = -ST.dir; else { ST.sort = k; ST.dir = k === "n" || k === "g" ? 1 : -1; } draw(); }); });
       b.querySelectorAll("tbody tr").forEach(function (tr) { function go() { location.hash = "#/accion/" + encodeURIComponent(tr.getAttribute("data-t")); } tr.addEventListener("click", go); tr.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); }); });
@@ -3845,24 +3860,6 @@
     draw();
   }
 
-  // ---------- gráficos diarios de MarketSurge (top 100 del S&P 500) ----------
-  var GQ = "";
-  function viewGraficos() {
-    setTitle("Gráficos semanales");
-    var D = window.STCHARTS || { f: "", l: [] };
-    var h = '<div class="topbar"><a href="#/acciones">← Stocks</a></div><h1>Gráficos semanales</h1><p class="note" style="margin-top:8px">Las 100 mayores compañías del S&amp;P 500 por capitalización, en periodicidad semanal y con la ficha completa (ratings, resultados y tabla trimestral). Capturas de MarketSurge (IBD) del ' + esc(D.f) + ", con el cierre del 24/12/2026. Orden por capitalización.</p>" +
-      '<div class="filters"><div class="search tight" style="margin-top:0">' + icon() + '<input id="gq" type="search" autocomplete="off" placeholder="Buscar por ticker o nombre" value="' + esc(GQ) + '" aria-label="Buscar compañía"></div></div><div id="gbody"></div>';
-    app.innerHTML = h + footer("rv");
-    var q = document.getElementById("gq");
-    function draw() {
-      var list = D.l.filter(function (s) { return matches({ n: s.n + " " + s.t, id: s.t, g: "", c: "" }, GQ); });
-      document.getElementById("gbody").innerHTML = list.length ? '<div class="ggrid">' + list.map(function (s) {
-        return '<figure class="gfig"><figcaption>' + stockLogo(s) + '<span class="ftxt"><b>' + esc(s.t) + "</b><small>" + esc(s.n) + '</small></span></figcaption><a href="' + esc(s.i) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img class="fichaimg" src="' + esc(s.i) + '" alt="Gráfico semanal de ' + esc(s.n) + '" loading="lazy" width="1411" height="659"></a></figure>';
-      }).join("") + "</div>" : '<div class="table-wrap"><div class="empty">Sin resultados</div></div>';
-    }
-    q.addEventListener("input", function () { GQ = q.value; draw(); });
-    draw();
-  }
   function cotBlock(t) {
     var q = (window.COT || {})[t];
     if (!q || !q.h || q.h.length < 2) return "";
@@ -3887,7 +3884,7 @@
   // gráfico y ratios de MarketSurge
   function fichaDatos(s) {
     var h = "";
-    if (s.img) h += '<details class="block gdet" open><summary>Gráfico</summary><a href="' + esc(s.img) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img class="fichaimg" src="' + esc(s.img) + '" alt="Gráfico de MarketSurge de ' + esc(s.n) + '" loading="lazy"></a></details>';
+    if (s.img) h += '<details class="block gdet" open><summary>Captura de la ficha de MarketSurge</summary><a href="' + esc(s.img) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img class="fichaimg" src="' + esc(s.img) + '" alt="Gráfico de MarketSurge de ' + esc(s.n) + '" loading="lazy"></a></details>';
     if (s.ratios) h += '<div class="frat">' + s.ratios.map(function (g) { return '<section class="block"><h3>' + esc(g[0]) + "</h3><dl>" + g[1].map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl></section>"; }).join("") + "</div>";
     function tabla(t, p, L) { return '<section class="block"><h3>' + t + '</h3><table class="rtable"><thead><tr><th scope="col">' + p + '</th><th scope="col">BPA ($)</th><th scope="col">Var.</th><th scope="col">Ventas (miles de M $)</th><th scope="col">Var.</th></tr></thead><tbody>' + L.map(function (r) { return "<tr>" + r.map(function (c, i) { return "<td" + (i ? ' class="num"' : "") + ">" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></section>"; }
     if (s.anual && s.trim) h += '<div class="grid2">' + tabla("Resultados anuales", "Año", s.anual) + tabla("Resultados trimestrales", "Trimestre", s.trim) + "</div>";
@@ -3899,7 +3896,14 @@
     setTitle(s.n);
     var h = '<div class="topbar"><a href="#/acciones">← Stocks</a></div><div class="fhead"><h1>' + stockLogo(s) + esc(s.n) + '</h1><p class="muted">' + esc(s.t) + (s.g ? " · " + esc(s.g) : "") + (s.px != null ? " · Precio " + dec(s.px) : "") + (s.f ? " · Ficha del " + esc(s.f) : "") + "</p></div>" ;
     var nota = (window.RALLIES_UI && window.RALLIES_UI.nota) ? window.RALLIES_UI.nota(s.t) : "";
-    if (s.soloNota && nota) h += fichaDatos(s) + nota;
+    var all = stocks(), byRk = all.filter(function (x) { return x.rk; }).sort(function (a, b) { return a.rk - b.rk; }), k = byRk.indexOf(s);
+    if (k >= 0) {
+      var pv = byRk[(k + byRk.length - 1) % byRk.length], nx = byRk[(k + 1) % byRk.length];
+      h += '<nav class="snav" aria-label="Otras acciones"><a href="#/accion/' + encodeURIComponent(pv.t) + '">← ' + esc(pv.t) + "</a><span>" + (k + 1) + " de " + byRk.length + '</span><a href="#/accion/' + encodeURIComponent(nx.t) + '">' + esc(nx.t) + " →</a></nav>";
+    }
+    h += semBlock(s);
+    if (s.soloGrafico) h += '<div class="empty box" style="margin-top:18px;padding:26px 20px">Todavía no hay ficha de ' + esc(s.n) + ". Aquí irán sus ratings, fundamentales, resultados y la nota cuando se añadan.</div>";
+    else if (s.soloNota && nota) h += fichaDatos(s) + nota;
     else h +=
       '<div class="kpis kp6">' + STCOLS.map(function (c) { return kpi(c[1], rcell(c[0], s[c[0]])); }).join("") + "</div>" +
       '<div class="grid2" style="margin-top:22px"><section class="block"><h3>Bloque técnico</h3>' +
@@ -5070,7 +5074,7 @@
     if (p[0] === "informe" && window.CLIENTE) return window.CLIENTE.view(app, p[1]);
     if (p[0] === "carteras") return viewPortfolios();
     if (p[0] === "acciones") return viewStocks();
-    if (p[0] === "graficos") return viewGraficos();
+    if (p[0] === "graficos") { location.replace("#/acciones"); return; }
     if (p[0] === "agenda" || p[0] === "nota" || p[0] === "macro") { location.replace("#/"); return; }
     if (p[0] === "riesgo" && window.RIESGO) return window.RIESGO.view(app, setTitle, footer);
     if (p[0] === "modelos") return viewModelos();
