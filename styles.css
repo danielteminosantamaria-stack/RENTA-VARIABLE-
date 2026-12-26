@@ -4372,7 +4372,6 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
 html body #app .bp1 .bp1-l small:not(#z):not(#z):not(#z) { color: #9a9aa3 !important; font-size: 12px !important; font-weight: 400 !important; }
 
 /* Construir: el gráfico anual, más pequeño y sin las barritas bajo cada peso */
-#app #br-ret .grid2 > .block:only-child { grid-column: 1 / -1; max-width: 460px; }
 html body #app .bpage table td.bfw i:not(#z) { display: none !important; }
 
 .ggrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px 18px; margin-top: 18px; }
@@ -4382,3 +4381,42 @@ html body #app .bpage table td.bfw i:not(#z) { display: none !important; }
 .gfig figcaption small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gfig img { aspect-ratio: 1411 / 659; object-fit: cover; }
 @media (max-width: 760px) { .ggrid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Xray y resultado de Construir: composición más pequeña, sin barras de peso, sin "Efecto de la diversificación" (de momento) */
+#app :is(#pfmix, #pfsum, #pfrk) .donutw { gap: 18px; padding: 0; }
+#app :is(#pfmix, #pfsum, #pfrk) .donut { width: 96px; height: 96px; }
+#app :is(#pfmix, #pfsum, #pfrk) .legv li { padding: 5px 0; font-size: 13px; }
+#app :is(#pfmix, #pfsum, #pfrk) .bars { gap: 0; }
+#app :is(#pfmix, #pfsum, #pfrk) .bar { padding: 3px 0; font-size: 12px; gap: 10px; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 44px; }
+#app :is(#pfmix, #pfsum, #pfrk) .bar .track { height: 4px; }
+#app :is(#pfmix, #pfsum, #pfrk) .donut i { font-size: 15px; line-height: 1.1; inset: 18px; }
+#app :is(#pfmix, #pfsum, #pfrk) .donut i small { font-size: 11px; display: block; }
+#app #pfmix h3 { font-size: 15px; margin: 0 0 6px; }
+#app #pfmix .grid2 { align-items: start; gap: 14px; }
+#app #pfmix .block { padding: 12px 16px 10px; }
+#app #pftable td.pfw .wbar { display: none !important; }
+#app :is(#pt-ret, #bsum) .block.rdb { display: none !important; }
+
+/* Rentabilidad y riesgo: una sola rejilla de dos columnas; KPIs arriba, aportación y gráfico anual en paralelo,
+   métricas en una fila y el perfil de riesgo al final */
+#app :is(#pt-ret, #bsum .fundpg) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+#app :is(#pfsum, #pfrk, #aptrfrv, #br-ret, #br-rk, #pfsum > .grid2, #pfrk > .grid2, #br-ret > .grid2, #br-rk > .grid2) { display: contents; }
+#app :is(#pt-ret, #bsum) .block { margin: 0 !important; min-width: 0; }
+#app :is(#pfsum, #br-ret) .kpis { grid-column: 1 / -1; order: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 !important; }
+#app :is(#pt-ret, #bsum) .block.apw { order: 2; }
+#app :is(#pt-ret, #bsum) .block.apw .apgrid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+#app :is(#pt-ret, #bsum) .block.xp-host:not(.rpf) { order: 3; }
+#app :is(#pfrk, #br-rk) .block:not(.rdb):not(.rpf) { order: 4; grid-column: 1 / -1; }
+#app :is(#pfrk, #br-rk) .block:not(.rdb):not(.rpf) .mcards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#app #pfrk .block.rpf { order: 5; grid-column: 1 / -1; }
+#app :is(#pt-ret, #bsum) details.how { order: 6; grid-column: 1 / -1; }
+@media (max-width: 1000px) {
+  #app :is(#pt-ret, #bsum .fundpg) { grid-template-columns: minmax(0, 1fr); }
+  #app :is(#pfrk, #br-rk) .block:not(.rdb):not(.rpf) .mcards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #app :is(#pfsum, #br-ret) .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) { #app :is(#pfrk, #br-rk) .block:not(.rdb):not(.rpf) .mcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#app :is(#pt-ret, #bsum) .apw .aptot { display: none !important; }
+html body #app :is(#pfsum, #br-ret) .kpis:not(#z) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; width: 100%; }
+@media (max-width: 1000px) { html body #app :is(#pfsum, #br-ret) .kpis:not(#z) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+#app #pt-ret[hidden], #app #pt-car[hidden], #app #br-fon[hidden], #app #bsum[hidden] { display: none !important; }
