@@ -4474,3 +4474,7 @@ html body #app :is(#pfrk, #br-rk) .kpis:not(#z) { display: grid; grid-template-c
 #app .fhead .sclose { position: relative; z-index: 3; float: right; display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 8px 12px; padding: 7px 14px; border: 1px solid rgba(10,10,10,.28); border-radius: 999px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1; text-decoration: none; }
 #app .fhead .sclose:hover { background: rgba(10,10,10,.06); }
 #app .fhead .sclose:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Portada: cabecera solo con texto, sin recuadro ni decoración */
+html body #app header.hero.hero.hnew { border: 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; padding: 4px 0 0 !important; overflow: visible !important; }
+html body #app header.hero.hero.hnew .hdeco { display: none !important; }
