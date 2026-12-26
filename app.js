@@ -3816,7 +3816,7 @@
   function viewStocks() {
     setTitle("Stocks");
     var all = stocks();
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Stocks</h1>';
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Stocks</h1><p class="note" style="margin-top:8px"><a href="#/graficos">Gráficos diarios de las 100 mayores compañías del S&amp;P 500</a></p>';
     if (!all.length) {
       app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay fichas. Envíale a Claude las capturas o el Excel de MarketSurge y se añadirán aquí, con su bloque técnico, su bloque cliente y el PEG calculado.</div>' + footer("rv");
       return;
@@ -3842,6 +3842,25 @@
       b.querySelectorAll("[data-ss]").forEach(function (x) { x.addEventListener("click", function () { var k = x.getAttribute("data-ss"); if (ST.sort === k) ST.dir = -ST.dir; else { ST.sort = k; ST.dir = k === "n" || k === "g" ? 1 : -1; } draw(); }); });
       b.querySelectorAll("tbody tr").forEach(function (tr) { function go() { location.hash = "#/accion/" + encodeURIComponent(tr.getAttribute("data-t")); } tr.addEventListener("click", go); tr.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); }); });
     }
+    draw();
+  }
+
+  // ---------- gráficos diarios de MarketSurge (top 100 del S&P 500) ----------
+  var GQ = "";
+  function viewGraficos() {
+    setTitle("Gráficos diarios");
+    var D = window.STCHARTS || { f: "", l: [] };
+    var h = '<div class="topbar"><a href="#/acciones">← Stocks</a></div><h1>Gráficos diarios</h1><p class="note" style="margin-top:8px">Las 100 mayores compañías del S&amp;P 500 por capitalización, en periodicidad diaria. Capturas de MarketSurge (IBD) del ' + esc(D.f) + ", con el cierre del 24/12/2026. Orden por capitalización.</p>" +
+      '<div class="filters"><div class="search tight" style="margin-top:0">' + icon() + '<input id="gq" type="search" autocomplete="off" placeholder="Buscar por ticker o nombre" value="' + esc(GQ) + '" aria-label="Buscar compañía"></div></div><div id="gbody"></div>';
+    app.innerHTML = h + footer("rv");
+    var q = document.getElementById("gq");
+    function draw() {
+      var list = D.l.filter(function (s) { return matches({ n: s.n + " " + s.t, id: s.t, g: "", c: "" }, GQ); });
+      document.getElementById("gbody").innerHTML = list.length ? '<div class="ggrid">' + list.map(function (s) {
+        return '<figure class="gfig"><figcaption>' + stockLogo(s) + '<span class="ftxt"><b>' + esc(s.t) + "</b><small>" + esc(s.n) + '</small></span></figcaption><a href="' + esc(s.i) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img class="fichaimg" src="' + esc(s.i) + '" alt="Gráfico diario de ' + esc(s.n) + '" loading="lazy" width="941" height="377"></a></figure>';
+      }).join("") + "</div>" : '<div class="table-wrap"><div class="empty">Sin resultados</div></div>';
+    }
+    q.addEventListener("input", function () { GQ = q.value; draw(); });
     draw();
   }
   function cotBlock(t) {
@@ -5051,6 +5070,7 @@
     if (p[0] === "informe" && window.CLIENTE) return window.CLIENTE.view(app, p[1]);
     if (p[0] === "carteras") return viewPortfolios();
     if (p[0] === "acciones") return viewStocks();
+    if (p[0] === "graficos") return viewGraficos();
     if (p[0] === "agenda" || p[0] === "nota" || p[0] === "macro") { location.replace("#/"); return; }
     if (p[0] === "riesgo" && window.RIESGO) return window.RIESGO.view(app, setTitle, footer);
     if (p[0] === "modelos") return viewModelos();
