@@ -104,7 +104,7 @@ function cambiar(cartera, sale, entra, motivo) {
   fs.writeFileSync(path.join(ROOT, "modelos.js"), nuevo);
   const nom = (f, id) => id + " (" + (f ? f.n : "fuera de la web") + ")";
   const linea = "- " + HOY + " | " + cartera + " | " + nom(a, sale) + " | " + nom(c, entra) + " | " + (motivo || "").replace(/\|/g, "/");
-  const cab = "# Cambios en las carteras modelo\n\nLo mantiene `tools/revisar_modelos.js` (revisión mensual). Un fondo incorporado no se cambia otra vez hasta pasados 90 días.\n\n";
+  const cab = "# Cambios en las carteras modelo\n\nLo mantiene `tools/revisar_modelos.js` (revisión trimestral). Un fondo incorporado no se cambia otra vez hasta pasados 90 días.\n\n";
   const prev = fs.existsSync(LOG) ? fs.readFileSync(LOG, "utf8") : cab;
   fs.writeFileSync(LOG, prev.replace(/\n*$/, "\n") + linea + "\n");
   console.log("Cambiado en " + cartera + ": " + nom(a, sale) + " -> " + nom(c, entra));
