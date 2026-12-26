@@ -13,6 +13,7 @@ Web estática (sin servidor ni dependencias) publicada con GitHub Pages en https
   - `volat.js`: informe de volatilidad del S&P 500, cada sábado.
   - `historico.js` y `tools/historico.json`: histórico diario para el riesgo real de las carteras (`tools/historico.py`, dentro de la actualización de datos).
   - `modelos.js`: carteras modelo. Sus pesos definen también los perfiles de Construir cartera.
+  - Revisión mensual de las carteras modelo: `node tools/revisar_modelos.js` propone cambios de fondo (misma categoría, mismo peso) con los datos vivos y avisa de líneas cuyo fondo ya no está en la web; `--cambiar` aplica uno y lo anota en `tools/modelos_cambios.md`.
   - Las páginas de Carteras modelo, de cada cartera (Xray) y el resultado de Construir cartera se organizan por bloques (pestañas: Fondos, Rentabilidad, Riesgo, Composición, etc.), de modo que solo se ve uno a la vez.
   - Pestaña "Perfil y traspasos" de cada cartera (menú Xray, en `app.js`): compara la cartera con las seis carteras modelo de `modelos.js`, marca los dos perfiles más cercanos (menor diferencia de renta variable por categorías y, a igualdad, menos que mover) y calcula los traspasos hasta dejarla igual que la cartera modelo del perfil elegido. Los fondos de la X-Ray o del Excel que no están en la web se guardan en `out` de la cartera (nombre y peso) para venderlos por completo en esos traspasos.
   - `amplitud.js`: amplitud del NYSE y del NASDAQ, `tools/publicar_amplitud.py`.
