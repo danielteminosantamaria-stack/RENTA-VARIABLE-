@@ -2821,9 +2821,11 @@
     var tot = sumW(p), n = p.lines.length;
     var y = wAvg(p, function (f) { return f.ret.ytd; }), y1 = wAvg(p, function (f) { return f.ret.y1; }),
       v = wAvg(p, function (f) { return f.vol[0]; }), s = wAvg(p, function (f) { return f.sharpe[0]; });
-    var h = '<div class="kpis" style="margin-top:26px">' + kpi("Rentabilidad del año", ret(y.v), true) + kpi("Rentabilidad 1 año", ret(y1.v), true) +
-      kpi("Volatilidad 1 año", pct(v.v, false, 1)) + kpi("Sharpe 1 año", dec(s.v)) + "</div>" + '<div id="aptrfrv" style="margin-top:18px">' + aportaRfRv(p) + "</div>";
-    h += '<p class="note">Rentabilidades: medias ponderadas por el peso de cada fondo. Volatilidad y Sharpe: estimados con las correlaciones entre fondos, no como media. Rentabilidad pasada, no garantiza resultados futuros.</p>';
+    function kc(l, a, hi) { return a.v === null ? "" : '<div class="kpi' + (hi ? " hi" : "") + '"><small>' + l + "</small><span>" + ret(a.v) + "</span>" + (a.cov < 0.999 ? '<em class="ksub">' + nf(a.cov * 100, 0) + "% del peso</em>" : "") + "</div>"; }
+    var y3 = wAvg(p, metric("y3").v), y5 = wAvg(p, metric("y5").v);
+    var h = '<h2 class="rsec">Rentabilidad</h2><div class="kpis">' + kpi("Rentabilidad del año", ret(y.v), true) + kpi("Rentabilidad 1 año", ret(y1.v), true) + kc("Rentabilidad 3 años", y3) + kc("Rentabilidad 5 años", y5) + "</div>" +
+      '<div id="aptrfrv">' + aportaRfRv(p) + "</div>";
+    h += '<p class="note">Rentabilidades: medias ponderadas por el peso de cada fondo. Rentabilidad pasada, no garantiza resultados futuros.</p>';
 
     // Comprobaciones
     var ck = [];
@@ -2848,7 +2850,12 @@
     var missing = p.lines.filter(function (l) { var f = byId(l.id); return !isNum(f.ret.y1) || !isNum(f.vol[0]); }).map(function (l) { return byId(l.id).n; });
     if (missing.length) ck.push(["warn", "Faltan datos de 1 año en: " + missing.join(", ") + ". Las medias usan solo los fondos con dato."]);
 
-    if (part === "mix" || part === "risk") return analysisBlocks(p, noRisk, part);
+    if (part === "mix") return analysisBlocks(p, noRisk, part);
+    if (part === "risk") {
+      function km(l, k) { var m = metric(k), a = wAvg(p, m.v); return a.v === null ? "" : '<div class="kpi"><small>' + l + "</small><span>" + fmtMetric(m, a.v) + "</span>" + (a.cov < 0.999 ? '<em class="ksub">' + nf(a.cov * 100, 0) + "% del peso</em>" : "") + "</div>"; }
+      return '<h2 class="rsec">Riesgo</h2><div class="kpis kprk">' + kpi("Volatilidad 1 año", pct(v.v, false, 1)) + km("Volatilidad 3 años", "vol3") + kpi("Sharpe 1 año", dec(s.v)) + km("Sharpe 3 años", "sh3") + km("Sortino 1 año", "so1") + km("MAR 1 año", "mar1") + "</div>" + analysisBlocks(p, noRisk, part) +
+        '<p class="note">Volatilidad y Sharpe: estimados con las correlaciones entre fondos, no como media. Sortino y MAR: medias ponderadas por el peso de cada fondo.</p>';
+    }
     return h + analysisBlocks(p, noRisk, part);
   }
   function analysisBlocks(p, noRisk, part) {
@@ -2885,7 +2892,7 @@
       var txt = x[2] ? pct(a.v, true, 2) : fmtMetric(m, a.v);
       return '<div class="mc"><small>' + x[0] + "</small><b>" + txt + "</b>" + (a.cov < 0.999 ? '<em>' + nf(a.cov * 100, 0) + "% del peso</em>" : "") + "</div>";
     }).join("");
-    if (wantRisk && mw) h += '<section class="block' + (noRisk ? " fwide" : "") + '"><h3>Otras métricas ponderadas</h3><div class="mcards">' + mw + "</div></section>";
+    if (wantRisk && mw && !part) h += '<section class="block' + (noRisk ? " fwide" : "") + '"><h3>Otras métricas ponderadas</h3><div class="mcards">' + mw + "</div></section>";
     return h + "</div>";
   }
 
@@ -4077,28 +4084,30 @@
     var th = document.getElementById("smth");
     if (th) { th.textContent = ""; th.style.display = "none"; }
   }
-  // Resumen de cada cartera modelo (perfil) en el periodo elegido. En la semana solo sale cuando todos sus fondos tienen el VL del cierre
+  // Resumen de cada cartera modelo (perfil) en el periodo elegido. En la semana se usa la foto del último cierre; si a un fondo le falta ese dato
+  // (por ejemplo, uno recién incorporado) se calcula con el resto, siempre que sean al menos el 85% del peso, y se avisa
   function perfilesResumen(P) {
     var MO = window.MODELOS; if (!MO || !MO.p) return "";
     var K = P[0], wk = K === "w1", S = wkSnap(), RFB = ["corto", "corp", "hy"], un = wk ? "la semana" : K === "m1" ? "el mes" : "los 3 meses";
-    var pc = function (v) { return (v > 0 ? "+" : "") + nf(v, 2) + "%"; }, rows = [], falta = 0;
+    var pc = function (v) { return (v > 0 ? "+" : "") + nf(v, 2) + "%"; }, rows = [], pend = 0;
     MO.p.forEach(function (m) {
-      var L = m.lines.filter(function (l) { return byId(l.id); }).map(function (l) { var f = esWk(byId(l.id)); return { f: f, w: l.w, b: l.b, r: f.ret[K], ok: isNum(f.ret[K]) && (!wk || f.wkd === S.d) }; });
-      var bad = L.filter(function (x) { return !x.ok; }).length; if (bad || !L.length) { falta += bad; rows.push(null); return; }
-      var tw = L.reduce(function (a, x) { return a + x.w; }, 0), tot = 0, rf = 0, rv = 0;
+      var all = m.lines.filter(function (l) { return byId(l.id); }).map(function (l) { var f = esWk(byId(l.id)); return { f: f, w: l.w, b: l.b, r: f.ret[K], ok: isNum(f.ret[K]) && (!wk || f.wkd === S.d) }; });
+      var L = all.filter(function (x) { return x.ok; }), bad = all.filter(function (x) { return !x.ok; });
+      var wAll = all.reduce(function (a, x) { return a + x.w; }, 0), tw = L.reduce(function (a, x) { return a + x.w; }, 0);
+      if (!L.length || !wAll || tw / wAll < 0.85) { pend++; return; }
+      var tot = 0, rf = 0, rv = 0;
       L.forEach(function (x) { var c = x.r * x.w / tw; tot += c; if (RFB.indexOf(x.b) >= 0) rf += c; else rv += c; });
       var so = L.slice().sort(function (a, b) { return b.r - a.r; }), up = L.filter(function (x) { return x.r > 0; }).length;
       var t = "En " + un + " la cartera " + (Math.abs(tot) < 0.05 ? "queda plana (" + pc(tot) + ")" : (tot > 0 ? "sube un " : "baja un ") + nf(Math.abs(tot), 2) + "%") + ". " +
-        (rv !== 0 || rf !== 0 ? (L.some(function (x) { return RFB.indexOf(x.b) < 0; }) ? "La renta fija aporta " + nf(rf, 2) + " puntos y la renta variable " + nf(rv, 2) + ". " : "") : "") +
-        up + " de " + L.length + " fondos terminan en positivo. Mejor: " + so[0].f.n + " (" + pc(so[0].r) + "). Peor: " + so[so.length - 1].f.n + " (" + pc(so[so.length - 1].r) + ").";
+        (L.some(function (x) { return RFB.indexOf(x.b) < 0; }) ? "La renta fija aporta " + nf(rf, 2) + " puntos y la renta variable " + nf(rv, 2) + ". " : "") +
+        up + " de " + L.length + " fondos terminan en positivo. Mejor: " + so[0].f.n + " (" + pc(so[0].r) + "). Peor: " + so[so.length - 1].f.n + " (" + pc(so[so.length - 1].r) + ")." +
+        (bad.length ? " Calculado con el " + nf(tw / wAll * 100, 0) + "% del peso: " + (wk ? "falta el dato semanal de " : "falta el dato de ") + bad.map(function (x) { return x.f.n; }).join(", ") + (wk ? " (fondo recién incorporado; se completa con el próximo cierre)." : ".") : "");
       rows.push({ n: m.n, v: tot, t: t });
     });
-    if (wk && falta && !rows.some(Boolean)) return '<p class="note">El resumen de las carteras por perfil saldrá cuando todos sus fondos tengan el valor liquidativo del viernes (faltan ' + falta + ").</p>";
-    if (wk && falta) return '<p class="note">El resumen de las carteras por perfil saldrá cuando todos sus fondos tengan el valor liquidativo del viernes (faltan ' + falta + ").</p>";
-    if (!rows.some(Boolean)) return "";
-    return '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 12px;font-size:18px">Cómo han ido las carteras por perfil</h2>' + rows.filter(Boolean).map(function (r) {
+    if (!rows.length) return pend ? '<p class="note">El resumen de las carteras por perfil saldrá cuando haya datos de ' + un + " de sus fondos.</p>" : "";
+    return '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 12px;font-size:18px">Cómo han ido las carteras por perfil</h2>' + rows.map(function (r) {
       return '<div style="padding:12px 0;border-top:1px solid rgba(10,10,10,.08)"><div style="display:flex;justify-content:space-between;gap:12px"><b>' + esc(r.n) + "</b>" + ret(r.v) + '</div><p class="note" style="margin:6px 0 0">' + esc(r.t) + "</p></div>";
-    }).join("") + "</div>";
+    }).join("") + (pend ? '<p class="note" style="margin:10px 0 0">' + pend + (pend === 1 ? " cartera no sale" : " carteras no salen") + " porque le" + (pend === 1 ? "" : "s") + " faltan datos de " + un + ".</p>" : "") + "</div>";
   }
   function viewEstado() {
     setTitle("Análisis semanal");

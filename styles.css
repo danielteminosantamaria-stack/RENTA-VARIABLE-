@@ -4296,7 +4296,6 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
 #app .mdpanel > h2.sec:first-child, #app .mdpanel > .mdp-list:first-child { margin-top: 4px; }
 
 /* Xray y Construir cartera por bloques */
-#app #pt-ret .kpis, #app #br-ret .kpis { margin-top: 8px !important; }
 #app .pfpg .pftabs, #app .bpage .bres { margin: 14px 0 16px; }
 #app #pt-ret > #pfsum > :first-child, #app #pt-rk > #pfrk > :first-child, #app #pt-mix > #pfmix > :first-child { margin-top: 4px; }
 #app :is(#pfrk, #br-rk) .grid2 > .block:first-child { grid-column: 1 / -1; }
@@ -4397,28 +4396,31 @@ html body #app .bpage table td.bfw i:not(#z) { display: none !important; }
 #app #pftable td.pfw .wbar { display: none !important; }
 #app :is(#pt-ret, #bsum) .block.rdb { display: none !important; }
 
-/* Rentabilidad y riesgo: una sola rejilla de dos columnas; KPIs arriba, aportación y gráfico anual en paralelo,
-   métricas en una fila y el perfil de riesgo al final */
-#app :is(#pt-ret, #bsum .fundpg) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
-#app :is(#pfsum, #pfrk, #aptrfrv, #br-ret, #br-rk, #pfsum > .grid2, #pfrk > .grid2, #br-ret > .grid2, #br-rk > .grid2) { display: contents; }
+/* Rentabilidad y riesgo: dos bloques con título. Rentabilidad (cifras, aportación y gráfico anual) y Riesgo (cifras y perfil de riesgo) */
+#app :is(#pt-ret, #bsum .fundpg) { display: block; }
+#app :is(#pfsum, #br-ret) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+#app :is(#pfsum, #br-ret) > :is(.rsec, .kpis, details.how, p.note) { grid-column: 1 / -1; }
+#app :is(#aptrfrv, #pfsum > .grid2, #br-ret > .grid2) { display: contents; }
 #app :is(#pt-ret, #bsum) .block { margin: 0 !important; min-width: 0; }
-#app :is(#pfsum, #br-ret) .kpis { grid-column: 1 / -1; order: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 !important; }
-#app :is(#pt-ret, #bsum) .block.apw { order: 2; }
-#app :is(#pt-ret, #bsum) .block.apw .apgrid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-#app :is(#pt-ret, #bsum) .block.xp-host:not(.rpf) { order: 3; }
-#app :is(#pfrk, #br-rk) .block:not(.rdb):not(.rpf) { order: 4; grid-column: 1 / -1; }
-#app :is(#pfrk, #br-rk) .block:not(.rdb):not(.rpf) .mcards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-#app #pfrk .block.rpf { order: 5; grid-column: 1 / -1; }
-#app :is(#pt-ret, #bsum) details.how { order: 6; grid-column: 1 / -1; }
+#app :is(#pfrk, #br-rk) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+#app :is(#pfrk, #br-rk) > .grid2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+#app :is(#pfrk, #br-rk) > .grid2 > .block { grid-column: 1 / -1; }
+#app :is(#pt-ret, #bsum) .rsec { font-size: 18px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #111114; margin: 8px 0 0; padding: 0 0 8px; border-bottom: 1px solid rgba(10,10,10,.16); }
+#app :is(#pfrk, #br-rk) > .rsec { margin-top: 30px; }
+#app :is(#pt-ret, #bsum) .rsec::before, #app :is(#pt-ret, #bsum) .rsec::after { display: none; }
+#app :is(#pt-ret, #bsum) .kpi .ksub { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-top: 2px; }
+#app :is(#pt-ret, #bsum) .block.apw { display: flex; flex-direction: column; }
+#app :is(#pt-ret, #bsum) .block.apw .apgrid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 10px; flex: 1; }
+#app :is(#pt-ret, #bsum) .block.apw .apc { display: flex; flex-direction: column; justify-content: center; }
+html body #app :is(#pfsum, #br-ret) .kpis:not(#z) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px; margin: 0 !important; width: 100%; }
+html body #app :is(#pfrk, #br-rk) .kpis:not(#z) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 12px; margin: 0 !important; width: 100%; }
 @media (max-width: 1000px) {
-  #app :is(#pt-ret, #bsum .fundpg) { grid-template-columns: minmax(0, 1fr); }
-  #app :is(#pfrk, #br-rk) .block:not(.rdb):not(.rpf) .mcards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #app :is(#pfsum, #br-ret) .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #app :is(#pfsum, #br-ret) { grid-template-columns: minmax(0, 1fr); }
+  html body #app :is(#pfsum, #br-ret) .kpis:not(#z) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  html body #app :is(#pfrk, #br-rk) .kpis:not(#z) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 }
-@media (max-width: 560px) { #app :is(#pfrk, #br-rk) .block:not(.rdb):not(.rpf) .mcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { html body #app :is(#pfrk, #br-rk) .kpis:not(#z) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 #app :is(#pt-ret, #bsum) .apw .aptot { display: none !important; }
-html body #app :is(#pfsum, #br-ret) .kpis:not(#z) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; width: 100%; }
-@media (max-width: 1000px) { html body #app :is(#pfsum, #br-ret) .kpis:not(#z) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 #app #pt-ret[hidden], #app #pt-car[hidden], #app #br-fon[hidden], #app #bsum[hidden] { display: none !important; }
 
 /* Stocks: navegación entre fichas */
@@ -4428,3 +4430,4 @@ html body #app :is(#pfsum, #br-ret) .kpis:not(#z) { grid-template-columns: repea
 #app details.gdet .fichaimg { aspect-ratio: auto; }
 /* Stocks: las tablas de resultados de la ficha caben en una columna en pantallas medianas */
 @media (max-width: 1000px) { #app .grid2:has(> .block > table.rtable) { grid-template-columns: minmax(0, 1fr); } }
+#app :is(#pfsum, #br-ret, #pfrk, #br-rk) .block h3 { font-size: 15px; font-weight: 500; }
