@@ -3901,13 +3901,8 @@
     var s = stockBy(t);
     if (!s) { viewNotFound("stock"); return; }
     setTitle(s.n);
-    var h = '<div class="topbar"><a href="#/acciones">← Stocks</a></div><div class="fhead"><h1>' + stockLogo(s) + esc(s.n) + '</h1><p class="muted">' + esc(s.t) + (s.g ? " · " + esc(s.g) : "") + (s.px != null ? " · Precio " + dec(s.px) : "") + (s.f ? " · Ficha del " + esc(s.f) : "") + "</p></div>" ;
+    var h = '<div class="topbar"><a href="#/acciones">← Stocks</a></div><div class="fhead"><a class="sclose" href="#/acciones" aria-label="Cerrar la ficha y volver al buscador">Cerrar <span aria-hidden="true">✕</span></a><h1>' + stockLogo(s) + esc(s.n) + '</h1><p class="muted">' + esc(s.t) + (s.g ? " · " + esc(s.g) : "") + (s.px != null ? " · Precio " + dec(s.px) : "") + (s.f ? " · Ficha del " + esc(s.f) : "") + "</p></div>" ;
     var nota = (window.RALLIES_UI && window.RALLIES_UI.nota) ? window.RALLIES_UI.nota(s.t) : "";
-    var all = stocks(), byRk = all.filter(function (x) { return x.rk; }).sort(function (a, b) { return a.rk - b.rk; }), k = byRk.indexOf(s);
-    if (k >= 0) {
-      var pv = byRk[(k + byRk.length - 1) % byRk.length], nx = byRk[(k + 1) % byRk.length];
-      h += '<nav class="snav" aria-label="Otras acciones"><a href="#/accion/' + encodeURIComponent(pv.t) + '">← ' + esc(pv.t) + "</a><span>" + (k + 1) + " de " + byRk.length + '</span><a href="#/accion/' + encodeURIComponent(nx.t) + '">' + esc(nx.t) + " →</a></nav>";
-    }
     h += semBlock(s);
     if (s.soloGrafico) h += '<div class="empty box" style="margin-top:18px;padding:26px 20px">Todavía no hay ficha de ' + esc(s.n) + ". Aquí irán sus ratings, fundamentales, resultados y la nota cuando se añadan.</div>";
     else if (s.soloNota && nota) h += fichaDatos(s) + nota;
@@ -3954,23 +3949,41 @@
     var to = wk ? dmy(S.d) : null, pc = function (v) { return (v > 0 ? "+" : "") + nf(v, 2) + "%"; };
     function set(list) { return list.map(esWk).filter(function (f) { return (!wk || f.wkd === S.d) && isNum(f.ret[K]); }).sort(function (a, b) { return b.ret[K] - a.ret[K]; }); }
     function names(l) { return l.map(function (f) { return f.n + " (" + pc(f.ret[K]) + ")"; }).join(", "); }
-    var rv = set(ofType("rv")), rf = set(ofType("rf")), et = set(ETFF), o = [];
+    var rv = set(ofType("rv")), rf = set(ofType("rf")), et = set(ETFF), o = [], D = {};
     function med(l) { return esMed(l.map(function (f) { return f.ret[K]; })); }
+    function pr(f) { return [f.n, f.ret[K]]; }
     var un = wk ? "Semana" : K === "m1" ? "Mes" : "Periodo de 3 meses", thr = wk ? 0.25 : K === "m1" ? 0.5 : 1;
     if (rv.length) {
       var m = med(rv), up = rv.filter(function (f) { return f.ret[K] > 0; }).length, sg = rv.map(function (f) { return esSig(f, P); }).filter(isNum);
       var hi = sg.filter(function (x) { return x >= SIG_MIN; }).length, lo = sg.filter(function (x) { return x <= -SIG_MIN; }).length;
+      D.lead = un + " " + (Math.abs(m) < thr ? (wk ? "plana" : "plano") : m > 0 ? "de subidas" : "de caídas") + " en renta variable";
+      D.rv = { med: m, up: up, n: rv.length, hi: hi, lo: lo, top: rv.slice(0, 3).map(pr), bot: rv.slice(-3).reverse().map(pr), botTit: rv[rv.length - 1].ret[K] < 0 ? "Los que más caen" : "Los más rezagados" };
       o.push(un + " " + (Math.abs(m) < thr ? (wk ? "plana" : "plano") : m > 0 ? "de subidas" : "de caídas") + " en renta variable: la mediana de los fondos es " + pc(m) + " y " + up + " de " + rv.length + " acaban en positivo.");
       o.push("Los mejores son " + names(rv.slice(0, 3)) + ".");
       o.push((rv[rv.length - 1].ret[K] < 0 ? "Los que más caen son " : "Los más rezagados son ") + names(rv.slice(-3).reverse()) + ".");
       o.push(hi + lo ? "Movimientos poco comunes (" + nf(SIG_MIN, 1) + " sigmas o más): " + hi + " al alza y " + lo + " a la baja." : "Ningún fondo se sale de lo normal por sigmas.");
     }
+    if (rf.length) D.rf = { med: med(rf), best: pr(rf[0]), worst: pr(rf[rf.length - 1]) };
+    if (et.length) D.et = { med: med(et), best: pr(et[0]), worst: pr(et[et.length - 1]) };
     if (rf.length) o.push("En renta fija la mediana es " + pc(med(rf)) + ", con " + names(rf.slice(0, 1)) + " como mejor y " + names(rf.slice(-1)) + " como peor.");
     if (et.length) o.push("En ETF la mediana es " + pc(med(et)) + ", entre " + names(et.slice(0, 1)) + " y " + names(et.slice(-1)) + ".");
     if (!o.length) return null;
-    if (wk) return { h: "Resumen de la semana (" + (to.getDay() === 5 ? "cierre del viernes " : "cierre del ") + esc(S.d) + ")", t: o.join(" ") };
+    if (wk) return { h: "Resumen de la semana (" + (to.getDay() === 5 ? "cierre del viernes " : "cierre del ") + esc(S.d) + ")", t: o.join(" "), title: "Resumen de la semana", sub: (to.getDay() === 5 ? "Cierre del viernes " : "Cierre del ") + S.d, d: D };
     var mx = null; rv.concat(rf, et).forEach(function (f) { var d = dmy(f.nd); if (d && (!mx || d > mx)) mx = d; });
-    return { h: (K === "m1" ? "Resumen del mes" : "Resumen de los 3 meses") + (mx ? " (del " + esFmt(esAdd(mx, 0, K === "m1" ? 1 : 3)) + " al " + esFmt(mx) + ")" : ""), t: o.join(" ") };
+    return { h: (K === "m1" ? "Resumen del mes" : "Resumen de los 3 meses") + (mx ? " (del " + esFmt(esAdd(mx, 0, K === "m1" ? 1 : 3)) + " al " + esFmt(mx) + ")" : ""), t: o.join(" "), title: K === "m1" ? "Resumen del mes" : "Resumen de los 3 meses", sub: mx ? "Del " + esFmt(esAdd(mx, 0, K === "m1" ? 1 : 3)) + " al " + esFmt(mx) : "", d: D };
+  }
+  // Resumen del periodo en tarjetas: cifras clave, mejores y peores fondos de renta variable, y una línea para renta fija y ETF
+  function wsHtml(WS) {
+    var d = WS.d || {}, h = '<section class="box wsum"><div class="wshead"><h2>' + esc(WS.title) + "</h2>" + (WS.sub ? "<small>" + esc(WS.sub) + "</small>" : "") + "</div>";
+    function li(x) { return '<li><span>' + esc(x[0]) + "</span>" + ret(x[1], 2) + "</li>"; }
+    if (d.rv) {
+      h += '<p class="wslead">' + esc(d.lead) + '</p><div class="wsk"><div><small>Mediana de los fondos</small><b>' + ret(d.rv.med, 2) + "</b></div><div><small>Acaban en positivo</small><b>" + d.rv.up + ' de ' + d.rv.n + "</b></div><div><small>Movimientos poco comunes (" + nf(SIG_MIN, 1) + " sigmas o más)</small><b>" + d.rv.hi + " al alza · " + d.rv.lo + " a la baja</b></div></div>" +
+        '<div class="wscols"><div><h3>Mejores</h3><ol>' + d.rv.top.map(li).join("") + "</ol></div><div><h3>" + d.rv.botTit + "</h3><ol>" + d.rv.bot.map(li).join("") + "</ol></div></div>";
+    }
+    function fila(t, x) { return x ? '<div class="wsf"><b>' + t + '</b><span>Mediana ' + ret(x.med, 2) + "</span><span>Mejor: " + esc(x.best[0]) + " " + ret(x.best[1], 2) + "</span><span>Peor: " + esc(x.worst[0]) + " " + ret(x.worst[1], 2) + "</span></div>" : ""; }
+    var pie = fila("Renta fija", d.rf) + fila("ETF", d.et);
+    if (pie) h += '<div class="wsfs">' + pie + "</div>";
+    return h + "</section>";
   }
   function esSg(n) { return n === null ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "") + nf(Math.abs(n), 1); }
   function esLvl(n) { return n === null ? "" : Math.abs(n) >= SIG_MIN ? " l2" : Math.abs(n) >= 1.5 ? " l1" : ""; }
@@ -4085,11 +4098,11 @@
     if (th) { th.textContent = ""; th.style.display = "none"; }
   }
   // Resumen de cada cartera modelo (perfil) en el periodo elegido. En la semana se usa la foto del último cierre; si a un fondo le falta ese dato
-  // (por ejemplo, uno recién incorporado) se calcula con el resto, siempre que sean al menos el 85% del peso, y se avisa
+  // (por ejemplo, uno recién incorporado) se calcula con el resto, siempre que sean al menos el 85% del peso, y se avisa con un asterisco
   function perfilesResumen(P) {
     var MO = window.MODELOS; if (!MO || !MO.p) return "";
     var K = P[0], wk = K === "w1", S = wkSnap(), RFB = ["corto", "corp", "hy"], un = wk ? "la semana" : K === "m1" ? "el mes" : "los 3 meses";
-    var pc = function (v) { return (v > 0 ? "+" : "") + nf(v, 2) + "%"; }, rows = [], pend = 0;
+    var rows = [], pend = 0, faltan = {}, covs = [];
     MO.p.forEach(function (m) {
       var all = m.lines.filter(function (l) { return byId(l.id); }).map(function (l) { var f = esWk(byId(l.id)); return { f: f, w: l.w, b: l.b, r: f.ret[K], ok: isNum(f.ret[K]) && (!wk || f.wkd === S.d) }; });
       var L = all.filter(function (x) { return x.ok; }), bad = all.filter(function (x) { return !x.ok; });
@@ -4098,16 +4111,26 @@
       var tot = 0, rf = 0, rv = 0;
       L.forEach(function (x) { var c = x.r * x.w / tw; tot += c; if (RFB.indexOf(x.b) >= 0) rf += c; else rv += c; });
       var so = L.slice().sort(function (a, b) { return b.r - a.r; }), up = L.filter(function (x) { return x.r > 0; }).length;
-      var t = "En " + un + " la cartera " + (Math.abs(tot) < 0.05 ? "queda plana (" + pc(tot) + ")" : (tot > 0 ? "sube un " : "baja un ") + nf(Math.abs(tot), 2) + "%") + ". " +
-        (L.some(function (x) { return RFB.indexOf(x.b) < 0; }) ? "La renta fija aporta " + nf(rf, 2) + " puntos y la renta variable " + nf(rv, 2) + ". " : "") +
-        up + " de " + L.length + " fondos terminan en positivo. Mejor: " + so[0].f.n + " (" + pc(so[0].r) + "). Peor: " + so[so.length - 1].f.n + " (" + pc(so[so.length - 1].r) + ")." +
-        (bad.length ? " Calculado con el " + nf(tw / wAll * 100, 0) + "% del peso: " + (wk ? "falta el dato semanal de " : "falta el dato de ") + bad.map(function (x) { return x.f.n; }).join(", ") + (wk ? " (fondo recién incorporado; se completa con el próximo cierre)." : ".") : "");
-      rows.push({ n: m.n, v: tot, t: t });
+      if (bad.length) { covs.push(tw / wAll * 100); bad.forEach(function (x) { faltan[x.f.n] = 1; }); }
+      rows.push({ n: m.n, v: tot, rf: rf, rv: rv, hasRf: L.some(function (x) { return RFB.indexOf(x.b) >= 0; }), hasRv: L.some(function (x) { return RFB.indexOf(x.b) < 0; }), up: up, nf: L.length, best: so[0], worst: so[so.length - 1], part: bad.length > 0 });
     });
     if (!rows.length) return pend ? '<p class="note">El resumen de las carteras por perfil saldrá cuando haya datos de ' + un + " de sus fondos.</p>" : "";
-    return '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 12px;font-size:18px">Cómo han ido las carteras por perfil</h2>' + rows.map(function (r) {
-      return '<div style="padding:12px 0;border-top:1px solid rgba(10,10,10,.08)"><div style="display:flex;justify-content:space-between;gap:12px"><b>' + esc(r.n) + "</b>" + ret(r.v) + '</div><p class="note" style="margin:6px 0 0">' + esc(r.t) + "</p></div>";
-    }).join("") + (pend ? '<p class="note" style="margin:10px 0 0">' + pend + (pend === 1 ? " cartera no sale" : " carteras no salen") + " porque le" + (pend === 1 ? "" : "s") + " faltan datos de " + un + ".</p>" : "") + "</div>";
+    var mx = Math.max.apply(null, rows.map(function (r) { return Math.abs(r.v); })) || 1;
+    function fnd(x) { return '<span class="pfr-fn">' + esc(x.f.n) + "</span>" + ret(x.r, 2); }
+    var h = '<section class="box pfr"><div class="wshead"><h2>Cómo han ido las carteras por perfil</h2><small>' + esc(un.charAt(0).toUpperCase() + un.slice(1)) + '</small></div>' +
+      '<div class="pfr-h" aria-hidden="true"><span>Cartera</span><span>Rentabilidad</span><span>Aportación (puntos)</span><span>En positivo</span><span>Mejor fondo</span><span>Peor fondo</span></div>' +
+      rows.map(function (r) {
+        return '<div class="pfr-row"><div class="pfr-n"><b>' + esc(r.n) + '</b></div>' +
+          '<div class="pfr-v"><small>Rentabilidad</small><span class="pfr-big">' + ret(r.v, 2) + (r.part ? '<sup title="Calculado con parte del peso">*</sup>' : "") + '</span><i class="pfr-bar ' + cls(r.v) + '" style="width:' + Math.max(3, Math.abs(r.v) / mx * 100).toFixed(0) + '%"></i></div>' +
+          '<div class="pfr-a"><small>Aportación (puntos)</small>' + (r.hasRf ? "<span>Renta fija " + ret(r.rf, 2) + "</span>" : "") + (r.hasRv ? "<span>Renta variable " + ret(r.rv, 2) + "</span>" : "") + "</div>" +
+          '<div class="pfr-p"><small>En positivo</small><span><b>' + r.up + "</b> de " + r.nf + "</span></div>" +
+          '<div class="pfr-b"><small>Mejor fondo</small>' + fnd(r.best) + "</div>" +
+          '<div class="pfr-w"><small>Peor fondo</small>' + fnd(r.worst) + "</div></div>";
+      }).join("");
+    var nm = Object.keys(faltan);
+    if (nm.length) h += '<p class="note pfr-note">* Calculado con parte del peso (' + nf(Math.min.apply(null, covs), 0) + (Math.max.apply(null, covs) - Math.min.apply(null, covs) >= 0.5 ? " a " + nf(Math.max.apply(null, covs), 0) : "") + "%): falta el dato " + (wk ? "semanal " : "") + "de " + esc(nm.join(", ")) + (wk ? " (fondo recién incorporado; se completa con el próximo cierre)." : ".") + "</p>";
+    if (pend) h += '<p class="note pfr-note">' + pend + (pend === 1 ? " cartera no sale" : " carteras no salen") + " porque le" + (pend === 1 ? "" : "s") + " faltan datos de " + un + ".</p>";
+    return h + "</section>";
   }
   function viewEstado() {
     setTitle("Análisis");
@@ -4115,7 +4138,7 @@
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1 class="h1ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Análisis</h1>';
     h += '<div class="chips cats es2chips es2per" style="margin-top:14px">' + ESP.map(function (p) { return '<button type="button" class="chip es2p" aria-pressed="' + (p[0] === ESS2.p ? "true" : "false") + '" data-p="' + p[0] + '">' + p[1] + "</button>"; }).join("") + "</div>";
     var WS = weekSummary(P);
-    if (WS) h += '<div class="box" style="margin-top:18px;padding:16px 18px"><h2 style="margin:0 0 6px;font-size:18px">' + WS.h + '</h2><p class=\"stxt clamp\">' + esc(WS.t) + '</p><button type="button" class="moretx">Ver más</button></div>';
+    if (WS) h += wsHtml(WS);
     h += perfilesResumen(P);
     h += '<details class="how"><summary>Cómo se calcula</summary><p>La sigma divide la rentabilidad del periodo entre la volatilidad a 3 años del fondo ajustada a ese periodo. Menos de 1,5 es normal, de 1,5 a ' + nf(SIG_MIN, 1) + ' es notable y ' + nf(SIG_MIN, 1) + ' o más es poco común. Se recalcula con cada actualización de datos.</p></details>';
     var rows = shown.map(function (f) { return { f: f, s: esSig(f, P), r: f.ret[P[0]] }; });
@@ -5080,6 +5103,7 @@
     else if (site.classList.contains("mopen") && (e.target.closest(".site nav a") || !e.target.closest("header.site"))) setMenu(false);
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && /^#\/accion\//.test(location.hash) && !document.querySelector(".menu.open, body.menu-open")) location.hash = "#/acciones"; });
   // el enlace de las alertas de portada abre Análisis semanal con todos los tipos, para ver las mismas alertas
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".alrt .alm")) { ESS2.t = "all"; ESS2.f = ""; } });
   function route() {

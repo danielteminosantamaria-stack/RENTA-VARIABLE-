@@ -4424,10 +4424,53 @@ html body #app :is(#pfrk, #br-rk) .kpis:not(#z) { display: grid; grid-template-c
 #app #pt-ret[hidden], #app #pt-car[hidden], #app #br-fon[hidden], #app #bsum[hidden] { display: none !important; }
 
 /* Stocks: navegación entre fichas */
-#app .snav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 14px; font-size: 13px; }
-#app .snav a { font-weight: 600; }
-#app .snav span { color: var(--muted); font-size: 12px; }
 #app details.gdet .fichaimg { aspect-ratio: auto; }
 /* Stocks: las tablas de resultados de la ficha caben en una columna en pantallas medianas */
 @media (max-width: 1000px) { #app .grid2:has(> .block > table.rtable) { grid-template-columns: minmax(0, 1fr); } }
 #app :is(#pfsum, #br-ret, #pfrk, #br-rk) .block h3 { font-size: 15px; font-weight: 500; }
+
+/* Análisis: resumen del periodo y carteras por perfil */
+#app .wsum, #app .pfr { margin-top: 18px; padding: 18px 20px; }
+#app .wshead { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin: 0 0 12px; }
+#app .wshead h2 { margin: 0; font-size: 18px; font-weight: 500; }
+#app .wshead small { font-size: 12px; color: var(--muted); }
+#app .wslead { margin: 0 0 12px; font-size: 15px; }
+#app .wsk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+#app .wsk > div { border: 1px solid rgba(10,10,10,.16); border-radius: 8px; padding: 10px 14px; background: #fff; }
+#app .wsk small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+#app .wsk b { font-size: 18px; font-weight: 500; }
+#app .wscols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; margin-top: 14px; }
+#app .wscols h3 { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+#app .wscols ol { list-style: none; margin: 0; padding: 0; }
+#app .wscols li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-top: 1px solid rgba(10,10,10,.08); font-size: 13px; }
+#app .wscols li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+#app .wscols li .num { flex: 0 0 auto; }
+#app .wsfs { margin-top: 12px; border-top: 1px solid rgba(10,10,10,.08); }
+#app .wsf { display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 10px 0 0; font-size: 13px; }
+#app .wsf b { flex: 0 0 90px; font-weight: 600; }
+#app .pfr-h, #app .pfr-row { display: grid; grid-template-columns: minmax(96px, .8fr) minmax(104px, .8fr) minmax(130px, 1fr) 70px minmax(0, 1.5fr) minmax(0, 1.5fr); gap: 6px 18px; align-items: start; }
+#app .pfr-h { font-size: 12px; color: var(--muted); padding: 0 0 8px; border-bottom: 1px solid rgba(10,10,10,.16); }
+#app .pfr-row { padding: 12px 0; border-bottom: 1px solid rgba(10,10,10,.08); font-size: 13px; }
+#app .pfr-row:last-of-type { border-bottom: 0; }
+#app .pfr-row small { display: none; font-size: 11px; color: var(--muted); }
+#app .pfr-n b { font-size: 15px; font-weight: 500; }
+#app .pfr-v, #app .pfr-a, #app .pfr-b, #app .pfr-w { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+#app .pfr-big { font-size: 18px; line-height: 1.2; }
+#app .pfr-big sup { font-size: 11px; color: var(--muted); margin-left: 2px; }
+#app .pfr-bar { display: block; height: 4px; border-radius: 2px; background: currentColor; opacity: .45; }
+#app .pfr-fn { overflow-wrap: anywhere; }
+#app .pfr-note { margin: 10px 0 0; }
+@media (max-width: 860px) {
+  #app .wsk { grid-template-columns: minmax(0, 1fr); }
+  #app .wscols { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  #app .pfr-h { display: none; }
+  #app .pfr-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 16px; }
+  #app .pfr-n { grid-column: 1 / -1; }
+  #app .pfr-b, #app .pfr-w { grid-column: 1 / -1; }
+  #app .pfr-row small { display: block; }
+}
+
+/* Stocks: cerrar la ficha y volver al buscador */
+#app .fhead .sclose { position: relative; z-index: 3; float: right; display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 8px 12px; padding: 7px 14px; border: 1px solid rgba(10,10,10,.28); border-radius: 999px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1; text-decoration: none; }
+#app .fhead .sclose:hover { background: rgba(10,10,10,.06); }
+#app .fhead .sclose:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
