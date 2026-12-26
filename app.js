@@ -3816,7 +3816,7 @@
   function viewStocks() {
     setTitle("Stocks");
     var all = stocks();
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Stocks</h1><p class="note" style="margin-top:8px"><a href="#/graficos">Gráficos diarios de las 100 mayores compañías del S&amp;P 500</a></p>';
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Stocks</h1><p class="note" style="margin-top:8px"><a href="#/graficos">Gráficos semanales de las 100 mayores compañías del S&amp;P 500</a></p>';
     if (!all.length) {
       app.innerHTML = h + '<div class="empty box" style="margin-top:18px;padding:34px 20px">Todavía no hay fichas. Envíale a Claude las capturas o el Excel de MarketSurge y se añadirán aquí, con su bloque técnico, su bloque cliente y el PEG calculado.</div>' + footer("rv");
       return;
@@ -3848,16 +3848,16 @@
   // ---------- gráficos diarios de MarketSurge (top 100 del S&P 500) ----------
   var GQ = "";
   function viewGraficos() {
-    setTitle("Gráficos diarios");
+    setTitle("Gráficos semanales");
     var D = window.STCHARTS || { f: "", l: [] };
-    var h = '<div class="topbar"><a href="#/acciones">← Stocks</a></div><h1>Gráficos diarios</h1><p class="note" style="margin-top:8px">Las 100 mayores compañías del S&amp;P 500 por capitalización, en periodicidad diaria. Capturas de MarketSurge (IBD) del ' + esc(D.f) + ", con el cierre del 24/12/2026. Orden por capitalización.</p>" +
+    var h = '<div class="topbar"><a href="#/acciones">← Stocks</a></div><h1>Gráficos semanales</h1><p class="note" style="margin-top:8px">Las 100 mayores compañías del S&amp;P 500 por capitalización, en periodicidad semanal y con la ficha completa (ratings, resultados y tabla trimestral). Capturas de MarketSurge (IBD) del ' + esc(D.f) + ", con el cierre del 24/12/2026. Orden por capitalización.</p>" +
       '<div class="filters"><div class="search tight" style="margin-top:0">' + icon() + '<input id="gq" type="search" autocomplete="off" placeholder="Buscar por ticker o nombre" value="' + esc(GQ) + '" aria-label="Buscar compañía"></div></div><div id="gbody"></div>';
     app.innerHTML = h + footer("rv");
     var q = document.getElementById("gq");
     function draw() {
       var list = D.l.filter(function (s) { return matches({ n: s.n + " " + s.t, id: s.t, g: "", c: "" }, GQ); });
       document.getElementById("gbody").innerHTML = list.length ? '<div class="ggrid">' + list.map(function (s) {
-        return '<figure class="gfig"><figcaption>' + stockLogo(s) + '<span class="ftxt"><b>' + esc(s.t) + "</b><small>" + esc(s.n) + '</small></span></figcaption><a href="' + esc(s.i) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img class="fichaimg" src="' + esc(s.i) + '" alt="Gráfico diario de ' + esc(s.n) + '" loading="lazy" width="941" height="377"></a></figure>';
+        return '<figure class="gfig"><figcaption>' + stockLogo(s) + '<span class="ftxt"><b>' + esc(s.t) + "</b><small>" + esc(s.n) + '</small></span></figcaption><a href="' + esc(s.i) + '" target="_blank" rel="noopener" title="Abrir a tamaño completo"><img class="fichaimg" src="' + esc(s.i) + '" alt="Gráfico semanal de ' + esc(s.n) + '" loading="lazy" width="1411" height="659"></a></figure>';
       }).join("") + "</div>" : '<div class="table-wrap"><div class="empty">Sin resultados</div></div>';
     }
     q.addEventListener("input", function () { GQ = q.value; draw(); });

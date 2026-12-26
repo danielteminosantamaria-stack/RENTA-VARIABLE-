@@ -1,506 +1,506 @@
-/* Gráficos diarios de MarketSurge: top 100 del S&P 500 por capitalización, capturados el 26/12/2026 (cierre del 24/12/2026). */
+/* Gráficos semanales de MarketSurge: top 100 del S&P 500 por capitalización, capturados el 26/12/2026 (cierre del 24/12/2026). */
 window.STCHARTS = {
  "f": "26/12/2026",
  "l": [
   {
    "t": "NVDA",
    "n": "NVIDIA",
-   "i": "fichas/diario/nvda.jpg"
+   "i": "fichas/semanal/nvda.jpg"
   },
   {
    "t": "AAPL",
    "n": "Apple",
-   "i": "fichas/diario/aapl.jpg"
+   "i": "fichas/semanal/aapl.jpg"
   },
   {
    "t": "MSFT",
    "n": "Microsoft",
-   "i": "fichas/diario/msft.jpg"
+   "i": "fichas/semanal/msft.jpg"
   },
   {
    "t": "AMZN",
    "n": "Amazon",
-   "i": "fichas/diario/amzn.jpg"
+   "i": "fichas/semanal/amzn.jpg"
   },
   {
    "t": "GOOGL",
    "n": "Alphabet (clase A)",
-   "i": "fichas/diario/googl.jpg"
+   "i": "fichas/semanal/googl.jpg"
   },
   {
    "t": "META",
    "n": "Meta Platforms",
-   "i": "fichas/diario/meta.jpg"
+   "i": "fichas/semanal/meta.jpg"
   },
   {
    "t": "AVGO",
    "n": "Broadcom",
-   "i": "fichas/diario/avgo.jpg"
+   "i": "fichas/semanal/avgo.jpg"
   },
   {
    "t": "TSLA",
    "n": "Tesla",
-   "i": "fichas/diario/tsla.jpg"
+   "i": "fichas/semanal/tsla.jpg"
   },
   {
    "t": "BRK.B",
    "n": "Berkshire Hathaway (clase B)",
-   "i": "fichas/diario/brk-b.jpg"
+   "i": "fichas/semanal/brk-b.jpg"
   },
   {
    "t": "LLY",
    "n": "Eli Lilly",
-   "i": "fichas/diario/lly.jpg"
+   "i": "fichas/semanal/lly.jpg"
   },
   {
    "t": "JPM",
    "n": "JPMorgan Chase",
-   "i": "fichas/diario/jpm.jpg"
+   "i": "fichas/semanal/jpm.jpg"
   },
   {
    "t": "WMT",
    "n": "Walmart",
-   "i": "fichas/diario/wmt.jpg"
+   "i": "fichas/semanal/wmt.jpg"
   },
   {
    "t": "V",
    "n": "Visa",
-   "i": "fichas/diario/v.jpg"
+   "i": "fichas/semanal/v.jpg"
   },
   {
    "t": "ORCL",
    "n": "Oracle",
-   "i": "fichas/diario/orcl.jpg"
+   "i": "fichas/semanal/orcl.jpg"
   },
   {
    "t": "MA",
    "n": "Mastercard",
-   "i": "fichas/diario/ma.jpg"
+   "i": "fichas/semanal/ma.jpg"
   },
   {
    "t": "XOM",
    "n": "ExxonMobil",
-   "i": "fichas/diario/xom.jpg"
+   "i": "fichas/semanal/xom.jpg"
   },
   {
    "t": "NFLX",
    "n": "Netflix",
-   "i": "fichas/diario/nflx.jpg"
+   "i": "fichas/semanal/nflx.jpg"
   },
   {
    "t": "COST",
    "n": "Costco",
-   "i": "fichas/diario/cost.jpg"
+   "i": "fichas/semanal/cost.jpg"
   },
   {
    "t": "JNJ",
    "n": "Johnson & Johnson",
-   "i": "fichas/diario/jnj.jpg"
+   "i": "fichas/semanal/jnj.jpg"
   },
   {
    "t": "HD",
    "n": "Home Depot",
-   "i": "fichas/diario/hd.jpg"
+   "i": "fichas/semanal/hd.jpg"
   },
   {
    "t": "PLTR",
    "n": "Palantir",
-   "i": "fichas/diario/pltr.jpg"
+   "i": "fichas/semanal/pltr.jpg"
   },
   {
    "t": "PG",
    "n": "Procter & Gamble",
-   "i": "fichas/diario/pg.jpg"
+   "i": "fichas/semanal/pg.jpg"
   },
   {
    "t": "BAC",
    "n": "Bank of America",
-   "i": "fichas/diario/bac.jpg"
+   "i": "fichas/semanal/bac.jpg"
   },
   {
    "t": "ABBV",
    "n": "AbbVie",
-   "i": "fichas/diario/abbv.jpg"
+   "i": "fichas/semanal/abbv.jpg"
   },
   {
    "t": "CVX",
    "n": "Chevron",
-   "i": "fichas/diario/cvx.jpg"
+   "i": "fichas/semanal/cvx.jpg"
   },
   {
    "t": "KO",
    "n": "Coca-Cola",
-   "i": "fichas/diario/ko.jpg"
+   "i": "fichas/semanal/ko.jpg"
   },
   {
    "t": "AMD",
    "n": "AMD",
-   "i": "fichas/diario/amd.jpg"
+   "i": "fichas/semanal/amd.jpg"
   },
   {
    "t": "GE",
    "n": "GE Aerospace",
-   "i": "fichas/diario/ge.jpg"
+   "i": "fichas/semanal/ge.jpg"
   },
   {
    "t": "CSCO",
    "n": "Cisco",
-   "i": "fichas/diario/csco.jpg"
+   "i": "fichas/semanal/csco.jpg"
   },
   {
    "t": "TMUS",
    "n": "T-Mobile US",
-   "i": "fichas/diario/tmus.jpg"
+   "i": "fichas/semanal/tmus.jpg"
   },
   {
    "t": "WFC",
    "n": "Wells Fargo",
-   "i": "fichas/diario/wfc.jpg"
+   "i": "fichas/semanal/wfc.jpg"
   },
   {
    "t": "MS",
    "n": "Morgan Stanley",
-   "i": "fichas/diario/ms.jpg"
+   "i": "fichas/semanal/ms.jpg"
   },
   {
    "t": "PM",
    "n": "Philip Morris",
-   "i": "fichas/diario/pm.jpg"
+   "i": "fichas/semanal/pm.jpg"
   },
   {
    "t": "IBM",
    "n": "IBM",
-   "i": "fichas/diario/ibm.jpg"
+   "i": "fichas/semanal/ibm.jpg"
   },
   {
    "t": "CRM",
    "n": "Salesforce",
-   "i": "fichas/diario/crm.jpg"
+   "i": "fichas/semanal/crm.jpg"
   },
   {
    "t": "ABT",
    "n": "Abbott",
-   "i": "fichas/diario/abt.jpg"
+   "i": "fichas/semanal/abt.jpg"
   },
   {
    "t": "UNH",
    "n": "UnitedHealth",
-   "i": "fichas/diario/unh.jpg"
+   "i": "fichas/semanal/unh.jpg"
   },
   {
    "t": "LIN",
    "n": "Linde",
-   "i": "fichas/diario/lin.jpg"
+   "i": "fichas/semanal/lin.jpg"
   },
   {
    "t": "AXP",
    "n": "American Express",
-   "i": "fichas/diario/axp.jpg"
+   "i": "fichas/semanal/axp.jpg"
   },
   {
    "t": "MCD",
    "n": "McDonald's",
-   "i": "fichas/diario/mcd.jpg"
+   "i": "fichas/semanal/mcd.jpg"
   },
   {
    "t": "GS",
    "n": "Goldman Sachs",
-   "i": "fichas/diario/gs.jpg"
+   "i": "fichas/semanal/gs.jpg"
   },
   {
    "t": "MRK",
    "n": "Merck",
-   "i": "fichas/diario/mrk.jpg"
+   "i": "fichas/semanal/mrk.jpg"
   },
   {
    "t": "DIS",
    "n": "Disney",
-   "i": "fichas/diario/dis.jpg"
+   "i": "fichas/semanal/dis.jpg"
   },
   {
    "t": "T",
    "n": "AT&T",
-   "i": "fichas/diario/t.jpg"
+   "i": "fichas/semanal/t.jpg"
   },
   {
    "t": "RTX",
    "n": "RTX",
-   "i": "fichas/diario/rtx.jpg"
+   "i": "fichas/semanal/rtx.jpg"
   },
   {
    "t": "PEP",
    "n": "PepsiCo",
-   "i": "fichas/diario/pep.jpg"
+   "i": "fichas/semanal/pep.jpg"
   },
   {
    "t": "UBER",
    "n": "Uber",
-   "i": "fichas/diario/uber.jpg"
+   "i": "fichas/semanal/uber.jpg"
   },
   {
    "t": "NOW",
    "n": "ServiceNow",
-   "i": "fichas/diario/now.jpg"
+   "i": "fichas/semanal/now.jpg"
   },
   {
    "t": "INTU",
    "n": "Intuit",
-   "i": "fichas/diario/intu.jpg"
+   "i": "fichas/semanal/intu.jpg"
   },
   {
    "t": "VZ",
    "n": "Verizon",
-   "i": "fichas/diario/vz.jpg"
+   "i": "fichas/semanal/vz.jpg"
   },
   {
    "t": "CAT",
    "n": "Caterpillar",
-   "i": "fichas/diario/cat.jpg"
+   "i": "fichas/semanal/cat.jpg"
   },
   {
    "t": "BKNG",
    "n": "Booking",
-   "i": "fichas/diario/bkng.jpg"
+   "i": "fichas/semanal/bkng.jpg"
   },
   {
    "t": "BLK",
    "n": "BlackRock",
-   "i": "fichas/diario/blk.jpg"
+   "i": "fichas/semanal/blk.jpg"
   },
   {
    "t": "ISRG",
    "n": "Intuitive Surgical",
-   "i": "fichas/diario/isrg.jpg"
+   "i": "fichas/semanal/isrg.jpg"
   },
   {
    "t": "SCHW",
    "n": "Charles Schwab",
-   "i": "fichas/diario/schw.jpg"
+   "i": "fichas/semanal/schw.jpg"
   },
   {
    "t": "TMO",
    "n": "Thermo Fisher",
-   "i": "fichas/diario/tmo.jpg"
+   "i": "fichas/semanal/tmo.jpg"
   },
   {
    "t": "C",
    "n": "Citigroup",
-   "i": "fichas/diario/c.jpg"
+   "i": "fichas/semanal/c.jpg"
   },
   {
    "t": "QCOM",
    "n": "Qualcomm",
-   "i": "fichas/diario/qcom.jpg"
+   "i": "fichas/semanal/qcom.jpg"
   },
   {
    "t": "TXN",
    "n": "Texas Instruments",
-   "i": "fichas/diario/txn.jpg"
+   "i": "fichas/semanal/txn.jpg"
   },
   {
    "t": "AMGN",
    "n": "Amgen",
-   "i": "fichas/diario/amgn.jpg"
+   "i": "fichas/semanal/amgn.jpg"
   },
   {
    "t": "SPGI",
    "n": "S&P Global",
-   "i": "fichas/diario/spgi.jpg"
+   "i": "fichas/semanal/spgi.jpg"
   },
   {
    "t": "BA",
    "n": "Boeing",
-   "i": "fichas/diario/ba.jpg"
+   "i": "fichas/semanal/ba.jpg"
   },
   {
    "t": "ADBE",
    "n": "Adobe",
-   "i": "fichas/diario/adbe.jpg"
+   "i": "fichas/semanal/adbe.jpg"
   },
   {
    "t": "PGR",
    "n": "Progressive",
-   "i": "fichas/diario/pgr.jpg"
+   "i": "fichas/semanal/pgr.jpg"
   },
   {
    "t": "NEE",
    "n": "NextEra Energy",
-   "i": "fichas/diario/nee.jpg"
+   "i": "fichas/semanal/nee.jpg"
   },
   {
    "t": "GEV",
    "n": "GE Vernova",
-   "i": "fichas/diario/gev.jpg"
+   "i": "fichas/semanal/gev.jpg"
   },
   {
    "t": "HON",
    "n": "Honeywell",
-   "i": "fichas/diario/hon.jpg"
+   "i": "fichas/semanal/hon.jpg"
   },
   {
    "t": "SYK",
    "n": "Stryker",
-   "i": "fichas/diario/syk.jpg"
+   "i": "fichas/semanal/syk.jpg"
   },
   {
    "t": "AMAT",
    "n": "Applied Materials",
-   "i": "fichas/diario/amat.jpg"
+   "i": "fichas/semanal/amat.jpg"
   },
   {
    "t": "DHR",
    "n": "Danaher",
-   "i": "fichas/diario/dhr.jpg"
+   "i": "fichas/semanal/dhr.jpg"
   },
   {
    "t": "LOW",
    "n": "Lowe's",
-   "i": "fichas/diario/low.jpg"
+   "i": "fichas/semanal/low.jpg"
   },
   {
    "t": "ETN",
    "n": "Eaton",
-   "i": "fichas/diario/etn.jpg"
+   "i": "fichas/semanal/etn.jpg"
   },
   {
    "t": "BSX",
    "n": "Boston Scientific",
-   "i": "fichas/diario/bsx.jpg"
+   "i": "fichas/semanal/bsx.jpg"
   },
   {
    "t": "TJX",
    "n": "TJX",
-   "i": "fichas/diario/tjx.jpg"
+   "i": "fichas/semanal/tjx.jpg"
   },
   {
    "t": "ANET",
    "n": "Arista Networks",
-   "i": "fichas/diario/anet.jpg"
+   "i": "fichas/semanal/anet.jpg"
   },
   {
    "t": "UNP",
    "n": "Union Pacific",
-   "i": "fichas/diario/unp.jpg"
+   "i": "fichas/semanal/unp.jpg"
   },
   {
    "t": "PFE",
    "n": "Pfizer",
-   "i": "fichas/diario/pfe.jpg"
+   "i": "fichas/semanal/pfe.jpg"
   },
   {
    "t": "COF",
    "n": "Capital One",
-   "i": "fichas/diario/cof.jpg"
+   "i": "fichas/semanal/cof.jpg"
   },
   {
    "t": "PANW",
    "n": "Palo Alto Networks",
-   "i": "fichas/diario/panw.jpg"
+   "i": "fichas/semanal/panw.jpg"
   },
   {
    "t": "DE",
    "n": "Deere",
-   "i": "fichas/diario/de.jpg"
+   "i": "fichas/semanal/de.jpg"
   },
   {
    "t": "GILD",
    "n": "Gilead",
-   "i": "fichas/diario/gild.jpg"
+   "i": "fichas/semanal/gild.jpg"
   },
   {
    "t": "LRCX",
    "n": "Lam Research",
-   "i": "fichas/diario/lrcx.jpg"
+   "i": "fichas/semanal/lrcx.jpg"
   },
   {
    "t": "KLAC",
    "n": "KLA",
-   "i": "fichas/diario/klac.jpg"
+   "i": "fichas/semanal/klac.jpg"
   },
   {
    "t": "MU",
    "n": "Micron",
-   "i": "fichas/diario/mu.jpg"
+   "i": "fichas/semanal/mu.jpg"
   },
   {
    "t": "APH",
    "n": "Amphenol",
-   "i": "fichas/diario/aph.jpg"
+   "i": "fichas/semanal/aph.jpg"
   },
   {
    "t": "ADP",
    "n": "ADP",
-   "i": "fichas/diario/adp.jpg"
+   "i": "fichas/semanal/adp.jpg"
   },
   {
    "t": "CMCSA",
    "n": "Comcast",
-   "i": "fichas/diario/cmcsa.jpg"
+   "i": "fichas/semanal/cmcsa.jpg"
   },
   {
    "t": "MDT",
    "n": "Medtronic",
-   "i": "fichas/diario/mdt.jpg"
+   "i": "fichas/semanal/mdt.jpg"
   },
   {
    "t": "LMT",
    "n": "Lockheed Martin",
-   "i": "fichas/diario/lmt.jpg"
+   "i": "fichas/semanal/lmt.jpg"
   },
   {
    "t": "ADI",
    "n": "Analog Devices",
-   "i": "fichas/diario/adi.jpg"
+   "i": "fichas/semanal/adi.jpg"
   },
   {
    "t": "CB",
    "n": "Chubb",
-   "i": "fichas/diario/cb.jpg"
+   "i": "fichas/semanal/cb.jpg"
   },
   {
    "t": "MRSH",
    "n": "Marsh McLennan",
-   "i": "fichas/diario/mrsh.jpg"
+   "i": "fichas/semanal/mrsh.jpg"
   },
   {
    "t": "VRTX",
    "n": "Vertex",
-   "i": "fichas/diario/vrtx.jpg"
+   "i": "fichas/semanal/vrtx.jpg"
   },
   {
    "t": "SBUX",
    "n": "Starbucks",
-   "i": "fichas/diario/sbux.jpg"
+   "i": "fichas/semanal/sbux.jpg"
   },
   {
    "t": "MO",
    "n": "Altria",
-   "i": "fichas/diario/mo.jpg"
+   "i": "fichas/semanal/mo.jpg"
   },
   {
    "t": "COP",
    "n": "ConocoPhillips",
-   "i": "fichas/diario/cop.jpg"
+   "i": "fichas/semanal/cop.jpg"
   },
   {
    "t": "CME",
    "n": "CME Group",
-   "i": "fichas/diario/cme.jpg"
+   "i": "fichas/semanal/cme.jpg"
   },
   {
    "t": "ICE",
    "n": "Intercontinental Exchange",
-   "i": "fichas/diario/ice.jpg"
+   "i": "fichas/semanal/ice.jpg"
   },
   {
    "t": "NKE",
    "n": "Nike",
-   "i": "fichas/diario/nke.jpg"
+   "i": "fichas/semanal/nke.jpg"
   },
   {
    "t": "WELL",
    "n": "Welltower",
-   "i": "fichas/diario/well.jpg"
+   "i": "fichas/semanal/well.jpg"
   }
  ]
 };

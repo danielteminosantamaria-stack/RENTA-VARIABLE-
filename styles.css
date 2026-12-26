@@ -4375,10 +4375,10 @@ html body #app .bp1 .bp1-l small:not(#z):not(#z):not(#z) { color: #9a9aa3 !impor
 #app #br-ret .grid2 > .block:only-child { grid-column: 1 / -1; }
 #app #br-ret .grid2 > .block:only-child .xp-host { max-width: 760px; margin-inline: auto; }
 
-.ggrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; margin-top: 18px; }
+.ggrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px 18px; margin-top: 18px; }
 .gfig { margin: 0; min-width: 0; }
 .gfig figcaption { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; min-width: 0; }
 .gfig figcaption .ftxt { display: flex; flex-direction: column; min-width: 0; }
 .gfig figcaption small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gfig img { aspect-ratio: 941 / 377; object-fit: cover; }
+.gfig img { aspect-ratio: 1411 / 659; object-fit: cover; }
 @media (max-width: 760px) { .ggrid { grid-template-columns: minmax(0, 1fr); } }
