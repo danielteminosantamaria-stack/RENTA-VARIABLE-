@@ -5,6 +5,7 @@ Web estática (sin servidor ni dependencias) publicada con GitHub Pages en https
 ## Estructura
 
 - `index.html`, `styles.css`, `app.js`: la web. Tamaños de letra: 11, 12, 13, 15, 18 y 26 px (no añadir otros).
+- `calidad.js`: nota de calidad de cada fondo (0 a 100, 50 = como la mediana de su categoría), calculada al abrir la web con `data.js` y `etfdata.js`. Pesos: rentabilidad 25, Sharpe 20, caída máxima 20, alpha 15 y estrellas Morningstar 20. Ordena los fondos en Construir cartera y sale en la ficha, el comparador y las tablas. La fórmula está explicada al principio del archivo. La revisión trimestral (`tools/revisar_modelos.js`) usa su propia nota.
 - `cliente.js`: vista para el cliente (la cartera viaja en el enlace).
 - `buscador.js` (buscador global y páginas de gestora).
 - Datos (se generan, no se editan a mano):

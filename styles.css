@@ -4490,3 +4490,7 @@ html body #app .bpage .bkh > div:first-child > b:not(#z):not(#z):not(#z):not(#z)
 #app .bpage .wzt { font-size: 15px !important; margin: 26px 0 14px !important; }
 #app .bpage .candh { border-bottom: 1px solid #111114 !important; font-size: 13px !important; letter-spacing: 0; text-transform: none; }
 #app .bpage .candh > div span { font-size: 13px !important; letter-spacing: 0 !important; }
+
+/* Nota de calidad en Construir cartera: séptima columna */
+#app .bpage .candh > div, #app .bpage .cand .cm { grid-template-columns: 44px repeat(6, minmax(0, 1fr)) !important; }
+#app .bpage .candh, #app .bpage .cand { grid-template-columns: 18px 32px minmax(0, 1fr) 80px minmax(0, 478px) 80px !important; column-gap: 11px; }
