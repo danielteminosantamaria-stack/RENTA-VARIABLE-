@@ -211,16 +211,19 @@
       return (i === 0 ? '<p class="mvsub">Mejores</p>' : i === nb ? '<p class="mvsub mvsub2">Peores</p>' : "") + '<a class="mvrow" href="#/fondo/' + encodeURIComponent(f.id) + '" title="' + esc(f.n + " · " + f.g) + '"><span class="mvn">' + fLogo(f.g) + '<em>' + esc(f.n) + '</em></span><span class="mvbar"><i class="' + (x.v < 0 ? "neg" : "pos") + '" style="width:' + w + '%"></i></span>' + ret(x.v) + "</a>";
     }).join("") + "</section>";
   }
-  // todos los fondos de un tipo ordenados por su score (score.js), en dos columnas
+  // todos los fondos de un tipo por categoría (las de Construir cartera) y, dentro de cada una, de mayor a menor score (score.js)
   function scoreList(t) {
-    var L = ofType(t).slice().sort(function (a, b) { return rankScore(b) - rankScore(a); }), m = Math.ceil(L.length / 2);
-    function col(A, k) {
-      return '<div class="scl"><p class="sch"><span>Fondo</span><span>Score</span><span>vs. cat.</span></p>' + A.map(function (f, i) {
-        var d = scoDif(f);
-        return '<a class="scr" href="#/fondo/' + encodeURIComponent(f.id) + '" title="' + esc(f.n + " · " + (f.c || f.g)) + '"><i>' + (k + i + 1) + '</i><span class="mvn">' + fLogo(f.g) + "<em>" + esc(f.n) + '</em></span><span class="num">' + dec(scoDe(f)) + '</span><span class="num scd">' + (d === null ? "–" : sg2(d)) + "</span></a>";
+    var L = ofType(t), G = BUCKETS.map(function (b, i) {
+      return { i: i, n: b.n, f: L.filter(function (f) { return bucketOf(f) === b.k; }).sort(function (a, b) { return rankScore(b) - rankScore(a); }) };
+    }).filter(function (g) { return g.f.length; }), C = [[], []], H = [0, 0];
+    // las categorías se reparten en dos columnas de altura parecida, sin partir ninguna
+    G.slice().sort(function (a, b) { return b.f.length - a.f.length; }).forEach(function (g) { var k = H[1] < H[0] ? 1 : 0; C[k].push(g); H[k] += g.f.length + 1; });
+    function cat(g) {
+      return '<div class="scg"><h4><span>' + esc(g.n) + "</span><span>Score</span></h4>" + g.f.map(function (f, i) {
+        return '<a class="scr" href="#/fondo/' + encodeURIComponent(f.id) + '" title="' + esc(f.n) + '"><i>' + (i + 1) + "</i>" + fLogo(f.g) + '<span class="scn"><em>' + esc(f.n) + "</em><small>" + esc(f.c || f.g) + '</small></span><span class="num">' + dec(scoDe(f)) + "</span></a>";
       }).join("") + "</div>";
     }
-    return L.length ? '<section class="mv"><h3>' + esc(CATS[t].top) + '</h3><p class="label">' + L.length + ' fondos, de mayor a menor score</p><div class="sc2">' + col(L.slice(0, m), 0) + col(L.slice(m), m) + "</div></section>" : "";
+    return L.length ? '<section class="mv"><h3>' + esc(CATS[t].top) + '</h3><p class="label">' + L.length + ' fondos por categoría, de mayor a menor score</p><div class="sc2">' + C.map(function (c) { return "<div>" + c.sort(function (a, b) { return a.i - b.i; }).map(cat).join("") + "</div>"; }).join("") + "</div></section>" : "";
   }
   function quickHtml() {
     var q = [["#/construir", "Construir cartera"], ["#/comparar", "Comparar fondos"], ["#/carteras", "Xray de cartera"], ["#/estado", "Análisis"]];
@@ -232,7 +235,7 @@
       heroHtml() + searchHtml() + quickHtml() +
       '<h2 class="sec">Movimientos de la semana</h2><div class="movers">' + moversPanel("rf") + moversPanel("rv") + "</div>" +
       '<div class="tops">' + topList("rf") + topList("rv") + "</div>" + wkNote() +
-      '<h2 class="sec">Fondos por score</h2><div class="scs">' + scoreList("rf") + scoreList("rv") + '</div><p class="note">vs. cat.: diferencia con la mediana del score de su categoría.</p>' + sectoresHtml(true) +
+      '<h2 class="sec">Score por categoría</h2><div class="scs">' + scoreList("rf") + scoreList("rv") + '</div>' + sectoresHtml(true) +
       footer("rf");
     sectoresBind();
     var q = document.getElementById("q"), res = document.getElementById("res");
