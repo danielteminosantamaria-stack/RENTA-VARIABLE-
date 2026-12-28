@@ -155,3 +155,11 @@ M&G European Strategic Value como fondo europeo, más fondos de Estados Unidos (
 - 2026-12-28 | agresivo | rediseño | LU1232087814 (Alger American Asset Growth Fund Class A EU) | Incorporado en el ajuste del 28/12/2026 (M&G en Europa, más fondos de Estados Unidos, Conservador+ sin bolsa)
 - 2026-12-28 | agresivo-mas | rediseño | LU1232087814 (Alger American Asset Growth Fund Class A EU) | Incorporado en el ajuste del 28/12/2026 (M&G en Europa, más fondos de Estados Unidos, Conservador+ sin bolsa)
 - 2026-12-28 | agresivo-mas | rediseño | LU0787776565 (AB SICAV I - Select US Equity Portfolio A EUR Acc) | Incorporado en el ajuste del 28/12/2026 (M&G en Europa, más fondos de Estados Unidos, Conservador+ sin bolsa)
+
+## Amundi mixto en Conservador+ (2026-12-28, petición de Daniel)
+
+Amundi Income Opportunities se mantiene en Conservador+, Conservador y Moderado.
+
+* conservador-mas: IE000WFG9PJ8 19→13, ES0176954008 24→25, LU1706854152 20→17, LU1894680757 0→8
+
+- 2026-12-28 | conservador-mas | rediseño | LU1894680757 (Income Opportunities A2 EUR (C)) | Vuelve a petición de Daniel

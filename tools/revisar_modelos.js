@@ -14,7 +14,8 @@
 // Reglas fijas (petición de Daniel, 28/12/2026), en reglas(): sin indexados ni oro; cada fondo entre el 6% y el 15%
 // salvo en Conservador+; doce fondos como máximo; dos fondos de renta fija por gestora como máximo; sin sectoriales ni
 // tecnología en Conservador+ y Conservador; un fondo de renta fija de Renta 4 en todas y uno de renta variable de
-// Renta 4 de Moderado a Agresivo+; Conservador+ sin renta variable ni mixtos; en Europa, M&G European Strategic Value
+// Renta 4 de Moderado a Agresivo+; Conservador+ sin fondos de renta variable; Amundi Income
+// Opportunities (mixto) se mantiene en Conservador+, Conservador y Moderado; en Europa, M&G European Strategic Value
 // tiene prioridad sobre JPMorgan Europe Strategic Value.
 // Los candidatos son de dos clases: "mejora" (más calidad) y "equivalente" (calidad muy parecida).
 // Un fondo recién incorporado no se vuelve a cambiar hasta pasados 90 días.
@@ -98,11 +99,12 @@ function reglas(p, por) {
     if (f.oro) mal.push(f.n + " es de oro");
     if (f.bl !== l.b) mal.push(f.n + " no es del bloque " + l.b);
     if (p.id !== "conservador-mas" && (l.w < 6 || l.w > 15)) mal.push(f.n + " pesa " + l.w + "% (entre 6% y 15%)");
-    if (p.id === "conservador-mas" && (!RFB.includes(f.bl) || /Mixtos/.test(f.c))) mal.push(f.n + " lleva renta variable en Conservador+");
+    if (p.id === "conservador-mas" && !RFB.includes(f.bl)) mal.push(f.n + " es de renta variable en Conservador+");
     if (pru && f.bl === "sec") mal.push(f.n + " es sectorial o tecnológico en una cartera prudente");
     if (RFB.includes(l.b)) ges[f.g] = (ges[f.g] || 0) + 1;
   });
   Object.keys(ges).forEach((g) => { if (ges[g] > 2) mal.push("más de dos fondos de renta fija de " + g); });
+  if ((pru || p.id === "moderado") && por.has("LU1894680757") && !p.lines.some((l) => l.id === "LU1894680757")) mal.push("falta Amundi Income Opportunities, que Daniel quiere mantener");
   if (p.lines.some((l) => l.id === "LU0210531983") && !p.lines.some((l) => l.id === "LU1670707527")) mal.push("JPMorgan Europe Strategic Value sin M&G European Strategic Value, que tiene prioridad");
   if (!L.some((x) => x.f && x.f.r4 && RFB.includes(x.l.b))) mal.push("falta un fondo de renta fija de Renta 4");
   if (!pru && !L.some((x) => x.f && x.f.r4 && !RFB.includes(x.l.b))) mal.push("falta un fondo de renta variable de Renta 4");
