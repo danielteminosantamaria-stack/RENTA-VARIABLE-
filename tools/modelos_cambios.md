@@ -132,3 +132,26 @@ Búsqueda final con todas las reglas fijas, midiendo rentabilidad anualizada, Sh
 - 2026-12-28 | equilibrado | rediseño | LU0210531983 (Europe Strategic Value Fund A (acc) EUR) | Incorporado en las carteras definitivas del 28/12/2026
 - 2026-12-28 | agresivo | rediseño | LU0210531983 (Europe Strategic Value Fund A (acc) EUR) | Incorporado en las carteras definitivas del 28/12/2026
 - 2026-12-28 | agresivo-mas | rediseño | LU0210531983 (Europe Strategic Value Fund A (acc) EUR) | Incorporado en las carteras definitivas del 28/12/2026
+
+## Ajuste del 2026-12-28 (petición de Daniel)
+
+M&G European Strategic Value como fondo europeo, más fondos de Estados Unidos (AB y Alger) y Conservador+ sin renta variable ni mixtos.
+
+* conservador-mas: IE000WFG9PJ8 13→19, LU1894680757 8→0, LU1706854152 16→20, LU2459474701 2→0
+* conservador: LU0210531983 7→0, LU1670707527 0→7
+* moderado: ES0128522002 8→7, ES0176954008 14→8, LU1706854152 13→11, LU0210531983 7→0, LU1883342377 7→6, LU0826452848 6→0, IE000MI53C66 0→9, LU1670707527 0→8, LU0787776565 0→6
+* equilibrado: LU0210531983 9→0, LU2459474701 10→9, LU0826452848 7→8, FR0010722348 6→0, LU1670707527 0→9, LU0787776565 0→6
+* agresivo: LU0210531983 12→0, LU0826452848 11→10, LU1883342377 10→9, FR0010722348 6→0, LU0302296495 12→11, IE000JMRXFF8 6→9, LU1244893696 6→0, LU1670707527 0→12, LU0787776565 0→6, LU1232087814 0→6
+* agresivo-mas: LU0210531983 7→0, LU1670707527 6→11, LU0826452848 12→11, LU2459474701 11→10, IE00BYR8H148 6→0, IE000JMRXFF8 10→9, LU1244893696 7→6, LU1232087814 0→6, LU0787776565 0→6
+
+- 2026-12-28 | conservador | rediseño | LU1670707527 (M&G (Lux) European Strategic Value Fund EUR A Acc) | Incorporado en el ajuste del 28/12/2026 (M&G en Europa, más fondos de Estados Unidos, Conservador+ sin bolsa)
+- 2026-12-28 | moderado | rediseño | IE000MI53C66 (Man Global Investment Grade Opportunities D H EUR) | Incorporado en el ajuste del 28/12/2026 (M&G en Europa, más fondos de Estados Unidos, Conservador+ sin bolsa)
+- 2026-12-28 | moderado | rediseño | LU1670707527 (M&G (Lux) European Strategic Value Fund EUR A Acc) | Incorporado en el ajuste del 28/12/2026 (M&G en Europa, más fondos de Estados Unidos, Conservador+ sin bolsa)
+- 2026-12-28 | moderado | rediseño | LU0787776565 (AB SICAV I - Select US Equity Portfolio A EUR Acc) | Incorporado en el ajuste del 28/12/2026 (M&G en Europa, más fondos de Estados Unidos, Conservador+ sin bolsa)
+- 2026-12-28 | equilibrado | rediseño | LU1670707527 (M&G (Lux) European Strategic Value Fund EUR A Acc) | Incorporado en el ajuste del 28/12/2026 (M&G en Europa, más fondos de Estados Unidos, Conservador+ sin bolsa)
+- 2026-12-28 | equilibrado | rediseño | LU0787776565 (AB SICAV I - Select US Equity Portfolio A EUR Acc) | Incorporado en el ajuste del 28/12/2026 (M&G en Europa, más fondos de Estados Unidos, Conservador+ sin bolsa)
+- 2026-12-28 | agresivo | rediseño | LU1670707527 (M&G (Lux) European Strategic Value Fund EUR A Acc) | Incorporado en el ajuste del 28/12/2026 (M&G en Europa, más fondos de Estados Unidos, Conservador+ sin bolsa)
+- 2026-12-28 | agresivo | rediseño | LU0787776565 (AB SICAV I - Select US Equity Portfolio A EUR Acc) | Incorporado en el ajuste del 28/12/2026 (M&G en Europa, más fondos de Estados Unidos, Conservador+ sin bolsa)
+- 2026-12-28 | agresivo | rediseño | LU1232087814 (Alger American Asset Growth Fund Class A EU) | Incorporado en el ajuste del 28/12/2026 (M&G en Europa, más fondos de Estados Unidos, Conservador+ sin bolsa)
+- 2026-12-28 | agresivo-mas | rediseño | LU1232087814 (Alger American Asset Growth Fund Class A EU) | Incorporado en el ajuste del 28/12/2026 (M&G en Europa, más fondos de Estados Unidos, Conservador+ sin bolsa)
+- 2026-12-28 | agresivo-mas | rediseño | LU0787776565 (AB SICAV I - Select US Equity Portfolio A EUR Acc) | Incorporado en el ajuste del 28/12/2026 (M&G en Europa, más fondos de Estados Unidos, Conservador+ sin bolsa)
