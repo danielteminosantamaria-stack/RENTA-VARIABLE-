@@ -3140,15 +3140,18 @@
     app.querySelectorAll("[data-mdt]").forEach(function (b) { b.addEventListener("click", function () { go(b.getAttribute("data-mdt")); }); });
     function fundsTable(p) {
       var C = [["Año", function (f) { return f.ret.ytd; }, 0], ["1 año", function (f) { return f.ret.y1; }, 0], ["3 años", function (f) { return f.ret.y3; }, 0], ["Vol. 3 años", "vol3", 1], ["Sharpe 3 años", "sh3", 1]];
-      var isRV = function (l) { return RFB.indexOf(l.b) === -1 ? 1 : 0; }, ls = p.lines.slice().sort(function (x, y) { return isRV(x) - isRV(y) || y.w - x.w; });
-      var rows = ls.map(function (l) {
+      // primero cada categoría con su peso y debajo sus fondos, de más a menos peso
+      var rows = BUCKETS.map(function (b) {
+        var ls = p.lines.filter(function (l) { return l.b === b.k; }).sort(function (x, y) { return y.w - x.w; }); if (!ls.length) return "";
+        return '<tr class="mdg"><th scope="rowgroup">' + esc(BN[b.k]) + '</th><td class="num">' + nf(ls.reduce(function (a, l) { return a + l.w; }, 0), 0) + '%</td><td colspan="' + C.length + '"></td></tr>' + ls.map(function (l) {
         var f = byId(l.id);
-        return '<tr><th scope="row" class="mdf"><a href="#/fondo/' + encodeURIComponent(f.id) + '">' + fLogo(f.g) + "<span>" + esc(f.n) + '</span></a></th><td>' + esc(BN[l.b]) + '</td><td class="num">' + nf(l.w, 0) + "%</td>" + C.map(function (c) {
+        return '<tr><th scope="row" class="mdf"><a href="#/fondo/' + encodeURIComponent(f.id) + '">' + fLogo(f.g) + "<span>" + esc(f.n) + '</span></a></th><td class="num">' + nf(l.w, 0) + "%</td>" + C.map(function (c) {
           if (c[2]) { var m = metric(c[1]), v = m.v(f); return '<td class="num">' + (isNum(v) ? fmtMetric(m, v) : "–") + "</td>"; }
           var v2 = c[1](f); return '<td class="num">' + (isNum(v2) ? ret(v2, 2) : "–") + "</td>";
         }).join("") + "</tr>";
+        }).join("");
       }).join("");
-      return '<section class="block md-tab md-ft"><div class="table-wrap"><table><thead><tr><th scope="col">Fondos de la cartera ' + esc(p.name) + '</th><th scope="col">Categoría</th><th scope="col" class="num">Peso</th>' + C.map(function (c) { return '<th scope="col" class="num">' + c[0] + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div></section>";
+      return '<section class="block md-tab md-ft"><div class="table-wrap"><table><thead><tr><th scope="col">Categorías y fondos de la cartera ' + esc(p.name) + '</th><th scope="col" class="num">Peso</th>' + C.map(function (c) { return '<th scope="col" class="num">' + c[0] + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div></section>";
     }
     function drawDetail() {
       var p = PS.filter(function (x) { return x.id === mdSel; })[0];
