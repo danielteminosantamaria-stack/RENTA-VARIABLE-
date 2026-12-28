@@ -848,20 +848,9 @@
 
     TB.res += scoHtml(f);
 
-    // Frente a su categoría
-    (function () {
-      var pool = f.t === "etf" ? ETFF : FUNDS.filter(function (x) { return x.t === f.t; });
-      var L = pool.filter(function (x) { return x.c === f.c; }), n = L.length, pe = { short: "su categoría (" + n + " " + (f.t === "etf" ? "ETF" : "fondos") + ")" };
-      if (n < 3) return;
-      function rk(fn, hi) { var v = fn(f); if (!isNum(v)) return null; var c = 0, t = 0; L.forEach(function (x) { var w = fn(x); if (isNum(w)) { t++; if (hi ? w > v : w < v) c++; } }); return [c + 1, t]; }
-      var cmp = [["Rentabilidad 1 año", function (x) { return x.ret && x.ret.y1; }, true, ret], ["Rentabilidad 3 años (anual)", function (x) { return x.ret && x.ret.y3; }, true, ret], ["Volatilidad 3 años", function (x) { return x.vol && x.vol[1]; }, false, function (v) { return pct(v, false, 1); }], ["Sharpe 3 años", function (x) { return x.sharpe && x.sharpe[1]; }, true, function (v) { return dec(v); }], ["Caída máxima 3 años", function (x) { return x.dd && x.dd[1]; }, true, function (v) { return pct(v, false, 1); }]];
-      var crows = cmp.map(function (c) { var v = c[1](f), m = medianOf(L.map(c[1])), q = rk(c[1], c[2]); if (!isNum(v) || !isNum(m)) return ""; return "<tr><td>" + c[0] + '</td><td class="num"><b>' + c[3](v) + '</b></td><td class="num">' + c[3](m) + '</td><td class="num">' + q[0] + " de " + q[1] + "</td></tr>"; }).join("");
-      if (crows) TB.res += '<section class="block' + (((window.COMMENTS && window.COMMENTS[f.id]) || []).length ? " fwide" : "") + '"><h3>Posición en ' + esc(pe.short) + '</h3><table class="rtable"><thead><tr><th scope="col"></th><th scope="col">Este</th><th scope="col">Mediana</th><th scope="col">Puesto</th></tr></thead><tbody>' + crows + '</tbody></table></section>';
-    })();
-
     // Datos generales
     var cm = (window.COMMENTS && window.COMMENTS[f.id]) || [];
-    TB.res += '<section class="block' + (cm.length || !/Posición en /.test(TB.res) ? " fwide" : "") + '"><h3>Comentarios de la gestora</h3>' + (cm.length
+    TB.res += '<section class="block fwide"><h3>Comentarios de la gestora</h3>' + (cm.length
       ? cm.map(function (c) { return '<div class="comment"><p class="cm-h"><b>' + esc(c.d || "") + "</b>" + (c.s ? " · " + esc(c.s) : "") + '</p>' + (c.secs ? '<div class="cm-secs">' + c.secs.map(function (x) { return '<div class="cm-sec"><h4>' + esc(x.h) + "</h4><p>" + esc(x.t) + "</p></div>"; }).join("") + "</div>" : '<p class="cm-t">' + esc(c.t || "") + "</p>") + "</div>"; }).join("")
       : '<p class="muted">Todavía no hay comentarios de la gestora para este fondo.</p>') + "</section>";
     var TABS = [["res", "Resumen"], ["ris", "Riesgo"], ["car", "Cartera"]].filter(function (t) { return TB[t[0]]; });
