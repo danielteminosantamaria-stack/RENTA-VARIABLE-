@@ -35,7 +35,7 @@ const RFB = ["corto", "corp", "hy"], PRUDENTES = ["conservador-mas", "conservado
 function bloque(f) { // igual que bucketOf en app.js
   if (f.t === "rf") return /Corto Plazo|Monetario/.test(f.c) ? "corto" : /High Yield|Emergente/.test(f.c) ? "hy" : "corp";
   if (/Mixtos/.test(f.c)) return "corp";
-  if (/Emergente|Asia/.test(f.c)) return "em";
+  if (/Emergente|Asia|Japón/.test(f.c) || /\bJapan\b|\bJapón\b/.test(f.n)) return "em";
   if (/Sector|Temáticas/.test(f.c)) return "sec";
   if (/USA/.test(f.c)) return "usa";
   if (/Europa|Zona Euro/.test(f.c)) return "eur";

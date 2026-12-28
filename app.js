@@ -2934,7 +2934,7 @@
   function bucketOf(f) {
     if (f.t === "rf") return /Corto Plazo|Monetario/.test(f.c) ? "corto" : /High Yield|Emergente/.test(f.c) ? "hy" : "corp";
     if (/Mixtos/.test(f.c)) return "corp";
-    if (/Emergente|Asia/.test(f.c)) return "em";
+    if (/Emergente|Asia|Japón/.test(f.c) || /\bJapan\b|\bJapón\b/.test(f.n)) return "em"; // los de Japón, aunque Morningstar los ponga en "Sector Otros"
     if (/Sector|Temáticas/.test(f.c)) return "sec";
     if (/USA/.test(f.c)) return "usa";
     if (/Europa|Zona Euro/.test(f.c)) return "eur";
@@ -3046,10 +3046,10 @@
       '<p class="sub">Seis carteras de menos a más riesgo con los fondos en seguimiento. Pesos fijos; rentabilidades y ratios con datos vivos.</p>';
     // 1. Perfiles (resumen corto)
     var hP = "", hM = "", hR = "";
-    hP = '<div class="mdp-list" role="list"><div class="mdp-h" aria-hidden="true"><span></span><span>Cartera</span><span>Renta fija · Renta variable</span><span>Objetivo</span><span></span></div>' + PS.map(function (p, i) {
+    hP = '<h2 class="sec">Reparto y objetivo</h2><section class="block md-tab md-car"><div class="table-wrap"><table><thead><tr><th scope="col">Cartera</th><th scope="col">Renta fija · Renta variable</th><th scope="col">Objetivo</th></tr></thead><tbody>' + PS.map(function (p) {
       var rv = sum(p, function (l) { return RFB.indexOf(l.b) === -1; }), rf = 100 - rv;
-      return '<a class="mdp" role="listitem" title="' + esc(p.m.t + ". " + p.m.o + " Pulsa para ver sus fondos.") + '" href="#md-' + p.id + '" data-md="' + p.id + '"><span class="mdp-n">' + (i + 1) + '</span><b class="mdp-name">' + esc(p.name) + '</b><span class="mdp-mix"><span class="mdp-bar" role="img" aria-label="Renta fija ' + rf + '%, renta variable ' + rv + '%"><i class="g-rf" style="width:' + rf + '%"></i><i class="g-rv" style="width:' + rv + '%"></i></span><span class="mdp-pc"><b>' + rf + '%</b> RF · <b>' + rv + '%</b> RV</span></span><span class="mdp-o">' + esc(p.m.o) + '</span><span class="mdp-go" aria-hidden="true">›</span></a>';
-    }).join("") + "</div>";
+      return '<tr data-md="' + p.id + '" title="' + esc(p.m.t + ". Pulsa para ver sus fondos.") + '"><th scope="row"><a href="#md-' + p.id + '">' + esc(p.name) + '</a></th><td><span class="mdp-mix"><span class="mdp-bar" role="img" aria-label="Renta fija ' + rf + '%, renta variable ' + rv + '%"><i class="g-rf" style="width:' + rf + '%"></i><i class="g-rv" style="width:' + rv + '%"></i></span><span class="mdp-pc"><b>' + rf + '%</b> RF · <b>' + rv + '%</b> RV</span></span><span class="mdc-o">' + esc(p.m.o) + "</span></td><td>" + esc(p.m.o) + "</td></tr>";
+    }).join("") + "</tbody></table></div></section>";
     // 2. Mi elección
     var rows = "", gtot = { rf: PS.map(function () { return 0; }), rv: PS.map(function () { return 0; }) };
     [["Renta fija", RFB, "rf"], ["Renta variable", ["eur", "usa", "glob", "em", "sec"], "rv"]].forEach(function (g) {
@@ -3129,7 +3129,6 @@
       document.getElementById("mdd-a").innerHTML = analysisBlocks(p, true);
       app.querySelectorAll(".mdsel-s").forEach(function (x) { x.value = mdSel; });
       Array.prototype.forEach.call(document.querySelectorAll("#mdd-a section.block"), function (s) { var t = s.querySelector("h3"); if (t && /métricas/i.test(t.textContent)) s.remove(); });
-      app.querySelectorAll(".mdp[data-md]").forEach(function (a) { if (a.getAttribute("data-md") === mdSel) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
     }
     drawDetail();
     app.querySelectorAll(".mdsel-s").forEach(function (x) { x.addEventListener("change", function () { mdSel = x.value; drawDetail(); }); });

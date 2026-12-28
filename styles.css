@@ -3635,7 +3635,7 @@ html body #app .bstep:not(#z):not(#z):not(#z) { font-size: 15px !important; font
 html body #app .bpage .bhead:not(#z):not(#z):not(#z) { border-top-color: var(--line, #e3e3e8) !important; border-top-width: 1px !important; }
 html body #app .bpage .bhead .seg button[aria-pressed="true"]:not(#z):not(#z):not(#z) { background: #851a2e !important; color: #fff !important; }
 html body #app .bgh.g-rf:not(#z):not(#z):not(#z) { border-bottom-color: #d9d9de !important; }
-html body #app .candh:not(#z):not(#z):not(#z), html body #app .apc:not(#z):not(#z):not(#z) { border-color: #e3e3e8 !important; }
+html body #app .apc:not(#z):not(#z):not(#z) { border-color: #e3e3e8 !important; }
 html body #app .bpage u:not(#z):not(#z):not(#z) { background: #5b6170 !important; }
 html body #app .bpage u.g-rv:not(#z):not(#z):not(#z), html body #app .bpage u:last-child:not(#z):not(#z):not(#z) { background: #851a2e !important; }
 html body #app .bpage input[type=checkbox], html body #app .bpage input[type=range] { accent-color: #851a2e; }
@@ -3730,7 +3730,7 @@ html body #app :is(.bpage, .pfpg) .fundpg .xp-host svg.rpsvg[viewBox], html body
 #app .md-pills { display: flex; flex-wrap: wrap; gap: 6px; }
 #app .md-dt { color: #3a3a42; margin: 0; }
 @media (max-width: 900px) { #app .mdpg .md-cards { grid-template-columns: repeat(2, 1fr); } }
-html body #app .mdpg h1:not(#z):not(#z):not(#z):not(#z), html body #app .mdpg h2:not(#z):not(#z):not(#z):not(#z), html body #app .mdpg h3:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !important; }
+html body #app .bpage h1:not(#z):not(#z):not(#z):not(#z), html body #app .bpage h2:not(#z):not(#z):not(#z):not(#z), html body #app .bpage h3:not(#z):not(#z):not(#z):not(#z), html body #app .mdpg h1:not(#z):not(#z):not(#z):not(#z), html body #app .mdpg h2:not(#z):not(#z):not(#z):not(#z), html body #app .mdpg h3:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !important; }
 html body #app .md-dt b:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !important; }
 
 /* Carteras modelo compactas */
@@ -4243,46 +4243,41 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
 .rptip b { font-size: 13px; }
 .rptip strong { font-weight: 700; }
 
-/* Carteras modelo: resumen corto de los seis perfiles (arriba), sin ocupar apenas espacio */
-#app .mdp-list { margin-top: 6px; border: 1px solid #e3e3e8; border-radius: 12px; background: #fff; overflow: hidden; }
-#app .mdp-h, #app .mdp { display: grid; grid-template-columns: 24px 112px 236px minmax(0, 1fr) 14px; align-items: center; column-gap: 12px; padding: 0 14px; }
-#app .mdp-h { height: 30px; font-size: 11px; letter-spacing: .02em; color: #6b6b75; background: #fafafb; border-bottom: 1px solid #e3e3e8; text-align: left; }
-#app .mdp-h span { text-align: left; }
-#app .mdp { min-height: 42px; padding-top: 6px; padding-bottom: 6px; text-decoration: none; color: inherit; border-top: 1px solid #efeff2; }
-#app .mdp-h + .mdp { border-top: 0; }
-#app .mdp:hover, #app .mdp:focus-visible { background: #fafafb; }
-#app .mdp-n { width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, #a3203a, #6f1424); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
-#app .mdp-name { font-size: 15px; font-weight: 650; text-align: left; margin: 0; }
+/* Carteras modelo, pestaña Carteras: misma tabla que Rentabilidad y riesgo */
+#app .md-car .table-wrap :is(td, th):nth-child(-n+2) { min-width: 0; width: 1%; white-space: nowrap; }
+#app .md-car .table-wrap :is(td, th):nth-child(2) { padding-left: 26px; padding-right: 34px; }
+#app .md-car :is(td, th) { text-align: left; }
+#app .md-car tbody tr { cursor: pointer; }
+#app .md-car tbody tr:hover > * { background: #fafafb; }
+#app .md-car th a { color: inherit; text-decoration: none; font-weight: inherit; }
+#app .md-car .mdc-o { display: none; }
 #app .mdp-mix { display: flex; align-items: center; gap: 10px; min-width: 0; }
 #app .mdp-bar { flex: 0 0 84px; height: 8px; border-radius: 999px; overflow: hidden; display: flex; background: #ececf0; }
 #app .mdp-bar i { display: block; height: 100%; font-style: normal; }
 #app .mdp-bar .g-rf { background: #5b6170; }
 #app .mdp-bar .g-rv { background: #851a2e; }
-#app .mdp-pc { font-size: 12px; color: #4a4a52; white-space: nowrap; }
-#app .mdp-pc b { color: #111114; font-weight: 650; }
-#app .mdp-o { font-size: 13px; line-height: 1.35; color: #3a3a42; text-align: left; min-width: 0; }
-#app .mdp-go { color: #a0a0a8; font-size: 18px; line-height: 1; text-align: right; }
-@media (max-width: 860px) {
-  #app .mdp-h { display: none; }
-  #app .mdp { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "n name mix" ". o o"; row-gap: 3px; padding-top: 8px; padding-bottom: 8px; }
-  #app .mdp-n { grid-area: n; } #app .mdp-name { grid-area: name; } #app .mdp-mix { grid-area: mix; } #app .mdp-o { grid-area: o; white-space: normal; font-size: 12px; color: #55555d; }
-  #app .mdp-go { display: none; }
+#app .mdp-pc { color: #6b6b73; white-space: nowrap; }
+#app .mdp-pc b { color: #111114; font-weight: inherit; }
+@media (max-width: 860px) { /* en el móvil el objetivo va debajo del reparto, sin desplazar la tabla */
+  #app .md-car table { min-width: 0; width: 100%; }
+  #app .md-car .table-wrap :is(td, th):nth-child(3) { display: none; }
+  #app .md-car .table-wrap :is(td, th):nth-child(2) { width: auto; white-space: normal; padding-left: 8px; padding-right: 12px; }
+  #app .md-car tbody > tr > * { vertical-align: top; }
+  #app .md-car .mdc-o { display: block; margin-top: 3px; font-size: 12px; line-height: 1.35; color: #6b6b73; }
   #app .mdp-bar { flex-basis: 56px; }
 }
-#app .mdp[aria-current="true"] { background: #faf3f4; box-shadow: inset 3px 0 0 #851a2e; }
+/* sin la rayita que quedaba bajo el nombre de la última cartera */
+#app .md-tab tbody tr:last-child > th { border-bottom: 0 !important; }
 #app :is(#mdd-f, #mdd-a) { margin-top: 18px; scroll-margin-top: 16px; }
 
 /* Numeración más fina y sobria: círculo con línea fina y número granate; relleno solo en lo elegido o en curso */
-#app .rk-n, #app .md-n, #app .mdp-n {
+#app .rk-n, #app .md-n {
   background: transparent; color: #851a2e; border: 1px solid rgba(133, 26, 46, .34); box-shadow: none;
   font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0; line-height: 1;
   transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 }
 #app .rk-n { top: 25px; width: 26px; height: 26px; font-size: 13px; }
 #app .rk-sec h2 { padding-left: 38px; }
-#app .mdp-n { width: 22px; height: 22px; font-size: 11px; }
-#app .mdp:hover .mdp-n, #app .mdp:focus-visible .mdp-n { border-color: #851a2e; }
-#app .mdp[aria-current="true"] .mdp-n { background: #851a2e; border-color: #851a2e; color: #fff; }
 #app .wzn button i { font-weight: 600; font-variant-numeric: tabular-nums; border-color: rgba(10, 10, 10, .22); color: #4a4a52; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
 #app .wzn button.ok i { background: transparent; border-color: rgba(133, 26, 46, .5); color: #851a2e; }
 #app .wzn button.on i { background: #851a2e; border-color: #851a2e; color: #fff; }
@@ -4293,7 +4288,7 @@ html.cli .cl .cl-hero, html.cli .cl .cl-m, html.cli .cl .cl-fx, html.cli .cl .cl
 #app .mdsel label { font-size: 13px; color: #6b6b75; }
 #app .mdsel .mdsel-s { width: auto; min-width: 190px; height: 38px; padding-top: 0; padding-bottom: 0; }
 #app .mdhint { margin: 10px 2px 0; font-size: 13px; color: #6b6b75; }
-#app .mdpanel > h2.sec:first-child, #app .mdpanel > .mdp-list:first-child { margin-top: 4px; }
+#app .mdpanel > h2.sec:first-child { margin-top: 4px; }
 
 /* Xray y Construir cartera por bloques */
 #app .pfpg .pftabs, #app .bpage .bres { margin: 14px 0 16px; }
@@ -4482,3 +4477,16 @@ html body #app header.hero.hero.hnew .hdeco { display: none !important; }
 /* Rentabilidades de carteras modelo: columnas de renta fija y variable pegadas al nombre del perfil */
 #app .md-rr .table-wrap td:first-child, #app .md-rr .table-wrap th:first-child { min-width: 0; width: 1%; white-space: nowrap; padding-right: 14px; }
 #app .md-rr .rrp { margin-left: 8px; color: #6b6b73; font-size: 12px; font-weight: 400; }
+
+/* Construir cartera con el mismo formato que Carteras modelo: título y encabezados en negrita, pasos como pestañas y línea negra en las tablas */
+html body #app .bpage header.phero:not(#z):not(#z) { border-bottom: 0 !important; padding-bottom: 0 !important; margin-bottom: 0 !important; }
+html body #app .bpage .bkh > div:first-child > b:not(#z):not(#z):not(#z):not(#z) { font-weight: 600 !important; }
+@media (max-width: 420px) { #app .bpage .wzn button { font-size: 14px; } }
+#app .bpage .wzn { display: flex; gap: clamp(14px, 4.4vw, 24px); margin: 18px 0 18px; border-bottom: 1px solid var(--ln); overflow-x: auto; }
+#app .bpage .wzn button { flex: 0 0 auto; justify-content: flex-start; gap: 5px; padding: 10px 2px 11px; white-space: nowrap; }
+#app .bpage .wzn button.on { border-bottom-color: #0a0a0a; }
+#app .bpage .wzn button i, #app .bpage .wzn button.ok i, #app .bpage .wzn button.on i { display: inline; width: auto; height: auto; border: 0; border-radius: 0; background: none; color: inherit; font-size: inherit; font-weight: inherit; }
+#app .bpage .wzn button i::after { content: "."; }
+#app .bpage .wzt { font-size: 15px !important; margin: 26px 0 14px !important; }
+#app .bpage .candh { border-bottom: 1px solid #111114 !important; font-size: 13px !important; letter-spacing: 0; text-transform: none; }
+#app .bpage .candh > div span { font-size: 13px !important; letter-spacing: 0 !important; }
