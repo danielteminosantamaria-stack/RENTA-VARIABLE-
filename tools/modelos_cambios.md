@@ -73,3 +73,42 @@ Cada fondo pesa entre un 6% y un 15%, salvo en Conservador+. En Conservador+ y C
 * equilibrado: IE000JM1MJ59 24→15, ES0128522002 8→6, LU1894680757 8→10, LU1670707527 8→9, LU1883342377 9→8, LU0826452848 7→8, FR0010722348 4→6, IE000JMRXFF8 5→6, LU1244893696 4→0, LU1706854152 0→9
 * agresivo: ES0128522002 7→6, IE000JM1MJ59 5→6, LU1883342377 11→10, LU2459474701 11→10, LU0826452848 9→11
 * agresivo-mas: ES0128522002 3→6, LU2459474701 11→10, LU0826452848 11→12, LU1232087814 6→0, IE000JMRXFF8 9→11, LU2504555777 5→0, IE00BYR8H148 0→6
+
+## Ajuste de Conservador del 2026-12-28 (petición de Daniel)
+
+Entra Amundi Global Equity en lugar de M&G Global Dividend y sube Amundi Income Opportunities.
+
+* conservador: IE000WFG9PJ8 15→13, LU1894680757 10→12, LU1670710075 7→0, LU1883342377 0→7
+
+## Fondos incorporados el 2026-12-28 (cuentan para el plazo de 90 días)
+
+- 2026-12-28 | conservador-mas | rediseño | ES0128522002 (Renta 4 Valor Relativo R FI) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | conservador-mas | rediseño | LU1894680757 (Income Opportunities A2 EUR (C)) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | conservador-mas | rediseño | LU1670710075 (M&G (Lux) Global Dividend Fund EUR A Acc) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | conservador | rediseño | LU1894680757 (Income Opportunities A2 EUR (C)) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | conservador | rediseño | ES0128522002 (Renta 4 Valor Relativo R FI) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | conservador | rediseño | LU2459474701 (Contrarian Value A1 EUR) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | conservador | rediseño | LU1883342377 (Global Equity A EUR (C)) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | moderado | rediseño | LU1894680757 (Income Opportunities A2 EUR (C)) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | moderado | rediseño | ES0128522002 (Renta 4 Valor Relativo R FI) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | moderado | rediseño | ES0176954008 (Renta 4 Renta Fija R FI) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | moderado | rediseño | LU1883342377 (Global Equity A EUR (C)) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | moderado | rediseño | ES0173057011 (Renta 4 EEUU Acciones R FI) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | equilibrado | rediseño | LU1894680757 (Income Opportunities A2 EUR (C)) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | equilibrado | rediseño | ES0128522002 (Renta 4 Valor Relativo R FI) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | equilibrado | rediseño | LU1706854152 (Diversified Short-Term Bond Select A EUR ND) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | equilibrado | rediseño | LU1883342377 (Global Equity A EUR (C)) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | equilibrado | rediseño | FR0010722348 (Groupama Global Active Equity NC) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | equilibrado | rediseño | ES0173057011 (Renta 4 EEUU Acciones R FI) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | agresivo | rediseño | LU1894680757 (Income Opportunities A2 EUR (C)) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | agresivo | rediseño | ES0128522002 (Renta 4 Valor Relativo R FI) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | agresivo | rediseño | LU1883342377 (Global Equity A EUR (C)) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | agresivo | rediseño | FR0010722348 (Groupama Global Active Equity NC) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | agresivo | rediseño | ES0173057011 (Renta 4 EEUU Acciones R FI) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | agresivo | rediseño | LU1244893696 (Big Data A-EUR accumulating) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | agresivo-mas | rediseño | ES0128522002 (Renta 4 Valor Relativo R FI) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | agresivo-mas | rediseño | LU1883342377 (Global Equity A EUR (C)) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | agresivo-mas | rediseño | IE00BYR8H148 (Jupiter Merian World Equity Fund L EUR Acc) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | agresivo-mas | rediseño | FR0010722348 (Groupama Global Active Equity NC) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | agresivo-mas | rediseño | ES0173057011 (Renta 4 EEUU Acciones R FI) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+- 2026-12-28 | agresivo-mas | rediseño | LU1244893696 (Big Data A-EUR accumulating) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
