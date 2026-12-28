@@ -33,7 +33,7 @@ const num = (x) => (typeof x === "number" && isFinite(x) ? x : null);
 const pc = (s) => { const m = String(s || "").replace(",", ".").match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
 const RFB = ["corto", "corp", "hy"], PRUDENTES = ["conservador-mas", "conservador"];
 function bloque(f) { // igual que bucketOf en app.js
-  if (f.t === "rf") return /Corto Plazo/.test(f.c) ? "corto" : /High Yield|Emergente/.test(f.c) ? "hy" : "corp";
+  if (f.t === "rf") return /Corto Plazo|Monetario/.test(f.c) ? "corto" : /High Yield|Emergente/.test(f.c) ? "hy" : "corp";
   if (/Mixtos/.test(f.c)) return "corp";
   if (/Emergente|Asia/.test(f.c)) return "em";
   if (/Sector/.test(f.c)) return "sec";

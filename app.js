@@ -2905,7 +2905,7 @@
 
   // ---------- construcción de cartera ----------
   var BUCKETS = [
-    { k: "corto", n: "RF corto plazo", g: "Renta fija", d: "Liquidez y baja volatilidad" },
+    { k: "corto", n: "RF corto plazo y monetario", g: "Renta fija", d: "Mercado monetario, liquidez y baja volatilidad" },
     { k: "corp", n: "RF corporativa y flexible", g: "Renta fija", d: "Crédito de calidad y gestión flexible" },
     { k: "hy", n: "RF high yield y emergente", g: "Renta fija", d: "Más rentabilidad y más riesgo de crédito" },
     { k: "eur", n: "RV Europa y zona euro", g: "Renta variable", d: "" },
@@ -2932,7 +2932,7 @@
     });
   });
   function bucketOf(f) {
-    if (f.t === "rf") return /Corto Plazo/.test(f.c) ? "corto" : /High Yield|Emergente/.test(f.c) ? "hy" : "corp";
+    if (f.t === "rf") return /Corto Plazo|Monetario/.test(f.c) ? "corto" : /High Yield|Emergente/.test(f.c) ? "hy" : "corp";
     if (/Mixtos/.test(f.c)) return "corp";
     if (/Emergente|Asia/.test(f.c)) return "em";
     if (/Sector/.test(f.c)) return "sec";
