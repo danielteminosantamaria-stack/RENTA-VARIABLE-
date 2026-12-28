@@ -178,7 +178,9 @@ def trio(d, prefix, scale=1.0):
 
 
 def fund(row, kind):
-    d = parse_kv(row[-1].lstrip("'")) if row[-1] else {}
+    # la celda con todos los datos es la columna DN; detrás puede haber columnas propias (como "Score nuevo")
+    crudo = next((c for c in row if "|NOMBRE|" in c), "")
+    d = parse_kv(crudo.lstrip("'"))
     if (d.get("STATUS") or row[3]).strip() != "DONE":
         return None
     name = d.get("NOMBRE") or row[1]
