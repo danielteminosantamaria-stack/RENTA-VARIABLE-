@@ -3075,14 +3075,14 @@
     var cols = [["1 mes", function (f) { return f.ret.m1; }], ["3 meses", function (f) { return f.ret.m3; }], ["6 meses", function (f) { return f.ret.m6; }], ["Año", function (f) { return f.ret.ytd; }], ["1 año", function (f) { return f.ret.y1; }], ["3 años", function (f) { return f.ret.y3; }], ["5 años", function (f) { return f.ret.y5; }]];
     var partial = false;
     var tr = PS.map(function (p) {
-      return '<tr><th scope="row">' + esc(p.name) + '</th><td class="num">' + nf(100 - p.m.rv, 0) + ' %</td><td class="num">' + nf(p.m.rv, 0) + " %</td>" + cols.map(function (c) {
+      return '<tr><th scope="row">' + esc(p.name) + ' <span class="rrp">' + nf(100 - p.m.rv, 0) + " % · " + nf(p.m.rv, 0) + " %</span></th>" + cols.map(function (c) {
         var a = wAvg(p, c[1]);
         if (a.v === null) return '<td class="num">–</td>';
         if (a.cov < 0.999) partial = true;
         return '<td class="num">' + ret(a.v, 2) + (a.cov < 0.999 ? "*" : "") + "</td>";
       }).join("") + "</tr>";
     }).join("");
-    hR = '<h2 class="sec">Rentabilidades</h2><section class="block md-tab md-rr"><div class="table-wrap"><table><thead><tr><th scope="col">Cartera</th><th scope="col" class="num">Renta fija</th><th scope="col" class="num">Renta variable</th>' + cols.map(function (c) { return '<th scope="col" class="num">' + c[0] + "</th>"; }).join("") + '</tr></thead><tbody>' + tr + "</tbody></table></div></section>" +
+    hR = '<h2 class="sec">Rentabilidades</h2><section class="block md-tab md-rr"><div class="table-wrap"><table><thead><tr><th scope="col">Cartera</th>' + cols.map(function (c) { return '<th scope="col" class="num">' + c[0] + "</th>"; }).join("") + '</tr></thead><tbody>' + tr + "</tbody></table></div></section>" +
       '<p class="note">Media ponderada por peso, con rebalanceo constante. A 3 y 5 años, anualizada. Sin comisiones de gestión de la cartera.' + (partial ? " * Calculado con los fondos que tienen dato." : "") + " Rentabilidades pasadas no garantizan resultados futuros.</p>";
     var MX = [["Volatilidad 3 años", "vol3"], ["Sharpe 3 años", "sh3"], ["Alpha 3 años", "alpha"]], mpart = false;
     var mtr = PS.map(function (p) {

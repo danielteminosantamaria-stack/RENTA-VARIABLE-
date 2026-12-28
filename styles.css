@@ -4481,3 +4481,4 @@ html body #app header.hero.hero.hnew .hdeco { display: none !important; }
 
 /* Rentabilidades de carteras modelo: columnas de renta fija y variable pegadas al nombre del perfil */
 #app .md-rr .table-wrap td:first-child, #app .md-rr .table-wrap th:first-child { min-width: 0; width: 1%; white-space: nowrap; padding-right: 14px; }
+#app .md-rr .rrp { margin-left: 8px; color: #6b6b73; font-size: 12px; font-weight: 400; }
