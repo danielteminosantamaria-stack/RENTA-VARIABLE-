@@ -112,3 +112,23 @@ Entra Amundi Global Equity en lugar de M&G Global Dividend y sube Amundi Income 
 - 2026-12-28 | agresivo-mas | rediseño | FR0010722348 (Groupama Global Active Equity NC) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
 - 2026-12-28 | agresivo-mas | rediseño | ES0173057011 (Renta 4 EEUU Acciones R FI) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
 - 2026-12-28 | agresivo-mas | rediseño | LU1244893696 (Big Data A-EUR accumulating) | Incorporado en los rediseños del 28/12/2026 a petición de Daniel
+
+## Carteras definitivas del 2026-12-28 (petición de Daniel)
+
+Búsqueda final con todas las reglas fijas, midiendo rentabilidad anualizada, Sharpe, alpha y caída máxima a 3 años.
+
+* conservador-mas: IE000WFG9PJ8 16→13, ES0176954008 21→24, LU1670710075 2→0, LU2459474701 0→2
+* conservador: IE000WFG9PJ8 13→0, LU1706854152 15→13, LU1670707527 6→0, LU1883342377 7→6, IE000MI53C66 0→15, LU0210531983 0→7
+* moderado: ES0128522002 7→8, ES0176954008 15→14, LU1670707527 7→0, LU0210531983 0→7
+* equilibrado: LU1894680757 10→11, ES0128522002 6→7, LU1706854152 9→0, LU1670707527 9→0, LU2459474701 9→10, LU1883342377 8→7, LU0826452848 8→7, LU0302296495 8→9, IE000MI53C66 0→7, LU0210531983 0→9
+* agresivo: LU1670707527 12→0, LU2459474701 10→11, LU0302296495 11→12, IE000JMRXFF8 8→6, LU0210531983 0→12
+* agresivo-mas: LU1670707527 12→6, LU1883342377 12→11, LU2459474701 10→11, IE000JMRXFF8 11→10, LU0210531983 0→7
+
+- 2026-12-28 | conservador-mas | rediseño | LU2459474701 (Contrarian Value A1 EUR) | Incorporado en las carteras definitivas del 28/12/2026
+- 2026-12-28 | conservador | rediseño | IE000MI53C66 (Man Global Investment Grade Opportunities D H EUR) | Incorporado en las carteras definitivas del 28/12/2026
+- 2026-12-28 | conservador | rediseño | LU0210531983 (Europe Strategic Value Fund A (acc) EUR) | Incorporado en las carteras definitivas del 28/12/2026
+- 2026-12-28 | moderado | rediseño | LU0210531983 (Europe Strategic Value Fund A (acc) EUR) | Incorporado en las carteras definitivas del 28/12/2026
+- 2026-12-28 | equilibrado | rediseño | IE000MI53C66 (Man Global Investment Grade Opportunities D H EUR) | Incorporado en las carteras definitivas del 28/12/2026
+- 2026-12-28 | equilibrado | rediseño | LU0210531983 (Europe Strategic Value Fund A (acc) EUR) | Incorporado en las carteras definitivas del 28/12/2026
+- 2026-12-28 | agresivo | rediseño | LU0210531983 (Europe Strategic Value Fund A (acc) EUR) | Incorporado en las carteras definitivas del 28/12/2026
+- 2026-12-28 | agresivo-mas | rediseño | LU0210531983 (Europe Strategic Value Fund A (acc) EUR) | Incorporado en las carteras definitivas del 28/12/2026
