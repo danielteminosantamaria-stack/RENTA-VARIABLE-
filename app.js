@@ -2919,7 +2919,7 @@
     conservador: { n: "Conservador", rv: [15, 30], r: { corto: [15, 40], corp: [40, 65], hy: [0, 10], eur: [0, 10], usa: [0, 10], glob: [5, 20], em: [0, 5], sec: [0, 5] }, w: { corto: 25, corp: 40, hy: 5, eur: 5, usa: 5, glob: 20, em: 0, sec: 0 } },
     moderado: { n: "Moderado", rv: [30, 50], r: { corto: [5, 20], corp: [35, 55], hy: [0, 10], eur: [5, 15], usa: [5, 20], glob: [10, 25], em: [0, 10], sec: [0, 10] }, w: { corto: 15, corp: 30, hy: 5, eur: 10, usa: 10, glob: 20, em: 5, sec: 5 } },
     equilibrado: { n: "Equilibrado", rv: [55, 70], r: { corto: [0, 10], corp: [25, 50], hy: [0, 10], eur: [5, 15], usa: [5, 15], glob: [15, 35], em: [0, 10], sec: [0, 15] }, w: { corto: 0, corp: 40, hy: 0, eur: 10, usa: 8, glob: 22, em: 7, sec: 13 } },
-    dinamico: { n: "Agresivo", rv: [70, 90], r: { corto: [0, 10], corp: [5, 25], hy: [0, 10], eur: [5, 20], usa: [10, 25], glob: [15, 45], em: [0, 15], sec: [0, 15] }, w: { corto: 5, corp: 10, hy: 5, alt: 0, eur: 15, usa: 20, glob: 30, em: 10, sec: 5 } },
+    dinamico: { n: "Agresivo", rv: [70, 90], r: { corto: [0, 10], corp: [5, 25], hy: [0, 10], eur: [5, 20], usa: [10, 25], glob: [15, 50], em: [0, 15], sec: [0, 15] }, w: { corto: 5, corp: 10, hy: 5, alt: 0, eur: 15, usa: 20, glob: 30, em: 10, sec: 5 } },
     agresivomas: { n: "Agresivo+", rv: [90, 100], r: { corto: [0, 0], corp: [0, 5], hy: [0, 0], eur: [5, 20], usa: [5, 25], glob: [20, 50], em: [0, 15], sec: [0, 30] }, w: { corto: 0, corp: 0, hy: 0, eur: 14, usa: 14, glob: 38, em: 10, sec: 24 } }
   };
   var RVB = ["eur", "usa", "glob", "em", "sec"];
