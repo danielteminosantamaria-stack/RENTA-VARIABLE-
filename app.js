@@ -211,6 +211,17 @@
       return (i === 0 ? '<p class="mvsub">Mejores</p>' : i === nb ? '<p class="mvsub mvsub2">Peores</p>' : "") + '<a class="mvrow" href="#/fondo/' + encodeURIComponent(f.id) + '" title="' + esc(f.n + " · " + f.g) + '"><span class="mvn">' + fLogo(f.g) + '<em>' + esc(f.n) + '</em></span><span class="mvbar"><i class="' + (x.v < 0 ? "neg" : "pos") + '" style="width:' + w + '%"></i></span>' + ret(x.v) + "</a>";
     }).join("") + "</section>";
   }
+  // todos los fondos de un tipo ordenados por su score (score.js), en dos columnas
+  function scoreList(t) {
+    var L = ofType(t).slice().sort(function (a, b) { return rankScore(b) - rankScore(a); }), m = Math.ceil(L.length / 2);
+    function col(A, k) {
+      return '<div class="scl"><p class="sch"><span>Fondo</span><span>Score</span><span>vs. cat.</span></p>' + A.map(function (f, i) {
+        var d = scoDif(f);
+        return '<a class="scr" href="#/fondo/' + encodeURIComponent(f.id) + '" title="' + esc(f.n + " · " + (f.c || f.g)) + '"><i>' + (k + i + 1) + '</i><span class="mvn">' + fLogo(f.g) + "<em>" + esc(f.n) + '</em></span><span class="num">' + dec(scoDe(f)) + '</span><span class="num scd">' + (d === null ? "–" : sg2(d)) + "</span></a>";
+      }).join("") + "</div>";
+    }
+    return L.length ? '<section class="mv"><h3>' + esc(CATS[t].top) + '</h3><p class="label">' + L.length + ' fondos, de mayor a menor score</p><div class="sc2">' + col(L.slice(0, m), 0) + col(L.slice(m), m) + "</div></section>" : "";
+  }
   function quickHtml() {
     var q = [["#/construir", "Construir cartera"], ["#/comparar", "Comparar fondos"], ["#/carteras", "Xray de cartera"], ["#/estado", "Análisis"]];
     return '<nav class="qa" aria-label="Accesos rápidos">' + q.map(function (x) { return '<a href="' + x[0] + '">' + x[1] + ' <i aria-hidden="true">→</i></a>'; }).join("") + "</nav>";
@@ -220,7 +231,8 @@
     app.innerHTML =
       heroHtml() + searchHtml() + quickHtml() +
       '<h2 class="sec">Movimientos de la semana</h2><div class="movers">' + moversPanel("rf") + moversPanel("rv") + "</div>" +
-      '<div class="tops">' + topList("rf") + topList("rv") + "</div>" + wkNote() + sectoresHtml(true) +
+      '<div class="tops">' + topList("rf") + topList("rv") + "</div>" + wkNote() +
+      '<h2 class="sec">Fondos por score</h2><div class="scs">' + scoreList("rf") + scoreList("rv") + '</div><p class="note">vs. cat.: diferencia con la mediana del score de su categoría.</p>' + sectoresHtml(true) +
       footer("rf");
     sectoresBind();
     var q = document.getElementById("q"), res = document.getElementById("res");
