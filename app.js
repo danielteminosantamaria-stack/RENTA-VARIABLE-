@@ -2915,12 +2915,12 @@
     { k: "sec", n: "RV sectorial y temática", g: "Renta variable", d: "Tecnología, salud, industria, recursos" }
   ];
   var BPROF = {
-    conservadormas: { n: "Conservador+", rv: [0, 10], r: { corto: [20, 40], corp: [55, 80], hy: [0, 10], eur: [0, 0], usa: [0, 0], glob: [0, 0], em: [0, 0], sec: [0, 0] }, w: { corto: 30, corp: 70, hy: 0, eur: 0, usa: 0, glob: 0, em: 0, sec: 0 } },
+    conservadormas: { n: "Conservador+", rv: [0, 10], r: { corto: [20, 40], corp: [55, 80], hy: [0, 10], eur: [0, 0], usa: [0, 5], glob: [0, 0], em: [0, 0], sec: [0, 0] }, w: { corto: 30, corp: 70, hy: 0, eur: 0, usa: 0, glob: 0, em: 0, sec: 0 } },
     conservador: { n: "Conservador", rv: [15, 30], r: { corto: [15, 40], corp: [40, 65], hy: [0, 10], eur: [0, 10], usa: [0, 10], glob: [5, 20], em: [0, 5], sec: [0, 5] }, w: { corto: 25, corp: 40, hy: 5, eur: 5, usa: 5, glob: 20, em: 0, sec: 0 } },
     moderado: { n: "Moderado", rv: [30, 50], r: { corto: [5, 20], corp: [35, 55], hy: [0, 10], eur: [5, 15], usa: [5, 20], glob: [10, 25], em: [0, 10], sec: [0, 10] }, w: { corto: 15, corp: 30, hy: 5, eur: 10, usa: 10, glob: 20, em: 5, sec: 5 } },
     equilibrado: { n: "Equilibrado", rv: [55, 70], r: { corto: [0, 10], corp: [25, 50], hy: [0, 10], eur: [5, 15], usa: [5, 15], glob: [15, 30], em: [0, 10], sec: [0, 15] }, w: { corto: 0, corp: 40, hy: 0, eur: 10, usa: 8, glob: 22, em: 7, sec: 13 } },
     dinamico: { n: "Agresivo", rv: [70, 90], r: { corto: [0, 10], corp: [5, 25], hy: [0, 10], eur: [5, 20], usa: [10, 25], glob: [15, 35], em: [0, 15], sec: [0, 15] }, w: { corto: 5, corp: 10, hy: 5, alt: 0, eur: 15, usa: 20, glob: 30, em: 10, sec: 5 } },
-    agresivomas: { n: "Agresivo+", rv: [90, 100], r: { corto: [0, 0], corp: [0, 0], hy: [0, 0], eur: [5, 20], usa: [5, 25], glob: [20, 45], em: [0, 15], sec: [0, 30] }, w: { corto: 0, corp: 0, hy: 0, eur: 14, usa: 14, glob: 38, em: 10, sec: 24 } }
+    agresivomas: { n: "Agresivo+", rv: [90, 100], r: { corto: [0, 0], corp: [0, 5], hy: [0, 0], eur: [5, 20], usa: [5, 25], glob: [20, 45], em: [0, 15], sec: [0, 30] }, w: { corto: 0, corp: 0, hy: 0, eur: 14, usa: 14, glob: 38, em: 10, sec: 24 } }
   };
   var RVB = ["eur", "usa", "glob", "em", "sec"];
   // Los pesos de cada perfil salen de su cartera modelo (modelos.js), para que haya una sola definición
@@ -3065,7 +3065,7 @@
       rows += '<tr class="mdt"><th scope="row">Total ' + g[0].toLowerCase() + "</th>" + gtot[g[2]].map(function (v) { return '<td class="num">' + nf(v, 0) + "%</td>"; }).join("") + "</tr>";
     });
     hM = '<div id="mdmine"><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th>' + PS.map(function (p) { return '<th scope="col" class="num"><a class="md-th" href="#md-' + p.id + '" data-md="' + p.id + '">' + esc(p.name) + "</a></th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div></section>" +
-      '<p class="note">Pulsa el nombre de una cartera para ver solo sus fondos. Sin fondos indexados, con un máximo de diez fondos por cartera y de dos fondos de renta fija de la misma gestora.</p>' + '</div>';
+      '<p class="note">Pulsa el nombre de una cartera para ver solo sus fondos. Sin fondos indexados, con un máximo de doce fondos por cartera y de dos fondos de renta fija de la misma gestora.</p>' + '</div>';
     // 3. En detalle
     function selBar(id) {
       return '<div class="mdsel"><label for="' + id + '">Cartera</label><select class="inp mdsel-s" id="' + id + '">' + PS.map(function (p) { return '<option value="' + p.id + '"' + (p.id === mdSel ? " selected" : "") + ">" + esc(p.name) + "</option>"; }).join("") + "</select></div>";
