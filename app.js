@@ -266,7 +266,8 @@
     P("mar3", "MAR 3 años", "Ratios", function (f) { return f.mar[1]; }),
     P("mar5", "MAR 5 años", "Ratios", function (f) { return f.mar[2]; }),
     P("alpha", "Alpha 3 años", "Ratios", function (f) { return f.alpha; }),
-    P("nota", "Nota", "Ratios", function (f) { return notaDe(f); }, { d: 0 }),
+    P("score", "Score", "Ratios", function (f) { return scoDe(f); }),
+    P("scorec", "Score vs. categoría", "Ratios", function (f) { return scoDif(f); }),
     P("beta", "Beta 3 años", "Ratios", function (f) { return f.beta; }),
     P("r2", "R² 3 años", "Ratios", function (f) { return f.r2; }, { d: 1 }),
     P("vol1", "Vol. 1 año", "Riesgo", function (f) { return f.vol[0]; }, { u: "%", d: 1 }),
@@ -289,9 +290,9 @@
   ];
   var GROUPS = ["Rentabilidad", "Ratios", "Riesgo", "Distribución", "Cartera", "Otros"];
   var DEFAULTS = {
-    rf: ["nota", "d1", "dur", "cal", "ytd", "y1", "y3", "y5", "y10", "vol1"],
-    rv: ["nota", "d1", "m1", "ytd", "y3", "sh3", "mar3", "alpha", "vol3"],
-    etf: ["nota", "d1", "m1", "ytd", "y3", "sh3", "mar3", "alpha", "vol3"]
+    rf: ["score", "d1", "dur", "cal", "ytd", "y1", "y3", "y5", "y10", "vol1"],
+    rv: ["score", "d1", "m1", "ytd", "y3", "sh3", "mar3", "alpha", "vol3"],
+    etf: ["score", "d1", "m1", "ytd", "y3", "sh3", "mar3", "alpha", "vol3"]
   };
   function metricsFor(t) { if (t === "etf") t = "rv"; return METRICS.filter(function (m) { return !m.only || m.only === t; }); }
   function metric(k) { for (var i = 0; i < METRICS.length; i++) if (METRICS[i].k === k) return METRICS[i]; return null; }
@@ -830,7 +831,7 @@
       (f.aum ? fact("Patrimonio del fondo", money(f.aum)) : "") +
       (f.nav ? fact("Valor liquidativo", money2(f.nav) + ' <span class="muted">(' + esc(f.nd) + ")</span>") : "") + "</dl></section>";
 
-    TB.res += notaHtml(f);
+    TB.res += scoHtml(f);
 
     // Frente a su categoría
     (function () {
@@ -882,7 +883,7 @@
 
   // ---------- utilidades comunes de comparador y carteras ----------
   var BETTER = {
-    hi: "tir w1 m1 m3 m6 ytd y1 y3 y5 y10 rmed sh1 sh3 sh5 so1 so3 so5 mar1 mar3 mar5 alpha nota ddmax dd1 dd3 dd5 worst1 worst3 worst5 pos1 pos3 pos5".split(" "),
+    hi: "tir w1 m1 m3 m6 ytd y1 y3 y5 y10 rmed sh1 sh3 sh5 so1 so3 so5 mar1 mar3 mar5 alpha score scorec ddmax dd1 dd3 dd5 worst1 worst3 worst5 pos1 pos3 pos5".split(" "),
     lo: "vol1 vol3 vol5 neg1 neg3 neg5".split(" ")
   };
   var CMP_MAX = 4;
@@ -1522,7 +1523,7 @@
   /* ---- campos elegidos en el comparador (se recuerdan en este navegador) ---- */
   var CMP_STORE = "cf_cmp_off", CMP_VIS_T = "Resumen y gráficos", cmpOpen = false, cmpScatY = 3;
   var CMP_PRE = [["Todo", null],
-    ["Esencial", "info cards scat chart ytd y1 y3 y5 nota sh3 vol3 dd3".split(" ")],
+    ["Esencial", "info cards scat chart ytd y1 y3 y5 score sh3 vol3 dd3".split(" ")],
     ["3 y 5 años", "info cards scat chart y3 y5 sh3 mar3 alpha beta r2 vol3 vol5 dd3 dd5 worst3 pos3 worst5 pos5".split(" ")],
     ["Riesgo", "info cards scat sh1 sh3 mar3 beta vol1 vol3 vol5 dd1 dd3 dd5 worst3 pos3 worst5 pos5".split(" ")]];
   var cmpOff = (function () { try { var v = JSON.parse(localStorage.getItem(CMP_STORE) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
@@ -2899,20 +2900,26 @@
     return h + "</div>";
   }
 
-  // nota de calidad de un fondo (calidad.js), calculada una vez con los datos cargados
-  var NOTAS = null;
-  function notaInfo(f) { if (!NOTAS) NOTAS = window.CALIDAD ? window.CALIDAD(FUNDS.concat(ETFF), FUNDS) : {}; return NOTAS[f.id] || null; }
-  function notaDe(f) { var x = notaInfo(f); return x ? x.n : null; }
-  function notaHtml(f) {
-    var x = notaInfo(f); if (!x) return "";
-    var C = window.CALIDAD, a = x.y >= 3 ? "3 años" : "1 año", p2 = function (v) { return pct(v, false, 1); }, F = [p2, dec, p2, dec, function (v) { return v + " de 5"; }];
-    return '<section class="block fwide" id="fnota"><h3>Nota: ' + nf(x.n, 0) + ' de 100</h3><table class="rtable"><thead><tr><th scope="col"></th><th scope="col">Este</th><th scope="col">Referencia</th><th scope="col">Puntos</th><th scope="col">Peso</th></tr></thead><tbody>' +
-      C.NOM.map(function (n, i) { return "<tr><td>" + n + (i < 3 ? " " + a : "") + '</td><td class="num">' + (x.v[i] === null ? "–" : F[i](x.v[i])) + '</td><td class="num">' + (i === 4 || x.v[i] === null ? "–" : F[i](x.r[i])) + '</td><td class="num"><b>' + nf(x.p[i], 0) + '</b></td><td class="num">' + C.PESO[i] + "%</td></tr>"; }).join("") +
-      // notas cortas: las de 90 caracteres o más se pliegan y no se ven
-      '</tbody></table><p class="note">Frente a ' + esc(x.con) + ". La mediana son 50 puntos.</p>" + (x.y === 5 ? "" : '<p class="note">Con ' + (x.y === 3 ? "3 años de historia, la nota se acerca un 10% a 50." : "menos de 3 años de historia, la nota se acerca un 40% a 50.") + "</p>") + "</section>";
+  // score de un fondo (score.js): la fórmula de la hoja más alpha y caída máxima, calculado una vez con los datos cargados
+  var SCO = null;
+  function scoInfo(f) { if (!SCO) SCO = window.SCORE ? window.SCORE(FUNDS.concat(ETFF), FUNDS) : {}; return SCO[f.id] || null; }
+  function scoDe(f) { var x = scoInfo(f); return x ? x.n : null; }
+  function scoDif(f) { var x = scoInfo(f); return x && isNum(x.m) ? x.n - x.m : null; } // diferencia con la mediana de su categoría
+  function sg2(v) { return (v > 0.004 ? "+" : "") + dec(v); }
+  function scoHtml(f) {
+    var x = scoInfo(f); if (!x) return "";
+    var n = x.w.length, th = ["1 año", "3 años", "5 años"].slice(0, n);
+    function fila(l, fn, b) { return "<tr><td>" + l + "</td>" + x.w.map(function (w, i) { var v = fn(x.h[i], w); return '<td class="num">' + (b ? "<b>" + v + "</b>" : v) + "</td>"; }).join("") + "</tr>"; }
+    // las notas de 90 caracteres o más se pliegan y no se ven: aquí van cortas
+    return '<section class="block fwide" id="fscore"><h3>Score: ' + dec(x.n) + '</h3><table class="rtable"><thead><tr><th scope="col"></th>' + th.map(function (t) { return '<th scope="col">' + t + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      fila("Rentabilidad anualizada", function (h) { return pct(h.r, false, 2); }) + fila("Sharpe", function (h) { return dec(h.s); }) +
+      (x.a === null ? "" : fila("Alpha 3 años", function () { return dec(x.a); })) + fila("Caída máxima", function (h) { return isNum(h.d) ? pct(h.d, false, 1) : "–"; }) +
+      fila("Score del plazo", function (h) { return dec(h.t); }, 1) + (n > 1 ? fila("Peso en el total", function (h, w) { return nf(w * 100, 0) + "%"; }) : "") + "</tbody></table>" +
+      (isNum(x.m) ? '<p class="note">' + (x.pos ? "Puesto " + x.pos + " de " + x.de + " en " : "Frente a ") + esc(x.con) + ". Mediana: " + dec(x.m) + ".</p>" : "") +
+      (x.y === 5 ? '<p class="note">Por tener 5 años de historia, el total se multiplica por 1,15.</p>' : x.y === 1 ? '<p class="note">Por tener menos de 3 años de historia, cuenta el 60%.</p>' : "") + "</section>";
   }
-  // orden de los fondos: la nota de calidad (calidad.js), que compara cada uno con su categoría
-  function rankScore(f) { var n = notaDe(f); return n === null ? -99 : n; }
+  // orden de los fondos: el score
+  function rankScore(f) { var n = scoDe(f); return n === null ? -99 : n; }
 
   // ---------- categorías ----------
   var cs = { cat: null, sort: "ytd", dir: -1, pick: false };
@@ -3169,7 +3176,7 @@
         return '<button type="button" data-prof="' + k + '" aria-pressed="' + (bld.profile === k) + '" title="' + (100 - rvk) + '% renta fija y ' + rvk + '% renta variable"><b>' + BPROF[k].n + "</b><small>" + (100 - rvk) + " / " + rvk + "</small></button>";
       }).join("") + '</div><p class="bp1-d" id="wzd"></p></div>' +
       '<div class="bp1-g"><p class="bp1-l">Reparto</p><div id="bbands"></div></div></div></section>' +
-      '<section class="wz" data-s="2"><h2 class="wzt" tabindex="-1">Ajusta el peso y elige los fondos de cada categoría</h2><p class="note">Ordenados por nota, de 0 a 100, frente a su categoría. 50 es igualar la mediana.</p>';
+      '<section class="wz" data-s="2"><h2 class="wzt" tabindex="-1">Ajusta el peso y elige los fondos de cada categoría</h2><p class="note">Ordenados por score. Debajo, la diferencia con la mediana de su categoría.</p>';
     var last = "";
     BUCKETS.forEach(function (b) {
       if (b.g !== last) { h += '<div class="bgh ' + GC[b.g] + '"><h2>' + GN[b.g] + '</h2><b data-gt="' + b.g + '"></b></div>'; last = b.g; }
@@ -3267,11 +3274,11 @@
       // se muestran los mejores por puntuación; con "Ver más" toda la categoría, y siempre los ya elegidos
       var cw = {}; bldLines().forEach(function (l) { cw[l.id] = l.w; });
       var cs = more ? all : all.filter(function (f, i) { return i < CAND_TOP || bld.sel[b.k].indexOf(f.id) !== -1; });
-      box.innerHTML = cs.length ? '<div class="candh" aria-hidden="true"><span>Fondos propuestos</span><span>Morningstar</span><div><span>Nota</span><span>Año</span><span>3 años</span><span>Vol. 3a</span><span>Sharpe 3a</span><span>Alpha 3a</span><span>Caída 3a</span></div><span class="cwh">Peso</span></div>' + cs.map(function (f) {
+      box.innerHTML = cs.length ? '<div class="candh" aria-hidden="true"><span>Fondos propuestos</span><span>Morningstar</span><div><span>Score</span><span>Año</span><span>3 años</span><span>Vol. 3a</span><span>Sharpe 3a</span><span>Alpha 3a</span><span>Caída 3a</span></div><span class="cwh">Peso</span></div>' + cs.map(function (f) {
         var on = bld.sel[b.k].indexOf(f.id) !== -1;
         function stat(l, v) { return "<span><small>" + l + "</small><b>" + v + "</b></span>"; }
         return '<label class="cand' + (on ? " on" : "") + '"><input type="checkbox" data-f="' + esc(f.id) + '" data-b="' + b.k + '"' + (on ? " checked" : "") + '><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ct"><b>' + esc(f.n) + "</b><small>" + (gshow(f) ? gshow(f) + " · " : "") + esc(f.c) + "</small>" + '</span><span class="cst"' + (f.stars ? ' role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) : ">–") + '</span><span class="cm">' +
-          stat("Nota", notaDe(f) === null ? "–" : nf(notaDe(f), 0)) + stat("Año", ret(f.ret.ytd, 1)) + stat("3 años", ret(f.ret.y3, 1)) + stat("Vol. 3 a.", f.vol && isNum(f.vol[1]) ? pct(f.vol[1], false, 1) : "–") + stat("Sharpe 3 a.", f.sharpe && isNum(f.sharpe[1]) ? dec(f.sharpe[1]) : "–") + stat("Alpha 3 a.", isNum(f.alpha) ? dec(f.alpha) : "–") + stat("Caída 3 a.", f.dd && isNum(f.dd[1]) ? pct(f.dd[1], false, 1) : "–") + "</span>" +
+          stat("Score", scoDe(f) === null ? "–" : dec(scoDe(f)) + (scoDif(f) === null ? "" : "<em>" + sg2(scoDif(f)) + "</em>")) + stat("Año", ret(f.ret.ytd, 1)) + stat("3 años", ret(f.ret.y3, 1)) + stat("Vol. 3 a.", f.vol && isNum(f.vol[1]) ? pct(f.vol[1], false, 1) : "–") + stat("Sharpe 3 a.", f.sharpe && isNum(f.sharpe[1]) ? dec(f.sharpe[1]) : "–") + stat("Alpha 3 a.", isNum(f.alpha) ? dec(f.alpha) : "–") + stat("Caída 3 a.", f.dd && isNum(f.dd[1]) ? pct(f.dd[1], false, 1) : "–") + "</span>" +
           '<span class="cw">' + (on ? '<input type="number" class="cwi' + (bld.fw[f.id] > 0 ? " fx" : "") + '" data-fw="' + esc(f.id) + '" min="0" max="100" step="0.5" value="' + (cw[f.id] !== undefined ? Math.round(cw[f.id] * 10) / 10 : "") + '" aria-label="Peso de ' + esc(f.n) + ' en la cartera (%)"><i>%</i>' : "") + "</span></label>";
       }).join("") + (all.length > CAND_TOP ? '<button type="button" class="btn ghost candmore" data-more="' + b.k + '">' + (more ? "Ver solo los mejores" : "Ver los " + all.length + " fondos de la categoría") + "</button>" : "") : '<p class="muted">No hay fondos en esta categoría.</p>';
       var mb = box.querySelector("[data-more]");
@@ -3389,9 +3396,9 @@
         o.v = "Sustituir"; o.why = "No está en la web, sin datos para analizarlo";
         o.alt = topCand(l.bucket, taken);
       } else {
-        var alt = altFor(f, taken), better = alt && rankScore(alt) > rankScore(f) + 10;
+        var alt = altFor(f, taken), better = alt && rankScore(alt) > rankScore(f) + 0.3;
         if (f.idx) { o.v = "Sustituir"; o.why = "Fondo indexado"; o.alt = alt || topCand(o.k, taken); }
-        else if (better) { o.v = "Sustituir"; o.why = "En su categoría hay un fondo con mejor nota"; o.alt = alt; }
+        else if (better) { o.v = "Sustituir"; o.why = "En su categoría hay un fondo con mejor score"; o.alt = alt; }
         else if ((f.stars && f.stars <= 2) || (isNum(f.sharpe[1]) && f.sharpe[1] < 0)) { o.v = "Revisar"; o.why = f.stars && f.stars <= 2 ? "Rating Morningstar bajo" : "Sharpe a 3 años negativo"; }
         else o.why = "Buena posición dentro de su categoría";
       }
@@ -3540,7 +3547,7 @@
     if (isNum(f.sharpe[1])) s.push(f.sharpe[1] >= 1 ? "Buena relación rentabilidad riesgo a 3 años (Sharpe " + dec(f.sharpe[1]) + ")." : f.sharpe[1] < 0.3 ? "Relación rentabilidad riesgo débil a 3 años (Sharpe " + dec(f.sharpe[1]) + ")." : "Relación rentabilidad riesgo aceptable a 3 años (Sharpe " + dec(f.sharpe[1]) + ").");
     if (isNum(f.dd && f.dd[4])) s.push("Caída máxima histórica de " + pct(f.dd[4], false, 1) + (isNum(f.pos && f.pos[0]) ? " y " + nf(f.pos[0], 0) + "% de meses positivos en el último año." : "."));
     if (isNum(f.skew && f.skew[0]) && f.skew[0] < -1) s.push("Distribución con colas negativas marcadas: los meses malos pueden ser peores de lo que sugiere la volatilidad.");
-    s.push("Ocupa el puesto " + ps[0] + " de " + ps[1] + " en su categoría por nota" + (f.stars ? " y tiene " + f.stars + " estrellas." : "."));
+    s.push("Ocupa el puesto " + ps[0] + " de " + ps[1] + " en su categoría por score" + (f.stars ? " y tiene " + f.stars + " estrellas." : "."));
     return s.filter(Boolean).join(" ");
   }
   function gcComments(info) {
