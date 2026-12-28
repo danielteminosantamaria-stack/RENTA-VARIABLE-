@@ -2912,7 +2912,7 @@
     { k: "usa", n: "RV Estados Unidos", g: "Renta variable", d: "" },
     { k: "glob", n: "RV Global", g: "Renta variable", d: "Global, dividendo, pequeñas y medianas" },
     { k: "em", n: "RV emergentes y Asia", g: "Renta variable", d: "" },
-    { k: "sec", n: "RV sectorial y temática", g: "Renta variable", d: "Tecnología, salud, industria, recursos" }
+    { k: "sec", n: "RV sectorial y temática", g: "Renta variable", d: "Tecnología, infraestructura, industria, defensa, recursos" }
   ];
   var BPROF = {
     conservadormas: { n: "Conservador+", rv: [0, 5], r: { corto: [20, 50], corp: [55, 80], hy: [0, 10], eur: [0, 0], usa: [0, 5], glob: [0, 5], em: [0, 0], sec: [0, 5] }, w: { corto: 30, corp: 70, hy: 0, eur: 0, usa: 0, glob: 0, em: 0, sec: 0 } },
@@ -2928,14 +2928,14 @@
     Object.keys(BPROF).forEach(function (k) {
       if (BPROF[k].n !== m.n) return;
       var w = {}; BUCKETS.forEach(function (b) { w[b.k] = 0; }); m.lines.forEach(function (l) { w[l.b] += l.w; });
-      BPROF[k].w = w; BPROF[k].d = m.o;
+      BPROF[k].w = w; BPROF[k].d = m.o; BPROF[k].m = m.lines;
     });
   });
   function bucketOf(f) {
     if (f.t === "rf") return /Corto Plazo|Monetario/.test(f.c) ? "corto" : /High Yield|Emergente/.test(f.c) ? "hy" : "corp";
     if (/Mixtos/.test(f.c)) return "corp";
     if (/Emergente|Asia/.test(f.c)) return "em";
-    if (/Sector/.test(f.c)) return "sec";
+    if (/Sector|Temáticas/.test(f.c)) return "sec";
     if (/USA/.test(f.c)) return "usa";
     if (/Europa|Zona Euro/.test(f.c)) return "eur";
     return "glob";
@@ -2948,9 +2948,14 @@
   var bld = null;
   function bldReset(profile, keep) {
     var pr = BPROF[profile];
-    bld = { profile: profile, name: keep ? bld.name : "", amount: keep ? bld.amount : null, w: {}, sel: {}, fw: {} };
-    BUCKETS.forEach(function (b) { bld.w[b.k] = pr.w[b.k]; bld.sel[b.k] = []; });
+    // se empieza con los fondos y pesos de la cartera modelo del perfil. mw: pesos de partida (se reajustan solos);
+    // fw: pesos que fija a mano el usuario
+    bld = { profile: profile, name: keep ? bld.name : "", amount: keep ? bld.amount : null, w: {}, sel: {}, fw: {}, mw: {} };
+    (pr.m || []).forEach(function (l) { bld.mw[l.id] = l.w; });
+    BUCKETS.forEach(function (b) { bld.w[b.k] = pr.w[b.k]; bld.sel[b.k] = bldModelo(b.k); });
   }
+  // fondos de la cartera modelo del perfil elegido en una categoría
+  function bldModelo(k) { return (BPROF[bld.profile].m || []).filter(function (l) { return l.b === k && byId(l.id); }).map(function (l) { return l.id; }); }
   function bldLines() {
     var lines = [];
     BUCKETS.forEach(function (b) {
@@ -2960,8 +2965,11 @@
       var fs = fixed.reduce(function (a, id) { return a + fw[id]; }, 0), ws = {};
       if (!free.length) fixed.forEach(function (id) { ws[id] = fw[id] / fs * w; });
       else {
-        var k = fs > w ? w / fs : 1, rest = Math.max(0, w - fs * k) / free.length;
-        fixed.forEach(function (id) { ws[id] = fw[id] * k; }); free.forEach(function (id) { ws[id] = rest; });
+        // lo que queda se reparte en la proporción de la cartera modelo; un fondo añadido cuenta como la media de los demás
+        var k = fs > w ? w / fs : 1, rest = Math.max(0, w - fs * k), mw = bld.mw || {}, con = ids.filter(function (id) { return mw[id] > 0; });
+        var med = con.length ? con.reduce(function (a, id) { return a + mw[id]; }, 0) / con.length : 1, pes = function (id) { return mw[id] > 0 ? mw[id] : med; };
+        var sp = free.reduce(function (a, id) { return a + pes(id); }, 0);
+        fixed.forEach(function (id) { ws[id] = fw[id] * k; }); free.forEach(function (id) { ws[id] = rest * pes(id) / sp; });
       }
       var used = 0;
       ids.forEach(function (id, i) {
@@ -3240,7 +3248,7 @@
       if (!(w > 0)) { bld.sel[b.k] = []; box.innerHTML = ""; return; }
       var all = candidates(b.k), more = !!(bld.more && bld.more[b.k]);
       bld.sel[b.k] = bld.sel[b.k].filter(function (id) { return all.some(function (f) { return f.id === id; }); });
-      if (!bld.sel[b.k].length && all.length) bld.sel[b.k] = [all[0].id];
+      if (!bld.sel[b.k].length && all.length) { var md = bldModelo(b.k).filter(function (id) { return all.some(function (f) { return f.id === id; }); }); bld.sel[b.k] = md.length ? md : [all[0].id]; }
       // se muestran los mejores por puntuación; con "Ver más" toda la categoría, y siempre los ya elegidos
       var cw = {}; bldLines().forEach(function (l) { cw[l.id] = l.w; });
       var cs = more ? all : all.filter(function (f, i) { return i < CAND_TOP || bld.sel[b.k].indexOf(f.id) !== -1; });
