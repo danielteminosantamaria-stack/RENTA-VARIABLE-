@@ -3140,10 +3140,12 @@
     app.querySelectorAll("[data-mdt]").forEach(function (b) { b.addEventListener("click", function () { go(b.getAttribute("data-mdt")); }); });
     function fundsTable(p) {
       var C = [["Año", function (f) { return f.ret.ytd; }, 0], ["1 año", function (f) { return f.ret.y1; }, 0], ["3 años", function (f) { return f.ret.y3; }, 0], ["Vol. 3 años", "vol3", 1], ["Sharpe 3 años", "sh3", 1]];
-      // primero cada categoría con su peso y debajo sus fondos, de más a menos peso
-      var rows = BUCKETS.map(function (b) {
-        var ls = p.lines.filter(function (l) { return l.b === b.k; }).sort(function (x, y) { return y.w - x.w; }); if (!ls.length) return "";
-        return '<tr class="mdg"><th scope="rowgroup">' + esc(BN[b.k]) + '</th><td class="num">' + nf(ls.reduce(function (a, l) { return a + l.w; }, 0), 0) + '%</td><td colspan="' + C.length + '"></td></tr>' + ls.map(function (l) {
+      // primero cada categoría de Morningstar con su peso y debajo sus fondos, de más a menos peso (renta fija antes que renta variable)
+      var G = {}, bi = function (l) { return BUCKETS.map(function (b) { return b.k; }).indexOf(l.b); };
+      p.lines.forEach(function (l) { var c = byId(l.id).c || "Sin categoría"; var g = G[c] = G[c] || { n: c, i: 99, w: 0, l: [] }; g.i = Math.min(g.i, bi(l)); g.w += l.w; g.l.push(l); });
+      var rows = Object.keys(G).map(function (c) { return G[c]; }).sort(function (a, b) { return a.i - b.i || b.w - a.w; }).map(function (g) {
+        var ls = g.l.sort(function (x, y) { return y.w - x.w; });
+        return '<tr class="mdg"><th scope="rowgroup">' + esc(g.n) + '</th><td class="num">' + nf(g.w, 0) + '%</td><td colspan="' + C.length + '"></td></tr>' + ls.map(function (l) {
         var f = byId(l.id);
         return '<tr><th scope="row" class="mdf"><a href="#/fondo/' + encodeURIComponent(f.id) + '">' + fLogo(f.g) + "<span>" + esc(f.n) + '</span></a></th><td class="num">' + nf(l.w, 0) + "%</td>" + C.map(function (c) {
           if (c[2]) { var m = metric(c[1]), v = m.v(f); return '<td class="num">' + (isNum(v) ? fmtMetric(m, v) : "–") + "</td>"; }

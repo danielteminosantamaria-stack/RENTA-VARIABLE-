@@ -4515,7 +4515,7 @@ html body #app .bpage .bkh > div:first-child > b:not(#z):not(#z):not(#z):not(#z)
 #app .scr .num { text-align: right; font-size: 13px; }
 #app .scr:hover em { text-decoration: underline; }
 /* Carteras modelo, Fondos: fila de categoría con su peso y debajo sus fondos */
-#app .md-ft tr.mdg > * { background: #f6f6f7 !important; padding-top: 11px; padding-bottom: 11px; }
+#app .md-ft tr.mdg > * { background: none !important; padding-top: 11px; padding-bottom: 11px; }
 html body #app .md-ft tr.mdg > :is(th, td):not(#z):not(#z):not(#z) { font-weight: 600 !important; font-size: 13px !important; color: #111114 !important; text-align: left; }
 html body #app .md-ft tr.mdg > td.num:not(#z):not(#z):not(#z) { text-align: right; }
 #app .md-ft tr:not(.mdg) > th.mdf { padding-left: 28px !important; }
