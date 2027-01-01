@@ -3135,7 +3135,7 @@
     }).join("");
     hR += '<h3 class="md-sub">Riesgo de cada cartera</h3><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Cartera</th>' + MX.map(function (x) { return '<th scope="col" class="num">' + x[0] + "</th>"; }).join("") + "</tr></thead><tbody>" + mtr + "</tbody></table></div></section>" +
       '<p class="note">Volatilidad y Sharpe estimados con las correlaciones entre fondos. Alpha, media ponderada.' + (mpart ? " * Calculado con los fondos que tienen dato." : "") + "</p>";
-    var MT = [["rr", "Rentabilidad y riesgo", hR], ["fon", "Fondos", hF], ["com", "Composición", hA], ["cmp", "Comparar", hM]];
+    var MT = [["rr", "Rentabilidad y riesgo", hR], ["com", "Composición", hA], ["fon", "Fondos", hF], ["cmp", "Comparar", hM]];
     app.innerHTML = '<div class="mdpg">' + h + '<nav class="pftabs mdtabs" role="tablist" aria-label="Bloques de la página">' + MT.map(function (m, i) { return '<button type="button" role="tab" data-mdt="' + m[0] + '" aria-controls="mdt-' + m[0] + '" aria-selected="' + (i === 0) + '" class="' + (i ? "" : "on") + '">' + m[1] + "</button>"; }).join("") + "</nav>" +
       MT.map(function (m, i) { return '<div class="mdpanel" role="tabpanel" id="mdt-' + m[0] + '"' + (i ? " hidden" : "") + ">" + m[2] + "</div>"; }).join("") + "</div>" + footer("rv");
     function go(t) {
