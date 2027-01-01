@@ -4517,3 +4517,5 @@ html body #app .md-ft tr.mdg > td.num:not(#z):not(#z):not(#z) { text-align: righ
 #app .md-ft tr:not(.mdg) > th.mdf { padding-left: 28px !important; }
 html body #app .md-ft tbody td.num:nth-child(2):not(#z):not(#z):not(#z), html body #app .md-ft thead th:nth-child(2):not(#z):not(#z):not(#z) { text-align: right !important; font-size: 13px !important; color: #111114 !important; padding-right: 12px !important; }
 #app .md-ft tr.mdg > th { padding-left: 12px !important; }
+/* pestañas: el recuadro de foco va por dentro para que no salga cortado */
+html body #app .pftabs button:focus-visible { outline-offset: -2px !important; }
