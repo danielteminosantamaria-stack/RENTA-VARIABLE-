@@ -248,7 +248,20 @@ def fund(row, kind):
         "xray": ("https://lt.morningstar.com/j2uwuwirpv/xraypdf/default.aspx?LanguageId=es-ES&CurrencyId=EUR&securityIds=%s&marketValues=1%%7C&typeids=FO%%7C" % mid) if mid else None,
         "run": last,
     }
-    return sanitize(f)
+    if row[0].startswith("US") and d.get("LEGACY_URL"):  # la ficha global en español de Morningstar no abre los ETF de EE. UU., y no tienen documentos en Inversis
+        f["ms"], f["ficha"], f["informe"] = d["LEGACY_URL"], None, None
+    return sanitize(uno_enero(f))
+
+
+def uno_enero(f):
+    """El 1 de enero no hay mercado: Morningstar repite el precio del último cierre, pone el año a cero y lo fecha el día 1.
+    Se devuelve al 31 de diciembre, con la rentabilidad del año cerrado (a esa fecha es la de 1 año)."""
+    m = re.match(r"^01/01/(\d{4})$", f.get("nd") or "")
+    r = f.get("ret") or {}
+    if m and not r.get("ytd"):
+        f["nd"] = "31/12/%d" % (int(m.group(1)) - 1)
+        r["ytd"], r["d1"] = r.get("y1"), None
+    return f
 
 
 SHORT = ("d1", "w1", "m1", "m3", "m6", "ytd", "y1")

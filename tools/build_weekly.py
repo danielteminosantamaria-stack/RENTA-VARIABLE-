@@ -23,11 +23,18 @@ def wk(d):
     return d - datetime.timedelta(days=d.weekday())  # lunes de esa semana
 
 
-def update(state, data, today):
+def fin_semana(d):
+    """Viernes, o jueves si el viernes es festivo fijo de bolsa (1 de enero, 1 de mayo, 25 de diciembre)."""
+    v = d + datetime.timedelta(days=1)
+    return d.weekday() == 4 or (d.weekday() == 3 and (v.month, v.day) in ((1, 1), (5, 1), (12, 25)))
+
+
+def update(state, data, today, minimo=1.0):
     """Guarda, para cada fondo y cada semana, su ultimo valor liquidativo visto (el del viernes si ya
     esta). Asi el VL del viernes no se pierde cuando llega el del lunes. La foto semanal de una semana
     se publica cuando TODOS los fondos tienen su ultimo VL de esa semana con la misma fecha y esa fecha
-    es viernes (o la semana ya termino). Se publica la semana mas reciente que cumple la regla."""
+    es viernes (o la semana ya termino). Se publica la semana mas reciente que cumple la regla.
+    minimo: parte de los productos que deben coincidir en la fecha (1 = todos; en los ETF, que son muchos, 0,9)."""
     snap, pend = state["f"], state["p"]
     for i, v in list(pend.items()):  # migra el formato antiguo {id: entrada} a {id: {semana: entrada}}
         if isinstance(v, dict) and "d" in v:
@@ -50,13 +57,16 @@ def update(state, data, today):
     if not ids:
         return state
     for k in sorted({k for i in ids for k in pend.get(i, {})}, reverse=True):
-        es = [pend.get(i, {}).get(k) for i in ids]
-        if any(e is None for e in es) or len({e["d"] for e in es}) != 1:
+        es = [(i, pend.get(i, {}).get(k)) for i in ids]
+        fechas = [e["d"] for _, e in es if e]
+        moda = max(set(fechas), key=lambda x: (fechas.count(x), dmy(x)))
+        if fechas.count(moda) < minimo * len(ids):
             continue
-        d = dmy(es[0]["d"])
-        if d.weekday() == 4 or wk(today) > wk(d):
-            for i, e in zip(ids, es):
-                promote(snap, i, e)
+        d = dmy(moda)
+        if fin_semana(d) or wk(today) > wk(d):
+            for i, e in es:
+                if e and e["d"] == moda:
+                    promote(snap, i, e)
             break
     return state
 

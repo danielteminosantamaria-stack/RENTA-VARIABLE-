@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Convierte la hoja ETF de Morningstar (Drive, pestaña Indexados, CSV) en etfdata.js.
+"""Convierte las hojas "ETF UCITS" y "ETF USA" (ya juntas en etf.csv por dividir_monetarios.py) en etfdata.js.
+Cada ETF lleva m = "usa" (ISIN de EE. UU.) o "ucits" (el resto): es la página de la web en la que sale.
 Uso: python3 tools/build_etf.py etf.csv etfdata.js"""
 import csv, json, re, sys
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
@@ -7,7 +8,10 @@ import build_data as B
 
 GEST = [(r"^Amundi", "Amundi"), (r"^L&G", "L&G"), (r"^(Mirae Asset )?Global X", "Global X"), (r"^Invesco", "Invesco"),
         (r"^iShares", "iShares"), (r"^KraneShares", "KraneShares"), (r"^VanEck", "VanEck"),
-        (r"^WisdomTree", "WisdomTree"), (r"^Xtrackers", "Xtrackers"), (r"^State Street", "State Street SPDR")]
+        (r"^WisdomTree", "WisdomTree"), (r"^Xtrackers", "Xtrackers"), (r"^(State Street|SPDR)", "State Street SPDR"),
+        (r"^Multi Units Lux", "Amundi"), (r"^Ishares", "iShares"), (r"^First Trust", "First Trust"), (r"^Franklin", "Franklin Templeton"),
+        (r"^JPM", "JPMorgan AM"), (r"^HSBC", "HSBC"), (r"^Goldman", "Goldman Sachs AM"), (r"^Vanguard", "Vanguard"), (r"^Fidelity", "Fidelity"),
+        (r"^UBS", "UBS"), (r"^Schwab", "Schwab"), (r"^Alerian", "Alerian")]
 
 def gest(n):
     for p, l in GEST:
@@ -19,7 +23,11 @@ def clean(n):
     n = re.sub(r"^Mirae Asset ", "", n)
     n = re.sub(r"^Amundi Index Solutions - ", "", n)
     n = re.sub(r"^iShares VII PLC - ", "", n)
-    n = n.replace("State Street SPDR®", "State Street SPDR")
+    n = re.sub(r"^HANetf ICAV - ", "HANetf ", n)
+    n = re.sub(r"^JPMorgan ETFs \(Ireland\) ICAV -? ?", "JPMorgan ", n)
+    n = re.sub(r"^Ishares", "iShares", n)
+    n = re.sub(r"(State Street|SPDR)®", r"\1", n).replace("SPDR®", "SPDR")
+    n = re.sub(r"\s+", " ", n.replace("(DE) EUR", "(DE)")).strip()
     return re.sub(r"\s*\((EUR|USD|CHF|MXN)\)$", "", n)
 
 rows = list(csv.reader(open(sys.argv[1], encoding="utf-8-sig")))
@@ -28,7 +36,7 @@ for r in rows[2:]:
     if r and r[0].strip() and len(r) >= 118:
         f = B.fund(r, "etf")
         if f:
-            f["g"] = gest(f["n"]); f["n"] = clean(f["n"]); out.append(f)
+            f["g"] = gest(f["n"]); f["n"] = clean(f["n"]); f["m"] = "usa" if f["id"].startswith("US") else "ucits"; out.append(f)
 B.validate(out, "ETF")
 kept = B.carry_static(out, B.previous(sys.argv[2], "DATAETF"))
 if kept:
@@ -46,7 +54,10 @@ try:
             state = {"f": st.get("f", {}), "p": st.get("p", {})}
 except OSError:
     pass
-BW.update(state, {"funds": out}, datetime.date.today())
+for m in ("ucits", "usa"):  # cada hoja cierra su semana por separado
+    BW.update(state, {"funds": [f for f in out if f["m"] == m]}, datetime.date.today(), 0.9)
+vivos = {f["id"] for f in out}
+state = {k: {i: v for i, v in state[k].items() if i in vivos} for k in state}
 with open(sys.argv[2], "w", encoding="utf-8") as fh:
     fh.write("window.DATAETF=" + json.dumps({"meta": meta, "funds": out}, ensure_ascii=False, separators=(",", ":")) + ";\n")
     fh.write("window.WEEKLYETF=" + json.dumps(state, ensure_ascii=False, separators=(",", ":")) + ";\n")

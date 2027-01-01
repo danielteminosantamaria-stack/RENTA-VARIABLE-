@@ -46,5 +46,12 @@ window.LOGODOM = {
  "WisdomTree": "wisdomtree.eu",
  "Xtrackers": "dws.com",
  "iShares": "ishares.com",
+ "First Trust": "ftportfolios.com",
+ "Franklin Templeton": "franklintempleton.com",
+ "HSBC": "hsbc.com",
+ "UBS": "ubs.com",
+ "Schwab": "schwab.com",
+ "Alerian": "alerian.com",
+ "Amplify": "amplifyetfs.com",
  "Goehring & Rozencwajg": "gorozen.com"
 };
