@@ -240,7 +240,7 @@
     app.innerHTML =
       heroHtml() + searchHtml() + quickHtml() +
       '<h2 class="sec">Movimientos de la semana</h2><div class="movers">' + moversPanel("rf") + moversPanel("rv") + "</div>" +
-      '<div class="tops">' + topList("rf") + topList("rv") + topList("ucits") + topList("usa") + "</div>" + wkNote() +
+      '<div class="tops">' + topList("rf") + topList("rv") + "</div>" + wkNote() +
       '<h2 class="sec">Score por categoría</h2><div class="scs">' + scoreList("rf") + scoreList("rv") + '</div>' + sectoresHtml(true) +
       footer("rf");
     sectoresBind();
