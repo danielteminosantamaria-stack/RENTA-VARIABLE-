@@ -281,6 +281,12 @@ def sanitize(f):
         for key in ("vol", "sharpe", "sortino", "mar", "pos", "skew", "kurt", "worst"):
             f[key] = [None if v == 0 else v for v in (f.get(key) or [])]
     f["vol"] = [None if v == 0 else v for v in (f.get("vol") or [])]
+    # una caída máxima menor que el peor mes del mismo plazo es imposible: es un error del proveedor y arrastra al MAR
+    for k in range(3):
+        d, w = f["dd"][k], f["worst"][k]
+        if d is not None and w is not None and w < -2 and abs(d) < abs(w) * 0.5:
+            f["dd"][k] = None
+            f["mar"][k] = None
     return f
 
 
