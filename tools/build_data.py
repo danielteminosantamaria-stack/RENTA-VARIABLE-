@@ -302,7 +302,8 @@ def load(path, kind):
     rows = list(csv.reader(open(path, encoding="utf-8")))
     out = []
     for r in rows[2:]:
-        if r and r[0].strip() and len(r) >= 118:
+        # Sin nombre = Morningstar devolvió la ficha vacía aunque ponga DONE: se trata como fila con Error
+        if r and r[0].strip() and len(r) >= 118 and r[1].strip():
             f = fund(r, kind)
             if f and f.get("id") not in EXCLUIDOS:
                 out.append(f)
