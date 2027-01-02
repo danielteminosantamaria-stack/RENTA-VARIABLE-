@@ -4034,8 +4034,9 @@
       o.push((rv[rv.length - 1].ret[K] < 0 ? "Los que más caen son " : "Los más rezagados son ") + names(rv.slice(-3).reverse()) + ".");
       o.push(hi + lo ? "Movimientos poco comunes (" + nf(SIG_MIN, 1) + " sigmas o más): " + hi + " al alza y " + lo + " a la baja." : "Ningún fondo se sale de lo normal por sigmas.");
     }
-    if (rf.length) D.rf = { med: med(rf), best: pr(rf[0]), worst: pr(rf[rf.length - 1]) };
-    D.et = ETS.map(function (x) { return { n: CATS[x.t].title + (wk && x.d !== S.d ? " (" + x.d.slice(0, 5) + ")" : ""), med: med(x.l), best: pr(x.l[0]), worst: pr(x.l[x.l.length - 1]) }; });
+    function ups(l) { return l.filter(function (f) { return f.ret[K] > 0; }).length; }
+    if (rf.length) D.rf = { up: ups(rf), n: rf.length, med: med(rf), best: pr(rf[0]), worst: pr(rf[rf.length - 1]) };
+    D.et = ETS.map(function (x) { return { n: CATS[x.t].title + (wk && x.d !== S.d ? " (" + x.d.slice(0, 5) + ")" : ""), up: ups(x.l), nf: x.l.length, med: med(x.l), best: pr(x.l[0]), worst: pr(x.l[x.l.length - 1]) }; });
     if (rf.length) o.push("En renta fija la mediana es " + pc(med(rf)) + ", con " + names(rf.slice(0, 1)) + " como mejor y " + names(rf.slice(-1)) + " como peor.");
     ETS.forEach(function (x) { o.push("En " + CATS[x.t].title + " la mediana es " + pc(med(x.l)) + ", entre " + names(x.l.slice(0, 1)) + " y " + names(x.l.slice(-1)) + "."); });
     if (!o.length) return null;
@@ -4043,17 +4044,16 @@
     var mx = null; rv.concat(rf, et).forEach(function (f) { var d = dmy(f.nd); if (d && (!mx || d > mx)) mx = d; });
     return { h: (K === "m1" ? "Resumen del mes" : "Resumen de los 3 meses") + (mx ? " (del " + esFmt(esAdd(mx, 0, K === "m1" ? 1 : 3)) + " al " + esFmt(mx) + ")" : ""), t: o.join(" "), title: K === "m1" ? "Resumen del mes" : "Resumen de los 3 meses", sub: mx ? "Del " + esFmt(esAdd(mx, 0, K === "m1" ? 1 : 3)) + " al " + esFmt(mx) : "", d: D };
   }
-  // Resumen del periodo en tarjetas: cifras clave, mejores y peores fondos de renta variable, y una línea para renta fija y ETF
+  // Resumen del periodo: una fila por tipo de producto y, debajo, los tres mejores y los tres peores fondos de renta variable
   function wsHtml(WS) {
     var d = WS.d || {}, h = '<section class="box wsum"><div class="wshead"><h2>' + esc(WS.title) + "</h2>" + (WS.sub ? "<small>" + esc(WS.sub) + "</small>" : "") + "</div>";
-    function li(x) { return '<li><span>' + esc(x[0]) + "</span>" + ret(x[1], 2) + "</li>"; }
-    if (d.rv) {
-      h += '<p class="wslead">' + esc(d.lead) + '</p><div class="wsk"><div><small>Mediana de los fondos</small><b>' + ret(d.rv.med, 2) + "</b></div><div><small>Acaban en positivo</small><b>" + d.rv.up + ' de ' + d.rv.n + "</b></div><div><small>Movimientos poco comunes (" + nf(SIG_MIN, 1) + " sigmas o más)</small><b>" + d.rv.hi + " al alza · " + d.rv.lo + " a la baja</b></div></div>" +
-        '<div class="wscols"><div><h3>Mejores</h3><ol>' + d.rv.top.map(li).join("") + "</ol></div><div><h3>" + d.rv.botTit + "</h3><ol>" + d.rv.bot.map(li).join("") + "</ol></div></div>";
-    }
-    function fila(t, x) { return x ? '<div class="wsf"><b>' + t + '</b><span>Mediana ' + ret(x.med, 2) + "</span><span>Mejor: " + esc(x.best[0]) + " " + ret(x.best[1], 2) + "</span><span>Peor: " + esc(x.worst[0]) + " " + ret(x.worst[1], 2) + "</span></div>" : ""; }
-    var pie = fila("Renta fija", d.rf) + (d.et || []).map(function (x) { return fila(x.n, x); }).join("");
-    if (pie) h += '<div class="wsfs">' + pie + "</div>";
+    if (d.rv) h += '<p class="wslead">' + esc(d.lead) + ". " + (d.rv.hi + d.rv.lo ? "Movimientos poco comunes (" + nf(SIG_MIN, 1) + " sigmas o más): " + d.rv.hi + " al alza y " + d.rv.lo + " a la baja." : "Sin movimientos poco comunes.") + "</p>";
+    function fila(t, x, n) { return x ? '<tr><th scope="row">' + esc(t) + '</th><td class="num">' + ret(x.med, 2) + '</td><td class="num">' + x.up + " de " + n + '</td><td class="nm" title="' + esc(x.best[0]) + '">' + esc(x.best[0]) + '</td><td class="num">' + ret(x.best[1], 2) + '</td><td class="nm" title="' + esc(x.worst[0]) + '">' + esc(x.worst[0]) + '</td><td class="num">' + ret(x.worst[1], 2) + "</td></tr>" : ""; }
+    var V = d.rv ? { med: d.rv.med, up: d.rv.up, best: d.rv.top[0], worst: d.rv.bot[0] } : null;
+    h += '<div class="anw"><table class="ant"><colgroup><col style="width:13%"><col style="width:7%"><col style="width:8.5%"><col style="width:29.25%"><col style="width:6.5%"><col style="width:29.25%"><col style="width:6.5%"></colgroup><thead><tr><th scope="col">Tipo</th><th scope="col" class="num">Mediana</th><th scope="col" class="num">En positivo</th><th scope="col" colspan="2" class="nm">Mejor</th><th scope="col" colspan="2" class="nm">Peor</th></tr></thead><tbody>' +
+      fila("Renta variable", V, d.rv && d.rv.n) + fila("Renta fija", d.rf, d.rf && d.rf.n) + (d.et || []).map(function (x) { return fila(x.n, x, x.nf); }).join("") + "</tbody></table></div>";
+    function li(x) { return "<li><span>" + esc(x[0]) + "</span>" + ret(x[1], 2) + "</li>"; }
+    if (d.rv) h += '<div class="wscols"><div><h3>Renta variable: mejores</h3><ol>' + d.rv.top.map(li).join("") + "</ol></div><div><h3>Renta variable: peores</h3><ol>" + d.rv.bot.map(li).join("") + "</ol></div></div>";
     return h + "</section>";
   }
   function esSg(n) { return n === null ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "") + nf(Math.abs(n), 1); }
@@ -4187,18 +4187,12 @@
       rows.push({ n: m.n, v: tot, rf: rf, rv: rv, hasRf: L.some(function (x) { return RFB.indexOf(x.b) >= 0; }), hasRv: L.some(function (x) { return RFB.indexOf(x.b) < 0; }), up: up, nf: L.length, best: so[0], worst: so[so.length - 1], part: bad.length > 0 });
     });
     if (!rows.length) return pend ? '<p class="note">El resumen de las carteras por perfil saldrá cuando haya datos de ' + un + " de sus fondos.</p>" : "";
-    var mx = Math.max.apply(null, rows.map(function (r) { return Math.abs(r.v); })) || 1;
-    function fnd(x) { return '<span class="pfr-fn">' + esc(x.f.n) + "</span>" + ret(x.r, 2); }
-    var h = '<section class="box pfr"><div class="wshead"><h2>Cómo han ido las carteras por perfil</h2><small>' + esc(un.charAt(0).toUpperCase() + un.slice(1)) + '</small></div>' +
-      '<div class="pfr-h" aria-hidden="true"><span>Cartera</span><span>Rentabilidad</span><span>Aportación (puntos)</span><span>En positivo</span><span>Mejor fondo</span><span>Peor fondo</span></div>' +
+    function fnd(x) { return '<td class="nm" title="' + esc(x.f.n) + '">' + esc(x.f.n) + '</td><td class="num">' + ret(x.r, 2) + "</td>"; }
+    var h = '<section class="box pfr"><div class="wshead"><h2>Carteras por perfil</h2><small>' + esc(un.charAt(0).toUpperCase() + un.slice(1)) + (wk && S.d ? " al " + esc(S.d) : "") + '</small></div>' +
+      '<div class="anw"><table class="ant"><colgroup><col style="width:10%"><col style="width:9%"><col style="width:7.5%"><col style="width:7.5%"><col style="width:8%"><col style="width:22.6%"><col style="width:6.4%"><col style="width:22.6%"><col style="width:6.4%"></colgroup><thead><tr><th scope="col">Cartera</th><th scope="col" class="num">Rentabilidad</th><th scope="col" class="num" title="Puntos que aporta la renta fija a la rentabilidad de la cartera">Aporta RF</th><th scope="col" class="num" title="Puntos que aporta la renta variable a la rentabilidad de la cartera">Aporta RV</th><th scope="col" class="num">En positivo</th><th scope="col" colspan="2" class="nm">Mejor fondo</th><th scope="col" colspan="2" class="nm">Peor fondo</th></tr></thead><tbody>' +
       rows.map(function (r) {
-        return '<div class="pfr-row"><div class="pfr-n"><b>' + esc(r.n) + '</b></div>' +
-          '<div class="pfr-v"><small>Rentabilidad</small><span class="pfr-big">' + ret(r.v, 2) + (r.part ? '<sup title="Calculado con parte del peso">*</sup>' : "") + '</span><i class="pfr-bar ' + cls(r.v) + '" style="width:' + Math.max(3, Math.abs(r.v) / mx * 100).toFixed(0) + '%"></i></div>' +
-          '<div class="pfr-a"><small>Aportación (puntos)</small>' + (r.hasRf ? "<span>Renta fija " + ret(r.rf, 2) + "</span>" : "") + (r.hasRv ? "<span>Renta variable " + ret(r.rv, 2) + "</span>" : "") + "</div>" +
-          '<div class="pfr-p"><small>En positivo</small><span><b>' + r.up + "</b> de " + r.nf + "</span></div>" +
-          '<div class="pfr-b"><small>Mejor fondo</small>' + fnd(r.best) + "</div>" +
-          '<div class="pfr-w"><small>Peor fondo</small>' + fnd(r.worst) + "</div></div>";
-      }).join("");
+        return '<tr><th scope="row">' + esc(r.n) + '</th><td class="num">' + ret(r.v, 2) + (r.part ? '<sup title="Calculado con parte del peso">*</sup>' : "") + '</td><td class="num">' + (r.hasRf ? ret(r.rf, 2) : "–") + '</td><td class="num">' + (r.hasRv ? ret(r.rv, 2) : "–") + '</td><td class="num">' + r.up + " de " + r.nf + "</td>" + fnd(r.best) + fnd(r.worst) + "</tr>";
+      }).join("") + "</tbody></table></div>";
     var nm = Object.keys(faltan);
     if (nm.length) h += '<p class="note pfr-note">* Calculado con parte del peso (' + nf(Math.min.apply(null, covs), 0) + (Math.max.apply(null, covs) - Math.min.apply(null, covs) >= 0.5 ? " a " + nf(Math.max.apply(null, covs), 0) : "") + "%): falta el dato " + (wk ? "semanal " : "") + "de " + esc(nm.join(", ")) + (wk ? " (fondo recién incorporado; se completa con el próximo cierre)." : ".") + "</p>";
     if (pend) h += '<p class="note pfr-note">' + pend + (pend === 1 ? " cartera no sale" : " carteras no salen") + " porque le" + (pend === 1 ? "" : "s") + " faltan datos de " + un + ".</p>";

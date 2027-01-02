@@ -4529,3 +4529,23 @@ html body #app .pftabs button:focus-visible { box-shadow: inset 0 -3px 0 #851a2e
 html body #app #pt-prf table.trtab :is(tbody, tfoot) td:not(#z):not(#z) { vertical-align: middle !important; font-size: 13px !important; }
 html body #app #pt-prf table.trtab tfoot td:not(#z):not(#z) { text-align: right !important; }
 html body #app #pt-prf table.trtab tfoot td.fund:not(#z):not(#z) { text-align: left !important; }
+/* Análisis: resumen del periodo y carteras por perfil en tablas de una línea por fila */
+#app .wsum, #app .pfr { margin-top: 14px; padding: 14px 18px 12px; }
+#app .wsum .wshead, #app .pfr .wshead { margin-bottom: 6px; }
+#app .wsum .wshead h2, #app .pfr .wshead h2 { font-size: 16px; }
+#app .wsum .wslead { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+#app .anw { overflow-x: auto; }
+html body #app table.ant:not(#z) { width: 100%; min-width: 860px; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
+html body #app table.ant:not(#z) :is(th, td):not(#z) { padding: 6px 0 !important; min-width: 0; max-width: none; position: static; box-shadow: none; text-align: left; font-size: 13px; font-weight: 400 !important; white-space: nowrap; vertical-align: middle; border: 0; border-bottom: 1px solid rgba(10,10,10,.08); background: none; }
+html body #app table.ant:not(#z) :is(th, td):first-child:not(#z) { padding-left: 0 !important; }
+html body #app table.ant:not(#z) :is(th, td):last-child:not(#z) { padding-right: 0 !important; }
+html body #app table.ant:not(#z) thead th:not(#z) { font-size: 12px; color: var(--muted); border-bottom: 1px solid rgba(10,10,10,.28); }
+html body #app table.ant:not(#z) :is(th, td).num:not(#z) { text-align: right; font-variant-numeric: tabular-nums; }
+html body #app table.ant:not(#z) .nm:not(#z) { padding-left: 18px !important; padding-right: 0 !important; overflow: hidden; text-overflow: ellipsis; }
+html body #app table.ant:not(#z) tbody tr:last-child > :is(th, td):not(#z):not(#z) { border-bottom: 0 !important; }
+#app table.ant sup { position: absolute; margin-left: 1px; font-size: 10px; line-height: 1; }
+#app .wsum .wscols { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(10,10,10,.16); }
+#app .wsum .wscols h3 { font-size: 12px; font-weight: 400; color: var(--muted); }
+#app .wsum .wscols li { padding: 5px 0; }
+#app .pfr .pfr-note { margin: 8px 0 0; font-size: 12px; }
+html body #app .es2sel:not(#z) { margin-top: 22px !important; }
