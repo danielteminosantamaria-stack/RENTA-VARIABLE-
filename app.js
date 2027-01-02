@@ -3079,8 +3079,7 @@
     if (!mdSel || !PS.some(function (x) { return x.id === mdSel; })) mdSel = PS[Math.min(2, PS.length - 1)].id;
     var order = ["corto", "corp", "hy", "eur", "usa", "glob", "em", "sec"], RFB = ["corto", "corp", "hy"];
     function sum(p, fn) { return p.lines.reduce(function (a, l) { return fn(l) ? a + l.w : a; }, 0); }
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Carteras modelo</h1>' +
-      '<p class="sub">Seis carteras de menos a más riesgo con los fondos en seguimiento. Pesos fijos; rentabilidades y ratios con datos vivos.</p>';
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Carteras modelo</h1>';
     var hM = "", hR = "";
     // 2. Mi elección
     var rows = "", gtot = { rf: PS.map(function () { return 0; }), rv: PS.map(function () { return 0; }) };
