@@ -4858,6 +4858,7 @@
     if (AMP.data.eurostoxx) mks.push(["eurostoxx", "EuroStoxx"]);
     if (window.BONOS_DATA) mks.push(["bonos", "Bonos"]);
     if (window.SENT_DATA) mks.push(["sent", "Sentimiento"]);
+    if (window.SUELOS) mks.push(["suelos", "Suelos"]);
     if (window.ESTUDIO) mks.push(["estudio", "Estudio"]);
     if (mks.length < 2) return "";
     return '<div class="catbar" role="group" aria-label="Mercado">' + mks.map(function (m) { return '<button type="button" class="catchip" data-m="' + m[0] + '" aria-pressed="' + (AMP.mk === m[0]) + '">' + m[1] + "</button>"; }).join("") + "</div>";
@@ -5204,9 +5205,75 @@
       '<p class="est-p">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com y cálculo propio.</p>' + footer("rv", A ? A.f.split("-").reverse().join("/") : "");
     ampBind(head, { dates: C.f, tips: [[["Comprar y mantener", C.bh, 1], ["Línea AD sobre su media 150", C.ad, 1], ["Puntuación de riesgo", C.pun, 1], ["Objetivo de volatilidad", C.vol, 1], ["Mejor regla cada año", C.wf, 1]]] });
   }
+  // ---------- suelos: qué ha marcado los mínimos (suelos.js, cifras fijas) y en qué fase está hoy el NYSE (amplitud.js) ----------
+  function suelosHoy() {
+    var D = AMP.data, all = D.rows, n = all.length, full = function (k) { var j = D.cols.indexOf(k); return all.map(function (r) { return r[j]; }); };
+    var p50 = full("p50"), p200 = full("p200"), up = full("vol").map(function (v) { return v === null ? null : 100 * v / (1 + v); }), su = full("suben"), ba = full("bajan");
+    var z = null, zw = su.map(function (a, i) { if (a === null || ba[i] === null || a + ba[i] <= 0) return z; var x = a / (a + ba[i]); z = z === null ? x : z + (x - z) * 2 / 11; return z; });
+    function low(a, i, k) { var m = null; for (var j = Math.max(0, i - k + 1); j <= i; j++) if (a[j] !== null && (m === null || a[j] < m)) m = a[j]; return m; }
+    function desde(k, f) { for (var i = n - 1; i >= Math.max(0, n - k); i--) if (f(i)) return all[i][0]; return null; }
+    var S = window.SENT_DATA, vx = S && S.ratios ? S.ratios.rows[S.ratios.rows.length - 1][S.ratios.cols.indexOf("vxv")] : null;
+    return {
+      f: all.map(function (r) { return r[0]; }), idx: full("nyse"), p50: p50, p200: p200, up: up, zw: zw, vx: vx,
+      h50: ampLast(D, "p50"), h200: ampLast(D, "p200"), hup: up[n - 1], hz: zw[n - 1], min50: low(p50, n - 1, 20),
+      a50: desde(20, function (i) { return p50[i] !== null && p50[i] < 10; }), a200: desde(20, function (i) { return p200[i] !== null && p200[i] < 20; }),
+      g90: desde(10, function (i) { return up[i] !== null && up[i] >= 90 && low(p50, i, 20) < 15; }),
+      gz: desde(10, function (i) { return zw[i] > 0.615 && low(zw, i, 10) < 0.4; })
+    };
+  }
+  function ampSuelos(head) {
+    var E = window.SUELOS, H = suelosHoy(), n = Math.min(AMP.range, H.f.length), cut = function (a) { return a.slice(a.length - n); };
+    var sg = function (v) { return '<span class="' + (v > 0 ? "pos" : v < 0 ? "neg" : "") + '">' + (v > 0 ? "+" : "") + nf(v, 1) + "%</span>"; }, d = function (f) { return ampFecha(f); };
+    var ago = H.a50 || H.a200, gir = H.g90 || H.gz, c1 = "#111114", c4 = "#b7791f", cg = "#1f7a4d", cr = "#b3283d";
+    var fase = gir ? ["Giro", "ok", "Ha aparecido la compra masiva que suele seguir a un suelo. En el pasado el mínimo ya solía estar hecho, aunque en 2008 no fue así."] :
+      ago ? ["Agotamiento", "av", "La venta está en niveles de suelo, pero falta el giro. El mínimo puede estar cerca y aun así llegar más abajo."] :
+      ["Sin señal de suelo", "n", "No hay agotamiento vendedor ni giro. Los indicadores no están en los niveles que han acompañado a los suelos."];
+    function est(on, t) { return on ? t : "No"; }
+    var paso1 = [
+      ampLec("Valores sobre su media de 50", est(H.a50, "Activa"), H.a50 ? "av" : "n", "Hoy " + nf(H.h50, 1) + "%. Zona de suelo: menos del 10%." + (H.a50 ? " Última vez: " + d(H.a50) + "." : "")),
+      ampLec("Valores sobre su media de 200", est(H.a200, "Activa"), H.a200 ? "av" : "n", "Hoy " + nf(H.h200, 1) + "%. Zona de suelo: menos del 20%." + (H.a200 ? " Última vez: " + d(H.a200) + "." : ""))
+    ];
+    if (H.vx !== null) paso1.push(ampLec("VIX frente a VXV (apoyo)", H.vx > 1.1 ? "Pánico" : "No", H.vx > 1.1 ? "av" : "n", "Hoy " + nf(H.vx, 2) + ". Pánico: más de 1,10. Solo acompaña: por sí solo falla mucho."));
+    var paso2 = [
+      ampLec("Día con el 90% del volumen al alza", est(H.g90, "Activa"), H.g90 ? "ok" : "n", "Último día " + nf(H.hup, 1) + "%. Cuenta si en las 20 sesiones previas hubo menos del 15% de valores sobre su media de 50 (mínimo reciente: " + nf(H.min50, 1) + "%)." + (H.g90 ? " Última vez: " + d(H.g90) + "." : "")),
+      ampLec("Impulso de Zweig", est(H.gz, "Activa"), H.gz ? "ok" : "n", "Hoy " + nf(H.hz, 3) + ". Se activa al pasar de menos de 0,400 a más de 0,615 en 10 sesiones." + (H.gz ? " Última vez: " + d(H.gz) + "." : ""))
+    ];
+    function tabla(cab, filas) {
+      return '<div class="est-tw est-cd"><table class="rtable"><thead><tr>' + cab.map(function (c) { return '<th scope="col">' + c + "</th>"; }).join("") + "</tr></thead><tbody>" + filas.map(function (r) { return "<tr>" + r.map(function (c, j) { return j === 0 ? '<th scope="row">' + c + "</th>" : '<td data-l="' + cab[j] + '">' + c + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
+    }
+    var tot = E.suelos.length;
+    var tSig = tabla(["Señal", "Suelos que marcó", "Veces que se dio", "NYSE a 3 meses", "Positivos", "Caída media", "Peor caída"], E.sig.map(function (r) { return [r.n, r.hit + " de " + tot, r.ep, sg(r.r), nf(r.pos, 0) + "%", sg(r.dd), sg(r.peor) + cuando(r)]; }));
+    var tSue = tabla(["Suelo del NYSE", "Caída previa", "Mínimo sobre media 50", "Mínimo sobre media 200", "Día del 90%", "NYSE a 3 meses"], E.suelos.slice().reverse().map(function (r) { return [d(r.f), sg(r.dd), nf(r.p50, 1) + "%", nf(r.p200, 1) + "%", r.g ? d(r.g) + " (" + r.gn + (r.gn === 1 ? " sesión" : " sesiones") + " después)" : "No apareció", sg(r.r)]; }));
+    var N = E.ncfd, k = N.length, pos = N.filter(function (r) { return r[2] > 0; }).length, med = N.reduce(function (a, r) { return a + r[2]; }, 0) / k;
+    var tNc = tabla(["Primer cierre bajo 6", "NASDAQ a 1 mes", "NASDAQ a 3 meses", "Peor caída"], N.slice().reverse().map(function (r) { return [d(r[0]), sg(r[1]), sg(r[2]), r[3] < 0 ? sg(r[3]) : "Ninguna"]; }));
+    var dates = cut(H.f), idx = cut(H.idx), a5 = cut(H.p50), a2 = cut(H.p200), uu = cut(H.up), zz = cut(H.zw);
+    var charts = [
+      ampCard("Agotamiento: valores sobre sus medias de 50 y 200", lineChart(dates, [{ v: a5, c: c1 }, { v: a2, c: c4 }], { bg: idx, min: 0, lines: [{ y: 20, c: c4 }, { y: 10, c: c1 }] }), [[c1, "% sobre media 50 (zona: 10)"], [c4, "% sobre media 200 (zona: 20)"], AMPBG], "Cada línea discontinua marca la zona de suelo de la serie de su mismo color.", ampVp("Media 50", nf(H.h50, 1) + "%") + ampVp("Media 200", nf(H.h200, 1) + "%")),
+      ampCard("Giro: porcentaje del volumen que sube", lineChart(dates, [{ v: uu, c: c1, w: 1.2 }], { min: 0, max: 100, lines: [{ y: 90, c: cg }] }), [[c1, "% del volumen al alza"], [cg, "90%"]], "Un día por encima de la línea verde, justo después de una sobreventa, es la señal de giro más repetida.", ampVp("Último día", nf(H.hup, 1) + "%")),
+      ampCard("Giro: impulso de Zweig", lineChart(dates, [{ v: zz, c: c1 }], { bg: idx, lines: [{ y: 0.615, c: cg }, { y: 0.4, c: cr }] }), [[c1, "Media exponencial de 10 sesiones"], [cg, "0,615"], [cr, "0,400"], AMPBG], "Parte de los valores que suben sobre los que se mueven. Importa el salto rápido de la línea roja a la verde.", ampVp("Último", nf(H.hz, 3)))
+    ], vv = null, tips = [[["Sobre media 50 %", a5, 1], ["Sobre media 200 %", a2, 1], ["NYSE", idx]], [["Volumen al alza %", uu, 1]], [["Zweig", zz, 3], ["NYSE", idx]]];
+    if (H.vx !== null) {
+      var RT = window.SENT_DATA.ratios, jv = RT.cols.indexOf("vxv"), mv = {}; RT.rows.forEach(function (r) { mv[r[0]] = r[jv]; });
+      vv = dates.map(function (f) { return mv[f] === undefined ? null : mv[f]; });
+      charts.push(ampCard("Apoyo: VIX frente a VXV", lineChart(dates, [{ v: vv, c: c1 }], { bg: idx, lines: [{ y: 1.1, c: cr }] }), [[c1, "VIX / VXV"], [cr, "1,10"], AMPBG], "Por encima de la línea roja hay pánico a corto plazo. Acompaña a muchos suelos, pero también salta antes de tiempo.", ampVp("Último", nf(H.vx, 2))));
+      tips.push([["VIX / VXV", vv, 2], ["NYSE", idx]]);
+    }
+    var P = {}; E.sig.forEach(function (r) { P[r.k] = r; });
+    app.innerHTML = head + ampSwitch() + '<p class="note">Datos del NYSE a ' + d(AMP.data.actualizado) + ".</p>" +
+      '<section class="block est-hero"><h2>Hoy: ' + fase[0].toLowerCase() + ' <span class="amp-st ' + fase[1] + '">' + (gir ? "Paso 2 de 2" : ago ? "Paso 1 de 2" : "Paso 0 de 2") + "</span></h2><p>" + fase[2] + "</p></section>" +
+      '<div class="amp-grid"><section class="block est-sem"><h3>Paso 1. Agotamiento: el suelo puede estar cerca</h3><div class="amp-lg">' + paso1.join("") + '</div></section><section class="block est-sem"><h3>Paso 2. Giro: el suelo suele estar hecho</h3><div class="amp-lg">' + paso2.join("") + "</div></section></div>" +
+      '<h2 class="sec">Gráficos</h2><div class="catbar" role="group" aria-label="Periodo">' + ampRanges(H.f.length) + '</div><div class="amp-grid">' + charts.join("") + "</div>" +
+      '<h2 class="sec">Qué señales marcaron los suelos</h2><p class="est-p">Ningún indicador acierta el día exacto. El más repetido fue el día del 90% del volumen al alza tras una sobreventa: siguió a ' + P.vol90.hit + " de los " + tot + " suelos del NYSE desde 2007. Como referencia, en un periodo cualquiera de 3 meses el NYSE subió de media " + sg(E.base.r) + " y acabó en positivo el " + nf(E.base.pos, 0) + '% de las veces.</p><section class="block"><h3>Comparación de señales</h3>' + tSig + '<p class="est-p">Son pocos casos, varios de la misma crisis de 2008, y los umbrales se eligieron con estos mismos datos: en el futuro lo normal es que acierten menos. Un mismo episodio largo puede marcar varios suelos.</p></section>' +
+      '<h2 class="sec">Los ' + tot + ' suelos desde 2007</h2><section class="block"><h3>Cómo estaba la amplitud en cada uno</h3>' + tSue + "</section>" +
+      '<h2 class="sec">NCFD cerca de cero</h2><p class="est-p">NCFD es el porcentaje de valores del NASDAQ Composite sobre su media de 5 sesiones. Desde 2019 cerró por debajo de 6 en ' + k + " episodios: 3 meses después el índice subía en " + pos + ", con una media de " + sg(med) + " frente a " + sg(E.nbase.r) + ' de un periodo cualquiera. Avisa de rebotes, pero no confirma el suelo.</p><section class="block"><h3>Qué hizo el NASDAQ después</h3>' + tNc + '<p class="est-p">Este cuadro es histórico y no se actualiza solo: NCFD no está en la hoja de datos.</p></section>' +
+      '<details class="how"><summary>Cómo se calcula</summary><p>Un suelo es el mínimo de una caída de al menos el 10% seguida de un rebote de al menos el 10%. Una señal marca el suelo si aparece desde 10 sesiones antes hasta 5 después (20 en las de giro) y antes del suelo siguiente. Las veces se cuentan por episodios separados más de 20 sesiones. Tres meses son 63 sesiones desde el cierre del día de la señal, o del propio mínimo en la tabla de suelos. Hoy, el paso 1 mira las últimas 20 sesiones y el paso 2 las últimas 10.</p><p>El ratio de volumen como señal suelta no aporta, como recoge la pestaña Estudio: aquí solo cuenta después de una sobreventa.</p></details>' +
+      '<p class="note">Lectura orientativa de datos pasados, no una recomendación. Fuente: amplitudmercado.com y cálculo propio; NCFD, gráfico de TradingView.</p>' + footer("rv", d(AMP.data.actualizado));
+    ampBind(head, { dates: dates, tips: tips });
+  }
   function ampRender(head) {
     if ((AMP.mk === "nyse" || (AMP.mk === "nasdaq" && AMP.data.nasdaq)) && ampNeedsHist() && !AMP.hist && !AMP.histErr && !AMP.histLoading) ampLoadHist(head);
     if (AMP.mk === "estudio" && window.ESTUDIO) return ampEstudio(head);
+    if (AMP.mk === "suelos" && window.SUELOS) return ampSuelos(head);
     if (AMP.mk === "eurostoxx" && AMP.data.eurostoxx) return ampEuro(head);
     if (AMP.mk === "sent" && window.SENT_DATA) return ampSent(head);
     if (AMP.mk === "bonos" && window.BONOS_DATA) return ampBonos(head);
