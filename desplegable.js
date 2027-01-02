@@ -74,3 +74,21 @@
   window.addEventListener("scroll", function (e) { if (pn && e.target !== pn) place(); }, true);
   window.addEventListener("resize", place); window.addEventListener("hashchange", function () { close(); document.documentElement.classList.remove("dsp-ya"); }); window.addEventListener("blur", close);
 })();
+/* Menú lateral con las flechas: al bajar o subir se abre el apartado siguiente o el anterior.
+   Vale tras pulsar un apartado o con el ratón encima del menú; en el resto de la página las flechas siguen desplazándola. */
+(function () {
+  var nav = document.querySelector('header.site nav[aria-label="Principal"]'), over = false, last = 0; if (!nav) return;
+  function links() { return [].slice.call(nav.querySelectorAll(".menu a[href]")).filter(function (a) { return a.offsetParent; }); }
+  nav.addEventListener("mouseenter", function () { over = true; }); nav.addEventListener("mouseleave", function () { over = false; });
+  nav.addEventListener("click", function (e) { var a = e.target.closest("a"); if (a) a.focus({ preventScroll: true }); }); // Safari no da el foco al pulsar
+  document.addEventListener("keydown", function (e) {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+    var f = document.activeElement, dentro = nav.contains(f);
+    if (!dentro && !(over && (!f || f === document.body))) return;
+    e.preventDefault(); if (e.repeat && Date.now() - last < 220) return; last = Date.now();
+    var L = links(), i = L.indexOf(dentro ? f : null); if (i < 0) i = L.findIndex(function (a) { return a.getAttribute("aria-current") === "page"; });
+    var a = L[e.key === "ArrowDown" ? Math.min(L.length - 1, i + 1) : Math.max(0, i - 1)]; if (!a || L.indexOf(a) === i) return;
+    a.click(); a.focus({ preventScroll: true }); a.scrollIntoView({ block: "nearest" });
+    setTimeout(function () { if (document.activeElement === document.body) a.focus({ preventScroll: true }); }, 60); // si la página quita el foco al dibujarse
+  });
+})();
