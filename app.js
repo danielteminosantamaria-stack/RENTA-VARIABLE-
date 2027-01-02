@@ -1904,7 +1904,9 @@
     o.vol = sd * Math.sqrt(52) * 100; o.dd = dd * 100; o.ret = (lvl - 1) * 100; return o;
   }
   // bloque que enseña el efecto de la diversificación
+  var VER_DIVERSIF = false; // bloque retirado el 2/1/2027 a petición de Daniel; con true vuelve a salir
   function riskBlock(p) {
+    if (!VER_DIVERSIF) return "";
     var i = pfVol(p, 1).cov >= 0.6 ? 1 : 0, v = pfVol(p, i); if (v.v === null || p.lines.length < 2) return "";
     var s = 0, c = 0; p.lines.forEach(function (l) { var f = byId(l.id); if (f && l.w > 0 && f.vol && isNum(f.vol[i])) { s += l.w * f.vol[i]; c += l.w; } });
     var m = s / c, real = pfReal(p), pl = i ? "3 años" : "1 año", ok = real.n >= RIE_MIN;
