@@ -4564,3 +4564,6 @@ html body #app td.aiw:not(#z):not(#z), html body #app th.aiw:not(#z):not(#z) { t
 html body #app td.aiw small { display: block; font-size: 12px; color: var(--muted, #6b6b70); }
 @media (max-width: 760px) { html body #app td.aiw:not(#z):not(#z), html body #app th.aiw:not(#z):not(#z) { min-width: 200px; } }
 @media (max-width: 760px) { html body #app .catsel select:not(#z):not(#z) { min-width: 0 !important; } }
+html body #app .aipan .chip:focus:not(#z):not(#z):not(#z):not(#z) { outline: none !important; }
+html body #app .aipan .chip:focus-visible:not(:active):not([aria-pressed="true"]):not(#z):not(#z):not(#z):not(#z) { outline: 2px solid var(--line-strong) !important; outline-offset: 2px !important; }
+html body #app .aipan .chips:not(#z):not(#z) { max-width: none !important; }

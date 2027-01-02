@@ -365,42 +365,41 @@
     }
     return ETFSIG;
   }
-  // Filtro inteligente (filtro.js): renta variable, renta fija y ETF; el perfil se comparte entre todas las listas
+  // Filtro inteligente (filtro.js): renta variable, renta fija y ETF
   function aiCan(t) { return (t === "rv" || t === "rf" || t === "ucits" || t === "usa") && !!window.FILTRO; }
-  function aiProf() { try { return localStorage.getItem("perfilInversor") || ""; } catch (e) { return aiProf.v || ""; } }
-  function aiSetProf(v) { aiProf.v = v; try { localStorage.setItem("perfilInversor", v); } catch (e) { /* sin almacenamiento */ } }
   function aiRes(t) {
     var s = state[t]; if (!aiCan(t) || !s.ai) return null;
-    var key = aiProf() + "|" + (s.aiq || "");
+    var key = s.aiq || "";
     if (!s.aic || s.aic.key !== key) {
-      var r = window.FILTRO.run(ofType(t), t, aiProf(), s.aiq || "", FUNDS.concat(ETFF)), m = {};
+      var r = window.FILTRO.run(ofType(t), t, "", s.aiq || "", FUNDS.concat(ETFF)), m = {};
       r.rows.forEach(function (x, i) { x.o = -i; m[x.f.id] = x; });
       s.aic = { key: key, r: r, m: m };
     }
     return s.aic;
   }
-  // Un ejemplo distinto cada vez que se abre, para enseñar lo que se puede pedir
-  var AIPH = {
-    rv: ["globales con poca volatilidad, sin tecnología", "los 5 que menos cayeron en 2022", "parecidos a M&G Global Dividend", "el mejor de cada categoría", "rentabilidad a 5 años mayor de 12 y volatilidad menor de 14"],
-    rf: ["corto plazo con poca volatilidad", "duración menor de 3 y rentabilidad mayor de 3", "los que menos cayeron en 2022", "ordenados por Sharpe a 5 años"],
-    etf: ["semiconductores con buen Sharpe", "parecidos a M&G Global Dividend", "los 5 que más han subido este año", "emergentes sin China ni Corea", "bancos europeos", "el mejor de cada categoría"]
+  // Ideas de lo que se puede escribir: al pulsar una, pasa a la caja
+  var AIID = {
+    rv: ["Perfil conservador", "Perfil agresivo", "Los 5 que menos cayeron en 2022", "El mejor de cada categoría", "Parecidos a Robeco Global Premium", "Globales con poca volatilidad, sin tecnología", "Value europeo", "Rentabilidad a 5 años mayor de 12 %"],
+    rf: ["Perfil conservador", "Perfil agresivo", "Los 5 que menos cayeron en 2022", "El mejor de cada categoría", "Corto plazo con poca volatilidad", "Rentabilidad a 3 años mayor de 4 %", "Grado de inversión", "Ordenados por Sharpe a 5 años"],
+    ucits: ["Perfil conservador", "Perfil agresivo", "Los 5 que más han subido este año", "El mejor de cada categoría", "Parecidos a M&G Global Dividend", "Bancos europeos", "España, Italia o Alemania", "Dividendo con poca volatilidad"],
+    usa: ["Perfil conservador", "Perfil agresivo", "Los 5 que más han subido este año", "El mejor de cada categoría", "Parecidos al Nasdaq 100", "Semiconductores o ciberseguridad", "España, Alemania o Japón", "Dividendo con poca volatilidad"]
   };
-  function aiPh(t) { var l = AIPH[t] || AIPH.etf; aiPh.i = (aiPh.i == null ? Math.floor(Math.random() * 6) : aiPh.i + 1); return l[aiPh.i % l.length]; }
   function renderAi(t) {
     var s = state[t], el = document.getElementById("aipan"); if (!el) return;
-    var ps = ((window.MODELOS || {}).p || []), cur = aiProf();
-    el.innerHTML = '<div class="aig"><p class="label">Mi perfil</p><div class="chips">' + [{ id: "", n: "Sin perfil" }].concat(ps).map(function (p) {
-      return '<button type="button" class="chip" data-aip="' + esc(p.id) + '" aria-pressed="' + (cur === p.id) + '">' + esc(p.n) + "</button>";
-    }).join("") + '</div></div><div class="aig"><p class="label">Qué busco</p><input id="aiq" type="search" autocomplete="off" aria-label="Describe lo que buscas" placeholder="Por ejemplo: ' + esc(aiPh(t)) + '" value="' + esc(s.aiq || "") + '"></div><div id="aist" class="aist" aria-live="polite"></div>';
-    el.querySelectorAll("[data-aip]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        aiSetProf(b.getAttribute("data-aip"));
-        el.querySelectorAll("[data-aip]").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
-        renderBody(t);
-      });
+    el.innerHTML = '<div class="aig"><p class="label">Ideas</p><div class="chips">' + AIID[t].map(function (x) {
+      return '<button type="button" class="chip" data-aix="' + esc(x) + '">' + esc(x) + "</button>";
+    }).join("") + '</div></div><div class="aig"><p class="label">Qué busco</p><input id="aiq" type="search" autocomplete="off" aria-label="Describe lo que buscas" placeholder="Escríbelo con tus palabras o pulsa una idea" value="' + esc(s.aiq || "") + '"></div><div id="aist" class="aist" aria-live="polite"></div>';
+    var q = document.getElementById("aiq"), bs = el.querySelectorAll("[data-aix]");
+    function put(v) {
+      s.aiq = v; s.sort = "fit"; s.dir = -1;
+      bs.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-aix") === v)); });
+      renderBody(t);
+    }
+    q.addEventListener("input", function () { put(q.value); });
+    bs.forEach(function (b) {
+      var x = b.getAttribute("data-aix"); b.setAttribute("aria-pressed", String(s.aiq === x));
+      b.addEventListener("click", function () { q.value = s.aiq === x ? "" : x; put(q.value); });
     });
-    var q = document.getElementById("aiq");
-    q.addEventListener("input", function () { s.aiq = q.value; s.sort = "fit"; s.dir = -1; renderBody(t); });
   }
   function aiStatus(t, n) {
     var el = document.getElementById("aist"), a = aiRes(t); if (!el || !a) return;

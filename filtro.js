@@ -175,6 +175,10 @@
     function cond(b, p, dir, x) { // las caídas se escriben en positivo: «caída menor del 10 %»
       var k = key(b, p); if (b === "dd" || b === "wo") add(k, -dir, -Math.abs(x)); else add(k, dir, x);
     }
+    // «para un perfil conservador»: el perfil se escribe en la frase
+    eat(/\b(?:(?:para|de|un|una|mi|el) )*(?:perfil|cliente|cartera)(?: (?:es|muy|de|inversor|perfil))* (conservador|moderad|equilibrad|agresiv)(?:[oa]|es|as)?( ?\+| mas)?(?= )/, function (m) {
+      var b = { conservador: "conservador", moderad: "moderado", equilibrad: "equilibrado", agresiv: "agresivo" }[m[1]]; R.prof = m[2] && /conservador|agresivo/.test(b) ? b + "-mas" : b; R.ok.push("perfil " + b);
+    });
     // parecidos a un fondo concreto (de cualquier lista)
     var lk = /\b(parecid[oa]s?|similar(?:es)?|equivalentes?|alternativas?|sustitut[oa]s?|sustituir|cambiar|reemplazar|en lugar|en vez|como|mejor(?:es)? que|mejorar?)(?: (?:a|al|de|del|el|la|lo|que))* /.exec(q);
     if (lk) {
@@ -327,6 +331,7 @@
     all = all && all.length ? all : list;
     var Q = parse(txt, t, list, all), w = {}, no = Q.no;
     if (no.length) { var tx2 = fix(txt, no, all); if (tx2) { var Q2 = parse(tx2, t, list, all); if (Q2.no.length < no.length) Q = Q2; } }
+    p = Q.prof || p;
     var base = W[p] || W[""]; Object.keys(base).forEach(function (k) { w[k] = base[k]; });
     Object.keys(Q.pref).forEach(function (k) { w[k] = (w[k] || 0) + 5; });
     if (Q.ord) w[Q.ord] = w[Q.ord] || 1;
