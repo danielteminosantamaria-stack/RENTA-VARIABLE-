@@ -3899,6 +3899,7 @@
         if (nx && ny) return 0; if (nx) return 1; if (ny) return -1;
         return typeof x === "string" ? ST.dir * x.localeCompare(y, "es") : ST.dir * (x - y);
       });
+      ST.list = list.map(function (s) { return s.t; });
       function th(k, l) { var on = ST.sort === k; return '<th scope="col"' + (on ? ' aria-sort="' + (ST.dir > 0 ? "ascending" : "descending") + '"' : "") + '><button type="button" data-ss="' + k + '">' + l + (on ? (ST.dir > 0 ? " ↑" : " ↓") : "") + "</button></th>"; }
       var b = document.getElementById("stbody");
       b.innerHTML = list.length ? '<div class="table-wrap"><table><thead><tr>' + th("n", "Stock") + th("g", "Grupo industrial") + STCOLS.map(function (c) { return th(c[0], c[1]); }).join("") + th("f", "Ficha") + "</tr></thead><tbody>" +
@@ -3941,11 +3942,29 @@
     if (s.anual && s.trim) h += '<div class="grid2">' + tabla("Resultados anuales", "Año", s.anual) + tabla("Resultados trimestrales", "Trimestre", s.trim) + "</div>";
     return h ? h + '<p class="note">Gráfico y ratios de MarketSurge (IBD).</p>' : "";
   }
+  // anterior y siguiente en el mismo orden (y con el mismo filtro) que la tabla de Stocks; al llegar al final vuelve al principio
+  function stVec(t) {
+    var L = ST.list && ST.list.length > 1 && ST.list.indexOf(t) !== -1 ? ST.list : stocks().slice().sort(function (a, b) { return a.n.localeCompare(b.n, "es"); }).map(function (s) { return s.t; });
+    var i = L.indexOf(t), n = L.length;
+    return n < 2 || i === -1 ? null : [stockBy(L[(i - 1 + n) % n]), stockBy(L[(i + 1) % n])];
+  }
+  function stNav(t) {
+    var V = stVec(t); if (!V) return "";
+    return '<span class="snav">' + V.map(function (x, k) {
+      var l = (k ? "Siguiente: " : "Anterior: ") + x.n;
+      return '<a href="#/accion/' + encodeURIComponent(x.t) + '" data-stn="' + k + '" aria-label="' + esc(l) + '" title="' + esc(l) + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (k ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7") + '"/></svg></a>';
+    }).join("") + "</span>";
+  }
+  document.addEventListener("keydown", function (e) {
+    if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !/^#\/accion\//.test(location.hash) || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "")) return;
+    var a = app.querySelector('[data-stn="' + (e.key === "ArrowRight" ? 1 : 0) + '"]');
+    if (a) { e.preventDefault(); a.click(); }
+  });
   function viewStock(t) {
     var s = stockBy(t);
     if (!s) { viewNotFound("stock"); return; }
     setTitle(s.n);
-    var h = '<div class="topbar"><a href="#/acciones">← Stocks</a></div><div class="fhead"><a class="sclose" href="#/acciones" aria-label="Cerrar la ficha y volver al buscador">Cerrar <span aria-hidden="true">✕</span></a><h1>' + stockLogo(s) + esc(s.n) + '</h1><p class="muted">' + esc(s.t) + (s.g ? " · " + esc(s.g) : "") + (s.px != null ? " · Precio " + dec(s.px) : "") + (s.f ? " · Ficha del " + esc(s.f) : "") + "</p></div>" ;
+    var h = '<div class="topbar"><a href="#/acciones">← Stocks</a></div><div class="fhead"><a class="sclose" href="#/acciones" aria-label="Cerrar la ficha y volver al buscador">Cerrar <span aria-hidden="true">✕</span></a>' + stNav(s.t) + '<h1>' + stockLogo(s) + esc(s.n) + '</h1><p class="muted">' + esc(s.t) + (s.g ? " · " + esc(s.g) : "") + (s.px != null ? " · Precio " + dec(s.px) : "") + (s.f ? " · Ficha del " + esc(s.f) : "") + "</p></div>" ;
     var nota = (window.RALLIES_UI && window.RALLIES_UI.nota) ? window.RALLIES_UI.nota(s.t) : "";
     h += semBlock(s);
     if (s.soloGrafico) h += '<div class="empty box" style="margin-top:18px;padding:26px 20px">Todavía no hay ficha de ' + esc(s.n) + ". Aquí irán sus ratings, fundamentales, resultados y la nota cuando se añadan.</div>";
@@ -3960,6 +3979,9 @@
       (s.img ? '<section class="block" style="margin-top:22px"><h3>Captura de MarketSurge</h3><a href="' + esc(s.img) + '" target="_blank" rel="noopener"><img class="fichaimg" src="' + esc(s.img) + '" alt="Captura de MarketSurge de ' + esc(s.n) + '" loading="lazy"></a></section>' : "") +
       '<p class="note">Ficha elaborada a partir de los datos de MarketSurge (IBD) que has enviado. Información orientativa, no es una recomendación personalizada de inversión.</p>' + nota;
     app.innerHTML = h + footer("rv");
+    // al pasar de una a otra no se llena el historial: «atrás» vuelve a la lista
+    app.querySelectorAll("[data-stn]").forEach(function (a) { a.addEventListener("click", function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); location.replace(a.getAttribute("href")); }); });
+    (stVec(s.t) || []).forEach(function (x) { if (x.sem) { var im = new Image(); im.src = x.sem; } });
   }
 
 

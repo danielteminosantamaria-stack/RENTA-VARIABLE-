@@ -4520,3 +4520,9 @@ html body #app .md-ft tbody td.num:nth-child(2):not(#z):not(#z):not(#z), html bo
 /* pestañas: sin recuadro al seleccionarlas; con el teclado, la activa se marca con una línea más gruesa */
 html body #app .pftabs button:focus, html body #app .pftabs button:focus-visible { outline: 0 !important; }
 html body #app .pftabs button:focus-visible { box-shadow: inset 0 -3px 0 #851a2e !important; border-radius: 0 !important; }
+/* ficha de una acción: flechas para pasar a la anterior y a la siguiente */
+#app .fhead .snav { position: relative; z-index: 3; float: right; display: inline-flex; gap: 8px; margin: 2px 0 8px 12px; }
+#app .fhead .snav a { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid rgba(10,10,10,.28); border-radius: 50%; background: #fff; color: var(--ink); text-decoration: none; }
+#app .fhead .snav a:hover { background: rgba(10,10,10,.06); }
+#app .fhead .snav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 50%; }
+@media (max-width: 640px) { #app .fhead .snav a { width: 40px; height: 40px; } }
