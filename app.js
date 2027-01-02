@@ -365,13 +365,59 @@
     }
     return ETFSIG;
   }
+  // Filtro inteligente (filtro.js): solo en renta variable y renta fija; el perfil se comparte entre las dos
+  var AIEX = {
+    rv: ["Globales con poca volatilidad, sin tecnología", "Europeos value con Sharpe mayor de 1,2", "Temáticos con rentabilidad a 3 años mayor de 15 %"],
+    rf: ["Corto plazo con poca volatilidad", "Rentabilidad a 3 años mayor de 4 %", "Sin emergentes y que caigan poco"]
+  };
+  function aiCan(t) { return (t === "rv" || t === "rf") && !!window.FILTRO; }
+  function aiProf() { try { return localStorage.getItem("perfilInversor") || ""; } catch (e) { return aiProf.v || ""; } }
+  function aiSetProf(v) { aiProf.v = v; try { localStorage.setItem("perfilInversor", v); } catch (e) { /* sin almacenamiento */ } }
+  function aiRes(t) {
+    var s = state[t]; if (!aiCan(t) || !s.ai) return null;
+    var key = aiProf() + "|" + (s.aiq || "");
+    if (!s.aic || s.aic.key !== key) {
+      var r = window.FILTRO.run(ofType(t), t, aiProf(), s.aiq || ""), m = {};
+      r.rows.forEach(function (x) { m[x.f.id] = x; });
+      s.aic = { key: key, r: r, m: m };
+    }
+    return s.aic;
+  }
+  function renderAi(t) {
+    var s = state[t], el = document.getElementById("aipan"); if (!el) return;
+    var ps = ((window.MODELOS || {}).p || []), cur = aiProf();
+    el.innerHTML = '<div class="aig"><p class="label">Mi perfil</p><div class="chips">' + [{ id: "", n: "Sin perfil" }].concat(ps).map(function (p) {
+      return '<button type="button" class="chip" data-aip="' + esc(p.id) + '" aria-pressed="' + (cur === p.id) + '">' + esc(p.n) + "</button>";
+    }).join("") + '</div></div><div class="aig"><p class="label">Qué busco</p><input id="aiq" type="text" autocomplete="off" aria-label="Describe lo que buscas" placeholder="Por ejemplo: ' + esc(AIEX[t][0].toLowerCase()) + '" value="' + esc(s.aiq || "") + '">' +
+      '<div class="aiex">' + AIEX[t].map(function (x) { return '<button type="button" data-aix="' + esc(x) + '">' + esc(x) + "</button>"; }).join("") + '</div></div><div id="aist" class="aist" aria-live="polite"></div>';
+    el.querySelectorAll("[data-aip]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        aiSetProf(b.getAttribute("data-aip"));
+        el.querySelectorAll("[data-aip]").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+        renderBody(t);
+      });
+    });
+    var q = document.getElementById("aiq");
+    q.addEventListener("input", function () { s.aiq = q.value; s.sort = "fit"; s.dir = -1; renderBody(t); });
+    el.querySelectorAll("[data-aix]").forEach(function (b) {
+      b.addEventListener("click", function () { s.aiq = q.value = b.getAttribute("data-aix"); s.sort = "fit"; s.dir = -1; renderBody(t); });
+    });
+  }
+  function aiStatus(t, n) {
+    var el = document.getElementById("aist"), a = aiRes(t); if (!el || !a) return;
+    var r = a.r;
+    el.innerHTML = "<p>" + n + (n === 1 ? " fondo" : " fondos") + (r.ok.length ? ". Entendido: " + esc(r.ok.join(", ")) + "." : ", ordenados por encaje.") +
+      (r.no.length ? ' <span class="aino">No he entendido: ' + esc(r.no.join(", ")) + ".</span>" : "") + "</p>" +
+      '<p class="muted">' + (r.avisos.length ? esc(r.avisos.join(" ")) + " " : "") + "El encaje (0 a 100) compara volatilidad, caídas y Sharpe a 3 años, rentabilidad y coste con los demás fondos de la lista. No es una recomendación.</p>";
+  }
   function filtered(t) {
     var s = state[t], sg = t === "etf" && s.sig ? etfSigMap()[s.sig] : null;
-    return ofType(t).filter(function (f) { return (!s.g || f.g === s.g) && (!s.cat || f.c === s.cat) && (!sg || sg[f.id] !== undefined) && matches(f, s.q); });
+    var ai = aiRes(t);
+    return ofType(t).filter(function (f) { return (!ai || ai.m[f.id]) && (!s.g || f.g === s.g) && (!s.cat || f.c === s.cat) && (!sg || sg[f.id] !== undefined) && matches(f, s.q); });
   }
   function sorted(t, list) {
     var s = state[t], c = cols(t).filter(function (x) { return x.k === s.sort; })[0];
-    var get = s.sort === "sc" ? function (f) { var m = etfSigMap()[s.sig]; return m ? m[f.id] : null; } : s.sort === "st" ? function (f) { return f.stars || null; } : s.sort === "n" ? function (f) { return f.n; } : c ? c.v : function (f) { return f.n; };
+    var ai = aiRes(t), get = s.sort === "fit" ? function (f) { return ai && ai.m[f.id] ? ai.m[f.id].sc : null; } : s.sort === "sc" ? function (f) { var m = etfSigMap()[s.sig]; return m ? m[f.id] : null; } : s.sort === "st" ? function (f) { return f.stars || null; } : s.sort === "n" ? function (f) { return f.n; } : c ? c.v : function (f) { return f.n; };
     return list.slice().sort(function (a, b) {
       var x = get(a), y = get(b);
       var nx = x == null || x === "" || (typeof x === "number" && !isNum(x));
@@ -405,7 +451,8 @@
       "" +
       '<div class="filters"><div class="search">' + icon() +
       '<input id="q" type="search" placeholder="Buscar por nombre o ISIN" value="' + esc(s.q) + '" aria-label="Buscar fondo" autocomplete="off"></div>' +
-      (s.view === "list" ? '<button type="button" class="chip" id="allBtn" aria-pressed="' + allCols(t) + '">Todos los campos</button><button type="button" class="chip" id="pickBtn" aria-expanded="' + s.pick + '">Columnas</button><button type="button" class="chip" id="defBtn" title="Volver a las columnas predefinidas">Predefinidas</button>' : "") + "</div>" +
+      (s.view === "list" ? '<button type="button" class="chip" id="allBtn" aria-pressed="' + allCols(t) + '">Todos los campos</button><button type="button" class="chip" id="pickBtn" aria-expanded="' + s.pick + '">Columnas</button><button type="button" class="chip" id="defBtn" title="Volver a las columnas predefinidas">Predefinidas</button>' : "") + (aiCan(t) ? '<button type="button" class="chip" id="aiBtn" aria-pressed="' + !!s.ai + '">Filtro inteligente</button>' : "") + "</div>" +
+      (aiCan(t) ? '<div class="aipan" id="aipan"' + (s.ai ? "" : " hidden") + "></div>" : "") +
       '<div class="picker" id="picker"' + (s.pick && s.view === "list" ? "" : " hidden") + "></div>" +
       '<div id="body"></div>' + footer(t);
 
@@ -419,6 +466,16 @@
         viewList(t);
       });
     });
+    var aib = document.getElementById("aiBtn");
+    if (aib) {
+      if (s.ai) renderAi(t);
+      aib.addEventListener("click", function () {
+        s.ai = !s.ai;
+        if (s.ai) { s.sort = "fit"; s.dir = -1; } else if (s.sort === "fit") { s.sort = "n"; s.dir = 1; }
+        viewList(t);
+        if (s.ai && window.innerWidth > 760) document.getElementById("aiq").focus();
+      });
+    }
     var cs = document.getElementById("catsel");
     cs.addEventListener("change", function () { s.cat = cs.value || null; viewList(t); document.getElementById("catsel").focus(); });
     var q = document.getElementById("q");
@@ -431,12 +488,12 @@
           s.prev = s.cols.slice();
           s.cols = s.cols.concat(metricsFor(t).map(function (m) { return m.k; }).filter(function (k) { return s.cols.indexOf(k) === -1; }));
         }
-        if (s.sort !== "n" && s.sort !== "st" && s.sort !== "sc" && s.cols.indexOf(s.sort) === -1) { s.sort = "n"; s.dir = 1; }
+        if (s.sort !== "n" && s.sort !== "st" && s.sort !== "sc" && s.sort !== "fit" && s.cols.indexOf(s.sort) === -1) { s.sort = "n"; s.dir = 1; }
         saveCols(t); viewList(t);
       });
     }
     var db = document.getElementById("defBtn");
-    if (db) db.addEventListener("click", function () { s.cols = DEFAULTS[t].slice(); s.prev = null; s.sort = "n"; s.dir = 1; saveCols(t); viewList(t); });
+    if (db) db.addEventListener("click", function () { s.cols = DEFAULTS[t].slice(); s.prev = null; s.sort = s.ai ? "fit" : "n"; s.dir = s.ai ? -1 : 1; saveCols(t); viewList(t); });
     var pb = document.getElementById("pickBtn");
     if (pb) {
       pb.addEventListener("click", function () {
@@ -465,7 +522,7 @@
       b.addEventListener("click", function () {
         var k = b.getAttribute("data-col"), i = s.cols.indexOf(k);
         if (i !== -1) s.cols.splice(i, 1); else s.cols.push(k);
-        if (s.sort !== "n" && s.sort !== "st" && s.sort !== "sc" && s.cols.indexOf(s.sort) === -1) { s.sort = "n"; s.dir = 1; }
+        if (s.sort !== "n" && s.sort !== "st" && s.sort !== "sc" && s.sort !== "fit" && s.cols.indexOf(s.sort) === -1) { s.sort = "n"; s.dir = 1; }
         saveCols(t); renderPicker(t); renderBody(t);
       });
     });
@@ -510,6 +567,7 @@
     var s = state[t], body = document.getElementById("body");
     var list = filtered(t), old = body.querySelector(".table-wrap"), keep = old ? [old.scrollLeft, old.scrollTop] : null, ab = document.getElementById("allBtn");
     if (ab) ab.setAttribute("aria-pressed", String(allCols(t)));
+    var ai = aiRes(t); if (ai) aiStatus(t, list.length);
     if (!list.length) { body.innerHTML = '<div class="table-wrap"><div class="empty">Sin resultados</div></div>'; return; }
     if (s.view === "chart") {
       body.innerHTML = axisBar(t) + chart(t, list);
@@ -529,12 +587,13 @@
       return '<th scope="col"' + (on ? ' aria-sort="' + (s.dir > 0 ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + k + '">' +
         l + (on ? (s.dir > 0 ? " ↑" : " ↓") : "") + "</button></th>";
     }
-    body.innerHTML = '<div class="table-wrap"><table><thead><tr>' + th("n", "Fondo") + th("st", "Morningstar") + (t === "etf" && s.sig ? th("sc", "Puntuación") : "") +
+    body.innerHTML = '<div class="table-wrap"><table><thead><tr>' + th("n", "Fondo") + (ai ? th("fit", "Encaje") + '<th scope="col" class="aiw">Motivo</th>' : "") + th("st", "Morningstar") + (t === "etf" && s.sig ? th("sc", "Puntuación") : "") +
       c.map(function (x) { return th(x.k, x.l); }).join("") + "</tr></thead><tbody>" +
       rows.map(function (f, ri) {
         return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><div class="fw"><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ftxt"><b>' + esc(f.n) +
           (f.idx ? '<span class="tag">Indexado</span>' : "") + "</b><small>" + gLine(f) + (gLine(f) ? " · " : "") + vlTag(f).replace(/^\s*·\s*/, "") +
           "</small></span></div></td>" +
+          (ai ? '<td class="num">' + ai.m[f.id].sc + '</td><td class="aiw"><span>' + esc((ai.m[f.id].pros.join(", ") || "sin datos que destaquen").replace(/^./, function (c) { return c.toUpperCase(); })) + "</span>" + (ai.m[f.id].contra.length ? '<small>En contra: ' + esc(ai.m[f.id].contra.join("; ")) + "</small>" : "") + "</td>" : "") +
           '<td class="mst">' + (f.stars ? '<span role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) + "</span>" : '<span class="muted">–</span>') + "</td>" +
           
           (t === "etf" && s.sig ? '<td class="num"><b>' + esc(String(etfSigMap()[s.sig][f.id])) + "</b></td>" : "") +
