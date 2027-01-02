@@ -4549,3 +4549,5 @@ html body #app table.ant:not(#z) tbody tr:last-child > :is(th, td):not(#z):not(#
 #app .wsum .wscols li { padding: 5px 0; }
 #app .pfr .pfr-note { margin: 8px 0 0; font-size: 12px; }
 html body #app .es2sel:not(#z) { margin-top: 22px !important; }
+#app .wsum .wscols li > a { min-width: 0; color: inherit; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app .wsum .wscols li > a:hover { text-decoration: underline; }
