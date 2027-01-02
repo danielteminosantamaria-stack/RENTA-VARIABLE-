@@ -4567,3 +4567,13 @@ html body #app td.aiw small { display: block; font-size: 12px; color: var(--mute
 html body #app .aipan .chip:focus:not(#z):not(#z):not(#z):not(#z) { outline: none !important; }
 html body #app .aipan .chip:focus-visible:not(:active):not([aria-pressed="true"]):not(#z):not(#z):not(#z):not(#z) { outline: 2px solid var(--line-strong) !important; outline-offset: 2px !important; }
 html body #app .aipan .chips:not(#z):not(#z) { max-width: none !important; }
+
+/* Desplegable propio de categoría */
+html body #app .catsel #catsel { flex: 1; min-width: 0; text-align: left; font: inherit; font-size: 13px; font-weight: 400; line-height: 1.4; padding: 8px 34px 8px 16px; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); cursor: pointer; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23777' stroke-width='1.5'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center; }
+html body #app .catsel #catsel:focus { outline: none; border-color: var(--ink); }
+html body #app .catlist { position: relative; max-height: 232px; overflow-y: auto; margin: -10px 0 18px; padding: 6px; border: 1px solid var(--line-strong); border-radius: 8px; font-size: 13px; }
+html body #app .catlist[hidden] { display: none; }
+html body #app .catlist [role="option"] { padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+html body #app .catlist [role="option"]:hover { background: var(--fill); }
+html body #app .catlist [role="option"][aria-selected="true"] { background: var(--fill-hi); }
+@media print { html body #app .catlist { display: none; } }

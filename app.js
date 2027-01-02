@@ -443,9 +443,10 @@
       '<div class="seg" role="group" aria-label="Vista">' +
       '<button type="button" data-view="list" aria-pressed="' + (s.view === "list") + '">Lista</button>' +
       '<button type="button" data-view="chart" aria-pressed="' + (s.view === "chart") + '">Gráfico</button></div></div></div>' +
-      '<label class="catsel"><span class="muted">Categoría</span><select id="catsel"><option value="">Todas (' + ofType(t).length + ")</option>" + cats.map(function (c) {
-        return '<option value="' + esc(c) + '"' + (s.cat === c ? " selected" : "") + ">" + esc(c) + " (" + cc[c] + ")</option>";
-      }).join("") + "</select></label>" +
+      '<div class="catsel"><span class="muted" id="catlb">Categoría</span><button type="button" id="catsel" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="catlist" aria-labelledby="catlb catsel"></button></div>' +
+      '<div class="catlist" id="catlist" role="listbox" aria-labelledby="catlb" hidden>' + [""].concat(cats).map(function (c, i) {
+        return '<div role="option" id="cato' + i + '" data-cat="' + esc(c) + '">' + (c ? esc(c) + " (" + cc[c] + ")" : "Todas (" + ofType(t).length + ")") + "</div>";
+      }).join("") + "</div>" +
       "" +
       '<div class="filters"><div class="search">' + icon() +
       '<input id="q" type="search" placeholder="Buscar por nombre o ISIN" value="' + esc(s.q) + '" aria-label="Buscar fondo" autocomplete="off"></div>' +
@@ -474,8 +475,7 @@
         if (s.ai && window.innerWidth > 760) document.getElementById("aiq").focus();
       });
     }
-    var cs = document.getElementById("catsel");
-    cs.addEventListener("change", function () { s.cat = cs.value || null; viewList(t); document.getElementById("catsel").focus(); });
+    bindCat(t);
     var q = document.getElementById("q");
     q.addEventListener("input", function () { s.q = q.value; renderBody(t); });
     var ab = document.getElementById("allBtn");
@@ -503,6 +503,36 @@
       if (s.pick) renderPicker(t);
     }
     renderBody(t);
+  }
+
+  // Desplegable de categoría: con las flechas la lista de debajo cambia al momento, abierto o cerrado
+  function bindCat(t) {
+    var s = state[t], bt = document.getElementById("catsel"), li = document.getElementById("catlist"), op = [].slice.call(li.children), typed = "", tm;
+    function idx() { for (var i = 0; i < op.length; i++) if (op[i].getAttribute("data-cat") === (s.cat || "")) return i; return 0; }
+    function paint() {
+      var k = idx(); bt.textContent = op[k].textContent; bt.setAttribute("aria-activedescendant", op[k].id);
+      op.forEach(function (o, i) { o.setAttribute("aria-selected", String(i === k)); });
+      if (!li.hidden) { var o = op[k]; if (o.offsetTop < li.scrollTop) li.scrollTop = o.offsetTop; else if (o.offsetTop + o.offsetHeight > li.scrollTop + li.clientHeight) li.scrollTop = o.offsetTop + o.offsetHeight - li.clientHeight; }
+    }
+    function open(v) { li.hidden = !v; bt.setAttribute("aria-expanded", String(v)); paint(); }
+    function pick(i) { i = Math.max(0, Math.min(op.length - 1, i)); if (i === idx()) return; s.cat = op[i].getAttribute("data-cat") || null; paint(); renderBody(t); }
+    bt.addEventListener("click", function () { open(li.hidden); bt.focus(); });
+    bt.addEventListener("blur", function () { open(false); });
+    li.addEventListener("mousedown", function (e) { e.preventDefault(); }); // el foco sigue en el botón
+    li.addEventListener("click", function (e) { var o = e.target.closest("[data-cat]"); if (o) { pick(op.indexOf(o)); open(false); } });
+    bt.addEventListener("keydown", function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var k = e.key, i = idx();
+      if (k === "ArrowDown") pick(i + 1); else if (k === "ArrowUp") pick(i - 1); else if (k === "PageDown") pick(i + 6); else if (k === "PageUp") pick(i - 6);
+      else if (k === "Home") pick(0); else if (k === "End") pick(op.length - 1);
+      else if (k === "Escape" && !li.hidden) open(false);
+      else if (k.length === 1 && (k !== " " || typed)) { // escribir las primeras letras
+        clearTimeout(tm); typed += norm(k); tm = setTimeout(function () { typed = ""; }, 700);
+        for (var j = 0; j < op.length; j++) if (norm(op[j].textContent).indexOf(typed) === 0) { pick(j); break; }
+      } else return;
+      e.preventDefault(); e.stopPropagation();
+    });
+    paint();
   }
 
   function allCols(t) { return state[t].cols.length >= metricsFor(t).length; }
