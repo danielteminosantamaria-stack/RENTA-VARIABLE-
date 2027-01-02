@@ -379,10 +379,10 @@
   }
   // Ideas de lo que se puede escribir: al pulsar una, pasa a la caja
   var AIID = {
-    rv: ["Perfil conservador", "Perfil moderado", "Perfil equilibrado", "Perfil agresivo", "El mejor de cada categoría", "Top 5 por Sharpe", "Los 5 que menos cayeron en 2022", "Los 5 que más han subido este año", "Positivos en 2022", "Más rentables a 10 años", "Rentabilidad a 5 años mayor de 12 %", "Volatilidad menor de 11 %", "Caída máxima menor del 10 %", "Consistentes a largo plazo", "Globales sin tecnología", "Value europeo", "Dividendo", "Tecnología", "Pequeñas compañías", "Emergentes y Asia", "Estados Unidos", "Temáticos y sectoriales", "5 estrellas", "PER menor de 15", "Parecidos a Robeco Global Premium"],
-    rf: ["Perfil conservador", "Perfil moderado", "Perfil agresivo", "El mejor de cada categoría", "Top 5 por Sharpe", "Los 5 que menos cayeron en 2022", "Los 5 que más han subido este año", "Más rentables a 5 años", "Rentabilidad a 3 años mayor de 4 %", "Volatilidad menor de 3 %", "Caída máxima menor del 3 %", "Corto plazo", "Duración menor de 3", "Grado de inversión", "High yield", "Crédito corporativo", "Flexibles", "Sin emergentes", "Consistentes", "4 estrellas o más", "Parecidos a PIMCO Income"],
-    ucits: ["Perfil conservador", "Perfil moderado", "Perfil equilibrado", "Perfil agresivo", "El mejor de cada categoría", "Top 5 por Sharpe", "Los 5 que más han subido este año", "Los 5 que menos cayeron en 2022", "Más rentables a 5 años", "Volatilidad menor de 10 %", "Dividendo", "Value", "Momentum", "Globales", "Emergentes", "España, Italia o Alemania", "Bancos europeos", "Defensa", "Semiconductores", "Ciberseguridad", "Salud", "Energía", "Uranio y nuclear", "Oro", "Materias primas", "Renta fija", "Parecidos a M&G Global Dividend"],
-    usa: ["Perfil conservador", "Perfil moderado", "Perfil equilibrado", "Perfil agresivo", "El mejor de cada categoría", "Top 5 por Sharpe", "Los 5 que más han subido este año", "Los 5 que menos cayeron en 2022", "Más rentables a 5 años", "Volatilidad menor de 12 %", "Dividendo", "Value", "Crecimiento", "Momentum", "Pequeñas compañías", "Emergentes", "Europa", "España, Alemania o Japón", "Tecnología", "Semiconductores", "Ciberseguridad", "Finanzas", "Energía", "Uranio", "Salud", "Oro o plata", "Parecidos al Nasdaq 100"]
+    rv: ["Perfil conservador", "Perfil moderado", "Perfil equilibrado", "Perfil agresivo", "El mejor de cada categoría", "Top 5 por Sharpe", "Los 5 que menos cayeron en 2022", "Los 5 que más han subido este año", "Positivos en 2022", "Más rentables a 10 años", "Rentabilidad a 5 años mayor de 12 %", "Volatilidad menor de 11 %", "Caída máxima menor del 10 %", "Consistentes a largo plazo", "Globales sin tecnología", "Value europeo", "Dividendo", "Tecnología", "Pequeñas compañías", "Emergentes y Asia", "Estados Unidos", "Temáticos y sectoriales", "5 estrellas", "PER menor de 15"],
+    rf: ["Perfil conservador", "Perfil moderado", "Perfil agresivo", "El mejor de cada categoría", "Top 5 por Sharpe", "Los 5 que menos cayeron en 2022", "Los 5 que más han subido este año", "Más rentables a 5 años", "Rentabilidad a 3 años mayor de 4 %", "Volatilidad menor de 3 %", "Caída máxima menor del 3 %", "Corto plazo", "Duración menor de 3", "Grado de inversión", "High yield", "Crédito corporativo", "Flexibles", "Sin emergentes", "Consistentes", "4 estrellas o más"],
+    ucits: ["Perfil conservador", "Perfil moderado", "Perfil equilibrado", "Perfil agresivo", "El mejor de cada categoría", "Top 5 por Sharpe", "Los 5 que más han subido este año", "Los 5 que menos cayeron en 2022", "Más rentables a 5 años", "Volatilidad menor de 10 %", "Dividendo", "Value", "Momentum", "Globales", "Emergentes", "España, Italia o Alemania", "Bancos europeos", "Defensa", "Semiconductores", "Ciberseguridad", "Salud", "Energía", "Uranio y nuclear", "Oro", "Materias primas", "Renta fija"],
+    usa: ["Perfil conservador", "Perfil moderado", "Perfil equilibrado", "Perfil agresivo", "El mejor de cada categoría", "Top 5 por Sharpe", "Los 5 que más han subido este año", "Los 5 que menos cayeron en 2022", "Más rentables a 5 años", "Volatilidad menor de 12 %", "Dividendo", "Value", "Crecimiento", "Momentum", "Pequeñas compañías", "Emergentes", "Europa", "España, Alemania o Japón", "Tecnología", "Semiconductores", "Ciberseguridad", "Finanzas", "Energía", "Uranio", "Salud", "Oro o plata"]
   };
   function renderAi(t) {
     var s = state[t], el = document.getElementById("aipan"); if (!el) return;
@@ -1510,6 +1510,24 @@
 
 
   /* ---- comparador: peticion escrita libremente ("los 4 fondos con menor sharpe") ---- */
+  // Ideas y frases del filtro inteligente llevadas al comparador
+  var cmpT = "rv", CMPEX = { rv: ["Menos volátiles", "Menor caída máxima", "Mejor alpha", "Más rentables a 3 años", "Más rentables a 1 mes"], rf: ["Menos volátiles", "Más rentables a 3 años"], ucits: ["Menos volátiles", "Más rentables a 3 años"], usa: ["Menos volátiles", "Más rentables a 3 años"] };
+  function cmpRun(t, txt) { return window.FILTRO ? window.FILTRO.run(ofType(t), t, "", txt, FUNDS.concat(ETFF)) : { rows: [], ok: [], no: [], aprox: false }; }
+  function cmpIdeas(t) {
+    return AIID[t].concat(CMPEX[t]).map(function (x) {
+      x = x.replace(/^Los 5 que/, "Los " + CMP_MAX + " que").replace(/^Top 5 por/, "Top " + CMP_MAX + " por");
+      var r = cmpRun(t, x); return [x, r.aprox ? [] : r.rows.slice(0, CMP_MAX).map(function (y) { return y.f.id; })];
+    }).filter(function (q) { return q[1].length >= 2; });
+  }
+  function cmpAskAi(txt) {
+    var n = norm(txt), t = /\bucits\b/.test(n) ? "ucits" : /\betfs?\b/.test(n) && /\b(pro|usa|americanos?|ee\.? ?uu\.?)\b/.test(n) ? "usa" : /\betfs?\b/.test(n) ? (cmpT === "usa" ? "usa" : "ucits") : /\b(renta fija|rf|bonos)\b/.test(n) ? "rf" : /\b(renta variable|rv|acciones)\b/.test(n) ? "rv" : cmpT;
+    // pedir lo peor («menor Sharpe», «más volátiles») lo resuelve el buscador de siempre
+    if (!/\b(peor(es)?|(menor(es)?|mas baj[oa]s?|menos) (sharpe|sortino|alpha|rentab[a-z]*)|menos rentables|mas volatil(es)?|(mayor|mas) (volatilidad|riesgo|caida)|tir|mar)\b/.test(n)) {
+      var q = n.replace(/\b(compara(me|r)?|renta variable|renta fija|rv|rf|etfs?|ucits|pro|usa)\b/g, " "), r = cmpRun(t, q);
+      if (r.ok.length && !r.no.length && r.rows.length >= 2) return { ids: r.rows.slice(0, CMP_MAX).map(function (y) { return y.f.id; }), note: "" };
+    }
+    return cmpAsk(txt);
+  }
   function cmpAsk(txt) {
     var t = " " + String(txt || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9%., ]/g, " ") + " ";
     var NUMW = { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8 }, k = 0, m;
@@ -1560,29 +1578,17 @@
     if (ids.length < CMP_MAX) {
       h += '<div class="search tight">' + icon() + '<input id="cq" type="search" autocomplete="off" placeholder="Añadir fondo por nombre o ISIN" aria-label="Añadir fondo"></div><div class="results cmpres" id="cres"></div>';
     }
-    function topSh(list, k) { return list.filter(function (x) { return x.sharpe && isNum(x.sharpe[1]); }).sort(function (a, b) { return b.sharpe[1] - a.sharpe[1]; }).slice(0, k).map(function (x) { return x.id; }); }
-    function topBy(list, val, k, asc) { return list.filter(function (x) { return isNum(val(x)); }).sort(function (a, b) { return asc ? val(a) - val(b) : val(b) - val(a); }).slice(0, k).map(function (x) { return x.id; }); }
-    var RVN = FUNDS.filter(function (x) { return x.t === "rv" && !x.idx; }), RFN = FUNDS.filter(function (x) { return x.t === "rf"; });
-    var QS = [
-      ["RV · mejor Sharpe 3 años", topSh(RVN, 4)],
-      ["RF · mejor Sharpe 3 años", topSh(RFN, 4)],
-      ["ETF Ucits · mejor Sharpe 3 años", topSh(ofType("ucits"), 4)],
-      ["ETF Pro · mejor Sharpe 3 años", topSh(ofType("usa"), 4)],
-      ["RV · más rentables 3 años", topBy(RVN, function (x) { return x.ret && x.ret.y3; }, 4)],
-      ["RV · menos volátiles 3 años", topBy(RVN, function (x) { return x.vol && x.vol[1]; }, 4, true)],
-      ["RV · menor caída 3 años", topBy(RVN, function (x) { return x.dd && x.dd[1]; }, 4)],
-      ["RV · mejor alpha 3 años", topBy(RVN, function (x) { return x.alpha; }, 4)],
-      ["RV · más fuertes 1 mes", topBy(RVN, function (x) { return x.ret && x.ret.m1; }, 4)],
-      ["ETF Ucits · más suben en " + Y0, topBy(ofType("ucits"), function (x) { return x.ret && x.ret.ytd; }, 4)],
-      ["ETF Pro · más suben en " + Y0, topBy(ofType("usa"), function (x) { return x.ret && x.ret.ytd; }, 4)],
-      ["5 estrellas · mejor Sharpe 3 años", topSh(FUNDS.filter(function (x) { return x.stars === 5 && !x.idx; }), 4)]
-    ].filter(function (q) { return q[1].length >= 2; });
-    h += fs.length >= 2 ? cmpPicker(fs) + '<div id="cmpbody">' + cmpBody(fs) + "</div>" : '<form id="cmpask" class="row cmpask" autocomplete="off"><input id="cmpaskq" class="inp" type="search" style="flex:1;min-width:240px" placeholder="Escribe lo que quieres comparar: los 4 fondos con menor Sharpe, con mayor alpha…" aria-label="Escribe qué fondos quieres comparar"><button class="btn" type="submit">Comparar</button></form><p class="note" id="cmpaskmsg" role="status" style="margin:6px 0 0"></p><p class="muted" style="margin-top:20px">Añade al menos 2 fondos para compararlos, o prueba un ejemplo (los 4 primeros):</p><div class="cmpqs">' + QS.map(function (q) { return '<a class="btn ghost" href="' + hashFor(q[1]) + '">' + esc(q[0]) + "</a>"; }).join("") + "</div>";
+    // las mismas ideas del filtro inteligente: cada una compara sus 4 primeros
+    var QS = cmpIdeas(cmpT);
+    h += fs.length >= 2 ? cmpPicker(fs) + '<div id="cmpbody">' + cmpBody(fs) + "</div>" : '<form id="cmpask" class="row cmpask" autocomplete="off"><input id="cmpaskq" class="inp" type="search" style="flex:1;min-width:240px" placeholder="Escribe lo que quieres comparar: value europeo con poca volatilidad, los 4 con mayor alpha…" aria-label="Escribe qué fondos quieres comparar"><button class="btn" type="submit">Comparar</button></form><p class="note" id="cmpaskmsg" role="status" style="margin:6px 0 0"></p><p class="muted" style="margin-top:20px">Añade al menos 2 fondos para compararlos, o pulsa una idea y se comparan los ' + CMP_MAX + ' primeros:</p><div class="seg cmpt" role="group" aria-label="Grupo">' + ["rv", "rf", "ucits", "usa"].map(function (t) { return '<button type="button" data-cmpt="' + t + '" aria-pressed="' + (cmpT === t) + '">' + CATS[t].title + "</button>"; }).join("") + '</div><div class="cmpqs">' + QS.map(function (q) { return '<a class="btn ghost" href="' + hashFor(q[1]) + '">' + esc(q[0]) + "</a>"; }).join("") + "</div>";
     app.innerHTML = h + footer("rv");
+    app.querySelectorAll("[data-cmpt]").forEach(function (b) {
+      b.addEventListener("click", function () { var q = document.getElementById("cmpaskq"), v = q ? q.value : "", t = b.getAttribute("data-cmpt"); cmpT = t; viewCompare(raw); q = document.getElementById("cmpaskq"); if (q) q.value = v; app.querySelector('[data-cmpt="' + t + '"]').focus(); });
+    });
     var askF = document.getElementById("cmpask");
     if (askF) askF.addEventListener("submit", function (e) {
       e.preventDefault();
-      var r = cmpAsk(document.getElementById("cmpaskq").value), msg = document.getElementById("cmpaskmsg");
+      var r = cmpAskAi(document.getElementById("cmpaskq").value), msg = document.getElementById("cmpaskmsg");
       if (r.err) { msg.textContent = r.err; return; }
       msg.textContent = r.note; location.hash = hashFor(r.ids);
     });
