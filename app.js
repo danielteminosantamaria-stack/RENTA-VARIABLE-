@@ -366,10 +366,6 @@
     return ETFSIG;
   }
   // Filtro inteligente (filtro.js): solo en renta variable y renta fija; el perfil se comparte entre las dos
-  var AIEX = {
-    rv: ["Globales con poca volatilidad, sin tecnología", "Europeos value con Sharpe mayor de 1,2", "Temáticos con rentabilidad a 3 años mayor de 15 %"],
-    rf: ["Corto plazo con poca volatilidad", "Rentabilidad a 3 años mayor de 4 %", "Sin emergentes y que caigan poco"]
-  };
   function aiCan(t) { return (t === "rv" || t === "rf") && !!window.FILTRO; }
   function aiProf() { try { return localStorage.getItem("perfilInversor") || ""; } catch (e) { return aiProf.v || ""; } }
   function aiSetProf(v) { aiProf.v = v; try { localStorage.setItem("perfilInversor", v); } catch (e) { /* sin almacenamiento */ } }
@@ -388,8 +384,7 @@
     var ps = ((window.MODELOS || {}).p || []), cur = aiProf();
     el.innerHTML = '<div class="aig"><p class="label">Mi perfil</p><div class="chips">' + [{ id: "", n: "Sin perfil" }].concat(ps).map(function (p) {
       return '<button type="button" class="chip" data-aip="' + esc(p.id) + '" aria-pressed="' + (cur === p.id) + '">' + esc(p.n) + "</button>";
-    }).join("") + '</div></div><div class="aig"><p class="label">Qué busco</p><input id="aiq" type="text" autocomplete="off" aria-label="Describe lo que buscas" placeholder="Por ejemplo: ' + esc(AIEX[t][0].toLowerCase()) + '" value="' + esc(s.aiq || "") + '">' +
-      '<div class="aiex">' + AIEX[t].map(function (x) { return '<button type="button" data-aix="' + esc(x) + '">' + esc(x) + "</button>"; }).join("") + '</div></div><div id="aist" class="aist" aria-live="polite"></div>';
+    }).join("") + '</div></div><div class="aig"><p class="label">Qué busco</p><input id="aiq" type="text" autocomplete="off" aria-label="Describe lo que buscas" placeholder="Por ejemplo: ' + (t === "rv" ? "globales con poca volatilidad, sin tecnología" : "corto plazo con poca volatilidad") + '" value="' + esc(s.aiq || "") + '"></div><div id="aist" class="aist" aria-live="polite"></div>';
     el.querySelectorAll("[data-aip]").forEach(function (b) {
       b.addEventListener("click", function () {
         aiSetProf(b.getAttribute("data-aip"));
@@ -399,16 +394,12 @@
     });
     var q = document.getElementById("aiq");
     q.addEventListener("input", function () { s.aiq = q.value; s.sort = "fit"; s.dir = -1; renderBody(t); });
-    el.querySelectorAll("[data-aix]").forEach(function (b) {
-      b.addEventListener("click", function () { s.aiq = q.value = b.getAttribute("data-aix"); s.sort = "fit"; s.dir = -1; renderBody(t); });
-    });
   }
   function aiStatus(t, n) {
     var el = document.getElementById("aist"), a = aiRes(t); if (!el || !a) return;
-    var r = a.r;
-    el.innerHTML = "<p>" + n + (n === 1 ? " fondo" : " fondos") + (r.ok.length ? ". Entendido: " + esc(r.ok.join(", ")) + "." : ", ordenados por encaje.") +
-      (r.no.length ? ' <span class="aino">No he entendido: ' + esc(r.no.join(", ")) + ".</span>" : "") + "</p>" +
-      '<p class="muted">' + (r.avisos.length ? esc(r.avisos.join(" ")) + " " : "") + "El encaje (0 a 100) compara volatilidad, caídas y Sharpe a 3 años, rentabilidad y coste con los demás fondos de la lista. No es una recomendación.</p>";
+    // Solo se avisa si hay algo que no se ha entendido
+    el.innerHTML = a.r.no.length ? '<p class="aino">No he entendido: ' + esc(a.r.no.join(", ")) + ".</p>" : "";
+    el.hidden = !a.r.no.length;
   }
   function filtered(t) {
     var s = state[t], sg = t === "etf" && s.sig ? etfSigMap()[s.sig] : null;
@@ -587,13 +578,13 @@
       return '<th scope="col"' + (on ? ' aria-sort="' + (s.dir > 0 ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + k + '">' +
         l + (on ? (s.dir > 0 ? " ↑" : " ↓") : "") + "</button></th>";
     }
-    body.innerHTML = '<div class="table-wrap"><table><thead><tr>' + th("n", "Fondo") + (ai ? th("fit", "Encaje") + '<th scope="col" class="aiw">Motivo</th>' : "") + th("st", "Morningstar") + (t === "etf" && s.sig ? th("sc", "Puntuación") : "") +
+    body.innerHTML = '<div class="table-wrap"><table><thead><tr>' + th("n", "Fondo") + (ai ? '<th scope="col" class="aiw">Motivo</th>' : "") + th("st", "Morningstar") + (t === "etf" && s.sig ? th("sc", "Puntuación") : "") +
       c.map(function (x) { return th(x.k, x.l); }).join("") + "</tr></thead><tbody>" +
       rows.map(function (f, ri) {
         return '<tr data-id="' + esc(f.id) + '" tabindex="0"><td class="fund"><div class="fw"><span class="flogo" aria-hidden="true">' + logoOrInit(f.g) + '</span><span class="ftxt"><b>' + esc(f.n) +
           (f.idx ? '<span class="tag">Indexado</span>' : "") + "</b><small>" + gLine(f) + (gLine(f) ? " · " : "") + vlTag(f).replace(/^\s*·\s*/, "") +
           "</small></span></div></td>" +
-          (ai ? '<td class="num">' + ai.m[f.id].sc + '</td><td class="aiw"><span>' + esc((ai.m[f.id].pros.join(", ") || "sin datos que destaquen").replace(/^./, function (c) { return c.toUpperCase(); })) + "</span>" + (ai.m[f.id].contra.length ? '<small>En contra: ' + esc(ai.m[f.id].contra.join("; ")) + "</small>" : "") + "</td>" : "") +
+          (ai ? '<td class="aiw"><span>' + esc((ai.m[f.id].pros.join(", ") || "sin datos que destaquen").replace(/^./, function (c) { return c.toUpperCase(); })) + "</span>" + (ai.m[f.id].contra.length ? '<small>En contra: ' + esc(ai.m[f.id].contra.join("; ")) + "</small>" : "") + "</td>" : "") +
           '<td class="mst">' + (f.stars ? '<span role="img" aria-label="' + f.stars + ' de 5 estrellas">' + stars(f.stars) + "</span>" : '<span class="muted">–</span>') + "</td>" +
           
           (t === "etf" && s.sig ? '<td class="num"><b>' + esc(String(etfSigMap()[s.sig][f.id])) + "</b></td>" : "") +

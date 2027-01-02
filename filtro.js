@@ -21,13 +21,13 @@
   };
   // Peso de cada dato según el perfil
   var W = {
-    "": { vol: 1, dd: 1, sh: 3, y3: 2, y5: 1.5, co: 0.5 },
-    "conservador-mas": { vol: 4, dd: 3, sh: 2, y3: 1, co: 0.5 },
-    "conservador": { vol: 3.5, dd: 2.5, sh: 2.5, y3: 1, co: 0.5 },
-    "moderado": { vol: 2.5, dd: 2, sh: 2.5, y3: 1.5, y5: 1, co: 0.5 },
-    "equilibrado": { vol: 1.5, dd: 1.5, sh: 2.5, y3: 2.5, y5: 1.5, co: 0.5 },
-    "agresivo": { vol: 0.5, dd: 1, sh: 2, y3: 3.5, y5: 2, co: 0.5 },
-    "agresivo-mas": { dd: 0.5, sh: 1.5, y3: 4, y5: 2.5, co: 0.5 }
+    "": { vol: 1, dd: 1, sh: 3, y3: 2, y5: 1.5 },
+    "conservador-mas": { vol: 4, dd: 3, sh: 2, y3: 1 },
+    "conservador": { vol: 3.5, dd: 2.5, sh: 2.5, y3: 1 },
+    "moderado": { vol: 2.5, dd: 2, sh: 2.5, y3: 1.5, y5: 1 },
+    "equilibrado": { vol: 1.5, dd: 1.5, sh: 2.5, y3: 2.5, y5: 1.5 },
+    "agresivo": { vol: 0.5, dd: 1, sh: 2, y3: 3.5, y5: 2 },
+    "agresivo-mas": { dd: 0.5, sh: 1.5, y3: 4, y5: 2.5 }
   };
   // Lo que se puede nombrar: clave, palabras de la frase, cómo se reconoce en el fondo
   function C(re) { return function (f) { return re.test(norm(f.c)); }; }
@@ -153,7 +153,7 @@
       if (f.idx && !idxAsk) { nIdx++; return; }
       var s = style(f, t, p, Q); if (s === null) { fuera++; return; }
       var sw = 0, tot = 0, sum = 0, pr = [];
-      Object.keys(w).forEach(function (k) { tot += w[k]; var v = M[k].v(f); if (v === null) return; var x = pc(k, v); sw += w[k]; sum += w[k] * x; pr.push([k, x, v, w[k]]); });
+      Object.keys(w).forEach(function (k) { tot += w[k]; var v = M[k].v(f); if (v === null) return; var x = pc(k, v); sw += w[k]; sum += w[k] * x; if (k !== "co") pr.push([k, x, v, w[k]]); }); // el coste nunca sale en el motivo
       var sc = sw ? 100 * sum / sw : 0, cob = tot ? sw / tot : 0;
       sc = sc * (0.6 + 0.4 * cob); sc = s > 0 ? sc + (100 - sc) * s / 40 : sc + s; // con poco historial la nota baja
       function tx(a) { return (a[0][0] === "y" ? M[a[0]].l.replace("rentabilidad", "rent.") : M[a[0]].l.replace(" a 3 años", "")) + " " + M[a[0]].p(a[2]); }

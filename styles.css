@@ -4557,10 +4557,8 @@ html body #app .es2sel:not(#z) { margin-top: 22px !important; }
 #app .aipan[hidden] { display: none; }
 #app .aipan .label { margin: 0 0 6px; }
 #app .aipan #aiq { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: transparent; color: var(--ink); }
-#app .aipan .aiex { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; }
-#app .aipan .aiex button { border: 0; background: none; padding: 2px 0; font: inherit; font-size: 12.5px; color: var(--muted, #6b6b70); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
 #app .aipan .aist p { margin: 0; font-size: 13px; line-height: 1.5; }
-#app .aipan .aist p + p { font-size: 12px; margin-top: 2px; }
+#app .aipan .aist[hidden] { display: none; }
 #app .aipan .aino { color: var(--neg, #b3261e); }
 html body #app td.aiw:not(#z):not(#z), html body #app th.aiw:not(#z):not(#z) { text-align: left !important; white-space: normal !important; min-width: 250px; max-width: 290px; font-size: 12px !important; line-height: 1.4; }
 html body #app td.aiw small { display: block; font-size: 12px; color: var(--muted, #6b6b70); }
