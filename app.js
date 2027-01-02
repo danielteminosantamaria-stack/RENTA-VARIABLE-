@@ -2192,7 +2192,8 @@
         p.base = snapPf(p); save(); drawChanges();
       });
     }
-    var psel = null;
+    // perfil de destino: uno solo; se recuerda en cada cartera
+    var psel = p.tgt ? [p.tgt] : null;
     function drawProfile() {
       var box = document.getElementById("pt-prf");
       if (!box || tab !== "prf") return;
@@ -2200,13 +2201,14 @@
       box.innerHTML = res.html; box.__chosen = res.chosen;
       box.querySelectorAll("[data-prf]").forEach(function (b) {
         b.addEventListener("click", function () {
-          var id = b.getAttribute("data-prf"), cur = (box.__chosen || []).slice(), i = cur.indexOf(id);
-          if (i === -1) cur.push(id); else if (cur.length > 1) cur.splice(i, 1);
-          psel = cur; drawProfile();
+          var id = b.getAttribute("data-prf");
+          psel = [id]; p.tgt = id; savePf(); drawProfile();
           var nb = box.querySelector('[data-prf="' + id + '"]'); if (nb) nb.focus({ preventScroll: true });
           window.scrollTo(0, keep);
         });
       });
+      var ps = document.getElementById("prfsel");
+      if (ps) ps.addEventListener("change", function () { var y = window.pageYOffset; psel = [ps.value]; p.tgt = ps.value; savePf(); drawProfile(); var n = document.getElementById("prfsel"); if (n) n.focus({ preventScroll: true }); window.scrollTo(0, y); });
       box.querySelectorAll("[data-mk]").forEach(function (b) {
         b.addEventListener("click", function () {
           var m = prfModelos().filter(function (x) { return x.id === b.getAttribute("data-mk"); })[0], B = prfBase(p);
@@ -2411,8 +2413,8 @@
       n[d.k]++; if (d.k === "out" && !d.f) n.fuera++;
     });
     var movedPct = B.tot ? tr.moved / B.tot * 100 : 0, parts = [];
-    if (n.out) parts.push("salen " + prfPl(n.out, "fondo", "fondos") + (n.fuera ? " (" + n.fuera + " fuera de la web)" : ""));
-    if (n["in"]) parts.push("entran " + n["in"]);
+    if (n.out) parts.push((n.out === 1 ? "sale " : "salen ") + prfPl(n.out, "fondo", "fondos") + (n.fuera ? " (" + n.fuera + " fuera de la web)" : ""));
+    if (n["in"]) parts.push((n["in"] === 1 ? "entra " : "entran ") + n["in"]);
     if (n.up + n.down) parts.push(prfPl(n.up + n.down, "cambia de peso", "cambian de peso"));
     var h = '<h2 class="gh">Dejarla como ' + esc(m.n) + (tag ? ' <span class="chtag in">' + tag + "</span>" : "") + "</h2>" +
       '<p class="muted">' + esc(m.t) + ". Renta variable " + nf(m.rv, 0) + " %. " + esc(m.o) + "</p>";
@@ -2423,7 +2425,7 @@
         return "<tr><td>" + (i + 1) + '</td><td class="fund"><b>' + esc(x.from) + "</b></td>" +
           (B.eur ? '<td class="num">' + (x.units === null ? "n.d." : nf(x.units, x.units % 1 ? 2 : 0)) + '</td><td class="num">' + nf(x.amt, 0) + " €</td>" : '<td class="num">' + nf(x.amt / B.tot * 100, 1) + " %</td>") +
           '<td class="fund"><b>' + esc(x.to) + "</b></td><td>" + x.kind + "</td></tr>";
-      }).join("") + '</tbody><tfoot><tr><td></td><td><b>Total movido</b></td>' + (B.eur ? '<td></td><td class="num">' + nf(tr.moved, 0) + " €</td>" : '<td class="num">' + nf(movedPct, 1) + " %</td>") + "<td>" + nf(movedPct, 0) + " % de la cartera</td><td></td></tr></tfoot></table></div>" +
+      }).join("") + '</tbody><tfoot><tr><td></td><td class="fund">Total movido</td>' + (B.eur ? '<td></td><td class="num">' + nf(tr.moved, 0) + " €</td>" : '<td class="num">' + nf(movedPct, 1) + " %</td>") + "<td></td><td>" + (B.eur ? nf(movedPct, 0) + " % de la cartera" : "") + "</td></tr></tfoot></table></div>" +
       '<p class="note">Cada traspaso sale de un fondo y entra en otro, de modo que lo que se vende cubre lo que se compra. ' + (B.eur ? "Participaciones e importes aproximados con el último valor liquidativo; la X-Ray no trae las participaciones, así que en las salidas totales conviene poner las reales de la posición. " : "No hay importe en la cartera: escríbelo arriba para ver euros y participaciones. ") +
       "Antes de ordenar, hay que revisar el diferimiento fiscal de cada traspaso (sobre todo en fondos extranjeros), las comisiones de reembolso, los importes mínimos y las plusvalías latentes.</p></section>";
 
@@ -2452,8 +2454,9 @@
     if (!M.length) return { html: '<div class="empty box chempty">No hay carteras modelo cargadas.</div>', chosen: [] };
     if (!B) return { html: '<div class="empty box chempty">Añade fondos a la cartera, o importa el X-Ray, para ver a qué perfil se parece y qué traspasos hacen falta.</div>', chosen: [] };
     var R = prfRank(B, M), top = B.rv === null ? [R[0].m.id] : R.slice(0, 2).map(function (x) { return x.m.id; });
-    var chosen = sel && sel.length ? sel.filter(function (id) { return M.some(function (m) { return m.id === id; }); }) : top;
-    if (!chosen.length) chosen = top;
+    // se estudia un único perfil: el elegido o, si todavía no se ha elegido, el más cercano
+    var chosen = (sel || []).filter(function (id) { return M.some(function (m) { return m.id === id; }); }).slice(0, 1);
+    if (!chosen.length) chosen = [top[0]];
     var h = '<div class="kpis chk">' + kpi("Renta variable", pct(B.rvW, false, 0), true) + kpi("Renta fija", pct(B.clsW - B.rvW, false, 0)) + (B.unkW >= 0.05 ? kpi("Fuera de la web", pct(B.unkW, false, 0)) : "") + kpi("Fondos", String(B.pos.length)) + kpi("Importe", B.eur ? nf(B.tot, 0) + " €" : "Sin importe") + "</div>";
     if (Math.abs(B.T - 100) >= 0.5) h += '<p class="chwarn">Los pesos de la cartera suman ' + nf(B.T, 1) + " %. Se calcula sobre ese total como si fuera el 100 %.</p>";
     if (B.unkW >= 0.05) h += '<p class="chwarn">El ' + nf(B.unkW, 1) + " % de la cartera está en fondos que no están en la web (" + esc(B.pos.filter(function (x) { return !x.f; }).map(function (x) { return x.name; }).join("; ")) + "). No se pueden clasificar: no cuentan para el parecido con los perfiles y en los traspasos se venden por completo.</p>";
@@ -2463,7 +2466,8 @@
       R.map(function (x) {
         var tag = B.rv === null ? "" : top[0] === x.m.id ? ' <span class="chtag in">Más cercano</span>' : top[1] === x.m.id ? ' <span class="chtag in">Segundo</span>' : "";
         return '<tr><td><button type="button" class="chip" data-prf="' + esc(x.m.id) + '" aria-pressed="' + (chosen.indexOf(x.m.id) !== -1) + '">' + esc(x.m.n) + "</button>" + tag + "</td><td>" + pct(x.m.rv, false, 0) + "</td><td>" + (B.rv === null ? "–" : pct(x.d, false, 0)) + "</td><td>" + pct(x.ov, false, 0) + "</td><td>" + pct(x.move, false, 0) + (B.eur ? " <small>" + nf(B.tot * x.move / 100, 0) + " €</small>" : "") + "</td></tr>";
-      }).join("") + '</tbody></table></div><p class="note">Los dos perfiles más cercanos son los que menos se alejan en renta variable (por categorías, solo con los fondos que están en la web) y, a igualdad, los que menos obligan a mover. Pulsa un perfil para verlo u ocultarlo.</p></section>';
+      }).join("") + '</tbody></table></div><p class="note">Los dos perfiles más cercanos son los que menos se alejan en renta variable (por categorías, solo con los fondos que están en la web) y, a igualdad, los que menos obligan a mover.</p></section>';
+    h += '<div class="mdsel prfto"><label for="prfsel">Cambiar la cartera a</label><select class="inp mdsel-s" id="prfsel">' + M.map(function (m) { return '<option value="' + esc(m.id) + '"' + (m.id === chosen[0] ? " selected" : "") + ">" + esc(m.n) + "</option>"; }).join("") + "</select></div>";
     R.filter(function (x) { return chosen.indexOf(x.m.id) !== -1; }).forEach(function (x) {
       h += prfSection(B, x, B.rv === null ? "" : top[0] === x.m.id ? "Más cercano" : top[1] === x.m.id ? "Segundo más cercano" : "");
     });

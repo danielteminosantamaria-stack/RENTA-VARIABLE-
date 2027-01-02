@@ -4526,3 +4526,8 @@ html body #app .pftabs button:focus-visible { box-shadow: inset 0 -3px 0 #851a2e
 #app .fhead .snav a:hover { background: rgba(10,10,10,.06); }
 #app .fhead .snav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 50%; }
 @media (max-width: 640px) { #app .fhead .snav a { width: 40px; height: 40px; } }
+/* X-Ray, perfil y traspaso: selector del perfil de destino y tabla alineada */
+#app #pt-prf .prfto { margin: 26px 0 4px; }
+html body #app #pt-prf table.trtab :is(tbody, tfoot) td:not(#z):not(#z) { vertical-align: middle !important; font-size: 13px !important; }
+html body #app #pt-prf table.trtab tfoot td:not(#z):not(#z) { text-align: right !important; }
+html body #app #pt-prf table.trtab tfoot td.fund:not(#z):not(#z) { text-align: left !important; }
