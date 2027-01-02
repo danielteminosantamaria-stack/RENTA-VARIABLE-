@@ -373,18 +373,25 @@
     var s = state[t]; if (!aiCan(t) || !s.ai) return null;
     var key = aiProf() + "|" + (s.aiq || "");
     if (!s.aic || s.aic.key !== key) {
-      var r = window.FILTRO.run(ofType(t), t, aiProf(), s.aiq || ""), m = {};
-      r.rows.forEach(function (x) { m[x.f.id] = x; });
+      var r = window.FILTRO.run(ofType(t), t, aiProf(), s.aiq || "", FUNDS.concat(ETFF)), m = {};
+      r.rows.forEach(function (x, i) { x.o = -i; m[x.f.id] = x; });
       s.aic = { key: key, r: r, m: m };
     }
     return s.aic;
   }
+  // Un ejemplo distinto cada vez que se abre, para enseñar lo que se puede pedir
+  var AIPH = {
+    rv: ["globales con poca volatilidad, sin tecnología", "los 5 que menos cayeron en 2022", "parecidos a M&G Global Dividend", "el mejor de cada categoría", "rentabilidad a 5 años mayor de 12 y volatilidad menor de 14"],
+    rf: ["corto plazo con poca volatilidad", "duración menor de 3 y rentabilidad mayor de 3", "los que menos cayeron en 2022", "ordenados por Sharpe a 5 años"],
+    etf: ["semiconductores con buen Sharpe", "parecidos a M&G Global Dividend", "los 5 que más han subido este año", "emergentes sin China ni Corea", "bancos europeos", "el mejor de cada categoría"]
+  };
+  function aiPh(t) { var l = AIPH[t] || AIPH.etf; aiPh.i = (aiPh.i == null ? Math.floor(Math.random() * 6) : aiPh.i + 1); return l[aiPh.i % l.length]; }
   function renderAi(t) {
     var s = state[t], el = document.getElementById("aipan"); if (!el) return;
     var ps = ((window.MODELOS || {}).p || []), cur = aiProf();
     el.innerHTML = '<div class="aig"><p class="label">Mi perfil</p><div class="chips">' + [{ id: "", n: "Sin perfil" }].concat(ps).map(function (p) {
       return '<button type="button" class="chip" data-aip="' + esc(p.id) + '" aria-pressed="' + (cur === p.id) + '">' + esc(p.n) + "</button>";
-    }).join("") + '</div></div><div class="aig"><p class="label">Qué busco</p><input id="aiq" type="text" autocomplete="off" aria-label="Describe lo que buscas" placeholder="Por ejemplo: ' + (t === "rv" ? "globales con poca volatilidad, sin tecnología" : "corto plazo con poca volatilidad").replace(/^.*$/, function (x) { return t === "ucits" || t === "usa" ? "semiconductores con buen Sharpe" : x; }) + '" value="' + esc(s.aiq || "") + '"></div><div id="aist" class="aist" aria-live="polite"></div>';
+    }).join("") + '</div></div><div class="aig"><p class="label">Qué busco</p><input id="aiq" type="search" autocomplete="off" aria-label="Describe lo que buscas" placeholder="Por ejemplo: ' + esc(aiPh(t)) + '" value="' + esc(s.aiq || "") + '"></div><div id="aist" class="aist" aria-live="polite"></div>';
     el.querySelectorAll("[data-aip]").forEach(function (b) {
       b.addEventListener("click", function () {
         aiSetProf(b.getAttribute("data-aip"));
@@ -397,9 +404,10 @@
   }
   function aiStatus(t, n) {
     var el = document.getElementById("aist"), a = aiRes(t); if (!el || !a) return;
-    // Solo se avisa si hay algo que no se ha entendido
-    el.innerHTML = a.r.no.length ? '<p class="aino">No he entendido: ' + esc(a.r.no.join(", ")) + ".</p>" : "";
-    el.hidden = !a.r.no.length;
+    // Solo se avisa si algo no se ha entendido o si nada cumple todo lo pedido
+    var h = (a.r.aprox ? "<p>" + (a.r.like ? "No hay ninguno muy parecido" : "Ninguno cumple todo lo que pides") + "; estos son los más cercanos.</p>" : "") +
+      (a.r.no.length ? '<p class="aino">No he entendido: ' + esc(a.r.no.join(", ")) + ".</p>" : "");
+    el.innerHTML = h; el.hidden = !h;
   }
   function filtered(t) {
     var s = state[t], sg = t === "etf" && s.sig ? etfSigMap()[s.sig] : null;
@@ -408,7 +416,7 @@
   }
   function sorted(t, list) {
     var s = state[t], c = cols(t).filter(function (x) { return x.k === s.sort; })[0];
-    var ai = aiRes(t), get = s.sort === "fit" ? function (f) { return ai && ai.m[f.id] ? ai.m[f.id].sc : null; } : s.sort === "sc" ? function (f) { var m = etfSigMap()[s.sig]; return m ? m[f.id] : null; } : s.sort === "st" ? function (f) { return f.stars || null; } : s.sort === "n" ? function (f) { return f.n; } : c ? c.v : function (f) { return f.n; };
+    var ai = aiRes(t), get = s.sort === "fit" ? function (f) { return ai && ai.m[f.id] ? ai.m[f.id].o : null; } : s.sort === "sc" ? function (f) { var m = etfSigMap()[s.sig]; return m ? m[f.id] : null; } : s.sort === "st" ? function (f) { return f.stars || null; } : s.sort === "n" ? function (f) { return f.n; } : c ? c.v : function (f) { return f.n; };
     return list.slice().sort(function (a, b) {
       var x = get(a), y = get(b);
       var nx = x == null || x === "" || (typeof x === "number" && !isNum(x));
