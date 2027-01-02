@@ -365,8 +365,8 @@
     }
     return ETFSIG;
   }
-  // Filtro inteligente (filtro.js): solo en renta variable y renta fija; el perfil se comparte entre las dos
-  function aiCan(t) { return (t === "rv" || t === "rf") && !!window.FILTRO; }
+  // Filtro inteligente (filtro.js): renta variable, renta fija y ETF; el perfil se comparte entre todas las listas
+  function aiCan(t) { return (t === "rv" || t === "rf" || t === "ucits" || t === "usa") && !!window.FILTRO; }
   function aiProf() { try { return localStorage.getItem("perfilInversor") || ""; } catch (e) { return aiProf.v || ""; } }
   function aiSetProf(v) { aiProf.v = v; try { localStorage.setItem("perfilInversor", v); } catch (e) { /* sin almacenamiento */ } }
   function aiRes(t) {
@@ -384,7 +384,7 @@
     var ps = ((window.MODELOS || {}).p || []), cur = aiProf();
     el.innerHTML = '<div class="aig"><p class="label">Mi perfil</p><div class="chips">' + [{ id: "", n: "Sin perfil" }].concat(ps).map(function (p) {
       return '<button type="button" class="chip" data-aip="' + esc(p.id) + '" aria-pressed="' + (cur === p.id) + '">' + esc(p.n) + "</button>";
-    }).join("") + '</div></div><div class="aig"><p class="label">Qué busco</p><input id="aiq" type="text" autocomplete="off" aria-label="Describe lo que buscas" placeholder="Por ejemplo: ' + (t === "rv" ? "globales con poca volatilidad, sin tecnología" : "corto plazo con poca volatilidad") + '" value="' + esc(s.aiq || "") + '"></div><div id="aist" class="aist" aria-live="polite"></div>';
+    }).join("") + '</div></div><div class="aig"><p class="label">Qué busco</p><input id="aiq" type="text" autocomplete="off" aria-label="Describe lo que buscas" placeholder="Por ejemplo: ' + (t === "rv" ? "globales con poca volatilidad, sin tecnología" : "corto plazo con poca volatilidad").replace(/^.*$/, function (x) { return t === "ucits" || t === "usa" ? "semiconductores con buen Sharpe" : x; }) + '" value="' + esc(s.aiq || "") + '"></div><div id="aist" class="aist" aria-live="polite"></div>';
     el.querySelectorAll("[data-aip]").forEach(function (b) {
       b.addEventListener("click", function () {
         aiSetProf(b.getAttribute("data-aip"));
