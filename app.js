@@ -4506,7 +4506,6 @@
       { n: "ETF UCITS", d: anyDate(etfMeta.etf), f: "Cada día laborable", o: "Automática, desde la hoja ETF UCITS", lag: 1, h: "#/ucits" },
       { n: "ETF USA", d: anyDate(etfMeta.etf), f: "Cada día laborable", o: "Automática, desde la hoja ETF USA", lag: 1, h: "#/usa" },
       { n: "Sectores de EE. UU. (inicio)", d: anyDate(N.actual && N.actual.fecha), f: "Cada día laborable", o: "Automática, antes de la apertura", lag: 1, h: "#/" },
-      { n: "Volatilidad", d: anyDate(window.VOLAT && window.VOLAT.fecha), f: "Cada semana, los sábados", o: "Automática, con datos de IBKR", days: 9, h: "#/volatilidad" },
       { n: "Análisis", d: anyDate(wkSnap().d), f: "Cada semana", o: "Automática, cuando todos los fondos tienen el VL del viernes", days: 12, h: "#/estado" },
       { n: "Bonos (amplitud)", d: anyDate((window.BONOS_DATA || {}).actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
       { n: "Sentimiento (amplitud)", d: anyDate(((window.SENT_DATA || {}).ratios || {}).actualizado), f: "Cada sesión", o: "Desde la hoja de amplitud del Drive", lag: 2, h: "#/amplitud" },
@@ -5177,7 +5176,6 @@
     if (p[0] === "agenda" || p[0] === "nota" || p[0] === "macro") { location.replace("#/"); return; }
     if (p[0] === "riesgo" && window.RIESGO) return window.RIESGO.view(app, setTitle, footer);
     if (p[0] === "modelos") return viewModelos();
-    if (p[0] === "volatilidad") return viewVolat();
     if (p[0] === "estado") return viewEstado();
     if (p[0] === "carteras-ia") { location.replace("#/"); return; }
     if (p[0] === "tecnico") return viewTecnico();
