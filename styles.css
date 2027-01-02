@@ -4608,3 +4608,23 @@ html body #app #cmpbody.uno .cmpx th.ch:not(#z):not(#z) > * { justify-content: f
   html body #app #cmpbody.uno .cmpx td.lb:not(#z):not(#z) { grid-column: 1 !important; width: auto !important; max-width: none !important; }
   html body #app #cmpbody.uno .cmpx td.lb:not(#z):not(#z) + td { grid-column: 2 !important; text-align: right !important; }
 }
+
+/* Revisión de carteras modelo y solapamiento en Xray */
+html body #app .rvp { margin: 0 0 12px; font-size: 13px; line-height: 1.5; }
+html body #app .md-rev table { table-layout: fixed; min-width: 860px; }
+html body #app .pfov table { min-width: 700px; }
+html body #app .md-rev th:not(#z):not(#z):not(#z), html body #app .md-rev td:not(#z):not(#z):not(#z) { text-align: left !important; white-space: normal !important; vertical-align: top !important; padding: 12px !important; font-size: 13px !important; line-height: 1.45 !important; }
+html body #app .md-rev td:not(#z) small, html body #app .md-rev th:not(#z) small { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; line-height: 1.4; color: var(--muted, #6b6b70); }
+html body #app .md-rev .mdf a { display: flex !important; align-items: flex-start; gap: 8px; }
+html body #app .md-rev .rvf span { display: block; }
+html body #app .rve { display: inline-block; padding: 2px 9px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 12px; }
+html body #app .rve-cambiar { background: #851a2e; border-color: #851a2e; color: #fff !important; }
+html body #app .rve-vigilar { background: var(--fill-hi, #e8e8ec); }
+html body #app .pfov { margin-top: 16px; }
+html body #app .ovl + .ovl { margin-top: 10px; }
+html body #app .ovp { font-size: 15px; }
+html body #app .md-rev thead th:nth-child(1) { width: 27%; } html body #app .md-rev:not(.pfov) thead th:nth-child(2) { width: 13%; }
+html body #app .md-rev:not(.pfov) thead th:nth-child(3) { width: 20%; } html body #app .md-rev:not(.pfov) thead th:nth-child(5) { width: 18%; }
+html body #app .pfov thead th:nth-child(1) { width: 32%; } html body #app .pfov thead th:nth-child(2) { width: 16%; } html body #app .pfov thead th:nth-child(4) { width: 20%; }
+html body #app .ovl { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+html body #app .md-rev .ovl:not(#z):not(#z) small { margin-top: 2px; white-space: nowrap; }

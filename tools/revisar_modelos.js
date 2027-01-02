@@ -29,91 +29,9 @@ function cargar(nombre) {
   new Function("window", fs.readFileSync(path.join(ROOT, nombre), "utf8"))(w);
   return w;
 }
-const num = (x) => (typeof x === "number" && isFinite(x) ? x : null);
-const pc = (s) => { const m = String(s || "").replace(",", ".").match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
-const RFB = ["corto", "corp", "hy"], PRUDENTES = ["conservador-mas", "conservador"];
-function bloque(f) { // igual que bucketOf en app.js
-  if (f.t === "rf") return /Corto Plazo|Monetario/.test(f.c) ? "corto" : /High Yield|Emergente/.test(f.c) ? "hy" : "corp";
-  if (/Mixtos/.test(f.c)) return "corp";
-  if (/Emergente|Asia|Japón/.test(f.c) || /\bJapan\b|\bJapón\b/.test(f.n)) return "em";
-  if (/Sector|Temáticas/.test(f.c)) return "sec";
-  if (/USA/.test(f.c)) return "usa";
-  if (/Europa|Zona Euro/.test(f.c)) return "eur";
-  return "glob";
-}
-const esR4 = (f) => /^Renta 4/.test(f.g || "") || /^Renta 4/.test(f.n);
-const esOro = (f) => /Oro|Metales/.test(f.c);
-// Nota de calidad (0 a 100): percentil medio de cada fondo activo entre los de su tipo (renta fija o renta variable) con
-// todos los ratios de la hoja. Lo que falta cuenta en parte como la media, para no premiar a los fondos con poca historia.
-const en = (a, i) => (a ? num(a[i]) : null);
-const RATIOS = [];
-[[0, 0.5], [1, 1.5], [2, 1.5]].forEach(([i, w]) => {
-  ["sharpe", "sortino", "mar"].forEach((k) => RATIOS.push([w, (f) => en(f[k], i), 1]));
-  RATIOS.push([w * 0.4, (f) => en(f.worst, i), 1], [w * 0.4, (f) => en(f.pos, i), 1]);
-});
-RATIOS.push([0.4, (f) => en(f.skew, 1), 1], [0.3, (f) => en(f.kurt, 1), -1], [2, (f) => num(f.alpha), 1], [1, (f) => en(f.dd, 1), 1],
-  [1, (f) => en(f.dd, 2), 1], [1, (f) => num(f.ret && f.ret.y3), 1], [1, (f) => num(f.ret && f.ret.y5), 1],
-  [0.7, (f) => { const a = (f.ann || []).slice(0, 5); return a.length === 5 && a.every((x) => num(x) !== null) ? Math.min(...a) : null; }, 1],
-  [1.5, (f) => num(f.stars), 1], [0.5, (f) => num(f.per), -1]);
-function notas(D) {
-  const Q = new Map(), T = RATIOS.reduce((a, r) => a + r[0], 0);
-  [true, false].forEach((rf) => {
-    const S = D.filter((f) => f.t !== "etf" && !f.idx && RFB.includes(bloque(f)) === rf), ac = new Map(S.map((f) => [f.id, [0, 0]]));
-    RATIOS.forEach(([w, fn, sg]) => {
-      const V = S.map((f) => [f.id, fn(f)]).filter((x) => x[1] !== null).map((x) => [x[0], x[1] * sg]);
-      if (V.length < 4) return;
-      V.forEach(([id, v]) => {
-        const p = (V.filter((x) => x[1] < v).length + 0.5 * V.filter((x) => x[1] === v).length) / V.length * 100, a = ac.get(id);
-        a[0] += w * p; a[1] += w;
-      });
-    });
-    ac.forEach(([x, w], id) => Q.set(id, (x + 50 * 0.6 * (T - w)) / (w + 0.6 * (T - w))));
-  });
-  return Q;
-}
-function ficha(f) {
-  return {
-    id: f.id, n: f.n, g: f.g, c: f.c, t: f.t, idx: !!f.idx, bl: bloque(f), r4: esR4(f), oro: esOro(f), stars: num(f.stars), cost: pc(f.cost), nd: f.nd,
-    sh3: f.sharpe ? num(f.sharpe[1]) : null, so3: f.sortino ? num(f.sortino[1]) : null,
-    al3: num(f.alpha), vol3: f.vol ? num(f.vol[1]) : null, dd3: f.dd ? num(f.dd[1]) : null,
-    r1: f.ret ? num(f.ret.y1) : null, r3: f.ret ? num(f.ret.y3) : null, r5: f.ret ? num(f.ret.y5) : null,
-  };
-}
-function datos() {
-  const D = cargar("data.js").DATA.funds.concat(cargar("etfdata.js").DATAETF.funds), Q = notas(D);
-  return new Map(D.map((f) => [f.id, { ...ficha(f), nota: Q.has(f.id) ? Q.get(f.id) : null }]));
-}
-// Reglas fijas de una cartera: devuelve la lista de incumplimientos (vacía si está todo bien)
-function reglas(p, por) {
-  const mal = [], L = p.lines.map((l) => ({ l, f: por.get(l.id) })), pru = PRUDENTES.includes(p.id);
-  const suma = p.lines.reduce((a, l) => a + l.w, 0);
-  if (Math.abs(suma - 100) > 0.001) mal.push("los pesos suman " + suma);
-  if (p.lines.length > 12) mal.push("más de doce fondos");
-  if (new Set(p.lines.map((l) => l.id)).size !== p.lines.length) mal.push("fondo repetido");
-  const rv = p.lines.filter((l) => !RFB.includes(l.b)).reduce((a, l) => a + l.w, 0);
-  if (rv !== p.rv) mal.push("renta variable " + rv + " y el perfil dice " + p.rv);
-  const ges = {};
-  L.forEach(({ l, f }) => {
-    if (!f) { mal.push(l.id + " ya no está en la web"); return; }
-    if (f.idx || f.t === "etf") mal.push(f.n + " es indexado o ETF");
-    if (f.oro) mal.push(f.n + " es de oro");
-    if (f.bl !== l.b) mal.push(f.n + " no es del bloque " + l.b);
-    if (p.id !== "conservador-mas" && (l.w < 6 || l.w > 15)) mal.push(f.n + " pesa " + l.w + "% (entre 6% y 15%)");
-    if (p.id === "conservador-mas" && !RFB.includes(f.bl)) mal.push(f.n + " es de renta variable en Conservador+");
-    if (pru && f.bl === "sec") mal.push(f.n + " es sectorial o tecnológico en una cartera prudente");
-    if (RFB.includes(l.b)) ges[f.g] = (ges[f.g] || 0) + 1;
-  });
-  Object.keys(ges).forEach((g) => { if (ges[g] > 2) mal.push("más de dos fondos de renta fija de " + g); });
-  if ((pru || p.id === "moderado") && por.has("LU1894680757") && !p.lines.some((l) => l.id === "LU1894680757")) mal.push("falta Amundi Income Opportunities, que Daniel quiere mantener");
-  if (p.lines.some((l) => l.id === "LU0210531983") && !p.lines.some((l) => l.id === "LU1670707527")) mal.push("JPMorgan Europe Strategic Value sin M&G European Strategic Value, que tiene prioridad");
-  if (!L.some((x) => x.f && x.f.r4 && RFB.includes(x.l.b))) mal.push("falta un fondo de renta fija de Renta 4");
-  if (!pru && !L.some((x) => x.f && x.f.r4 && !RFB.includes(x.l.b))) mal.push("falta un fondo de renta variable de Renta 4");
-  return mal;
-}
-function diasDesde(fecha) { // dd/mm/aaaa
-  const m = String(fecha || "").match(/^(\d\d)\/(\d\d)\/(\d{4})$/);
-  return m ? Math.floor((Date.now() - new Date(+m[3], +m[2] - 1, +m[1]).getTime()) / 864e5) : 9999;
-}
+// El motor (bloques, nota, reglas y comparación) está en revision.js, que también usa la web
+const { RFB, bloque, fichas, reglas, diasDesde, comparar, conCambio, foto } = cargar("revision.js").REVISION;
+function datos() { return fichas(cargar("data.js").DATA.funds.concat(cargar("etfdata.js").DATAETF.funds)); }
 function registro() { // [{fecha, cartera, sale, entra}]
   if (!fs.existsSync(LOG)) return [];
   return fs.readFileSync(LOG, "utf8").split("\n").filter((l) => l.startsWith("- ")).map((l) => {
@@ -121,20 +39,6 @@ function registro() { // [{fecha, cartera, sale, entra}]
     return { fecha: p[0], cartera: p[1], sale: (p[2] || "").split(" ")[0], entra: (p[3] || "").split(" ")[0] };
   });
 }
-function comparar(c, a) { // c = candidato, a = actual. Devuelve null o { clase: "mejora" | "equivalente", ... }
-  if (c.idx || c.t === "etf" || c.oro) return null;
-  if (c.sh3 === null || a.sh3 === null || c.nota === null || a.nota === null) return null;
-  if (c.stars !== null && c.stars < 3) return null;
-  if (diasDesde(c.nd) > 10) return null; // dato vivo
-  const d = { sh3: c.sh3 - a.sh3, nota: c.nota - a.nota, al3: c.al3 !== null && a.al3 !== null ? c.al3 - a.al3 : null, r3: c.r3 !== null && a.r3 !== null ? c.r3 - a.r3 : null };
-  const masRiesgo = (k) => (a.vol3 !== null && c.vol3 !== null && c.vol3 > a.vol3 * k) || (a.dd3 !== null && c.dd3 !== null && c.dd3 < a.dd3 * k);
-  if (masRiesgo(1.25)) return null;
-  if (d.nota >= 8 && d.sh3 >= 0.1 && (d.al3 === null || d.al3 >= 0) && (d.r3 === null || d.r3 >= -1) && !masRiesgo(1.1)) return { clase: "mejora", ...d };
-  if (d.nota >= -3 && d.sh3 >= -0.05 && (d.r3 === null || d.r3 >= -1)) return { clase: "equivalente", ...d };
-  return null;
-}
-const conCambio = (p, sale, entra) => ({ ...p, lines: p.lines.map((l) => (l.id === sale ? { ...l, id: entra } : l)) });
-
 function informe() {
   const por = datos(), M = cargar("modelos.js").MODELOS, reg = registro(), out = [];
   for (const p of M.p) {
@@ -179,7 +83,7 @@ function cambiar(cartera, sale, entra, motivo) {
   if (c.bl !== l.b) throw new Error("Distinto bloque: " + l.b + " / " + c.bl);
   const antes = new Set(reglas(p, por)), mal = reglas(conCambio(p, sale, entra), por).filter((m) => !antes.has(m));
   if (mal.length) throw new Error("El cambio incumple las reglas: " + mal.join("; "));
-  l.id = entra;
+  l.id = entra; l.d = HOY; l.k = foto(c, HOY); // fecha y datos de entrada: los usa la pestaña Revisión de la web
   const nuevo = src.slice(0, ini) + JSON.stringify(M) + src.slice(ini + orig.length);
   fs.writeFileSync(path.join(ROOT, "modelos.js"), nuevo);
   const nom = (f, id) => id + " (" + (f ? f.n : "fuera de la web") + ")";

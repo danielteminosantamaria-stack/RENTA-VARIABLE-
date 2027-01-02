@@ -2371,7 +2371,7 @@
       if (q("aptrfrv")) q("aptrfrv").innerHTML = aportaRfRv(p);
       document.getElementById("pfsum").innerHTML = summary(p, false, "ret");
       document.getElementById("pfrk").innerHTML = summary(p, false, "risk");
-      document.getElementById("pfmix").innerHTML = summary(p, false, "mix");
+      document.getElementById("pfmix").innerHTML = summary(p, false, "mix") + overlapHtml(p);
       drawChanges(); drawProfile();
     }
 
@@ -3168,6 +3168,79 @@
     return "background:linear-gradient(to right,var(--rb1,#fff) 0," + r[0] + "%,var(--rb2,#111114) " + r[0] + "%," + r[1] + "%,var(--rb1,#fff) " + r[1] + "%,var(--rb1,#fff) 100%)";
   }
 
+  // ---------- revisión de las carteras modelo (motor en revision.js) ----------
+  var REVF = null;
+  function revFichas() { return REVF || (REVF = window.REVISION.fichas(FUNDS.concat(ETFF))); }
+  function revLink(f) { return '<a href="#/fondo/' + encodeURIComponent(f.id) + '">' + fLogo(f.g) + "<span>" + esc(f.n) + "</span></a>"; }
+  function revHtml(PS) {
+    if (!window.REVISION) return { n: 0, html: "" };
+    var R = window.REVISION, L = R.revisar(window.MODELOS, revFichas()), G = [], by = {}, tot = {};
+    PS.forEach(function (p) { p.lines.forEach(function (l) { tot[l.id] = 1; }); });
+    // una fila por fondo y situación, con las carteras en las que pasa
+    L.forEach(function (x) {
+      var k = x.l.id + "|" + x.estado + "|" + (x.ok[0] ? x.ok[0].f.id : ""); if (!by[k]) G.push(by[k] = { x: x, c: [] }); by[k].c.push(x);
+    });
+    var ORD = { cambiar: 0, vigilar: 1, mejorable: 2 }, TX = { cambiar: "Cambiar", vigilar: "Vigilar", mejorable: "Mejorable" };
+    G.sort(function (a, b) { return ORD[a.x.estado] - ORD[b.x.estado] || b.c.length - a.c.length; });
+    function fe(d) { return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear(); }
+    function efecto(x, id) { // cómo queda la cartera si se cambia ese fondo con el mismo peso
+      var p = PS.filter(function (q) { return q.id === x.p.id; })[0], q = { lines: p.lines.map(function (l) { return l.id === x.l.id ? { id: id, w: l.w, b: l.b } : l; }) };
+      return [["y3", "Rent. 3 años", 2], ["vol3", "Volatilidad", 2], ["sh3", "Sharpe", 2]].map(function (m) {
+        var g = metric(m[0]).v, a = wAvg(p, g).v, b = wAvg(q, g).v; if (a === null || b === null) return "";
+        var u = m[0] === "sh3" ? "" : " %"; return "<span>" + m[1] + " " + nf(a, m[2]) + u + " → " + nf(b, m[2]) + u + "</span>";
+      }).join("");
+    }
+    var rows = G.map(function (g) {
+      var x = g.x, f = byId(x.l.id), s = x.s.peor.map(function (t) { return "Desde que entró: " + t; }).concat(x.s.flojo), blq = g.c.filter(function (y) { return y.libre; }), lib = blq.map(function (y) { return y.libre; }).sort(function (a, b) { return b - a; })[0];
+      var mot = s.length ? s.join("; ") : "Sin señales malas, pero hay otro de su tipo con mejores datos", alt = "", ef = "";
+      mot = mot.charAt(0).toUpperCase() + mot.slice(1);
+      if (x.ok.length) {
+        var c = x.ok[0], big = g.c.slice().sort(function (a, b) { return b.l.w - a.l.w; })[0];
+        alt = '<div class="mdf">' + revLink(byId(c.f.id)) + "</div><small>Calidad " + nf(c.f.nota, 0) + (x.a ? " frente a " + nf(x.a.nota, 0) : "") + (x.a ? ", Sharpe " + nf(c.f.sh3, 2) + " frente a " + nf(x.a.sh3, 2) : "") + "</small>";
+        ef = "<small>" + esc(big.p.n) + "</small>" + efecto(big, c.f.id);
+      } else if (x.no.length) {
+        var d = x.no[0]; alt = '<div class="mdf">' + revLink(byId(d.f.id)) + "</div><small>Calidad " + nf(d.f.nota, 0) + " frente a " + nf(x.a.nota, 0) + ". Tus reglas no lo permiten: " + esc(d.mal.join("; ")) + "</small>";
+      } else alt = '<span class="muted">Ninguna mejor de su tipo en la lista</span>';
+      return '<tr><th scope="row" class="mdf">' + (f ? revLink(f) : esc(x.l.id)) + "<small>" + g.c.map(function (y) { return esc(y.p.n) + " " + nf(y.l.w, 0) + " %"; }).join(" · ") + '</small></th><td><span class="rve rve-' + x.estado + '">' + TX[x.estado] + "</span>" +
+        (lib ? "<small>" + (blq.length === g.c.length ? "Cambiable desde el " : "En " + esc(blq.map(function (y) { return y.p.n; }).join(" y ")) + ", desde el ") + fe(lib) + "</small>" : "") + "</td><td>" + esc(mot) + "</td><td>" + alt + '</td><td class="rvf">' + (ef || '<span class="muted">–</span>') + "</td></tr>";
+    }).join("");
+    var nt = Object.keys(tot).length, av = {}; G.forEach(function (g) { av[g.x.l.id] = 1; }); var na = Object.keys(av).length, hoy = new Date(), pr = null;
+    for (var y = hoy.getFullYear(); !pr; y++) [0, 3, 6, 9].forEach(function (m) { var d = new Date(y, m, 2, 11, 37); if (!pr && d > hoy) pr = d; });
+    return { n: G.filter(function (g) { return g.x.estado !== "mejorable"; }).length, html: '<h2 class="sec">Avisos para la próxima revisión</h2><p class="rvp">' + (na ? na + (na === 1 ? " fondo con aviso" : " fondos con aviso") + " de los " + nt + " que usan las carteras. Los demás siguen bien." : "Los " + nt + " fondos de las carteras siguen bien.") + " La próxima revisión trimestral es el " + fe(pr) + ".</p>" +
+      (rows ? '<section class="block md-tab md-rev"><div class="table-wrap"><table><thead><tr><th scope="col">Fondo</th><th scope="col">Aviso</th><th scope="col">Qué pasa</th><th scope="col">Alternativa de tu lista</th><th scope="col">Efecto en la cartera</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>" : "") +
+      '<p class="note">Cómo se calcula: cada fondo se compara con sus datos del día que entró en la cartera (estrellas, Sharpe, alpha y calidad) y con su categoría. La calidad, de 0 a 100, resume todos los ratios frente a los demás fondos de renta fija o variable de la lista. Solo se propone un fondo del mismo bloque, con más calidad y Sharpe, sin más riesgo y que cumpla las reglas de las carteras. Un fondo nuevo no se cambia hasta pasados 90 días. Es un aviso: aquí no se cambia nada.</p>' };
+  }
+  // ---------- solapamiento entre los fondos de una cartera ----------
+  function overlapHtml(p) {
+    if (!window.REVISION) return "";
+    var L = p.lines.map(function (l) { return { f: byId(l.id), w: l.w }; }).filter(function (x) { return x.f && x.w > 0; }), tot = sumW(p), P = [], F = revFichas();
+    if (L.length < 2 || !tot) return "";
+    L.forEach(function (a, i) { L.slice(i + 1).forEach(function (b) { var s = window.REVISION.solape(a.f, b.f); if (s.v >= 0.7) P.push({ a: a, b: b, s: s }); }); });
+    P.sort(function (x, y) { return y.s.v - x.s.v; });
+    var inv = {}; P.forEach(function (x) { inv[x.a.f.id] = x.a.w; inv[x.b.f.id] = x.b.w; });
+    var ids = Object.keys(inv), w = ids.reduce(function (s, k) { return s + inv[k]; }, 0) / tot * 100;
+    function pq(x) {
+      var s = x.s, t = [s.mismo ? "misma categoría" : "mismo tipo de fondo"], a = x.a.f, b = x.b.f;
+      if (s.rg) t.push(a.reg[0] + " " + nf(a.reg[1], 0) + " y " + nf(b.reg[1], 0) + " %");
+      if (s.sc) t.push(a.sec[0].toLowerCase() + " " + nf(a.sec[1], 0) + " y " + nf(b.sec[1], 0) + " %");
+      t.push(s.r === null ? "poco historial en común" : s.r >= 0.9 ? "se mueven casi igual (correlación " + nf(s.r, 2) + ")" : "correlación " + nf(s.r, 2));
+      t = t.join(", "); return t.charAt(0).toUpperCase() + t.slice(1);
+    }
+    function mejor(x) {
+      var a = F.get(x.a.f.id), b = F.get(x.b.f.id), q = a && b && a.nota !== null && b.nota !== null, u = q ? a.nota : rankScore(x.a.f) * 25, v = q ? b.nota : rankScore(x.b.f) * 25;
+      if (Math.abs(u - v) < 4) return "Parejos";
+      var g = u > v ? x.a.f : x.b.f, m = Math.max(u, v), n = Math.min(u, v);
+      return esc(g.n) + "<small>" + (q ? "Calidad " + nf(m, 0) + " frente a " + nf(n, 0) : n < -100 ? "El otro no tiene datos suficientes" : "Score " + nf(m / 25, 2) + " frente a " + nf(n / 25, 2)) + "</small>";
+    }
+    var h = '<section class="block md-tab md-rev pfov"><h3>Solapamiento entre fondos</h3>';
+    if (!P.length) return h + '<p class="rvp">Ningún par de fondos hace lo mismo.</p></section>';
+    return h + '<p class="rvp">' + ids.length + " fondos se pisan entre sí y suman el " + nf(w, 0) + ' % de la cartera. Es una estimación: no compara las posiciones de cada fondo, porque la hoja no las trae.</p><div class="table-wrap"><table><thead><tr><th scope="col">Fondos</th><th scope="col">Solapamiento</th><th scope="col">Por qué</th><th scope="col">Mejor de los dos</th></tr></thead><tbody>' +
+      P.slice(0, 10).map(function (x) {
+        return '<tr><th scope="row" class="mdf">' + [x.a, x.b].map(function (z) { return '<div class="ovl">' + revLink(z.f) + "<small>" + nf(z.w / tot * 100, 0) + " %</small></div>"; }).join("") + '</th><td><span class="ovp">' + nf(Math.min(99, x.s.v * 100), 0) + " %</span><small>" + (x.s.v >= 0.8 ? "Hacen casi lo mismo" : "Se parecen mucho") + "</small></td><td>" + esc(pq(x)) + "</td><td>" + mejor(x) + "</td></tr>";
+      }).join("") + "</tbody></table></div>" + (P.length > 10 ? '<p class="rvp">Se muestran los 10 pares con más solapamiento, de ' + P.length + ".</p>" : "") +
+      '<p class="note">Cómo se calcula: el solapamiento compara la categoría, la región y el sector principales, los resultados año a año y la volatilidad. No compara las posiciones de cada fondo, porque ese dato no está en la hoja, así que es una estimación. Se muestran los pares a partir del 70 %.</p></section>';
+  }
+
   // ---------- carteras modelo ----------
   var mdSel = null;
   function viewModelos() {
@@ -3233,7 +3306,8 @@
     }).join("");
     hR += '<h3 class="md-sub">Riesgo de cada cartera</h3><section class="block md-tab"><div class="table-wrap"><table><thead><tr><th scope="col">Cartera</th>' + MX.map(function (x) { return '<th scope="col" class="num">' + x[0] + "</th>"; }).join("") + "</tr></thead><tbody>" + mtr + "</tbody></table></div></section>" +
       '<p class="note">Volatilidad y Sharpe estimados con las correlaciones entre fondos. Alpha, media ponderada.' + (mpart ? " * Calculado con los fondos que tienen dato." : "") + "</p>";
-    var MT = [["rr", "Rentabilidad y riesgo", hR], ["com", "Composición", hA], ["fon", "Fondos", hF], ["cmp", "Comparar", hM]];
+    var RV = revHtml(PS);
+    var MT = [["rr", "Rentabilidad y riesgo", hR], ["com", "Composición", hA], ["fon", "Fondos", hF], ["cmp", "Comparar", hM], ["rev", "Revisión" + (RV.n ? " (" + RV.n + ")" : ""), RV.html]];
     app.innerHTML = '<div class="mdpg">' + h + '<nav class="pftabs mdtabs" role="tablist" aria-label="Bloques de la página">' + MT.map(function (m, i) { return '<button type="button" role="tab" data-mdt="' + m[0] + '" aria-controls="mdt-' + m[0] + '" aria-selected="' + (i === 0) + '" class="' + (i ? "" : "on") + '">' + m[1] + "</button>"; }).join("") + "</nav>" +
       MT.map(function (m, i) { return '<div class="mdpanel" role="tabpanel" id="mdt-' + m[0] + '"' + (i ? " hidden" : "") + ">" + m[2] + "</div>"; }).join("") + "</div>" + footer("rv");
     function go(t) {
