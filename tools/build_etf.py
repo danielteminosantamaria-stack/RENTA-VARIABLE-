@@ -27,6 +27,7 @@ def clean(n):
     n = re.sub(r"^JPMorgan ETFs \(Ireland\) ICAV -? ?", "JPMorgan ", n)
     n = re.sub(r"^Ishares", "iShares", n)
     n = re.sub(r"(State Street|SPDR)®", r"\1", n).replace("SPDR®", "SPDR")
+    n = n.replace("Vanguard Funds PLC - ", "")
     n = re.sub(r"\s+", " ", n.replace("(DE) EUR", "(DE)")).strip()
     return re.sub(r"\s*\((EUR|USD|CHF|MXN)\)$", "", n)
 
