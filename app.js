@@ -1517,14 +1517,14 @@
     return AIID[t].concat(CMPEX[t]).map(function (x) {
       x = x.replace(/^Los 5 que/, "Los " + CMP_MAX + " que").replace(/^Top 5 por/, "Top " + CMP_MAX + " por");
       var r = cmpRun(t, x); return [x, r.aprox ? [] : r.rows.slice(0, CMP_MAX).map(function (y) { return y.f.id; })];
-    }).filter(function (q) { return q[1].length >= 2; });
+    }).filter(function (q) { return q[1].length; });
   }
   function cmpAskAi(txt) {
     var n = norm(txt), t = /\bucits\b/.test(n) ? "ucits" : /\betfs?\b/.test(n) && /\b(pro|usa|americanos?|ee\.? ?uu\.?)\b/.test(n) ? "usa" : /\betfs?\b/.test(n) ? (cmpT === "usa" ? "usa" : "ucits") : /\b(renta fija|rf|bonos)\b/.test(n) ? "rf" : /\b(renta variable|rv|acciones)\b/.test(n) ? "rv" : cmpT;
     // pedir lo peor («menor Sharpe», «más volátiles») lo resuelve el buscador de siempre
     if (!/\b(peor(es)?|(menor(es)?|mas baj[oa]s?|menos) (sharpe|sortino|alpha|rentab[a-z]*)|menos rentables|mas volatil(es)?|(mayor|mas) (volatilidad|riesgo|caida)|tir|mar)\b/.test(n)) {
       var q = n.replace(/\b(compara(me|r)?|renta variable|renta fija|rv|rf|etfs?|ucits|pro|usa)\b/g, " "), r = cmpRun(t, q);
-      if (r.ok.length && !r.no.length && r.rows.length >= 2) return { ids: r.rows.slice(0, CMP_MAX).map(function (y) { return y.f.id; }), note: "" };
+      if (r.ok.length && !r.no.length && r.rows.length) return { ids: r.rows.slice(0, CMP_MAX).map(function (y) { return y.f.id; }), note: "" };
     }
     return cmpAsk(txt);
   }
@@ -1571,7 +1571,7 @@
       .filter(function (id, i, a) { return byId(id) && a.indexOf(id) === i; }).slice(0, CMP_MAX);
     var fs = ids.map(byId);
     var h = '<div class="topbar"><a href="#/">← Inicio</a></div><div class="cmphead"><h1>Comparador de fondos</h1>' + (fs.length ? '<a class="cmpclose" href="' + hashFor([]) + '" title="Cerrar la comparación y elegir otra" aria-label="Cerrar comparación">Cerrar comparación <b>×</b></a>' : "") + "</div>";
-    if (fs.length < 2) h += '<div class="sel">' + fs.map(function (f, i) {
+    if (!fs.length) h += '<div class="sel">' + fs.map(function (f, i) {
       var rest = ids.filter(function (x) { return x !== f.id; });
       return '<a class="selchip" href="' + hashFor(rest) + '" style="--c:' + CMP_COLORS[i] + '" title="Quitar de la comparación">' + fLogo(f.g) + esc(f.full) + " <b>×</b></a>";
     }).join("") + "</div>";
@@ -1580,7 +1580,7 @@
     }
     // las mismas ideas del filtro inteligente: cada una compara sus 4 primeros
     var QS = cmpIdeas(cmpT);
-    h += fs.length >= 2 ? cmpPicker(fs) + '<div id="cmpbody">' + cmpBody(fs) + "</div>" : '<form id="cmpask" class="row cmpask" autocomplete="off"><input id="cmpaskq" class="inp" type="search" style="flex:1;min-width:240px" placeholder="Escribe lo que quieres comparar: value europeo con poca volatilidad, los 4 con mayor alpha…" aria-label="Escribe qué fondos quieres comparar"><button class="btn" type="submit">Comparar</button></form><p class="note" id="cmpaskmsg" role="status" style="margin:6px 0 0"></p><p class="muted" style="margin-top:20px">Añade al menos 2 fondos para compararlos, o pulsa una idea y se comparan los ' + CMP_MAX + ' primeros:</p><div class="seg cmpt" role="group" aria-label="Grupo">' + ["rv", "rf", "ucits", "usa"].map(function (t) { return '<button type="button" data-cmpt="' + t + '" aria-pressed="' + (cmpT === t) + '">' + CATS[t].title + "</button>"; }).join("") + '</div><div class="cmpqs">' + QS.map(function (q) { return '<a class="btn ghost" href="' + hashFor(q[1]) + '">' + esc(q[0]) + "</a>"; }).join("") + "</div>";
+    h += fs.length ? cmpPicker(fs) + '<div id="cmpbody"' + (fs.length === 1 ? ' class="uno"' : "") + '>' + cmpBody(fs) + "</div>" : '<form id="cmpask" class="row cmpask" autocomplete="off"><input id="cmpaskq" class="inp" type="search" style="flex:1;min-width:240px" placeholder="Escribe lo que quieres comparar: value europeo con poca volatilidad, los 4 con mayor alpha…" aria-label="Escribe qué fondos quieres comparar"><button class="btn" type="submit">Comparar</button></form><p class="note" id="cmpaskmsg" role="status" style="margin:6px 0 0"></p><p class="muted" style="margin-top:20px">Añade al menos 2 fondos para compararlos, o pulsa una idea y se comparan los ' + CMP_MAX + ' primeros:</p><div class="seg cmpt" role="group" aria-label="Grupo">' + ["rv", "rf", "ucits", "usa"].map(function (t) { return '<button type="button" data-cmpt="' + t + '" aria-pressed="' + (cmpT === t) + '">' + CATS[t].title + "</button>"; }).join("") + '</div><div class="cmpqs">' + QS.map(function (q) { return '<a class="btn ghost" href="' + hashFor(q[1]) + '">' + esc(q[0]) + "</a>"; }).join("") + "</div>";
     app.innerHTML = h + footer("rv");
     app.querySelectorAll("[data-cmpt]").forEach(function (b) {
       b.addEventListener("click", function () { var q = document.getElementById("cmpaskq"), v = q ? q.value : "", t = b.getAttribute("data-cmpt"); cmpT = t; viewCompare(raw); q = document.getElementById("cmpaskq"); if (q) q.value = v; app.querySelector('[data-cmpt="' + t + '"]').focus(); });
@@ -1592,7 +1592,7 @@
       if (r.err) { msg.textContent = r.err; return; }
       msg.textContent = r.note; location.hash = hashFor(r.ids);
     });
-    if (fs.length >= 2) cmpWire(fs);
+    if (fs.length) cmpWire(fs);
     if (fs.length >= 2) {
       var cb = deckBtn(function () { deckCompare(fs); }); var tb = document.createElement("div"); tb.className = "row tools2"; tb.appendChild(cb);
       var lk = document.createElement("button"); lk.type = "button"; lk.className = "btn ghost"; lk.textContent = "Copiar enlace de esta comparación"; tb.appendChild(lk);
@@ -1608,8 +1608,8 @@
       var sug = function () {
         var res = document.getElementById("cres");
         if (!res || !fs.length) return;
-        var same = FUNDS.filter(function (f) { return ids.indexOf(f.id) === -1 && f.c === fs[0].c; }).slice(0, 8), tit = "Fondos de la misma categoría (" + esc(fs[0].c) + ")";
-        if (!same.length) { same = FUNDS.filter(function (f) { return ids.indexOf(f.id) === -1 && f.t === fs[0].t; }).slice(0, 8); tit = fs[0].t === "rf" ? "Otros fondos de renta fija" : "Otros fondos de renta variable"; }
+        var same = ofType(pg(fs[0])).filter(function (f) { return ids.indexOf(f.id) === -1 && f.c === fs[0].c; }).slice(0, 8), tit = (fs[0].t === "etf" ? "ETF" : "Fondos") + " de la misma categoría (" + esc(fs[0].c) + ")";
+        if (!same.length) { same = ofType(pg(fs[0])).filter(function (f) { return ids.indexOf(f.id) === -1; }).slice(0, 8); tit = fs[0].t === "etf" ? "Otros " + esc(CATS[pg(fs[0])].title) : fs[0].t === "rf" ? "Otros fondos de renta fija" : "Otros fondos de renta variable"; }
         res.innerHTML = same.length ? '<p class="note" style="margin:10px 0 4px">' + tit + "</p>" + '<div class="list">' + same.map(mk).join("") + "</div>" : "";
       };
       cq.addEventListener("input", function () {
@@ -1618,7 +1618,7 @@
         res.innerHTML = pickList(v, ids, mk);
       });
       var box = document.getElementById("cres");
-      if (fs.length < 2) { sug(); if (fs.length === 1) try { cq.focus(); } catch (e) { /* sin foco */ } }
+      if (!fs.length) sug();
       else {
         cq.addEventListener("focus", sug);
         box.addEventListener("mousedown", function (e) { e.preventDefault(); });

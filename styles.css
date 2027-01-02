@@ -4599,3 +4599,12 @@ html body #app .aipan .chip[aria-pressed="true"]:not(#z):not(#z):not(#z):not(#z)
 /* Comparador: grupo e ideas */
 html body #app .cmpt { display: inline-flex; margin: 10px 0 4px; }
 html body #app .cmpqs a.btn:not(#z):not(#z) { padding: 4px 10px !important; font-size: 12px !important; }
+
+/* Comparador con un solo fondo: nombre alineado con sus datos; en el móvil, etiqueta y dato en la misma línea */
+html body #app #cmpbody.uno .cmpx th.ch:not(#z):not(#z) { text-align: left !important; }
+html body #app #cmpbody.uno .cmpx th.ch:not(#z):not(#z) > * { justify-content: flex-start !important; text-align: left !important; margin-left: 0 !important; }
+@media (max-width: 760px) {
+  html body #app #cmpbody.uno .cmpx tr:has(> .lb + td):not(#z):not(#z) { grid-template-columns: 1fr auto !important; align-items: center !important; }
+  html body #app #cmpbody.uno .cmpx td.lb:not(#z):not(#z) { grid-column: 1 !important; width: auto !important; max-width: none !important; }
+  html body #app #cmpbody.uno .cmpx td.lb:not(#z):not(#z) + td { grid-column: 2 !important; text-align: right !important; }
+}
