@@ -4207,7 +4207,7 @@
   function viewEstado() {
     setTitle("Análisis");
     var P = esPer(ESS2.p), shown = FUNDS.concat(ETFF).filter(function (f) { return ESS2.t === "all" || pg(f) === ESS2.t; }).map(esWk), NN = ESS2.t === "ucits" || ESS2.t === "usa" ? "ETF" : ESS2.t === "all" ? "fondos y ETF" : "fondos";
-    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1 class="h1ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Análisis</h1>';
+    var h = '<div class="topbar"><a href="#/">← Inicio</a></div><h1>Análisis</h1>';
     h += '<div class="chips cats es2chips es2per" style="margin-top:14px">' + ESP.map(function (p) { return '<button type="button" class="chip es2p" aria-pressed="' + (p[0] === ESS2.p ? "true" : "false") + '" data-p="' + p[0] + '">' + p[1] + "</button>"; }).join("") + "</div>";
     var WS = weekSummary(P);
     if (WS) h += wsHtml(WS);
